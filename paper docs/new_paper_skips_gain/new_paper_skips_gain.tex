@@ -101,29 +101,20 @@
 
 \newif\ifanon \anonfalse
 \ifanon
-\author{Anonymous authors}
+\author{Anonymous author}
 \else
-\author{Marko Karbevski$^{*\dagger}$\\
+\author{Marko Karbevski\\
 Independent researcher\\
 % In Simplicity Technologies\\
 {\small\texttt{markokarbevski@insimplicity.tech}}
 % \\ {\small\texttt{markokarbevski@gmail.com}}
-\and Antonij Mijoski$^{*}$\\
-Independent researcher\\
-% IRMA, Universit\'e de Strasbourg\\
-% {\small\texttt{antonij.mijoski@unistra.fr}}\\
-{\small\texttt{antonijmijo@gmail.com}}}
+}
 \fi
 \date{}
 
 \begin{document}
 \maketitle
 \suppressfloats[t]
-\ifanon\else
-{\renewcommand{\thefootnote}{$*$}%
-\footnotetext{\emph{Author contributions.} Marko Karbevski (MK) conceived and led the study, proved the results at depth (\cref{thm:classes,thm:resdepth}), and worked on the symmetry breaking across layers and its counting, the parameter counts at model scale, the experiments and the applications. Antonij Mijoski (AM) worked on the writing. All of MK's work on the results, the proofs and the experiments was done with AI assistants.}}
-{\renewcommand{\thefootnote}{$\dagger$}\footnotetext{Corresponding author.}}
-\fi
 \vspace{-1.5em}
 
 \begin{abstract}
@@ -1799,6 +1790,6 @@ The matrix $I_p(\theta)$ of (iv) is the Fisher information matrix of the regress
 
 \section*{Use of AI}
 \addcontentsline{toc}{section}{Use of AI}
-The conception of the study is the authors' own. One author obtained their results, proofs and experiments working with AI assistants, through continuous conversation; the assistants were used to find, verify and simplify proofs and to write the code of the experiments, which the authors validated.
+The conception of the study is the author's own. The author obtained the results, proofs and experiments working with AI assistants, through continuous conversation; the assistants were used to find, verify and simplify proofs and to write the code of the experiments, which the author validated.
 
 \end{document}
