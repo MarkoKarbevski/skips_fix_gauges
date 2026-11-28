@@ -59,7 +59,7 @@
 | 54 | Functional dimension and its upper bound | statement | identifiable up to its symmetries | identifiable up to its symmetries | \begin{definition}[Identifiability up to symmetries]\label{def:ident}  |
 | 55 | Functional dimension and its upper bound | para |  |  | The notion follows \citet{vlacic2020affine}, \citet{stock2021embedding |
 | 56 | Functional dimension and its upper bound | para |  |  | \begin{example*}[Two square matrices] Consider the linear model \[ \ma |
-| 57 | Functional dimension and its upper bound | para |  |  | A functional dimension below the number of stored entries does not alw |
+| 57 | Functional dimension and its upper bound | para |  |  | Fewer degrees of freedom need not mean fewer stored entries. The model |
 | 58 | Functional dimension and its upper bound | statement |  |  | \begin{restatable}[The equality condition and local identifiability]{p |
 | 59 | Functional dimension and its upper bound | para |  |  | For skipless networks this is Proposition~\KDlocalid{} of \citet{karbe |
 | 60 | Functional dimension and its upper bound | para |  |  | \para{The gain in a transformer.} Under the equality condition, a resi |

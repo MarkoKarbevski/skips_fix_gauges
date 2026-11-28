@@ -363,23 +363,19 @@ The notion follows \citet{vlacic2020affine}, \citet{stock2021embedding} and \cit
 \begin{example*}[Two square matrices]
 Consider the linear model
 \[
-\mathcal{M} \colon \R^{\dm\times\dm} \times \R^{\dm\times\dm} \times \R^{1\times\dm} \to \R^{1\times\dm}, \qquad \mathcal{M}(M_1, M_2, x) \;=\; xM_1M_2 .
+\mathcal{M} \colon \R^{\dm\times\dm} \times \R^{\dm\times\dm} \times \R^{1\times\dm} \to \R^{1\times\dm}, \qquad \mathcal{M}(M_1, M_2, x) \;=\; xM_1M_2 ,
 \]
-It has $2\dm^2$ parameters, but clearly only $\dm^2$ of them matter: the output depends on $M_1$ and $M_2$ only through their product
+with $2\dm^2$ parameters. Its function depends only on the product
 \[
 M \;=\; M_1M_2 ,
 \]
-so the model computes the same functions as the linear model $x \mapsto xM$, whose $\dm^2$ parameters are determined by its function. Many pairs have the same product: for every invertible $\dm\times\dm$ matrix $G$,
-\[
-(M_1G)\,(G^{-1}M_2) \;=\; M_1M_2 ,
-\]
-and with $G = M_1^{-1}$ the first factor becomes the identity, which no longer requires storage or computation. \Cref{def:fd} makes this intuition precise. The change of basis with $G = I + \tau Z$ moves $(M_1, M_2)$ in the direction $(M_1Z,\ -ZM_2)$ and leaves the function unchanged, so this direction lies in the kernel of the Jacobian on every batch. When $M_1$ is invertible, as at generic parameters, these directions, one for each $\dm\times\dm$ matrix $Z$, make up the whole kernel on the batch of the $\dm$ unit rows. So the functional dimension is $2\dm^2 - \dm^2 = \dm^2$.
+which does not change under $(M_1, M_2) \mapsto (M_1G,\ G^{-1}M_2)$ for an invertible $G$. So we expect $\dm^2$ degrees of freedom, as many as the linear model $x \mapsto xM$ has. \Cref{def:fd} confirms it. When $M_1$ is invertible and the batch has $\dm$ linearly independent inputs, the kernel of the Jacobian consists of the directions $(M_1Z,\ -ZM_2)$ of these changes of basis, so the functional dimension is $2\dm^2 - \dm^2 = \dm^2$.
 
-A functional dimension below the number of stored entries does not always mean that entries can be removed. Take one orthogonal matrix instead:
+Fewer degrees of freedom need not mean fewer stored entries. The model
 \[
-\mathcal{M}' \colon \Ort(\dm) \times \R^{1\times\dm} \to \R^{1\times\dm}, \qquad \mathcal{M}'(M_1, x) \;=\; xM_1 .
+\mathcal{M}' \colon \Ort(\dm) \times \R^{1\times\dm} \to \R^{1\times\dm}, \qquad \mathcal{M}'(M_1, x) \;=\; xM_1 ,
 \]
-Its function determines $M_1$, so this model has no symmetry at all, and its functional dimension, with the Jacobian taken along $\Ort(\dm)$, is $\dm(\dm-1)/2$, the dimension of $\Ort(\dm)$. Yet no entry of an orthogonal matrix is fixed, so storing $M_1$ without any computation at read time takes $\dm^2$ entries.
+has no symmetry, since its function determines $M_1$, and $\dm(\dm-1)/2$ degrees of freedom, the dimension of $\Ort(\dm)$. Yet no entry of an orthogonal matrix is fixed, so storing $M_1$ without any computation at read time takes $\dm^2$ entries.
 \end{example*}
 
 \begin{restatable}[The equality condition and local identifiability]{proposition}{propLocalId}\label{prop:localid}
@@ -839,9 +835,9 @@ Section~6 of the notebook (\cref{app:checks}) checks each step on a residual pre
 
 \para{The symmetries inside the blocks, with their sources.} Permutations of hidden units or heads and sign flips of $\tanh$ hidden units are finite and remove no parameters \citep{hechtnielsen1989theory,sussmann1992,fefferman1994}. Each hidden unit of a ReLU or ReLU$^2$ block can be rescaled, and so can the value of each hidden unit of a gated block and, in ReGLU, its gate \citep{rolnick2020reverse,godfrey2022symmetries}. Each attention head has a change of basis between its queries and keys and one between its values and outputs, of dimension $d_h^2$ each \citep{elhage2021circuits,tran2025equivariant,wang2025gauge,theus2025glmc}. A ReLU block with $\dhid = 4\dm$ has $4\dm$ rescalings, against $\dm^2$ dimensions for a change of basis.
 
-\begin{example}[Fewer degrees of freedom than stored entries]\label{ex:orth}
-The orthogonal $\dm\times\dm$ matrices form a manifold of dimension $\dm(\dm-1)/2$. Yet no entry of an orthogonal matrix is fixed, so storing one in memory without any computation at read time takes $\dm^2$ entries.
-\end{example}
+\begin{remark}[Fewer degrees of freedom than stored entries]
+An orthogonal $\dm\times\dm$ matrix has fewer degrees of freedom than stored entries, as the example of two square matrices in \cref{sec:fd} shows.
+\end{remark}
 
 \Cref{thm:unlock} and \cpref{thm:tie}{ii} are parts of the following theorem. A symmetry inside a block (\cref{sec:count}) changes the read and the write of that block and leaves its map unchanged. So it preserves the function of a skipless and of a residual network alike, with or without normalization, and the total dimension $s$ of these symmetries is the same number for both. The changes of basis and the symmetries inside blocks act \emph{locally freely} at $\theta$ if no continuous family of them, other than the identity, fixes $\theta$.
 \begin{theorem}[Symmetry counts and upper bounds]\label{thm:count}
