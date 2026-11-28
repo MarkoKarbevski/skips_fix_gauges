@@ -451,7 +451,7 @@ Without normalization or biases, a trained residual ReLU or GELU network whose r
 \item Networks of attention blocks under pre-RMSNorm with $\varepsilon > 0$ and a causal mask, with at most one more token than blocks. Without normalization some of them are equal (\cpref{thm:attnnet}{iii}); under RMSNorm equality fails for almost all weights, and whether it ever holds is open.
 \item How many extra units ReLU and GELU networks need, without normalization, when the blocks are wider than $\dm$, have reads of rank below $\dm$, or are not injective. In particular, are $L\dm$ extra units needed when every block is injective and wider than $\dm$?
 \item Skipless networks as limits of residual networks under RMSNorm with $\varepsilon > 0$, without the scales of \cref{rem:scale}.
-\item Approximation: how many units a skip is worth at a given error on bounded inputs, and whether residual networks are limits of skipless ones.
+\item Approximation: how many units a skip is worth at a given error on bounded inputs, and whether residual networks of ReLU, ReLU$^2$ or ReGLU blocks are limits of skipless networks of the same widths. For attention, $\tanh$, GELU, SwiGLU and GeGLU blocks, almost no residual network is such a limit \citep[Theorem~4.11]{karbevski2026unlock}.
 \end{enumerate}
 
 \section*{Use of AI}
