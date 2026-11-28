@@ -71,7 +71,7 @@
 | 66 | When the bounds are attained | para |  |  | \begin{corollary}[Exact gain]\label{cor:exactgain} Let all blocks be $ |
 | 67 | When the bounds are attained | para |  |  | In these cases the skipless network has the functional dimension $P -  |
 | 68 | When the bounds are attained | para |  |  | \begin{corollary}[Residual networks are locally identifiable]\label{co |
-| 69 | When the bounds are attained | para |  |  | This is \cref{thm:resdepth} together with \cref{prop:localid}. Whether |
+| 69 | When the bounds are attained | para |  |  | This is \cref{thm:resdepth} together with \cref{prop:localid}. For $\t |
 | 70 | When the bounds are attained | para |  |  | \begin{corollary}[Attention-only transformers: Conjecture~2.4 of \cite |
 | 71 | When the bounds are attained | para |  |  | The corollary answers the conjecture of \citet{henry2026generic}, that |
 | 72 | When the bounds are attained | para |  |  | \para{Proof sketches.} With one block, the parameters enter the functi |
