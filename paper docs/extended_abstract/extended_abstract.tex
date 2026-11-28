@@ -550,7 +550,7 @@ I_p(\theta) \;=\; \int_{\R^{T\times d_{\mathrm{in}}}} \Der_\theta F(\theta, x)^\
 when the integral is finite.
 \end{definition}
 
-It is the Fisher information matrix of the regression model $y = F(\theta, x) + \xi$, with inputs drawn from the density $p$ and standard Gaussian noise $\xi$. For networks, \citet[Section~2.2]{karakida2019universal} write it in this form, and credit its use to earlier work, among it \citet{amari1998natural}.
+It is the Fisher information matrix of the regression model $y = F(\theta, x) + \xi$, with inputs drawn from the density $p$ and standard Gaussian noise $\xi$. For networks with one hidden layer, \citet[Definition~5 and Lemma~1]{fukumizu1996regularity} writes it in this form, for Gaussian noise of covariance $V$, with $V^{-1}$ between the two derivatives. \citet[Section~2.2]{karakida2019universal} write it in the same form for deep networks, and credit its use to earlier work, among it \citet{amari1998natural}.
 
 \begin{lemma}[Equivalent forms of the functional dimension]\label{lem:fd-forms}
 Let $\theta \in \R^{\Par}$, let $r$ be an integer, and let $p$ be a continuous probability density that is positive on a nonempty open set and for which $I_p(\theta)$ is finite. The following are equivalent:\\
@@ -559,6 +559,8 @@ Let $\theta \in \R^{\Par}$, let $r$ be an integer, and let $p$ be a continuous p
 \textup{\textbf{(iii)}} $\operatorname{rank} I_p(\theta) = r$.\\
 Moreover, some batch of at most $\operatorname{fd}(\theta)$ inputs attains the maximum in the definition of $\operatorname{fd}(\theta)$.
 \end{lemma}
+
+For networks with one hidden layer, \citet[Lemma~2]{fukumizu1996regularity} proves the case $r = \Par$ of (ii)~$\Leftrightarrow$~(iii) when $p$ is positive everywhere: the Fisher information matrix is then nonsingular if and only if the derivatives of the outputs in the parameters are linearly independent functions. Our proof of (ii)~$\Leftrightarrow$~(iii) follows the same argument, for every $r$ and for densities that are positive on a nonempty open set, since the derivatives are real-analytic in $x$.
 
 \begin{proof}
 \emph{(i) $\Leftrightarrow$ (ii).} We show that $\operatorname{fd}(\theta) = \Par - \dim\mathcal K(\theta)$. The kernel of the Jacobian of a batch consists of the directions $\eta$ with $\Der_\theta F(\theta, x)\,\eta = 0$ at the inputs of the batch, so it contains $\mathcal K(\theta)$, and by rank--nullity every batch has rank at most $\Par - \dim\mathcal K(\theta)$. The subspace $\mathcal K(\theta)$ is the intersection of the kernels of $\Der_\theta F(\theta, x)$ over all inputs $x$. As $\R^{\Par}$ has finite dimension, it is already the intersection over finitely many inputs, and they form a batch with the kernel $\mathcal K(\theta)$ and the rank $\Par - \dim\mathcal K(\theta)$.
