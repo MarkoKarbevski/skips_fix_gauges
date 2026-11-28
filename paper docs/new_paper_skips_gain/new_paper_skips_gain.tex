@@ -334,7 +334,7 @@ For a finite batch $X = (x_1, \dots, x_n)$ of inputs, let $F_X(\theta) = (F_\the
 \[
 \operatorname{fd}(\theta) \;=\; \max_{X}\, \operatorname{rank} \Der F_X(\theta), \qquad\qquad \operatorname{red}(\theta) \;=\; P - \operatorname{fd}(\theta),
 \]
-where the maximum is over all finite batches $X$.
+where the maximum is over all finite batches $X$ (details in \cref{app:fd}).
 \end{definition}
 
 A continuous symmetry adds to the redundancy: if a continuous family of maps of the parameters preserves the function, the directions in which it moves $\theta$ lie in the kernel of every such Jacobian.
@@ -1752,6 +1752,50 @@ This appendix gives in full the earlier work that \cref{sec:related} names. For 
 \para{Blocks with and without a skip as families of functions.} \citet{mehmeti2025resnets} compare blocks with one square weight matrix, a bias and no write: the residual block $x \mapsto \sigma(xW + b) + x$ and the block $x \mapsto \sigma(xW + b)$, for an activation $\sigma$ that is not injective. The two families of functions differ, also for compositions of such blocks, since the first contains the identity and no function of the second is injective (their Lemma~1 and Proposition~2). A block with a write and twice as many hidden units approximates the residual block on bounded inputs, and for the ReLU equals it on inputs that are bounded from below (their Propositions~1 and~3). The blocks of \cref{sec:setup} have a write, and a ReLU block with $2\dm$ hidden units computes the identity. For such blocks, \citet{mijoski2026worth} and \cref{thm:classes} compare the two families at generic parameters.
 
 \para{Definitions of identifiability.} \citet{vlacic2020affine} define identifiability up to an equivalence relation on networks. For ReLU networks, \citet{stock2021embedding} define identifiability up to permutations and rescalings of the hidden units and local identifiability up to rescalings, and \citet{bonapellissier2022local} define local identifiability in the same way. In \cref{def:ident} the equivalence is given by the symmetries of \cref{thm:unlock}.
+
+
+\section{The definition of the functional dimension, and its variants}\label{app:fd}
+
+This appendix states \cref{def:fd} with the conventions that it leaves implicit, gives its equivalent forms, says in which sense it is the dimension of a set of functions, and compares it with other definitions in the literature.
+
+\para{The batches.} The parameters $\theta \in \R^P$ are the entries of all weight matrices, the embedding and the readout included, and an input is a sequence $x \in \R^{T\times d_{\mathrm{in}}}$. In the notation of \cref{app:onelayer}, the maximum in \cref{def:fd} runs over the following finite batches of inputs, at whose inputs $x$ the map $F(\cdot, x)$ is differentiable at $\theta$:
+\begin{itemize}
+\item for analytic blocks without normalization or under RMSNorm with $\varepsilon > 0$, all batches, since $F(\theta, x)$ is real-analytic in $(\theta, x)$;
+\item under RMSNorm with $\varepsilon = 0$, the batches of inputs at which no row of a hidden state vanishes, where the network is defined and again analytic;
+\item for ReLU, ReLU$^2$ and ReGLU blocks, the batches of inputs at which no hidden unit sits at its kink. Near such a pair $(\theta, x)$ the activation pattern is fixed, so the output is analytic in $\theta$ and $x$. For these blocks $\operatorname{fd}(\theta)$ is defined at the parameters at which such an input exists.
+\end{itemize}
+Below, $\Der_\theta F(\theta, x)$ is written as a matrix with $P$ columns, and $\mathcal K(\theta)$ is the space of flat directions at $\theta$, the directions $\eta$ with $\Der_\theta F(\theta, x)\,\eta = 0$ at every input of these batches (\cref{app:onelayer}).
+
+\begin{lemma}[The functional dimension]\label{lem:fd}
+\stpart{lem:fd}{i}{} $\operatorname{fd}(\theta) = P - \dim\mathcal K(\theta)$, and the maximum in \cref{def:fd} is attained on a batch of at most $P$ inputs.\\
+\stpart{lem:fd}{ii}{} Every $\theta'$ close enough to $\theta$ has $\operatorname{fd}(\theta') \ge \operatorname{fd}(\theta)$. For analytic blocks without normalization or under RMSNorm with $\varepsilon > 0$, let $r$ be the largest value of $\operatorname{fd}$. Then $\operatorname{fd}(\theta) = r$ outside a closed set of measure zero.\\
+\stpart{lem:fd}{iii}{} For analytic blocks without normalization or under RMSNorm with $\varepsilon > 0$, let $\operatorname{fd}$ be constant near $\theta$, and let $X$ be a batch of $n$ inputs with $\operatorname{rank}\Der F_X(\theta) = \operatorname{fd}(\theta)$. Then $\theta$ has a neighbourhood $U$ such that $F_X(U)$ is a submanifold of $(\R^{T\times d_{\mathrm{out}}})^n$ of dimension $\operatorname{fd}(\theta)$, and the parameters in $U$ that compute the function $F_\theta$ form a submanifold of dimension $\operatorname{red}(\theta)$.\\
+\stpart{lem:fd}{iv}{} Let $p$ be a continuous probability density on the inputs for which the matrix
+\[
+I_p(\theta) \;=\; \int \Der_\theta F(\theta, x)^\top\,\Der_\theta F(\theta, x)\; p(x)\,dx ,
+\]
+the integral running over the inputs of the batches above, is finite. If $p > 0$ everywhere, then $\operatorname{rank} I_p(\theta) = \operatorname{fd}(\theta)$. For analytic blocks without normalization or under RMSNorm with $\varepsilon > 0$, it suffices that $p > 0$ on an open set.
+\end{lemma}
+
+\begin{proof}
+\emph{Part (i).} The first statement is the paragraph ``Notation and flat directions'' of \cref{app:onelayer}. Given a batch that attains the maximum, keep its inputs one at a time, each only if it raises the rank. At most $\operatorname{fd}(\theta) \le P$ inputs are kept, and they attain the same rank.
+
+\emph{Part (ii).} Let $X$ attain $\operatorname{fd}(\theta)$. For $\theta'$ near $\theta$ the inputs of $X$ still belong to batches of the kind above, since no hidden unit reaches its kink and no row of a hidden state reaches zero, and $\Der F_X$ is continuous near $\theta$. So a minor of $\Der F_X$ of size $\operatorname{fd}(\theta)$ that is nonzero at $\theta$ stays nonzero near $\theta$. For analytic blocks, let $X$ attain $r$ at some $\theta_0$. Some minor of $\Der F_X$ of size $r$ is a real-analytic function on $\R^P$ that is nonzero at $\theta_0$, so its zero set is closed and has measure zero, and outside it $\operatorname{fd} \ge r$, hence $\operatorname{fd} = r$.
+
+\emph{Part (iii).} By (ii), $\operatorname{rank}\Der F_X(\theta') \ge \operatorname{fd}(\theta) = \operatorname{fd}(\theta') \ge \operatorname{rank}\Der F_X(\theta')$ for $\theta'$ near $\theta$, so $\Der F_X$ has constant rank near $\theta$ and, by (i), its kernel at every such $\theta'$ is $\mathcal K(\theta')$, which is always contained in it. By the constant rank theorem there is a neighbourhood $U$ of $\theta$ such that $F_X(U)$ is a submanifold of dimension $\operatorname{fd}(\theta)$ and the parameters in $U$ with the outputs $F_X(\theta)$ on $X$ form a connected submanifold of dimension $P - \operatorname{fd}(\theta)$, whose tangent space at each of its points $\theta'$ is $\mathcal K(\theta')$. For every input $x$, the map $F(\cdot, x)$ is differentiable, with derivative zero along this submanifold, so it is constant on it. So these parameters compute the function $F_\theta$, and conversely every parameter in $U$ that computes $F_\theta$ has the outputs $F_X(\theta)$.
+
+\emph{Part (iv).} A direction $\eta$ lies in the kernel of $I_p(\theta)$ if and only if $\int \norm{\Der_\theta F(\theta, x)\,\eta}^2 p(x)\,dx = 0$, that is, if $\Der_\theta F(\theta, x)\,\eta = 0$ for almost every input $x$ of the batches above with $p(x) > 0$. These inputs form an open set, on which $x \mapsto \Der_\theta F(\theta, x)\,\eta$ is continuous, so it vanishes at all of them. If $p > 0$ everywhere, the kernel is therefore $\mathcal K(\theta)$, and (i) gives the rank. For analytic blocks, $x \mapsto \Der_\theta F(\theta, x)\,\eta$ is real-analytic on the connected space $\R^{T\times d_{\mathrm{in}}}$, so it vanishes everywhere once it vanishes on an open set.
+\end{proof}
+
+Outside the set of (ii), the functional dimension is thus the dimension of the set of functions computed near $\theta$, read on a batch, and the redundancy is the dimension of the set of parameters with the same function; \cref{prop:localid} rests on this. At other parameters the functional dimension can be smaller. In the example of two square matrices in \cref{sec:fd}, every batch Jacobian vanishes at $(M_1, M_2) = (0, 0)$, so $\operatorname{fd} = 0$ there, while the functions computed near it are all the maps $x \mapsto xM$ with $M$ small, a set of dimension $\dm^2$. For skipless networks of ReLU, ReLU$^2$ and ReGLU blocks at depth, the functional dimension falls below the bound of \cref{thm:unlock} on an open set of parameters (\cref{prop:deadskipless}).
+
+\para{Other definitions.} \citet{grigsby2022functional} introduce the functional dimension for ReLU networks with biases. They take the inputs at which the output is infinitely differentiable in the parameters and the input, and the parameters that have such an input (their Definitions~3.9 and~3.12). On these they define four quantities: the rank of the Jacobian at one input, the \emph{stochastic functional dimension} (their Definition~4.1); its rank on a batch, the \emph{batch functional dimension} (Definition~4.8); the supremum of the latter over all finite batches (Definition~4.12), which \cref{def:fd} follows; and the supremum of that over all parameters, the functional dimension of the parameter space (Definition~4.15). On a training set, the batch functional dimension bounds the number of directions in which gradient descent on that set moves the parameters (a consequence of their Proposition~6.7). The matrix $\Der F_X(\theta)\,\Der F_X(\theta)^\top$ is the neural tangent kernel on the batch $X$; it has the same rank, and they state the supremum over batches equivalently through it (their Theorem~6.6). For their networks, at almost every parameter the supremum over batches is attained on inputs at which no neuron sits at its kink (their Lemmas~3.13 and~5.15, with the fact, which they cite, that almost every parameter is generic and transversal), so the batches above give their value there. They also prove the lower semicontinuity of (ii) (their Theorem~10.2), and that parameters with the same function can have different functional dimensions (their Proposition~11.7).
+
+For networks with polynomial activations, \citet{kileel2019expressive} measure expressivity by the dimension of the functional variety, the Zariski closure of the set of functions, which has the dimension of the set itself (their Remark~1). Their Jacobian is that of the map from the parameters to the coefficients of the output polynomials. A polynomial vanishes at every input exactly when its coefficients vanish, so this Jacobian has the kernel $\mathcal K(\theta)$ and the rank $\operatorname{fd}(\theta)$. Their Lemma~11 then says that $\operatorname{fd}(\theta)$ is at most the dimension of the functional variety at every $\theta$, with equality for almost every $\theta$.
+
+For one layer of multi-head attention, \citet[Corollary~2.3]{henry2026generic} computes the dimension of the set of parameters with the same function at a generic parameter; for the networks of this paper, this dimension is $\operatorname{red}(\theta)$ by (iii).
+
+The matrix $I_p(\theta)$ of (iv) is the Fisher information matrix of the regression model $y = F(\theta, x) + \xi$, with inputs drawn from the density $p$ and standard Gaussian noise $\xi$. \citet{rothenberg1971identification} shows that, under weak regularity conditions, local identifiability is equivalent to a nonsingular information matrix. Symmetries make $I_p(\theta)$ singular, and \cref{prop:localid} is the form of this equivalence up to the symmetries.
 
 \section*{Use of AI}
 \addcontentsline{toc}{section}{Use of AI}
