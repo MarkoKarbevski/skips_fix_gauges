@@ -246,7 +246,7 @@ Any $\dm$ columns that form an invertible matrix serve as $W_1$, and rows of the
 
 In an attention block with $Hd_h = \dm$, the matrices $W_Q$ and $W_O$ are $\dm\times\dm$, and without normalization the changes of basis $G = W_Q$ at $h_{\ell-1}$ and $G = W_O^{-1}$ at $h_\ell$ turn both into the identity. This is the reduction of \citet{graef2024tricks}. \Cref{prop:skipless} removes $\dm^2$ more, at the hidden state before the readout, and it holds for every kind of block and under pre-RMSNorm.
 
-\para{LayerNorm and trained models.}\label{sec:trained} LayerNorm is RMSNorm after a projection that removes the mean of each row, so every count under pre-RMSNorm holds with $\dm - 1$ in place of $\dm$ (\cref{prop:ln}). In the ViT-B \citep{dosovitskiy2021an} that \citet{ji2026cutting} train without skip connections, with standard pre-LayerNorm blocks, the changes of basis at its $25$ hidden states remove $7.3$M parameters, $8.5$ percent of the model, without changing its function (\cref{app:scale}).
+\para{LayerNorm and trained models.}\label{sec:trained} LayerNorm is RMSNorm after a projection that removes the mean of each row, so every count under pre-RMSNorm holds with $\dm - 1$ in place of $\dm$ (\cref{prop:ln}). In the ViT-B \citep{dosovitskiy2021an} that \citet{ji2026cutting} train without skip connections, assuming standard pre-LayerNorm blocks, the changes of basis at its $25$ hidden states remove $7.3$M parameters, $8.5$ percent of the model, without changing its function (\cref{app:scale}).
 
 \section{Functional dimension and the upper bound}\label{sec:sym}\label{sec:count}
 
