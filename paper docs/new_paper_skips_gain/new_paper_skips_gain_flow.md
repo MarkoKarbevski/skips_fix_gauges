@@ -10,7 +10,7 @@
 | 5 | Introduction | para |  | change of basis, readout / unembedding | \para{One change of basis per hidden state.} Without skips, the basis  |
 | 6 | Introduction | para | functional dimension | generic | \para{Functional dimension.} By the degrees of freedom of a network we |
 | 7 | Contributions | para |  |  | \subsection{Contributions}\label{sec:contributions} |
-| 8 | Contributions | para | P, the number of parameters, analytic blocks, s, symmetries inside | P, the number of parameters, analytic blocks, s, symmetries inside | \para{Main result.} Residual networks attain the upper bound from the  |
+| 8 | Contributions | para | P, the number of parameters, analytic blocks, s, symmetries inside | P, the number of parameters, analytic blocks, s, symmetries inside | \para{Main result.} The functional dimension of MLPs \citep{grigsby202 |
 | 9 | Contributions | para |  |  | \para{Attention-only transformers.} For attention-only transformers wi |
 | 10 | Contributions | para |  |  | \para{Where the gain is exact.} The skips raise the functional dimensi |
 | 11 | Contributions | para | identity skip, learned skip, locally identifiable | identity skip, learned skip, locally identifiable | \para{Further results.} A \emph{learned skip} multiplies the hidden st |
