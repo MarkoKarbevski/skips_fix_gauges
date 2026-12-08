@@ -10,7 +10,7 @@ This repository holds three companion papers on what a skip connection changes, 
 
 Each folder holds the PDF, its LaTeX source and `refs.bib`; the third also holds `figs/`.
 
-An extended abstract of the third paper, with its own figures, is in `paper docs/extended_abstract/`.
+A short version of the third paper, with its own figures, is in `paper docs/extended_abstract/`.
 
 **Can an MLP Absorb Its Skip Connection Exactly?** A block absorbs its skip if the block with its skip computes the same function as a skipless block of the same kind that is at least as wide. For blocks without biases, the answer depends on the activation. Almost every ReLU or GELU block at least as wide as the model dimension `d_model` absorbs its skip with exactly `d_model` more hidden units. Squared-ReLU, gated (ReGLU, SwiGLU, GeGLU), tanh and attention blocks never do, however wide. Without normalization, no residual squared-ReLU, gated or tanh network equals a skipless one, and under RMSNorm almost no residual network does. Yet without normalization every skipless network is a limit of residual ones. The paper is theory; its one numerical check is Section 14 of the notebook. The arXiv version is earlier and shorter, with the title *Can an MLP Absorb Its Own Skip Connection Exactly?*; the version in this repository is the current one.
 

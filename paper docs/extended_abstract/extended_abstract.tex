@@ -46,7 +46,7 @@
 \newcommand{\Der}{\mathrm{D}}
 
 
-\title{\Large\bfseries\boldmath Skip Connections Unlock at Least $\dm^2$ Parameters per Layer\\[2pt]{\normalsize\mdseries Extended abstract. Draft of 28 November 2026}}
+\title{\Large\bfseries\boldmath Skip Connections Unlock at Least $\dm^2$ Parameters per Layer\\[2pt]{\normalsize\mdseries Draft of 8 December 2026}}
 % Anonymous for review: \anontrue. The named version is \anonfalse.
 \newif\ifanon \anonfalse
 % The link to the code: \linktrue shows it (the address is not anonymous), \linkfalse hides it.
@@ -159,7 +159,17 @@ For the blocks of \cref{thm:resdepth} and almost all weights, the skips raise th
 
 These counts come with explicit parameters. Without skips, the redundant parameters are entries that \cref{prop:reduce} fixes, and they require no storage and no computation. Under pre-RMSNorm, a triangular skip has $\dm(\dm+1)/2$ entries, and with one block none of them is redundant (\cref{thm:oneblock}). A count of dimensions does not give this in general: an orthogonal $\dm\times\dm$ matrix has $\dm(\dm-1)/2$ degrees of freedom, yet none of its $\dm^2$ entries is fixed, and it is stored in full or rebuilt from $\dm(\dm-1)/2$ numbers by a nonlinear map (\cref{app:further}).
 
-Two cases are not proved here. For skipless networks of GELU blocks without normalization, and of attention blocks at depth, we do not prove that the bound of \cref{thm:skipless} is attained, although the ranks that we compute agree with it; for attention blocks with one head, without an embedding and a readout, \citet[Proposition~4.2]{konda2026identifiability} proves it. ReLU, ReLU$^2$ and ReGLU blocks are covered for one block (\cref{thm:oneblock}), and at depth the counts can fail. There is untapped potential in training triangular skips in place of learned skips under pre-RMSNorm. The gain also separates the two families of functions: almost no residual network is a limit of skipless networks of the same widths (\cref{thm:classes}). In the other direction, \citet{mijoski2026worth} show that every skipless network is a limit of residual networks of the same widths, under pre-RMSNorm with a very mild assumption (\cref{app:further}). These limits invite further study of how optimization and representation interact. The numbered statements outside \cref{app:fd} are proved in Lean~4 with Mathlib, with two theorems from the literature as hypotheses (\cref{app:lean}).
+Two cases are not proved here. For skipless networks of GELU blocks without normalization, and of attention blocks at depth, we do not prove that the bound of \cref{thm:skipless} is attained, although the ranks that we compute agree with it; for attention blocks with one head, without an embedding and a readout, \citet[Proposition~4.2]{konda2026identifiability} proves it. ReLU, ReLU$^2$ and ReGLU blocks are covered for one block (\cref{thm:oneblock}), and at depth the counts can fail. The gain also separates the two families of functions: almost no residual network is a limit of skipless networks of the same widths (\cref{thm:classes}). In the other direction, \citet{mijoski2026worth} show that every skipless network is a limit of residual networks of the same widths, under pre-RMSNorm with a very mild assumption (\cref{app:further}). These limits invite further study of how optimization and representation interact. The numbered statements outside \cref{app:fd} are proved in Lean~4 with Mathlib, with two theorems from the literature as hypotheses (\cref{app:lean}).
+
+\section{Conclusion}\label{sec:conclusion}
+
+A trained skipless network carries parameters that can be removed without changing its function: $\dm^2$ per hidden state without normalization, and $\dm(\dm-1)/2$, about half as many, under pre-RMSNorm (\cref{prop:reduce}). A residual network can be thought of as one whose skips are learned matrices, invertible without normalization and orthogonal under pre-RMSNorm: the identity in their place gives exactly the same functions (\cref{thm:learned}).
+
+\para{Future work.}
+\begin{itemize}
+\item There is untapped potential in training triangular or symmetric skips under pre-RMSNorm, in place of full ones. To our knowledge this has not been done, and the closest trained skips are diagonal \citep{shleifer2021normformer} or symmetric and input-dependent \citep{zhang2026delta}.
+\item The parameters that \cref{prop:reduce} removes can be spent on nonlinearity, for example by training the identity (a triangular matrix under pre-RMSNorm) plus a nonlinear map in the place of its submatrix $W_1$, and the outcome compared with spending them on width.
+\end{itemize}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
