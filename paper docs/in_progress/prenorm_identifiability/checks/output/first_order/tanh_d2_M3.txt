@@ -1,0 +1,1 @@
+tanh d=2 M=3: starts 57, exact fits 29: {"all hidden units are the teacher's": 29}

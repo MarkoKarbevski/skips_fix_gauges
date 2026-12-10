@@ -1,0 +1,1 @@
+geglu L=2 d=3 m=1 din=3 dout=3 eps=0.1: parameters 36, starts 12, same function 0: {}; teacher against itself: inside

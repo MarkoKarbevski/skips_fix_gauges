@@ -1,0 +1,10 @@
+even part of SiLU  d=2 k=4: 2.1e-03  2.1e-05  2.1e-07
+even part of SiLU  d=3 k=5: 3.3e-03  3.3e-05  3.3e-07
+even part of SiLU  d=4 k=6: 1.1e-02  1.1e-04  1.1e-06
+tanh               d=2 k=4: 1.8e-02  1.8e-04  1.8e-06
+tanh               d=3 k=5: 7.5e-03  7.5e-05  7.5e-07
+tanh               d=4 k=6: 7.2e-03  7.2e-05  7.2e-07
+
+even part of GELU  d=2 k=4, theta = 0.46: 6.9e-04 (1.9e-03)  5.1e-13 (1.3e-11)  5.0e-28 (3.0e-25)
+even part of GELU  d=3 k=5, theta = 0.25: 9.3e-04 (5.4e-04)  6.7e-14 (8.7e-14)  4.8e-31 (4.1e-30)
+even part of GELU  d=4 k=6, theta = 0.76: 2.3e-03 (3.2e-02)  7.2e-13 (1.1e-06)  1.7e-25 (3.9e-14)

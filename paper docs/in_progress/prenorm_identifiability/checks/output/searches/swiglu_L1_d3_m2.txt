@@ -1,0 +1,1 @@
+swiglu L=1 d=3 m=2 din=3 dout=3 eps=0.1: parameters 36, starts 56, same function 11: {'inside': 11}; teacher against itself: inside

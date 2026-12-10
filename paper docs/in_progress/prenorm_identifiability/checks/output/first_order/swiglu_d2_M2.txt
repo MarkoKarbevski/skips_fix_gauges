@@ -1,0 +1,1 @@
+swiglu d=2 M=2: starts 30, exact fits 2: {'e a replaced by e a - (a e) I': 2}

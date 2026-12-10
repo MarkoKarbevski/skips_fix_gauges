@@ -1,0 +1,1 @@
+geglu d=3 M=2: starts 13, exact fits 3: {"all hidden units are the teacher's": 3}

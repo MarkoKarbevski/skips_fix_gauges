@@ -1,0 +1,468 @@
+\documentclass[10pt]{article}
+% Layout of a NeurIPS/ICML submission: single column, 10pt Times, 5.5in x 9in text block.
+% Swapping in a venue's style file is a one-line change.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{placeins}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{needspace}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements of this short paper.
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Wread}{W_{\mathrm{read}}}
+\newcommand{\Wwrite}{W_{\mathrm{write}}}
+\newcommand{\dm}{d_{\mathrm{model}}}
+\newcommand{\dhid}{d_{\mathrm{hidden}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\newcommand{\Der}{\mathrm{D}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\erfc}{\operatorname{erfc}}
+\newcommand{\sqd}{\sqrt{\dm}}
+
+\title{\Large\bfseries\boldmath Residual MLP Networks with Pre-RMSNorm Are Generically Identifiable\\[2pt]{\normalsize\mdseries Draft of 9 December 2026}}
+% Anonymous for review: \anontrue. The named version is \anonfalse.
+\newif\ifanon \anonfalse
+% The link to the code: \linktrue shows it (the address is not anonymous), \linkfalse hides it.
+\newif\iflink \linktrue
+\ifanon
+\author{Anonymous authors}
+\else
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}}
+\fi
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+Does the function of a neural network determine its weights? For residual networks with layers such as GELU or SwiGLU, earlier work answers locally: for almost all weights, nearby weights with the same function differ only by known symmetries. We ask about all weights. Without normalization the answer is negative for GELU layers: changing the sign of the input weights of some hidden units, together with one change of basis, gives distant weights with the same function that no symmetry reaches. Here we show that with pre-RMSNorm no such weights exist. In a residual network of GELU, SiLU, $\tanh$, SwiGLU or GeGLU layers with pre-RMSNorm, of any depth, the function determines generic weights up to one orthogonal change of basis of the hidden states, permutations of hidden units, and the symmetries of single hidden units. The proof reads the weights from the outputs on large inputs, where the network behaves as one wide layer on a sphere.
+\end{abstract}
+\vspace{-0.4\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+Whether the function of a neural network determines its weights is a classical question \citep{sussmann1992,fefferman1994}. For networks of $\tanh$ units it does, up to permutations and sign flips of the hidden units and under conditions on the weights \citep{sussmann1992,fefferman1994,vlacic2020affine}. For skipless networks of softmax attention blocks with one head, \citet{amarel2026identifiability} and \citet{konda2026identifiability} prove that, at any depth and for almost all weights, the function determines the weights up to the changes of basis inside and between the blocks. \citet{dahlgren2026polynomial} prove that residual networks with polynomial activations, whose blocks have no output weights, are generically identifiable up to finitely many sign flips. For residual networks of attention, $\tanh$, GELU, SwiGLU or GeGLU blocks, with or without pre-RMSNorm, \citet{karbevski2026unlock} prove that they are locally identifiable at generic parameters: nearby parameters with the same function differ only by one change of basis of all hidden states and by the symmetries inside the blocks. That paper does not determine whether these networks are identifiable, and not only locally, except for $\tanh$ blocks without normalization. We determine it for residual networks of MLP blocks (\cref{tab:results}).
+
+Without normalization, the answer is negative for GELU and SiLU blocks. Both activations satisfy $\sigma(z) - \sigma(-z) = z$, so flipping the sign of the input weights of a hidden unit changes its block by a linear map. \citet{mijoski2026worth} use this flip to characterize the ReLU and GELU blocks that absorb their skip connection. In a residual network the skip connection can carry the linear map, and one change of basis turns the result into a residual network again (\cref{prop:flips}). The new weights compute the same function, and no symmetry maps the old weights to them.
+
+Normalization changes this. Under pre-RMSNorm, the normalization of language models such as Qwen3 \citep{yang2025qwen3}, every block reads the normalized hidden state, and the linear map that a flip leaves is no longer a skip connection. We prove that nothing takes its place: for residual networks of GELU, SiLU, $\tanh$, SwiGLU or GeGLU blocks with pre-RMSNorm, at any depth, the weights with the same function as generic weights $\theta$ are the images of $\theta$ under the symmetries (\cref{thm:main}). \citet[Lemma~4.2 and Appendix~C]{carlini2024stealing} show that the output projection of a language model cannot be recovered exactly from its outputs, and that an orthogonal matrix stays undetermined in a model with RMSNorm. For the networks of \cref{thm:main}, this matrix, the order of the hidden units and the symmetries of single hidden units are all that stays undetermined.
+
+The proof looks at large inputs. The skip connections carry a large input to every hidden state, each block reads a normalized vector and writes a bounded one, and the output has an expansion in the inverse of the size of the input (\cref{lem:expansion}). Its coefficients are functions on the unit sphere. The first gives the embedding and the readout, the second gives every hidden unit, and the third gives the block of every hidden unit (\cref{sec:proof}). \Cref{app:setup} states the scope, \cref{app:proofs} has the proofs, and \cref{app:checks} reports numerical checks of the steps.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.25in}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{1.25in}>{\raggedright\arraybackslash}p{0.92in}@{}}
+\toprule
+\textbf{Proven} & \textbf{Value} & \textbf{Blocks} & \textbf{Result} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{The weights $\theta'$ with the same function as $\theta$, for almost all weights $\theta$ of a residual network of any depth}} \\
+\quad with pre-RMSNorm & the images of $\theta$ under the symmetries & GELU, SiLU, $\tanh$; SwiGLU, GeGLU for $\dm \ge 3$ & \cref{thm:main} \\
+\addlinespace[2pt]
+\quad without normalization & these images, and weights that no symmetry reaches & GELU, SiLU & \cref{prop:flips} \\
+\addlinespace[2pt]
+\quad without normalization, generic $\theta'$ & the images of $\theta$ under the symmetries & $\tanh$ & \citet{karbevski2026unlock} \\
+\addlinespace[2pt]
+\quad $\theta'$ near $\theta$, with or without pre-RMSNorm & the images of $\theta$ under the symmetries & attention, $\tanh$, GELU, SwiGLU, GeGLU & \citet{karbevski2026unlock} \\
+\bottomrule
+\end{tabular}
+\caption{Weights with the same function in residual networks without biases. The symmetries are one change of basis of all hidden states, which is orthogonal under pre-RMSNorm, and the symmetries inside the blocks. For MLP blocks these are the permutations of hidden units and the symmetries of single hidden units (\cref{sec:setup}).}
+\label{tab:results}
+\end{table}
+
+\section{Setup}\label{sec:setup}
+
+\para{Blocks.} An MLP block acts on every token of a sequence separately, so we take one token: a hidden state is a row vector $h \in \R^{1\times\dm}$. A block reads its input $v$ through a matrix $\Wread$, applies a fixed nonlinear map $f$, and writes the result through a matrix $\Wwrite$: it is the map $B(v) = f(v\Wread)\,\Wwrite$. In an MLP block with $\dhid$ hidden units and the activation $\sigma$, hidden unit $j$ has a column $c_j$ of the read and a row $a_j$ of the write, and
+\begin{equation}\label{eq:mlp}
+B(v) \;=\; \sum_{j}\sigma(vc_j)\,a_j, \qquad \sigma(z) = z\,\Phi(z) \text{ (GELU)}, \quad \sigma(z) = \frac{z}{1+e^{-z}} \text{ (SiLU)}, \quad \sigma = \tanh,
+\end{equation}
+where $\Phi$ is the standard normal distribution function. In a gated block the read is $\Wread = [\,W_g \mid W_v\,]$, hidden unit $j$ has a column $c_j$ of $W_g$, its gate, and a column $e_j$ of $W_v$, its value, and
+\begin{equation}\label{eq:gated}
+B(v) \;=\; \sum_{j}\sigma(vc_j)\,(ve_j)\,a_j,
+\end{equation}
+with $\sigma$ the SiLU in SwiGLU and the GELU in GeGLU \citep{shazeer2020glu}.
+
+\para{Networks.} A residual network with pre-RMSNorm has a linear embedding $E \in \R^{d_{\mathrm{in}}\times\dm}$, then $L$ blocks $B_1, \dots, B_L$ of one kind, then a linear readout $D \in \R^{\dm\times d_{\mathrm{out}}}$. It maps an input $x \in \R^{1\times d_{\mathrm{in}}}$ to an output $y$ through the hidden states
+\begin{equation}\label{eq:net}
+h_0 = xE, \qquad h_\ell = h_{\ell-1} + B_\ell\big(N(h_{\ell-1})\big) \quad (1 \le \ell \le L), \qquad y = N(h_L)\,D,
+\end{equation}
+where $N$ is RMSNorm, $N(v) = v\big/\sqrt{\norm{v}^2/\dm + \varepsilon}$. The constant $\varepsilon > 0$ is fixed and is not a parameter. The parameters are $\theta = (E, \Wread^{1}, \Wwrite^{1}, \dots, \Wread^{L}, \Wwrite^{L}, D)$, and $F_\theta$ is the function $x \mapsto y$. There are no biases, the inputs range over all of $\R^{1\times d_{\mathrm{in}}}$, and $d_{\mathrm{in}}, d_{\mathrm{out}} \ge \dm \ge 2$. For SwiGLU and GeGLU blocks we assume $\dm \ge 3$. Each block may have any positive number of hidden units. A statement holds \emph{for almost all weights} if it holds outside a set of Lebesgue measure zero.
+
+\para{Symmetries.} Three kinds of map of the parameters preserve $F_\theta$ at all parameters (\cref{app:setup}).
+\begin{itemize}
+\item \emph{One orthogonal change of basis} at all hidden states. For an orthogonal $\dm\times\dm$ matrix $Q$ we have $N(hQ) = N(h)\,Q$ \citep{ganev2021universal,ashkboos2024slicegpt}, and the map is
+\begin{equation}\label{eq:cob}
+E \mapsto EQ, \qquad \Wread^{\ell} \mapsto Q^\top\Wread^{\ell}, \qquad \Wwrite^{\ell} \mapsto \Wwrite^{\ell}Q, \qquad D \mapsto Q^\top D .
+\end{equation}
+\item \emph{Permutations} of the hidden units of a block.
+\item \emph{Symmetries of one hidden unit}: the sign flip $(c_j, a_j) \mapsto (-c_j, -a_j)$ of a $\tanh$ hidden unit, and the rescaling $(e_j, a_j) \mapsto (e_j/\lambda,\ \lambda a_j)$ with $\lambda \ne 0$ of the value of a gated hidden unit \citep{li2026scaling,shirodkar2026ddc,kim2026same}.
+\end{itemize}
+
+\begin{definition}[Identifiability up to symmetries]\label{def:ident}
+A network is \emph{identifiable up to its symmetries} at $\theta$ if every $\theta'$ of the same architecture with $F_{\theta'} = F_\theta$ is the image of $\theta$ under a composition of these maps. It is \emph{locally identifiable} at $\theta$ if this holds for every such $\theta'$ in some neighborhood of $\theta$.
+\end{definition}
+
+The notion follows \citet{vlacic2020affine}, \citet{stock2021embedding} and \citet{bonapellissier2022local}, and the definition is that of \citet{karbevski2026unlock}. Without normalization, $N$ is the identity in \eqref{eq:net}, and every invertible matrix $G$ gives a change of basis, with $G^{-1}$ in the place of $Q^\top$ in \eqref{eq:cob}.
+
+\section{Without normalization: flips}\label{sec:flips}
+
+Let $\sigma$ be the GELU or the SiLU, so that $\sigma(z) - \sigma(-z) = z$, and consider a residual network without normalization. Let $S$ be a set of hidden units of block $\ell$, and let $B'_\ell$ be this block with the read column $c_j$ replaced by $-c_j$ for every $j \in S$. As $\sigma(hc_j)\,a_j = \sigma(-hc_j)\,a_j + (hc_j)\,a_j$, we have
+\begin{equation}\label{eq:flip}
+h + B_\ell(h) \;=\; h\,(I + K_S) + B'_\ell(h), \qquad K_S = \sum_{j\in S}c_ja_j .
+\end{equation}
+The flipped block has the learned skip $A = I + K_S$ in the place of the identity skip. A change of basis by $A$ at the hidden states before block $\ell$ turns a learned skip into the identity \citep[Theorem~3.2]{karbevski2026unlock}, and this gives a residual network again.
+
+\begin{proposition}[Flips]\label{prop:flips}
+Consider a residual network of GELU or SiLU blocks without normalization. Let $S$ be a nonempty set of hidden units of block $\ell$ such that $A = I + K_S$ is invertible, and let $J_S$ be the diagonal matrix with the entry $-1$ at the hidden units of $S$ and $1$ at the others. The residual network $\theta_S$ with
+\[
+EA; \quad\ A^{-1}\Wread^{k},\ \Wwrite^{k}A \ \,(k < \ell); \quad\ A^{-1}\Wread^{\ell}J_S,\ \Wwrite^{\ell}; \quad\ \Wread^{k},\ \Wwrite^{k} \ \,(k > \ell); \quad\ D
+\]
+as its embedding, reads, writes and readout computes the same function as $\theta$. If $E$ has rank $\dm$ and the read columns of block $\ell$ are nonzero and pairwise different up to sign, then $\theta_S$ is not the image of $\theta$ under a change of basis and permutations of hidden units.
+\end{proposition}
+
+So for almost all weights these networks are not identifiable up to their symmetries, although GELU networks with at least $\dm$ hidden units per block are locally identifiable \citep{karbevski2026unlock}. Under pre-RMSNorm the same flip changes the block by $N(h)\,K_S$, which is not a skip, since a skip carries $h$ itself.
+
+\section{With pre-RMSNorm: identifiability}\label{sec:main}
+
+\begin{theorem}[Residual networks with pre-RMSNorm are identifiable]\label{thm:main}
+Consider a residual network with pre-RMSNorm, $\varepsilon > 0$, whose $L$ blocks are all GELU, all SiLU or all $\tanh$ blocks, or, for $\dm \ge 3$, all SwiGLU or all GeGLU blocks, within the scope of \cref{sec:setup}. For almost all weights $\theta$, the network is identifiable up to its symmetries at $\theta$: every $\theta'$ of the same architecture with $F_{\theta'} = F_\theta$ is obtained from $\theta$ by one orthogonal change of basis \eqref{eq:cob}, permutations of the hidden units of each block, and symmetries of single hidden units.
+\end{theorem}
+
+The weights $\theta'$ of the theorem are arbitrary: they need not be generic or close to $\theta$. For GELU, $\tanh$, SwiGLU and GeGLU blocks with at least $\dm$ hidden units, the theorem turns the local identifiability of \citet{karbevski2026unlock} under pre-RMSNorm into a global one. It needs $\varepsilon > 0$. For $\varepsilon = 0$ we have $N(\kappa h) = N(h)$ for every $\kappa > 0$, and the map $E \mapsto \kappa E$, $\Wwrite^{\ell} \mapsto \kappa\Wwrite^{\ell}$ is a further symmetry.
+
+\section{The proof: large inputs}\label{sec:proof}
+
+Fix an input $x$ with $h_0 = xE \ne 0$, and give the network the input $x/s$ for a small $s > 0$. The skip connections carry $h_0/s$ to every hidden state, and every block reads a normalized vector and writes a bounded one. So the hidden states are $h_\ell = h_0/s + b_\ell$ with bounded $b_\ell$, and for $s > 0$
+\begin{equation}\label{eq:nu}
+N\big(h_0/s + b\big) \;=\; \nu(h_0 + sb;\,s), \qquad \nu(v; s) = \frac{\sqd\;v}{\sqrt{\norm{v}^2 + \varepsilon\,\dm\,s^2}} .
+\end{equation}
+The function $s \mapsto F_\theta(x/s)$ is not defined at $s = 0$. For $s > 0$ it is given by the right-hand side of \eqref{eq:nu}, which is defined and analytic for $s$ in a neighborhood of $0$, since $h_0 \ne 0$. So its restriction to $s > 0$ extends to a function that is analytic at $s = 0$, and $F_\theta$ determines the Taylor coefficients of this extension. We write $r = \norm{h_0}$, $u = h_0/r$ and $P_u = I - u^\top u$, the projection orthogonal to the unit vector $u$.
+
+\begin{lemma}[Expansion at large inputs]\label{lem:expansion}
+Let $h_0 = xE \ne 0$. There is a function $G_x$, analytic on an open interval that contains $0$, with $G_x(s) = F_\theta(x/s)$ for all $s > 0$ of this interval. Its Taylor expansion $G_x(s) = g_0 + g_1 s + g_2 s^2 + O(s^3)$ has
+\begin{gather*}
+g_0 = \sqd\;u\,D, \qquad g_1 = \frac{\sqd}{r}\,\beta(u)\,P_u\,D,\\
+g_2 = \frac{\sqd}{r^2}\Big[\sqd\;\Gamma(u)\,P_u + \Psi\big(\beta(u), u\big)\Big]D,\\
+\beta(u) = \sum_{\ell=1}^{L}B_\ell(\sqd\,u), \qquad \Gamma(u) = \sum_{\ell=1}^{L}\Der B_\ell(\sqd\,u)\Big[\sum_{k<\ell}B_k(\sqd\,u)\,P_u\Big],\\
+\Psi(\beta, u) = -(\beta u^\top)\,\beta + \tfrac12\big(3(\beta u^\top)^2 - \norm{\beta}^2 - \varepsilon\,\dm\big)\,u ,
+\end{gather*}
+where $\Der B_\ell(v)[w]$ is the derivative of $B_\ell$ at $v$ in the direction $w$.
+\end{lemma}
+
+At first order the network is one wide block: $\beta$ is the sum of all blocks, read at the point $\sqd\,u$ of a sphere. The order of the blocks enters at second order, through $\Gamma$. Let now $F_{\theta'} = F_\theta$, so that the two networks have the same coefficients for every $x$, and let $E$ and $D$ have rank $\dm$.
+
+\para{Order 0: the embedding and the readout.} The equality of $g_0$ at all $x$ gives $E' = \kappa EQ$ and $D' = Q^\top D$ with an orthogonal $Q$ and a number $\kappa > 0$ (\cref{lem:ED}). After the change of basis $Q^\top$ of $\theta'$ we have $E' = \kappa E$ and $D' = D$.
+
+\para{Order 2 along $u$: the scale.} In $g_2$, the component of the bracket along $u$ is $-\tfrac12\big(\norm{\beta(u)P_u}^2 + \varepsilon\,\dm\big)$. Comparing it for the two networks gives $\kappa = 1$, as $\varepsilon > 0$ (\cref{lem:scale}).
+
+\para{Order 1: the hidden units.} The equality of $g_1$ now says that $\beta_{\theta'}(u) - \beta_\theta(u)$ is a multiple of $u$ for every unit vector $u$. The step from here to the hidden units depends on the activation, and it is the following lemma, in which $\psi(z) = \sigma(z) - z/2$ is the even part of the GELU or of the SiLU.
+
+\begin{lemma}[Hidden units on the sphere]\label{lem:sphere}
+Let $\rho_1, \dots, \rho_k \in \R^{\dm\times1}$ be nonzero and pairwise different up to sign.\\
+\textup{\textbf{(i)}} Let $\psi$ be the even part of the GELU, the even part of the SiLU, or $\tanh$, and let $\omega_1, \dots, \omega_k \in \R^{1\times\dm}$. If $\sum_j\psi(\sqd\,u\rho_j)\,\omega_j\,P_u = 0$ for all unit vectors $u$, then every $\omega_j = 0$.\\
+\textup{\textbf{(ii)}} Let $\dm \ge 3$, let $\psi$ be the even part of the GELU or of the SiLU, and let $X_1, \dots, X_k \in \R^{\dm\times\dm}$. If $\sum_j\psi(\sqd\,u\rho_j)\,u\,X_j\,P_u = 0$ for all unit vectors $u$, then every $X_j$ is a multiple of the identity.
+\end{lemma}
+
+The proof continues the identity to complex points of a great circle, $u = \cosh(y)\,p + i\sinh(y)\,q$ with $q$ along the longest $\rho_j$ and $p$ orthogonal to it. There the even part of the GELU grows like $e^{\dm\norm{\rho_j}^2\sinh^2(y)/2}$ for this $j$ and more slowly for the others, and the SiLU and $\tanh$ have a pole for this $j$ at a point where the others have none. So the term of the longest $\rho_j$ vanishes by itself, and the others follow by induction. With the lemma, the even and the odd part of $\beta_{\theta'} - \beta_\theta$ show that the hidden units of $\theta'$ are those of $\theta$, up to the symmetries of single hidden units (\cref{lem:units}). For GELU and SiLU blocks the lemma first leaves a sign for the read of every hidden unit, and a set $S$ of flipped hidden units would need $K_S$ to be a multiple of the identity, which fails for almost all weights. This is where the flips of \cref{prop:flips} are excluded.
+
+\para{Order 2 across $u$: the blocks.} The two networks now have the same embedding, readout and hidden units, and can differ only in the block of each hidden unit: $\theta'$ is one of finitely many rearrangements of $\theta$. For each rearrangement that moves a hidden unit to another block, the part of $g_2$ orthogonal to $u$ changes at some weights, because $\Gamma$ records which hidden units come before which. The weights at which a rearrangement preserves the function are the common zeros of analytic functions that do not all vanish identically, so they form a set of measure zero (\cref{lem:blocks}). This proves \cref{thm:main}.
+
+\section{Discussion}\label{sec:discussion}
+
+\Cref{thm:main} covers MLP blocks of one kind without biases. We do not prove it for attention blocks, for networks with several kinds of block, with biases, for $\varepsilon = 0$, or for SwiGLU and GeGLU blocks with $\dm = 2$. ReLU, ReLU$^2$ and ReGLU blocks are not analytic, and the proof does not apply to them. The exceptional weights form a set of measure zero that the proof describes only in part, and trained weights could be exceptional. Without normalization, we do not prove that the flips of \cref{prop:flips} are the only weights with the same function that the symmetries miss.
+
+The steps of the proof are checked numerically (\cref{app:checks}): the three coefficients of \cref{lem:expansion} in $40$ digits for the five kinds of block, the linear independence of \cref{lem:sphere}, and searches for other weights with the function of a random network, which found only images under the symmetries. The proofs of this paper are not formalized in Lean.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Setup and scope}\label{app:setup}
+
+This appendix completes \cref{sec:setup}.
+
+\para{Hidden units.} We number the hidden units of all blocks together, by an index set $\mathcal J = \mathcal J_1 \cup \dots \cup \mathcal J_L$, where $\mathcal J_\ell$ holds the hidden units of block $\ell$, and we write $M$ for their number. Hidden unit $j$ is the map
+\[
+\varphi_j(v) = \sigma(vc_j)\,a_j \ \ \text{in an MLP block}, \qquad \varphi_j(v) = \sigma(vc_j)\,(ve_j)\,a_j \ \ \text{in a gated block},
+\]
+with $c_j, e_j \in \R^{\dm\times1}$ and $a_j \in \R^{1\times\dm}$, so that $B_\ell = \sum_{j\in\mathcal J_\ell}\varphi_j$. Two networks have the \emph{same architecture} if they have the same $d_{\mathrm{in}}$, $\dm$, $d_{\mathrm{out}}$, kind of block and numbers of hidden units $|\mathcal J_1|, \dots, |\mathcal J_L|$.
+
+\para{The symmetries preserve the function.} Under the map \eqref{eq:cob} every hidden state $h_\ell$ becomes $h_\ell Q$: by induction, $h_{\ell-1}Q + f\big(N(h_{\ell-1}Q)\,Q^\top\Wread^{\ell}\big)\Wwrite^{\ell}Q = h_\ell Q$, as $N(hQ) = N(h)\,Q$, and the output is $N(h_LQ)\,Q^\top D = N(h_L)\,D$. A permutation of the hidden units of a block permutes the terms of a sum in \eqref{eq:mlp} or \eqref{eq:gated}. A $\tanh$ hidden unit is unchanged by $(c_j, a_j) \mapsto (-c_j, -a_j)$ because $\tanh$ is odd, and a gated hidden unit by $(e_j, a_j) \mapsto (e_j/\lambda, \lambda a_j)$ because $ve_j$ enters linearly.
+
+\para{Scope.} Networks have no biases. All blocks are of one kind: GELU, SiLU or $\tanh$ blocks \eqref{eq:mlp}, or SwiGLU or GeGLU blocks \eqref{eq:gated}. The inputs range over all of $\R^{1\times d_{\mathrm{in}}}$, and $d_{\mathrm{in}}, d_{\mathrm{out}} \ge \dm \ge 2$, with $\dm \ge 3$ for SwiGLU and GeGLU blocks. A learned gain after $N$ is absorbed in the read that follows it. On a sequence of several tokens, a network of MLP blocks applies $F_\theta$ to every token, so the results hold for sequences as well.
+
+\para{Notation.} Vectors that the network carries are rows, and $\norm{v}$ is the Euclidean norm. For a row $u$ with $uu^\top = 1$, real or complex, $P_u = I - u^\top u$ with the transpose and no conjugation, so $uP_u = 0$. For a hidden unit, $z_j = \sqd\,uc_j$ when $u$ is fixed.
+
+\section{Proofs}\label{app:proofs}
+
+\subsection{Flips (Proposition~\ref*{prop:flips})}\label{app:prf-flips}
+
+\begin{proof}[Proof of \cref{prop:flips}]
+Let $h_0, \dots, h_L$ be the hidden states of $\theta$ at an input $x$, and let $g_k = h_kA$ for $k < \ell$ and $g_k = h_k$ for $k \ge \ell$. We show that these are the hidden states of $\theta_S$. First, $g_0 = xEA$. For $k < \ell$,
+\[
+g_k = h_{k-1}A + f\big(h_{k-1}\Wread^{k}\big)\Wwrite^{k}A = g_{k-1} + f\big(g_{k-1}A^{-1}\Wread^{k}\big)\,\Wwrite^{k}A .
+\]
+For block $\ell$, the read of $\theta_S$ is $A^{-1}\Wread^{\ell}J_S$, so $\theta_S$ computes $g_{\ell-1} + B'_\ell(g_{\ell-1}A^{-1}) = h_{\ell-1}A + B'_\ell(h_{\ell-1})$, which is $h_\ell = g_\ell$ by \eqref{eq:flip}. The later blocks and the readout are those of $\theta$. So the two networks have the same output.
+
+Suppose now that $\theta_S$ is the image of $\theta$ under a change of basis $G$ and permutations of hidden units. Then $EA = EG$, and $A = G$ because $E$ has rank $\dm$. In block $\ell$ the image of $\theta$ has the hidden units $(A^{-1}c_{\pi(j)},\ a_{\pi(j)}A)$ for a permutation $\pi$, and $\theta_S$ has the hidden units $(A^{-1}s_jc_j,\ a_j)$ with $s_j = -1$ for $j \in S$ and $s_j = 1$ otherwise. So $s_jc_j = c_{\pi(j)}$ for all $j$. As the read columns are pairwise different up to sign, $\pi(j) = j$ for all $j$, and as they are nonzero, $s_j = 1$ for all $j$. So $S$ is empty, a contradiction.
+\end{proof}
+
+The matrix $A$ is invertible for almost all weights, since $\det(I + K_S)$ is a polynomial in the weights that equals $1$ when the weights vanish.
+
+\subsection{Large inputs (Lemma~\ref*{lem:expansion})}\label{app:prf-expansion}
+
+\begin{proof}[Proof of \cref{lem:expansion}]
+Define $b_0(s) = 0$ and
+\[
+b_\ell(s) = b_{\ell-1}(s) + B_\ell\Big(\nu\big(h_0 + s\,b_{\ell-1}(s);\,s\big)\Big) \quad (1 \le \ell \le L), \qquad G_x(s) = \nu\big(h_0 + s\,b_L(s);\,s\big)\,D ,
+\]
+with $\nu$ as in \eqref{eq:nu}. The map $(v, s) \mapsto \nu(v; s)$ is real-analytic where $\norm{v}^2 + \varepsilon\dm s^2 > 0$, hence near $(h_0, 0)$, and the blocks are real-analytic maps. By induction on $\ell$, every $b_\ell$ is analytic near $s = 0$, and so is $G_x$. For $s > 0$ and a row $b$,
+\[
+N\big(h_0/s + b\big) = \frac{h_0/s + b}{\sqrt{\norm{h_0/s + b}^2/\dm + \varepsilon}} = \frac{h_0 + sb}{\sqrt{\norm{h_0 + sb}^2/\dm + \varepsilon s^2}} = \nu(h_0 + sb;\,s),
+\]
+so by induction the hidden states of the network at the input $x/s$ are $h_0/s + b_\ell(s)$, and its output is $G_x(s)$.
+
+Write $\beta = b_L(0)$ and $b_L(s) = \beta + s\beta_1 + O(s^2)$. For $v = h_0 + s\beta + s^2\beta_1 + O(s^3)$,
+\[
+\norm{v}^2 + \varepsilon\dm s^2 = r^2\Big[1 + \frac{2s\,(\beta u^\top)}{r} + \frac{s^2\big(\norm{\beta}^2 + 2r\,(\beta_1u^\top) + \varepsilon\dm\big)}{r^2}\Big] + O(s^3),
+\]
+and with $(1 + t)^{-1/2} = 1 - t/2 + 3t^2/8 + O(t^3)$,
+\[
+\frac{1}{\sqrt{\norm{v}^2 + \varepsilon\dm s^2}} = \frac1r\Big[1 - \frac{s\,(\beta u^\top)}{r} + \frac{s^2\big(3(\beta u^\top)^2 - \norm{\beta}^2 - 2r\,(\beta_1u^\top) - \varepsilon\dm\big)}{2r^2}\Big] + O(s^3) .
+\]
+Multiplying by $\sqd\,v = \sqd\,r\,\big(u + s\beta/r + s^2\beta_1/r\big) + O(s^3)$ gives
+\[
+\nu(v; s) = \sqd\,u + \frac{\sqd\,s}{r}\,\beta P_u + \frac{\sqd\,s^2}{r^2}\Big[r\,\beta_1P_u + \Psi(\beta, u)\Big] + O(s^3),
+\]
+where we used $\beta - (\beta u^\top)u = \beta P_u$ and $\beta_1 - (\beta_1u^\top)u = \beta_1P_u$. It remains to compute $\beta$ and $\beta_1$. The same expansion to first order, with $b_{\ell-1}$ in the place of $b_L$, shows that block $\ell$ reads
+\[
+\nu\big(h_0 + s\,b_{\ell-1}(s);\,s\big) = \sqd\,u + \frac{\sqd\,s}{r}\,b_{\ell-1}(0)\,P_u + O(s^2).
+\]
+At $s = 0$ every block reads $\sqd\,u$, so $b_\ell(0) = \sum_{k\le\ell}B_k(\sqd\,u)$ and $\beta = \beta(u)$. The derivative at $s = 0$ is
+\[
+\beta_1 = \sum_{\ell}\Der B_\ell\big(\sqd\,u\big)\Big[\frac{\sqd}{r}\,b_{\ell-1}(0)\,P_u\Big] = \frac{\sqd}{r}\,\Gamma(u),
+\]
+which gives $g_2$.
+\end{proof}
+
+We use two consequences. As $P_uu^\top = 0$ and $(\beta u^\top)^2 - \norm{\beta}^2 = -\norm{\beta P_u}^2$,
+\begin{equation}\label{eq:radial}
+\Psi(\beta, u)\,u^\top = -\tfrac12\big(\norm{\beta P_u}^2 + \varepsilon\dm\big), \qquad \Psi(\beta, u)\,P_u = -(\beta u^\top)\,\beta P_u .
+\end{equation}
+In terms of the hidden units, with $k \prec j$ when the block of $k$ comes before the block of $j$,
+\begin{equation}\label{eq:pairs}
+\beta(u) = \sum_{j\in\mathcal J}\varphi_j\big(\sqd\,u\big), \qquad \Gamma(u) = \sum_{k \prec j}\Der\varphi_j\big(\sqd\,u\big)\Big[\varphi_k\big(\sqd\,u\big)\,P_u\Big].
+\end{equation}
+
+\subsection{The embedding, the readout and the scale}\label{app:prf-ED}
+
+\begin{lemma}[The embedding and the readout]\label{lem:ED}
+Let $E$ and $D$ have rank $\dm \ge 2$, and let $\theta'$ have the same architecture and $F_{\theta'} = F_\theta$. Then there are an orthogonal matrix $Q$ and a number $\kappa > 0$ with $E' = \kappa EQ$ and $D' = Q^\top D$.
+\end{lemma}
+
+\begin{proof}
+Let $xE \ne 0$. If $xE' = 0$, then $F_{\theta'}(tx)$ does not depend on $t$, while by \cref{lem:expansion} $F_\theta(tx)$ tends to $g_0 = \sqd\,uD$ as $t \to \infty$ and to $-g_0$ as $t \to -\infty$, where $u = xE/\norm{xE}$. Then $uD = 0$, which contradicts the rank of $D$. So $xE' \ne 0$, and the equality of $g_0$ for the two networks reads
+\[
+xE'D' = \lambda(x)\,xED, \qquad \lambda(x) = \norm{xE'}/\norm{xE} > 0 .
+\]
+The matrix $ED$ has rank $\dm \ge 2$. If $xED$ and $x'ED$ are linearly independent, then comparing the equality at $x$, $x'$ and $x + x'$ gives $\lambda(x) = \lambda(x + x') = \lambda(x')$. If they are nonzero and linearly dependent, both have this property with a third input. So $\lambda$ is a constant $\kappa$ on the dense set where $xE \ne 0$, hence $E'D' = \kappa ED$ and $\norm{xE'} = \kappa\norm{xE}$ for all $x$. The rows $xE$ fill $\R^{1\times\dm}$, so $xE \mapsto xE'/\kappa$ is a well-defined linear isometry of $\R^{1\times\dm}$: there is an orthogonal $Q$ with $E' = \kappa EQ$. Then $E\,(QD' - D) = 0$, and $D' = Q^\top D$ because $E$ has rank $\dm$.
+\end{proof}
+
+\begin{lemma}[First order and the scale]\label{lem:scale}
+In the situation of \cref{lem:ED}, let $E' = \kappa E$ and $D' = D$. Then $\kappa = 1$, and $\beta_{\theta'}(u) - \beta_\theta(u)$ is a multiple of $u$ for every unit vector $u$.
+\end{lemma}
+
+\begin{proof}
+Every unit vector is $u = xE/\norm{xE}$ for some $x$, and at this $x$ the network $\theta'$ has the same $u$ and $r' = \kappa r$. As $D$ has a right inverse, the equality of $g_1$ gives $\beta_{\theta'}(u)\,P_u = \kappa\,\beta_\theta(u)\,P_u$. Multiply the equality of $g_2$ by a right inverse of $D$ and by $u^\top$. By \eqref{eq:radial} and $P_uu^\top = 0$,
+\[
+\frac{1}{\kappa^2}\Big(\kappa^2\norm{\beta_\theta(u)P_u}^2 + \varepsilon\dm\Big) = \norm{\beta_\theta(u)P_u}^2 + \varepsilon\dm ,
+\]
+so $\varepsilon\dm = \kappa^2\varepsilon\dm$ and $\kappa = 1$. Then $\big(\beta_{\theta'}(u) - \beta_\theta(u)\big)P_u = 0$.
+\end{proof}
+
+\subsection{Hidden units on the sphere (Lemma~\ref*{lem:sphere})}\label{app:prf-sphere}
+
+For the GELU, $\psi(z) = z\,\Phi(z) - z/2 = (z/2)\,\erf(z/\sqrt2)$, an entire function. For the SiLU, $\psi(z) = (z/2)\tanh(z/2)$.
+
+\begin{lemma}[Two bounds for the GELU]\label{lem:bounds}
+Let $\psi(z) = (z/2)\,\erf(z/\sqrt2)$. For all $z \in \C$ and all real $t \ge \sqrt2$,
+\[
+|\psi(z)| \le |z|\,\max\big(1,\ e^{-\re(z^2)/2}\big), \qquad |\psi(it)| \ge \frac{t}{\sqrt\pi}\,e^{(t/\sqrt2 - 1)^2}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $\re w \ge 0$, $\erfc(w) = \frac{2}{\sqrt\pi}\int_0^\infty e^{-(w+\tau)^2}\,d\tau$, and $|e^{-(w+\tau)^2}| = |e^{-w^2}|\,e^{-2\tau\re w - \tau^2} \le |e^{-w^2}|\,e^{-\tau^2}$, so $|\erfc(w)| \le |e^{-w^2}|$ and $|\erf(w)| \le 1 + e^{-\re(w^2)} \le 2\max(1, e^{-\re(w^2)})$. As $\erf$ is odd, the last bound holds for all $w$, and $w = z/\sqrt2$ gives the first claim. For the second, $\erf(i\tau') = \frac{2i}{\sqrt\pi}\int_0^{\tau'}e^{\tau^2}d\tau$ for real $\tau'$, so $\psi(it) = -\frac{t}{\sqrt\pi}\int_0^{t/\sqrt2}e^{\tau^2}d\tau$, and the integral is at least $\int_{t/\sqrt2-1}^{t/\sqrt2}e^{\tau^2}d\tau \ge e^{(t/\sqrt2-1)^2}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:sphere}]
+Let $\rho_1$ have the largest norm among $\rho_1, \dots, \rho_k$. Let $q = \rho_1^\top/\norm{\rho_1}$, and let $p$ be a real unit row with $p\rho_1 = 0$. Then $\vartheta = \max_{j\ne1}|q\rho_j|/\norm{\rho_1} < 1$: indeed $|q\rho_j| \le \norm{\rho_j} \le \norm{\rho_1}$, with equality only for $\rho_j = \pm\rho_1$.
+
+\emph{The great circle.} For $t \in \C$ let $u(t) = \cos(t)\,p + \sin(t)\,q$, so that $u(t)\,u(t)^\top = 1$. The left-hand side of the identity of (i) or (ii), at $u = u(t)$, is a meromorphic function of $t$ that vanishes for real $t$, where $u(t)$ is a real unit vector. So it vanishes identically. At $t = iy$ with real $y > 0$,
+\[
+u = \cosh(y)\,p + i\sinh(y)\,q, \qquad z_j := \sqd\,u\rho_j = \sqd\,\big(\cosh(y)\,p\rho_j + i\sinh(y)\,q\rho_j\big),
+\]
+and $z_1 = i\,\tau(y)$, where $\tau(y) = \sqd\,\norm{\rho_1}\sinh(y)$. For $j \ne 1$ we have $|\im z_j| \le \vartheta\,\tau(y)$ and $-\re(z_j^2) \le (\im z_j)^2 \le \vartheta^2\tau(y)^2$.
+
+\emph{The term of $\rho_1$, for the SiLU and $\tanh$.} The poles of $\psi$ are the points $i\zeta(2n+1)$ with $n \in \mathbb Z$, where $\zeta = \pi$ for the even part of the SiLU and $\zeta = \pi/2$ for $\tanh$; they are simple, and the residue at $i\zeta$ is $i\pi$ and $1$ respectively. Let $y^* > 0$ be the solution of $\tau(y^*) = \zeta$, and $t^* = iy^*$. At $t^*$ the function $\psi(z_1)$ has a pole, which is simple because $z_1 = \sqd\,\norm{\rho_1}\sin(t)$ has a nonzero derivative there. For $j \ne 1$, $|\im z_j| \le \vartheta\zeta < \zeta$ at $t^*$, so $z_j$ is not a pole of $\psi$. Multiplying the identity by $t - t^*$ and letting $t \to t^*$ leaves the term of $\rho_1$:
+\begin{equation}\label{eq:first}
+\omega_1\,P_{u^*} = 0 \ \text{ in (i)}, \qquad u^*X_1\,P_{u^*} = 0 \ \text{ in (ii)}, \qquad u^* = \cosh(y^*)\,p + i\sinh(y^*)\,q .
+\end{equation}
+
+\emph{The term of $\rho_1$, for the GELU.} By \cref{lem:bounds}, for large $y$ we have $|\psi(z_1)| \ge \frac{\tau}{\sqrt\pi}e^{\tau^2/2 - \sqrt2\tau + 1}$ and $|\psi(z_j)| \le |z_j|\,e^{\vartheta^2\tau^2/2}$ for $j \ne 1$, with $\tau = \tau(y)$. The entries of $\omega_jP_u$ and of $uX_jP_u$ are polynomials in $e^{y}$ and $e^{-y}$, and so are the $z_j$. Dividing the identity by $\psi(z_1)$, the term of $\rho_1$ is therefore bounded by a power of $e^y$ times $e^{-(1-\vartheta^2)\tau^2/2 + \sqrt2\tau}$, which tends to $0$ faster than every power of $e^{-y}$, as $\tau$ grows like $e^y$. A polynomial in $e^y$ and $e^{-y}$ with this property is zero. So \eqref{eq:first} holds for every $y^* > 0$.
+
+\emph{Conclusion of (i).} By \eqref{eq:first}, $\omega_1 = \mu\,u^*$ with $\mu = \omega_1u^{*\top} \in \C$. As $\omega_1$, $p$ and $q$ are real, the imaginary part of $\mu u^*$ vanishes: $\im(\mu)\cosh(y^*)\,p + \re(\mu)\sinh(y^*)\,q = 0$. The rows $p$ and $q$ are linearly independent, so $\mu = 0$ and $\omega_1 = 0$. The identity now holds for $\rho_2, \dots, \rho_k$, and induction on $k$ gives (i).
+
+\emph{Conclusion of (ii).} By \eqref{eq:first}, $u^*X_1 = \mu\,u^*$ with $\mu = \mu_r + i\mu_i \in \C$, which may depend on $p$. With $C = \cosh(y^*)$ and $T = \sinh(y^*)$, the real and the imaginary part are
+\[
+C\,pX_1 = \mu_rC\,p - \mu_iT\,q, \qquad T\,qX_1 = \mu_iC\,p + \mu_rT\,q .
+\]
+As $\dm \ge 3$, there is a second real unit row $p'$ orthogonal to $q$ and to $p$, with its own $\mu'$. The two expressions for $qX_1$ give $\mu_iC\,p + \mu_rT\,q = \mu'_iC\,p' + \mu'_rT\,q$, so $\mu_i = \mu'_i = 0$ and $\mu_r = \mu'_r$. Hence $qX_1 = \mu_rq$ and $pX_1 = \mu_rp$ for every unit row $p$ orthogonal to $q$, with the same $\mu_r$: $X_1 = \mu_rI$. The term of $\rho_1$ is then $\mu_r\psi(z_1)\,uP_u = 0$ for all unit vectors $u$, and induction on $k$ gives (ii).
+\end{proof}
+
+\subsection{The hidden units}\label{app:prf-units}
+
+We use two conditions on $\theta$.
+\begin{itemize}
+\item[(G1)] The read columns $c_j$ of all hidden units of the network are nonzero and pairwise different up to sign, and every write row $a_j$ is nonzero. In a gated network every value column $e_j$ is nonzero as well.
+\item[(G2)] For every nonempty set $S$ of hidden units of the network: in a GELU or SiLU network, $K_S = \sum_{j\in S}c_ja_j$ is not a multiple of the identity; in a SwiGLU or GeGLU network, the map $u \mapsto \sum_{j\in S}(uc_j)\,(ue_j)\,a_jP_u$ is nonzero at some unit vector~$u$. For $\tanh$ networks (G2) is empty.
+\end{itemize}
+Both hold for almost all weights. Each condition fails only where a polynomial in the weights vanishes that is not the zero polynomial, and such a zero set has measure zero \citep[Proposition~0]{mityagin2015zero}. For (G1) the polynomial is the product of all $\norm{c_j}^2$, $\norm{a_j}^2$, $\norm{e_j}^2$ and $\norm{c_j - c_k}^2\norm{c_j + c_k}^2$. For (G2) and a set $S$ it is an off-diagonal entry of $K_S$, or one entry of $\sum_{j\in S}(u_0c_j)(u_0e_j)\,a_jP_{u_0}$ at a fixed unit vector $u_0$; the weights $c_j = e_j = u_0^\top$ and $a_j = a$ with $aP_{u_0} \ne 0$ show that it is not the zero polynomial.
+
+\begin{lemma}[The hidden units]\label{lem:units}
+Let $\theta$ satisfy (G1) and (G2), and let $\theta'$ have the same architecture. If $\beta_{\theta'}(u) - \beta_\theta(u)$ is a multiple of $u$ for every unit vector $u$, then there is a bijection between the hidden units of $\theta'$ and those of $\theta$ under which every hidden unit of $\theta'$ is the corresponding hidden unit of $\theta$, up to a symmetry of one hidden unit.
+\end{lemma}
+
+\begin{proof}
+The hypothesis is $\big(\beta_{\theta'}(u) - \beta_\theta(u)\big)P_u = 0$ on the unit sphere. As $P_{-u} = P_u$, the parts of $\beta_{\theta'} - \beta_\theta$ that are even and odd in $u$ satisfy it separately. A hidden unit with $c_j = 0$ is the zero map for all five kinds of block. We call two hidden units, of either network, \emph{parallel} if their nonzero read columns agree up to sign. By (G1) the $M$ hidden units of $\theta$ lie in $M$ different classes of parallel hidden units, and $\theta'$ has $M$ hidden units.
+
+\emph{GELU and SiLU.} Here $\sigma(z) = z/2 + \psi(z)$ with $\psi$ even, so
+\[
+\beta_\theta(u) = \frac{\sqd}{2}\,u\,K_\theta + \sum_{j}\psi\big(\sqd\,uc_j\big)\,a_j, \qquad K_\theta = \sum_{j\in\mathcal J}c_ja_j ,
+\]
+with an odd first term and an even sum. Apply \cref{lem:sphere}(i) to the even part, with one $\rho$ for every class of parallel hidden units of the two networks and $\omega$ the sum of the write rows of $\theta'$ in the class minus that of $\theta$: every $\omega$ vanishes. So each of the $M$ classes of $\theta$ contains a hidden unit of $\theta'$, hence exactly one, and its write row is $a_j$: the hidden units of $\theta'$ are $(s_jc_j, a_j)$ with signs $s_j = \pm1$. The odd part gives $u\,(K_{\theta'} - K_\theta)\,P_u = 0$ for all unit vectors $u$, so every vector is an eigenvector of $K_{\theta'} - K_\theta$, which is therefore a multiple of the identity. As $K_{\theta'} - K_\theta = -2K_S$ for $S = \{j : s_j = -1\}$, (G2) gives $S = \emptyset$.
+
+\emph{$\tanh$.} Apply \cref{lem:sphere}(i) with $\psi = \tanh$, one $\rho$ for every class, and $\omega$ the sum of the rows $a_j$ of the hidden units of $\theta'$ with $c_j = \rho$, minus the sum of those with $c_j = -\rho$, minus the same expression for $\theta$. As before, $\theta'$ has exactly one hidden unit in each class of $\theta$, and it is $(s_jc_j, s_ja_j)$: the hidden unit of $\theta$ up to its sign flip.
+
+\emph{SwiGLU and GeGLU.} Now
+\[
+\varphi_j\big(\sqd\,u\big) = \frac{\dm}{2}\,(uc_j)\,(ue_j)\,a_j + \sqd\;\psi\big(\sqd\,uc_j\big)\,u\,(e_ja_j),
+\]
+with an even first term and an odd second term. Apply \cref{lem:sphere}(ii) to the odd part, with one $\rho$ for every class and $X$ the sum of the matrices $e_ja_j$ of $\theta'$ in the class minus that of $\theta$: every $X$ is a multiple of the identity. A class of $\theta$ without a hidden unit of $\theta'$ would have $-e_ja_j$ a multiple of the identity, which is impossible for a matrix of rank $1$. So $\theta'$ has exactly one hidden unit $(s_jc_j, e'_j, a'_j)$ in each class of $\theta$, and $e'_ja'_j = e_ja_j + \mu_jI$. The left-hand side has rank at most $1$, and for $\mu_j \ne 0$ the right-hand side has rank at least $\dm - 1 \ge 2$. So $\mu_j = 0$, and $e'_ja'_j = e_ja_j \ne 0$ gives $e'_j = e_j/\lambda_j$ and $a'_j = \lambda_ja_j$ for some $\lambda_j \ne 0$. The even part now reads $\sum_j(s_j - 1)\,(uc_j)\,(ue_j)\,a_jP_u = 0$, and (G2) gives $s_j = 1$ for all $j$.
+\end{proof}
+
+\para{Gated blocks with $\dm = 2$.} The bound $\dm \ge 3$ is used twice in the gated case, and for $\dm = 2$ the conclusion of \cref{lem:units} fails. For a $2\times2$ matrix $e_ja_j$ of rank $1$, the matrix $e_ja_j - (a_je_j)\,I$ has rank $1$ as well, so it is $e'_ja'_j$ for some $e'_j$ and $a'_j$. The hidden units $(c_j, e_j, a_j)$ and $(c_j, e'_j, a'_j)$ differ by the map $v \mapsto -\sigma(vc_j)\,(a_je_j)\,v$, which at $v = \sqd\,u$ is a multiple of $u$: they have the same $\beta$ up to a multiple of $u$. In the example that we computed, the two networks of one block compute different functions. We do not treat this case.
+
+\subsection{The blocks}\label{app:prf-blocks}
+
+Let $\pi$ be a permutation of the set $\mathcal J$ of hidden units. We write $\theta^\pi$ for the parameters of the same architecture that have the embedding and the readout of $\theta$ and, in the place of hidden unit $j$, the hidden unit $\pi(j)$ of $\theta$. If $\pi$ maps every $\mathcal J_\ell$ to itself, $\theta^\pi$ is the image of $\theta$ under permutations of the hidden units of the blocks.
+
+\begin{lemma}[The blocks]\label{lem:blocks}
+Let $\pi$ be a permutation of $\mathcal J$ that does not map every $\mathcal J_\ell$ to itself. The set of weights $\theta$ with $F_{\theta^\pi} = F_\theta$ has measure zero.
+\end{lemma}
+
+\begin{proof}
+For every input $x$, the function $\theta \mapsto F_{\theta^\pi}(x) - F_\theta(x)$ is real-analytic. If it is not identically zero for some $x$, its zero set has measure zero \citep[Proposition~0]{mityagin2015zero} and contains the set of the lemma. So it suffices to find one $\theta$ with $F_{\theta^\pi} \ne F_\theta$.
+
+Hidden unit $i$ of $\theta$ sits in $\theta^\pi$ in the block of $\pi^{-1}(i)$. Write $k \prec j$ if the block of $k$ comes before the block of $j$ in $\theta$, and $k \prec_\pi j$ for the same in $\theta^\pi$. If the two relations agreed, every hidden unit would have the same number of hidden units before it in both networks, hence the same block, because the numbers $|\mathcal J_1| + \dots + |\mathcal J_{\ell-1}|$ increase with $\ell$. So there are $k_0 \ne j_0$ with $\delta := [k_0 \prec_\pi j_0] - [k_0 \prec j_0] \ne 0$.
+
+Choose $\theta$ as follows. Let $E$ and $D$ have rank $\dm$, let $u_0$ be a unit vector, and let $a_j = 0$ for all hidden units except $k_0$ and $j_0$. For $k_0$ let $c_{k_0} = \eta\,u_0^\top$ with $\sigma(\sqd\,\eta) \ne 0$, in a gated network $e_{k_0} = u_0^\top$, and $a_{k_0}$ with $w := a_{k_0}P_{u_0} \ne 0$. For $j_0$ let $c_{j_0} = w^\top$, in a gated network $e_{j_0} = u_0^\top$, and $a_{j_0} = a_{k_0}$. The networks $\theta$ and $\theta^\pi$ have the same $E$, $D$ and $\beta$, so by \cref{lem:expansion} their coefficients $g_2$ at an input $x$ with $xE/\norm{xE} = u_0$ differ by $\frac{\dm}{r^2}\big(\Gamma_{\theta^\pi}(u_0) - \Gamma_\theta(u_0)\big)P_{u_0}D$. By \eqref{eq:pairs}, only the pairs of $k_0$ and $j_0$ contribute:
+\[
+\Gamma_{\theta^\pi}(u_0) - \Gamma_\theta(u_0) = \delta\;\Der\varphi_{j_0}(v_0)\big[\varphi_{k_0}(v_0)\,P_{u_0}\big] + \delta'\;\Der\varphi_{k_0}(v_0)\big[\varphi_{j_0}(v_0)\,P_{u_0}\big],
+\]
+with $v_0 = \sqd\,u_0$ and $\delta' = [j_0 \prec_\pi k_0] - [j_0 \prec k_0]$. The second term vanishes: the derivative of $\varphi_{k_0}$ in a direction $w'$ contains only the factors $w'c_{k_0}$ and $w'e_{k_0}$, and for $w' = \varphi_{j_0}(v_0)P_{u_0}$ both are zero, as $P_{u_0}u_0^\top = 0$. In the first term, $\varphi_{k_0}(v_0)P_{u_0} = \gamma\,w$ with $\gamma = \sigma(\sqd\,\eta)$ in an MLP network and $\gamma = \sigma(\sqd\,\eta)\sqd$ in a gated one. As $u_0c_{j_0} = u_0w^\top = 0$ and $wc_{j_0} = \norm{w}^2$,
+\[
+\Der\varphi_{j_0}(v_0)[\gamma w] = \sigma'(0)\,\gamma\,\norm{w}^2\,\chi\;a_{j_0}, \qquad \chi = 1 \ \text{(MLP)}, \quad \chi = \sqd \ \text{(gated)},
+\]
+where in the gated case we used $v_0e_{j_0} = \sqd$ and $we_{j_0} = 0$. Here $\sigma'(0)$ is $1/2$ for the GELU and the SiLU and $1$ for $\tanh$. So $\big(\Gamma_{\theta^\pi}(u_0) - \Gamma_\theta(u_0)\big)P_{u_0}$ is a nonzero multiple of $a_{j_0}P_{u_0} = w \ne 0$. As $D$ has rank $\dm$, the two coefficients $g_2$ differ, and $F_{\theta^\pi} \ne F_\theta$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref*{thm:main}}\label{app:prf-main}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Let $\theta$ be such that $E$ and $D$ have rank $\dm$, (G1) and (G2) hold, and $F_{\theta^\pi} \ne F_\theta$ for every permutation $\pi$ of $\mathcal J$ that does not map every $\mathcal J_\ell$ to itself. Almost all weights satisfy these conditions. A minor of size $\dm$ of $E$ or of $D$ is a polynomial in the weights that is not the zero polynomial, so the rank conditions fail on a set of measure zero, as do (G1) and (G2) (\cref{app:prf-units}). There are finitely many permutations, each with an exceptional set of measure zero (\cref{lem:blocks}).
+
+Let $\theta'$ have the same architecture and $F_{\theta'} = F_\theta$. By \cref{lem:ED}, $E' = \kappa EQ$ and $D' = Q^\top D$. The image $\theta''$ of $\theta'$ under the orthogonal change of basis $Q^\top$ has the same function, the embedding $\kappa E$ and the readout $D$. By \cref{lem:scale}, $\kappa = 1$ and $\beta_{\theta''}(u) - \beta_\theta(u)$ is a multiple of $u$ for every unit vector $u$. By \cref{lem:units}, a symmetry of one hidden unit, applied to each hidden unit of $\theta''$, gives parameters $\theta'''$ with the same function whose hidden units are those of $\theta$ in some arrangement: $\theta''' = \theta^\pi$ for a permutation $\pi$ of $\mathcal J$. As $F_{\theta^\pi} = F_\theta$, the choice of $\theta$ shows that $\pi$ maps every $\mathcal J_\ell$ to itself. So $\theta'''$ is the image of $\theta$ under permutations of the hidden units of the blocks, and $\theta'$ is obtained from $\theta$ by these permutations, symmetries of single hidden units and the orthogonal change of basis $Q$.
+\end{proof}
+
+\section{Numerical checks}\label{app:checks}
+
+The checks below are evidence for the steps of the proof on small networks, and they are not part of it. All of them use $\varepsilon = 0.1$.
+
+\begin{table}[!t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Blocks} & $L$ & $\dm$ & \textbf{Hidden units per block} & \textbf{Parameters} & \textbf{Starts} & \textbf{Same function} & \textbf{Images of the teacher} \\
+\midrule
+GELU & $1$ & $2$ & $2$ & $16$ & $336$ & $73$ & $73$ \\
+GELU & $2$ & $2$ & $1$ & $16$ & $130$ & $18$ & $18$ \\
+GELU & $2$ & $2$ & $2$ & $24$ & $31$ & $1$ & $1$ \\
+GELU & $3$ & $2$ & $1$ & $20$ & $51$ & $0$ & $0$ \\
+SiLU & $1$ & $2$ & $2$ & $16$ & $258$ & $46$ & $46$ \\
+SiLU & $2$ & $2$ & $1$ & $16$ & $124$ & $20$ & $20$ \\
+SiLU & $2$ & $2$ & $2$ & $24$ & $33$ & $0$ & $0$ \\
+SiLU & $3$ & $2$ & $1$ & $20$ & $59$ & $0$ & $0$ \\
+$\tanh$ & $1$ & $2$ & $2$ & $16$ & $262$ & $165$ & $165$ \\
+$\tanh$ & $2$ & $2$ & $1$ & $16$ & $266$ & $67$ & $67$ \\
+$\tanh$ & $2$ & $2$ & $2$ & $24$ & $72$ & $17$ & $17$ \\
+$\tanh$ & $3$ & $2$ & $1$ & $20$ & $52$ & $3$ & $3$ \\
+SwiGLU & $1$ & $3$ & $2$ & $36$ & $56$ & $11$ & $11$ \\
+SwiGLU & $2$ & $3$ & $1$ & $36$ & $32$ & $1$ & $1$ \\
+GeGLU & $1$ & $3$ & $2$ & $36$ & $28$ & $3$ & $3$ \\
+GeGLU & $2$ & $3$ & $1$ & $36$ & $12$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{Searches for other weights with the function of a random network with pre-RMSNorm, $\varepsilon = 0.1$, with $d_{\mathrm{in}} = d_{\mathrm{out}} = \dm$. ``Same function'' counts the fits that agree with the teacher on $2000$ further inputs, and the last column counts those among them that are images of the teacher under the symmetries.}
+\label{tab:searches}
+\end{table}
+
+\para{The expansion.} For the five kinds of block and for $L = 1, 2, 3$, with $\dm = 3$ or $2$ and two or three hidden units per block, we draw the weights and one input from normal distributions and compute the Taylor coefficients of $G_x$ at $s = 0$ from its values on a small circle around $0$ in the complex plane, with $40$ digits. In all $15$ cases they agree with $g_0$, $g_1$ and $g_2$ of \cref{lem:expansion} to $5\cdot10^{-26}$ or better, and $G_x(s)$ agrees with $F_\theta(x/s)$ at a real $s > 0$ to $10^{-40}$.
+
+\para{The lemma on the sphere.} On $600$ random unit vectors $u$ and for random $\rho_j$, the vector fields $u \mapsto \psi(\sqd\,u\rho_j)\,\epsilon_c\,P_u$, with $\epsilon_c$ the rows of the identity, have full rank in double precision for the three functions $\psi$ of \cref{lem:sphere}(i) and for $(\dm, k) = (2,4), (3,6), (4,6)$, as (i) says: the smallest singular value is at least $10^{-4}$ of the largest. The fields $u \mapsto \psi(\sqd\,u\rho_j)\,u\,X\,P_u$, with $X$ in a basis of the $\dm\times\dm$ matrices, have rank $k\,(\dm^2 - 1)$ for $(\dm, k) = (3,4), (4,4), (5,3)$, as (ii) says: the singular value at this rank is at least $3\cdot10^{-4}$ of the largest, and the next one is below $10^{-15}$.
+
+\para{The complex steps of the lemma.} For the SiLU and for $\tanh$, in $30$ digits and with $(\dm, k) = (2,4)$, $(3,5)$ and $(4,6)$, the left-hand side of \cref{lem:sphere}(i) on the great circle, multiplied by $t - t^*$, approaches the residue of the term of $\rho_1$ alone: the relative error is proportional to $|t - t^*|$ and at most $1.1\cdot10^{-6}$ at $|t - t^*| = 10^{-7}$. For the GELU, at $\tau(y) = 12$ the terms of the other $\rho_j$ are below $10^{-24}$ of the term of $\rho_1$.
+
+\para{The flips.} For a residual network of $L = 3$ GELU or SiLU blocks with $\dm = 4$ and $6$ hidden units per block, and for three choices of the block and of the set $S$, the weights $\theta_S$ of \cref{prop:flips} change the outputs on $2000$ inputs by at most $3\cdot10^{-15}$ of their size without normalization. With pre-RMSNorm the same weights change them by about their size.
+
+\para{The first-order term alone.} To check \cref{lem:units} by itself, we draw a teacher with $M$ hidden units and look, from random starts, for $M$ hidden units with $(\beta' - \beta)\,P_u = 0$ on $400$ random unit vectors $u$, keeping the fits that hold to $10^{-7}$ on $2000$ further unit vectors. For GELU, SiLU and $\tanh$ hidden units with $\dm = 2$ and $M = 3$, and for SwiGLU and GeGLU hidden units with $\dm = 3$ and $M = 2$, runs of $150$ seconds give $40$ such fits in $133$ starts, and in all of them the hidden units are those of the teacher up to the symmetries of single hidden units. For SwiGLU hidden units with $\dm = 2$ and $M = 2$, where the lemma does not apply, both fits found in $30$ starts have $e_ja_j - (a_je_j)\,I$ in the place of $e_ja_j$ for every hidden unit, as in the remark of \cref{app:prf-units}.
+
+\para{The blocks.} For two blocks of one hidden unit each, of each of the five kinds, with $\dm = 3$ and the weights of the proof of \cref{lem:blocks}, the difference of the two networks at the input $x/s$, divided by $s^2$, approaches the limit that the proof computes: the relative error is at most $1.2\cdot10^{-2}$ at $s = 10^{-3}$, and it falls by a factor of $10$ when $s$ does.
+
+\para{Searches.} For a network with random weights, the teacher, we fit a network of the same architecture to its outputs from random starts, with the Levenberg--Marquardt method, and keep the fits that agree with the teacher to $10^{-6}$ on $2000$ further inputs. Each of them is compared with the teacher up to the symmetries of \cref{sec:setup}. Every run lasts $300$ seconds, and \cref{tab:searches} reports the counts: all $425$ fits with the function of the teacher are images of the teacher under the symmetries, and four runs found no fit. A search that finds nothing else proves nothing, and the networks are small.
+
+\iflink\para{Code.} \mbox{\href{https://github.com/MarkoKarbevski/skips_fix_gauges}{\nolinkurl{github.com/MarkoKarbevski/skips_fix_gauges}}}, in the folder of this paper, has the scripts of these checks and their outputs\ifanon; this link will be anonymized before submission\fi.\fi
+
+\end{document}

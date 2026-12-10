@@ -1,0 +1,1 @@
+silu d=2 M=3: starts 22, exact fits 1: {"all hidden units are the teacher's": 1}

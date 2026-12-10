@@ -1,0 +1,15 @@
+(a) even part of GELU  d=2 k=4: 8 fields, smallest singular value 1.1e-04 of the largest
+(a) even part of GELU  d=3 k=6: 18 fields, smallest singular value 2.8e-03 of the largest
+(a) even part of GELU  d=4 k=6: 24 fields, smallest singular value 3.9e-02 of the largest
+(a) even part of SiLU  d=2 k=4: 8 fields, smallest singular value 1.9e-04 of the largest
+(a) even part of SiLU  d=3 k=6: 18 fields, smallest singular value 2.6e-03 of the largest
+(a) even part of SiLU  d=4 k=6: 24 fields, smallest singular value 4.3e-02 of the largest
+(a) tanh               d=2 k=4: 8 fields, smallest singular value 1.6e-03 of the largest
+(a) tanh               d=3 k=6: 18 fields, smallest singular value 3.6e-02 of the largest
+(a) tanh               d=4 k=6: 24 fields, smallest singular value 8.3e-02 of the largest
+(b) even part of GELU  d=3 k=4: 36 fields, expected rank 32; singular values 32 and 33: 4.2e-03 and 1.8e-16
+(b) even part of GELU  d=4 k=4: 64 fields, expected rank 60; singular values 60 and 61: 2.3e-02 and 1.7e-16
+(b) even part of GELU  d=5 k=3: 75 fields, expected rank 72; singular values 72 and 73: 8.4e-02 and 1.7e-16
+(b) even part of SiLU  d=3 k=4: 36 fields, expected rank 32; singular values 32 and 33: 3.5e-04 and 1.2e-16
+(b) even part of SiLU  d=4 k=4: 64 fields, expected rank 60; singular values 60 and 61: 7.0e-02 and 2.4e-16
+(b) even part of SiLU  d=5 k=3: 75 fields, expected rank 72; singular values 72 and 73: 1.3e-02 and 1.5e-16

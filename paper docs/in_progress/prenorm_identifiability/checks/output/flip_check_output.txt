@@ -1,0 +1,6 @@
+gelu block 2, 3 flipped hidden units: relative change of the outputs 4.2e-16 without normalization, 1.1e+00 with pre-RMSNorm
+gelu block 3, 1 flipped hidden units: relative change of the outputs 4.2e-16 without normalization, 9.2e-01 with pre-RMSNorm
+gelu block 1, 6 flipped hidden units: relative change of the outputs 3.6e-16 without normalization, 1.1e+00 with pre-RMSNorm
+silu block 2, 3 flipped hidden units: relative change of the outputs 6.7e-16 without normalization, 1.5e+00 with pre-RMSNorm
+silu block 3, 1 flipped hidden units: relative change of the outputs 1.9e-15 without normalization, 1.6e+00 with pre-RMSNorm
+silu block 1, 6 flipped hidden units: relative change of the outputs 2.6e-15 without normalization, 1.7e+00 with pre-RMSNorm

@@ -1,0 +1,1 @@
+tanh L=2 d=2 m=1 din=2 dout=2 eps=0.1: parameters 16, starts 266, same function 67: {'inside': 67}; teacher against itself: inside
