@@ -112,6 +112,7 @@ A layer is an attention or an MLP sub-layer, and $L$ is their number.
 \item \textbf{As a consequence, the symmetries are the only redundancy at generic points.}
   \begin{itemize}
   \item No further lossless parameter reductions exist for residual transformers and other residual networks with these layers.
+  \item Any further reduction has to change the function, rely on the restriction of the inputs, or assume weights that are not generic.
   \item These networks are locally identifiable: nearby weights with the same function differ only by the symmetries (\cref{cor:localid}).
   \end{itemize}
 \item \textbf{We show that and how the symmetries can be used for parameter efficiency of models, without changing the function} (\cref{prop:reduce,prop:count}).
