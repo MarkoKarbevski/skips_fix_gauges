@@ -100,7 +100,7 @@ A layer is an attention or an MLP sub-layer, and $L$ is their number.
   \begin{itemize}
   \item With skips: one change of basis for the whole network (\cref{thm:tie}).
   \item Without skips: one change of basis between every two consecutive layers, and one at each end (after the embedding, before the readout).
-  \item In both: the symmetries inside the layers, which are small (a rescaling of each hidden unit, a linear change of basis inside each head\footnote{An attention layer with $H$ heads has symmetries of dimension $2\,\dm^2/H$, small against the $\dm^2$ of a change of basis when $H$ is large: a sixth of it for $H = 12$ (\cref{tab:layersym}).}) or discrete.
+  \item In both: the symmetries inside the layers.
   \item Proved for residual networks with attention, $\tanh$, GELU, SwiGLU or GeGLU layers.
   \item Proved for skipless networks with $\tanh$, SwiGLU or GeGLU layers, or GELU layers under pre-RMSNorm.
   \end{itemize}
