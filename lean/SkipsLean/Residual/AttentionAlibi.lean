@@ -20,7 +20,9 @@ tokens, the causal mask (token `t` sees the tokens `s ≤ t`), and the bias `ali
 one, which is all that the general statements ask of the mask.
 
 * `ae_funDim_attentionAlibi_oneBlock`, `…_oneBlock_residual`: one block,
-  `fd = P − 2 d² − 2 H d_h²` without the skip and `fd = P − d² − 2 H d_h²` with it.
+  `fd = P − 2 d² − 2 H d_h²` without the skip and `fd = P − d² − 2 H d_h²` with it;
+  `…_oneBlock_residual_eq_add`: the skip raises the functional dimension by exactly `d²`
+  (`ae_funDim_attentionBias_oneBlock_residual_eq_add` for any fixed bias and any mask).
 * `ae_funDim_attentionAlibi_residual`, `…_residual_ge_add`: any depth, no normalization.
 * `ae_funDim_attentionAlibi_residual_rmsNorm`, `…_rmsNorm_ge_add`: pre-RMSNorm with `ε > 0`.
 -/
@@ -73,6 +75,43 @@ theorem ae_funDim_attentionAlibi_oneBlock_residual (slope : ∀ ℓ, H ℓ → �
       = Module.finrank ℝ (Params (Arch.attentionPos (T := Fin (n + 2)) (d := d)
           (fun t s => s ≤ t) id H dh (fun _ _ _ => 1) (alibiBias slope)) dIn dOut) :=
   ae_funDim_attentionBias_oneBlock_residual (sees := fun t s : Fin (n + 2) => s ≤ t)
+    (alibiBias slope) μ hd hdIn hdOut hdh hH 1 0 Fin.zero_ne_one (le_refl _) (Fin.zero_le _)
+
+/-- **Theorem 3 of the note for one block with any fixed bias on the scores:** at almost every
+parameter the skip raises the functional dimension by exactly `d²` (Theorem B.1 (i) of the skips
+paper: "the skip raises the functional dimension by exactly `d_model²`"). Token `t` sees itself
+and another token `s`. -/
+theorem ae_funDim_attentionBias_oneBlock_residual_eq_add {T : Type*} [Fintype T]
+    [DecidableEq T] {sees : T → T → Prop} [DecidableRel sees] (b : ∀ ℓ, H ℓ → T → T → ℝ)
+    (μ : Measure (Params (Arch.attentionPos (T := T) (d := d) sees id H dh
+      (fun _ _ _ => 1) b) dIn dOut))
+    [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
+    (hdOut : Fintype.card d ≤ Fintype.card dOut)
+    (hdh : Fintype.card (dh 0) ≤ Fintype.card d)
+    (hH : Fintype.card d ≤ Fintype.card (H 0) * Fintype.card (dh 0))
+    (t s : T) (hst : s ≠ t) (htt : sees t t) (hts : sees t s) :
+    ∀ᵐ θ ∂μ, funDim (Arch.attentionPos sees id H dh (fun _ _ _ => 1) b) 1 θ
+      = funDim (Arch.attentionPos sees id H dh (fun _ _ _ => 1) b) 0 θ + Fintype.card d ^ 2 := by
+  -- `fd₀ + 2 d² + 2 H d_h² = P = fd₁ + d² + 2 H d_h²` at almost every `θ`
+  filter_upwards [ae_funDim_attentionBias_oneBlock b μ hd hdIn hdOut hdh hH t s hst htt hts,
+    ae_funDim_attentionBias_oneBlock_residual b μ hd hdIn hdOut hdh hH t s hst htt hts]
+    with θ h0 h1
+  omega
+
+/-- **Theorem 3 of the note for ALiBi, one block:** at almost every parameter the skip raises
+the functional dimension by exactly `d²`. -/
+theorem ae_funDim_attentionAlibi_oneBlock_residual_eq_add (slope : ∀ ℓ, H ℓ → ℝ)
+    (μ : Measure (Params (Arch.attentionPos (T := Fin (n + 2)) (d := d) (fun t s => s ≤ t) id
+      H dh (fun _ _ _ => 1) (alibiBias slope)) dIn dOut))
+    [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
+    (hdOut : Fintype.card d ≤ Fintype.card dOut)
+    (hdh : Fintype.card (dh 0) ≤ Fintype.card d)
+    (hH : Fintype.card d ≤ Fintype.card (H 0) * Fintype.card (dh 0)) :
+    ∀ᵐ θ ∂μ, funDim (Arch.attentionPos (fun t s : Fin (n + 2) => s ≤ t) id H dh
+          (fun _ _ _ => 1) (alibiBias slope)) 1 θ
+      = funDim (Arch.attentionPos (fun t s : Fin (n + 2) => s ≤ t) id H dh
+          (fun _ _ _ => 1) (alibiBias slope)) 0 θ + Fintype.card d ^ 2 :=
+  ae_funDim_attentionBias_oneBlock_residual_eq_add (sees := fun t s : Fin (n + 2) => s ≤ t)
     (alibiBias slope) μ hd hdIn hdOut hdh hH 1 0 Fin.zero_ne_one (le_refl _) (Fin.zero_le _)
 
 end OneBlock

@@ -2531,3 +2531,5 @@ import SkipsLean
 #print axioms Skips.ae_funDim_attentionAlibi_swiglu_residual_ge_add
 #print axioms Skips.ae_funDim_attentionAlibi_swiglu_residual_rmsNorm
 #print axioms Skips.ae_funDim_attentionAlibi_swiglu_residual_rmsNorm_ge_add
+#print axioms Skips.ae_funDim_attentionBias_oneBlock_residual_eq_add
+#print axioms Skips.ae_funDim_attentionAlibi_oneBlock_residual_eq_add

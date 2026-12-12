@@ -111,6 +111,7 @@ private theorem ae_rank_QV_utp {B : Arch T d L} {χ : Matrix T d ℝ → Matrix 
       (fun _ _ h => Sum.inr_injective (Sum.inr_injective (Prod.mk.inj (Sum.inl_injective h)).2))
       (hdh ℓ)
 
+omit [DecidableEq d] in
 /-- Helper: `attnPos_part` for the first part `θ.sumFst` of the parameters of a sum, with the
 rank conditions read on `θ.sumFst` (it is applied at `θ.sumFst.ofPos`, whose `toPos` is
 `θ.sumFst`, and whose reads are those of `θ.sumFst`). -/

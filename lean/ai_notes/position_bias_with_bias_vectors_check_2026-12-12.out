@@ -1,0 +1,123 @@
+columns: mask, (T, d, d_in, d_out, H per block, d_h per block), position bias, s, P, claimed,
+         rank of J, P - claimed, the singular values number P - claimed and the next, verdict
+none (2, 2, 2, 2, [2], [1]) none s = 0 P = 36 claimed 20 rank J = 16 (P - claimed = 16) sv 8.3e-02 | 6.1e-15 (ratio 1e+13) EQUAL
+none (2, 2, 2, 2, [2], [1]) none s = 1 P = 36 claimed 16 rank J = 20 (P - claimed = 20) sv 1.5e-02 | 6.5e-15 (ratio 2e+12) EQUAL
+none (2, 2, 2, 2, [2], [1]) alibi s = 0 P = 36 claimed 20 rank J = 16 (P - claimed = 16) sv 9.3e-01 | 1.1e-14 (ratio 8e+13) EQUAL
+none (2, 2, 2, 2, [2], [1]) alibi s = 1 P = 36 claimed 16 rank J = 20 (P - claimed = 20) sv 1.9e-01 | 8.8e-15 (ratio 2e+13) EQUAL
+none (2, 2, 2, 2, [2], [1]) random s = 0 P = 36 claimed 20 rank J = 16 (P - claimed = 16) sv 2.5e-01 | 1.4e-14 (ratio 2e+13) EQUAL
+none (2, 2, 2, 2, [2], [1]) random s = 1 P = 36 claimed 16 rank J = 20 (P - claimed = 20) sv 1.7e-02 | 2.5e-15 (ratio 7e+12) EQUAL
+none (3, 2, 3, 2, [1], [2]) none s = 0 P = 38 claimed 24 rank J = 14 (P - claimed = 14) sv 1.1e-01 | 1.2e-14 (ratio 1e+13) EQUAL
+none (3, 2, 3, 2, [1], [2]) none s = 1 P = 38 claimed 20 rank J = 18 (P - claimed = 18) sv 6.0e-01 | 1.7e-14 (ratio 3e+13) EQUAL
+none (3, 2, 3, 2, [1], [2]) alibi s = 0 P = 38 claimed 24 rank J = 14 (P - claimed = 14) sv 3.7e+00 | 5.1e-14 (ratio 7e+13) EQUAL
+none (3, 2, 3, 2, [1], [2]) alibi s = 1 P = 38 claimed 20 rank J = 18 (P - claimed = 18) sv 2.3e-01 | 1.9e-14 (ratio 1e+13) EQUAL
+none (3, 2, 3, 2, [1], [2]) random s = 0 P = 38 claimed 24 rank J = 14 (P - claimed = 14) sv 5.5e+00 | 2.1e-14 (ratio 3e+14) EQUAL
+none (3, 2, 3, 2, [1], [2]) random s = 1 P = 38 claimed 20 rank J = 18 (P - claimed = 18) sv 7.4e-01 | 3.2e-15 (ratio 2e+14) EQUAL
+none (2, 3, 3, 4, [2], [2]) none s = 0 P = 91 claimed 48 rank J = 43 (P - claimed = 43) sv 1.7e-01 | 6.1e-14 (ratio 3e+12) EQUAL
+none (2, 3, 3, 4, [2], [2]) none s = 1 P = 91 claimed 39 rank J = 52 (P - claimed = 52) sv 3.3e-02 | 3.1e-14 (ratio 1e+12) EQUAL
+none (2, 3, 3, 4, [2], [2]) alibi s = 0 P = 91 claimed 48 rank J = 43 (P - claimed = 43) sv 1.7e+00 | 8.5e-14 (ratio 2e+13) EQUAL
+none (2, 3, 3, 4, [2], [2]) alibi s = 1 P = 91 claimed 39 rank J = 52 (P - claimed = 52) sv 1.3e-01 | 1.3e-13 (ratio 1e+12) EQUAL
+none (2, 3, 3, 4, [2], [2]) random s = 0 P = 91 claimed 48 rank J = 43 (P - claimed = 43) sv 1.9e+00 | 1.3e-13 (ratio 1e+13) EQUAL
+none (2, 3, 3, 4, [2], [2]) random s = 1 P = 91 claimed 39 rank J = 52 (P - claimed = 52) sv 2.8e-01 | 8.3e-14 (ratio 3e+12) EQUAL
+none (3, 3, 3, 3, [3], [1]) none s = 0 P = 72 claimed 36 rank J = 36 (P - claimed = 36) sv 1.2e-01 | 1.1e-14 (ratio 1e+13) EQUAL
+none (3, 3, 3, 3, [3], [1]) none s = 1 P = 72 claimed 27 rank J = 45 (P - claimed = 45) sv 2.0e-02 | 8.5e-14 (ratio 2e+11) EQUAL
+none (3, 3, 3, 3, [3], [1]) alibi s = 0 P = 72 claimed 36 rank J = 36 (P - claimed = 36) sv 2.0e+00 | 1.0e-13 (ratio 2e+13) EQUAL
+none (3, 3, 3, 3, [3], [1]) alibi s = 1 P = 72 claimed 27 rank J = 45 (P - claimed = 45) sv 8.6e-02 | 1.0e-14 (ratio 8e+12) EQUAL
+none (3, 3, 3, 3, [3], [1]) random s = 0 P = 72 claimed 36 rank J = 36 (P - claimed = 36) sv 3.6e+00 | 1.1e-13 (ratio 3e+13) EQUAL
+none (3, 3, 3, 3, [3], [1]) random s = 1 P = 72 claimed 27 rank J = 45 (P - claimed = 45) sv 8.0e-03 | 2.7e-14 (ratio 3e+11) EQUAL
+none (2, 2, 3, 3, [3], [2]) none s = 0 P = 85 claimed 48 rank J = 37 (P - claimed = 37) sv 4.0e-02 | 4.9e-14 (ratio 8e+11) EQUAL
+none (2, 2, 3, 3, [3], [2]) none s = 1 P = 85 claimed 44 rank J = 41 (P - claimed = 41) sv 1.1e-01 | 3.4e-13 (ratio 3e+11) EQUAL
+none (2, 2, 3, 3, [3], [2]) alibi s = 0 P = 85 claimed 48 rank J = 37 (P - claimed = 37) sv 5.4e-01 | 8.2e-14 (ratio 7e+12) EQUAL
+none (2, 2, 3, 3, [3], [2]) alibi s = 1 P = 85 claimed 44 rank J = 41 (P - claimed = 41) sv 7.8e-01 | 3.8e-14 (ratio 2e+13) EQUAL
+none (2, 2, 3, 3, [3], [2]) random s = 0 P = 85 claimed 48 rank J = 37 (P - claimed = 37) sv 9.8e-01 | 6.1e-14 (ratio 2e+13) EQUAL
+none (2, 2, 3, 3, [3], [2]) random s = 1 P = 85 claimed 44 rank J = 41 (P - claimed = 41) sv 2.0e+00 | 6.7e-14 (ratio 3e+13) EQUAL
+none (4, 3, 3, 3, [2], [2]) none s = 0 P = 87 claimed 48 rank J = 39 (P - claimed = 39) sv 8.4e-02 | 6.5e-14 (ratio 1e+12) EQUAL
+none (4, 3, 3, 3, [2], [2]) none s = 1 P = 87 claimed 39 rank J = 48 (P - claimed = 48) sv 7.6e-01 | 4.5e-14 (ratio 2e+13) EQUAL
+none (4, 3, 3, 3, [2], [2]) alibi s = 0 P = 87 claimed 48 rank J = 39 (P - claimed = 39) sv 2.2e-01 | 2.4e-13 (ratio 9e+11) EQUAL
+none (4, 3, 3, 3, [2], [2]) alibi s = 1 P = 87 claimed 39 rank J = 48 (P - claimed = 48) sv 4.3e-01 | 1.5e-13 (ratio 3e+12) EQUAL
+none (4, 3, 3, 3, [2], [2]) random s = 0 P = 87 claimed 48 rank J = 39 (P - claimed = 39) sv 2.1e-01 | 3.5e-14 (ratio 6e+12) EQUAL
+none (4, 3, 3, 3, [2], [2]) random s = 1 P = 87 claimed 39 rank J = 48 (P - claimed = 48) sv 1.3e-01 | 3.4e-13 (ratio 4e+11) EQUAL
+none (3, 2, 2, 2, [2, 2], [1, 1]) none s = 0 P = 60 claimed 34 rank J = 26 (P - claimed = 26) sv 4.6e-04 | 1.8e-14 (ratio 3e+10) EQUAL
+none (3, 2, 2, 2, [2, 2], [1, 1]) none s = 1 P = 60 claimed 26 rank J = 34 (P - claimed = 34) sv 1.4e+00 | 9.6e-14 (ratio 1e+13) EQUAL
+none (3, 2, 2, 2, [2, 2], [1, 1]) alibi s = 0 P = 60 claimed 34 rank J = 26 (P - claimed = 26) sv 6.6e-02 | 3.4e-14 (ratio 2e+12) EQUAL
+none (3, 2, 2, 2, [2, 2], [1, 1]) alibi s = 1 P = 60 claimed 26 rank J = 34 (P - claimed = 34) sv 5.9e-02 | 1.9e-14 (ratio 3e+12) EQUAL
+none (3, 2, 2, 2, [2, 2], [1, 1]) random s = 0 P = 60 claimed 34 rank J = 26 (P - claimed = 26) sv 6.7e-03 | 6.8e-15 (ratio 1e+12) EQUAL
+none (3, 2, 2, 2, [2, 2], [1, 1]) random s = 1 P = 60 claimed 26 rank J = 34 (P - claimed = 34) sv 2.2e-01 | 1.6e-13 (ratio 1e+12) EQUAL
+none (2, 2, 3, 2, [1, 2], [2, 1]) none s = 0 P = 62 claimed 38 rank J = 24 (P - claimed = 24) sv 2.7e-02 | 2.9e-12 (ratio 9e+09) EQUAL
+none (2, 2, 3, 2, [1, 2], [2, 1]) none s = 1 P = 62 claimed 30 rank J = 32 (P - claimed = 32) sv 2.5e+00 | 9.0e-13 (ratio 3e+12) EQUAL
+none (2, 2, 3, 2, [1, 2], [2, 1]) alibi s = 0 P = 62 claimed 38 rank J = 24 (P - claimed = 24) sv 1.9e-02 | 3.3e-14 (ratio 6e+11) EQUAL
+none (2, 2, 3, 2, [1, 2], [2, 1]) alibi s = 1 P = 62 claimed 30 rank J = 32 (P - claimed = 32) sv 6.8e-01 | 6.4e-13 (ratio 1e+12) EQUAL
+none (2, 2, 3, 2, [1, 2], [2, 1]) random s = 0 P = 62 claimed 38 rank J = 24 (P - claimed = 24) sv 2.0e-01 | 5.2e-14 (ratio 4e+12) EQUAL
+none (2, 2, 3, 2, [1, 2], [2, 1]) random s = 1 P = 62 claimed 30 rank J = 32 (P - claimed = 32) sv 4.1e-02 | 9.3e-13 (ratio 4e+10) EQUAL
+none (3, 3, 3, 3, [2, 3], [2, 1]) none s = 0 P = 135 claimed 72 rank J = 63 (P - claimed = 63) sv 3.2e-01 | 3.2e-13 (ratio 1e+12) EQUAL
+none (3, 3, 3, 3, [2, 3], [2, 1]) none s = 1 P = 135 claimed 54 rank J = 81 (P - claimed = 81) sv 5.3e-01 | 6.9e-12 (ratio 8e+10) EQUAL
+none (3, 3, 3, 3, [2, 3], [2, 1]) alibi s = 0 P = 135 claimed 72 rank J = 63 (P - claimed = 63) sv 3.1e-02 | 3.0e-12 (ratio 1e+10) EQUAL
+none (3, 3, 3, 3, [2, 3], [2, 1]) alibi s = 1 P = 135 claimed 54 rank J = 81 (P - claimed = 81) sv 1.7e-01 | 1.0e-11 (ratio 2e+10) EQUAL
+none (3, 3, 3, 3, [2, 3], [2, 1]) random s = 0 P = 135 claimed 72 rank J = 63 (P - claimed = 63) sv 4.1e-01 | 5.5e-13 (ratio 7e+11) EQUAL
+none (3, 3, 3, 3, [2, 3], [2, 1]) random s = 1 P = 135 claimed 54 rank J = 81 (P - claimed = 81) sv 2.1e+00 | 5.6e-13 (ratio 4e+12) EQUAL
+causal (2, 2, 2, 2, [2], [1]) none s = 0 P = 36 claimed 20 rank J = 16 (P - claimed = 16) sv 1.0e+00 | 2.3e-14 (ratio 5e+13) EQUAL
+causal (2, 2, 2, 2, [2], [1]) none s = 1 P = 36 claimed 16 rank J = 20 (P - claimed = 20) sv 3.2e-02 | 8.6e-15 (ratio 4e+12) EQUAL
+causal (2, 2, 2, 2, [2], [1]) alibi s = 0 P = 36 claimed 20 rank J = 16 (P - claimed = 16) sv 3.6e-02 | 1.6e-14 (ratio 2e+12) EQUAL
+causal (2, 2, 2, 2, [2], [1]) alibi s = 1 P = 36 claimed 16 rank J = 20 (P - claimed = 20) sv 6.7e-03 | 5.6e-15 (ratio 1e+12) EQUAL
+causal (2, 2, 2, 2, [2], [1]) random s = 0 P = 36 claimed 20 rank J = 16 (P - claimed = 16) sv 7.1e-03 | 2.6e-14 (ratio 3e+11) EQUAL
+causal (2, 2, 2, 2, [2], [1]) random s = 1 P = 36 claimed 16 rank J = 20 (P - claimed = 20) sv 2.6e-02 | 2.9e-15 (ratio 9e+12) EQUAL
+causal (3, 2, 3, 2, [1], [2]) none s = 0 P = 38 claimed 24 rank J = 14 (P - claimed = 14) sv 3.3e-01 | 2.6e-14 (ratio 1e+13) EQUAL
+causal (3, 2, 3, 2, [1], [2]) none s = 1 P = 38 claimed 20 rank J = 18 (P - claimed = 18) sv 2.6e-01 | 2.8e-15 (ratio 9e+13) EQUAL
+causal (3, 2, 3, 2, [1], [2]) alibi s = 0 P = 38 claimed 24 rank J = 14 (P - claimed = 14) sv 1.3e+00 | 5.2e-14 (ratio 3e+13) EQUAL
+causal (3, 2, 3, 2, [1], [2]) alibi s = 1 P = 38 claimed 20 rank J = 18 (P - claimed = 18) sv 3.3e-01 | 6.2e-15 (ratio 5e+13) EQUAL
+causal (3, 2, 3, 2, [1], [2]) random s = 0 P = 38 claimed 24 rank J = 14 (P - claimed = 14) sv 3.0e+00 | 1.2e-13 (ratio 3e+13) EQUAL
+causal (3, 2, 3, 2, [1], [2]) random s = 1 P = 38 claimed 20 rank J = 18 (P - claimed = 18) sv 2.0e-01 | 2.1e-15 (ratio 9e+13) EQUAL
+causal (2, 3, 3, 4, [2], [2]) none s = 0 P = 91 claimed 48 rank J = 43 (P - claimed = 43) sv 4.5e-03 | 1.3e-13 (ratio 3e+10) EQUAL
+causal (2, 3, 3, 4, [2], [2]) none s = 1 P = 91 claimed 39 rank J = 52 (P - claimed = 52) sv 5.8e-02 | 1.0e-13 (ratio 6e+11) EQUAL
+causal (2, 3, 3, 4, [2], [2]) alibi s = 0 P = 91 claimed 48 rank J = 43 (P - claimed = 43) sv 6.3e-02 | 5.9e-14 (ratio 1e+12) EQUAL
+causal (2, 3, 3, 4, [2], [2]) alibi s = 1 P = 91 claimed 39 rank J = 52 (P - claimed = 52) sv 3.3e-01 | 3.7e-14 (ratio 9e+12) EQUAL
+causal (2, 3, 3, 4, [2], [2]) random s = 0 P = 91 claimed 48 rank J = 43 (P - claimed = 43) sv 7.1e-02 | 8.5e-14 (ratio 8e+11) EQUAL
+causal (2, 3, 3, 4, [2], [2]) random s = 1 P = 91 claimed 39 rank J = 52 (P - claimed = 52) sv 9.6e-02 | 3.8e-14 (ratio 3e+12) EQUAL
+causal (3, 3, 3, 3, [3], [1]) none s = 0 P = 72 claimed 36 rank J = 36 (P - claimed = 36) sv 5.2e-01 | 2.9e-14 (ratio 2e+13) EQUAL
+causal (3, 3, 3, 3, [3], [1]) none s = 1 P = 72 claimed 27 rank J = 45 (P - claimed = 45) sv 1.5e-01 | 6.9e-14 (ratio 2e+12) EQUAL
+causal (3, 3, 3, 3, [3], [1]) alibi s = 0 P = 72 claimed 36 rank J = 36 (P - claimed = 36) sv 2.7e-01 | 1.2e-13 (ratio 2e+12) EQUAL
+causal (3, 3, 3, 3, [3], [1]) alibi s = 1 P = 72 claimed 27 rank J = 45 (P - claimed = 45) sv 1.2e-01 | 2.0e-13 (ratio 6e+11) EQUAL
+causal (3, 3, 3, 3, [3], [1]) random s = 0 P = 72 claimed 36 rank J = 36 (P - claimed = 36) sv 5.0e-02 | 2.7e-14 (ratio 2e+12) EQUAL
+causal (3, 3, 3, 3, [3], [1]) random s = 1 P = 72 claimed 27 rank J = 45 (P - claimed = 45) sv 8.9e-03 | 1.4e-14 (ratio 6e+11) EQUAL
+causal (2, 2, 3, 3, [3], [2]) none s = 0 P = 85 claimed 48 rank J = 37 (P - claimed = 37) sv 1.2e-01 | 4.6e-14 (ratio 3e+12) EQUAL
+causal (2, 2, 3, 3, [3], [2]) none s = 1 P = 85 claimed 44 rank J = 41 (P - claimed = 41) sv 1.3e-01 | 1.4e-14 (ratio 9e+12) EQUAL
+causal (2, 2, 3, 3, [3], [2]) alibi s = 0 P = 85 claimed 48 rank J = 37 (P - claimed = 37) sv 3.3e-01 | 3.4e-14 (ratio 1e+13) EQUAL
+causal (2, 2, 3, 3, [3], [2]) alibi s = 1 P = 85 claimed 44 rank J = 41 (P - claimed = 41) sv 3.0e-01 | 2.3e-14 (ratio 1e+13) EQUAL
+causal (2, 2, 3, 3, [3], [2]) random s = 0 P = 85 claimed 48 rank J = 37 (P - claimed = 37) sv 7.3e-02 | 4.1e-14 (ratio 2e+12) EQUAL
+causal (2, 2, 3, 3, [3], [2]) random s = 1 P = 85 claimed 44 rank J = 41 (P - claimed = 41) sv 9.4e-03 | 1.6e-13 (ratio 6e+10) EQUAL
+causal (4, 3, 3, 3, [2], [2]) none s = 0 P = 87 claimed 48 rank J = 39 (P - claimed = 39) sv 1.8e+00 | 5.2e-13 (ratio 3e+12) EQUAL
+causal (4, 3, 3, 3, [2], [2]) none s = 1 P = 87 claimed 39 rank J = 48 (P - claimed = 48) sv 2.4e+00 | 8.1e-14 (ratio 3e+13) EQUAL
+causal (4, 3, 3, 3, [2], [2]) alibi s = 0 P = 87 claimed 48 rank J = 39 (P - claimed = 39) sv 9.2e-01 | 9.6e-14 (ratio 1e+13) EQUAL
+causal (4, 3, 3, 3, [2], [2]) alibi s = 1 P = 87 claimed 39 rank J = 48 (P - claimed = 48) sv 9.2e-01 | 2.4e-13 (ratio 4e+12) EQUAL
+causal (4, 3, 3, 3, [2], [2]) random s = 0 P = 87 claimed 48 rank J = 39 (P - claimed = 39) sv 5.2e-02 | 1.6e-14 (ratio 3e+12) EQUAL
+causal (4, 3, 3, 3, [2], [2]) random s = 1 P = 87 claimed 39 rank J = 48 (P - claimed = 48) sv 2.4e-01 | 3.8e-14 (ratio 6e+12) EQUAL
+causal (3, 2, 2, 2, [2, 2], [1, 1]) none s = 0 P = 60 claimed 34 rank J = 26 (P - claimed = 26) sv 4.5e-02 | 7.9e-13 (ratio 6e+10) EQUAL
+causal (3, 2, 2, 2, [2, 2], [1, 1]) none s = 1 P = 60 claimed 26 rank J = 34 (P - claimed = 34) sv 1.4e-01 | 8.0e-14 (ratio 2e+12) EQUAL
+causal (3, 2, 2, 2, [2, 2], [1, 1]) alibi s = 0 P = 60 claimed 34 rank J = 26 (P - claimed = 26) sv 5.3e-04 | 1.7e-14 (ratio 3e+10) EQUAL
+causal (3, 2, 2, 2, [2, 2], [1, 1]) alibi s = 1 P = 60 claimed 26 rank J = 34 (P - claimed = 34) sv 2.7e-01 | 1.3e-14 (ratio 2e+13) EQUAL
+causal (3, 2, 2, 2, [2, 2], [1, 1]) random s = 0 P = 60 claimed 34 rank J = 26 (P - claimed = 26) sv 1.4e-01 | 2.5e-13 (ratio 6e+11) EQUAL
+causal (3, 2, 2, 2, [2, 2], [1, 1]) random s = 1 P = 60 claimed 26 rank J = 34 (P - claimed = 34) sv 2.6e-01 | 1.8e-14 (ratio 1e+13) EQUAL
+causal (2, 2, 3, 2, [1, 2], [2, 1]) none s = 0 P = 62 claimed 38 rank J = 24 (P - claimed = 24) sv 9.2e-02 | 1.9e-13 (ratio 5e+11) EQUAL
+causal (2, 2, 3, 2, [1, 2], [2, 1]) none s = 1 P = 62 claimed 30 rank J = 32 (P - claimed = 32) sv 7.6e-03 | 1.8e-14 (ratio 4e+11) EQUAL
+causal (2, 2, 3, 2, [1, 2], [2, 1]) alibi s = 0 P = 62 claimed 38 rank J = 24 (P - claimed = 24) sv 2.6e-01 | 1.6e-13 (ratio 2e+12) EQUAL
+causal (2, 2, 3, 2, [1, 2], [2, 1]) alibi s = 1 P = 62 claimed 30 rank J = 32 (P - claimed = 32) sv 8.5e-01 | 5.2e-13 (ratio 2e+12) EQUAL
+causal (2, 2, 3, 2, [1, 2], [2, 1]) random s = 0 P = 62 claimed 38 rank J = 24 (P - claimed = 24) sv 2.8e-03 | 3.0e-14 (ratio 9e+10) EQUAL
+causal (2, 2, 3, 2, [1, 2], [2, 1]) random s = 1 P = 62 claimed 30 rank J = 32 (P - claimed = 32) sv 8.6e-02 | 1.5e-13 (ratio 6e+11) EQUAL
+causal (3, 3, 3, 3, [2, 3], [2, 1]) none s = 0 P = 135 claimed 72 rank J = 63 (P - claimed = 63) sv 5.1e-02 | 3.5e-12 (ratio 1e+10) EQUAL
+causal (3, 3, 3, 3, [2, 3], [2, 1]) none s = 1 P = 135 claimed 54 rank J = 81 (P - claimed = 81) sv 1.7e+00 | 1.3e-12 (ratio 1e+12) EQUAL
+causal (3, 3, 3, 3, [2, 3], [2, 1]) alibi s = 0 P = 135 claimed 72 rank J = 63 (P - claimed = 63) sv 4.3e-02 | 6.2e-12 (ratio 7e+09) EQUAL
+causal (3, 3, 3, 3, [2, 3], [2, 1]) alibi s = 1 P = 135 claimed 54 rank J = 81 (P - claimed = 81) sv 2.3e-07 | 7.8e-13 (ratio 3e+05) EQUAL
+causal (3, 3, 3, 3, [2, 3], [2, 1]) random s = 0 P = 135 claimed 72 rank J = 63 (P - claimed = 63) sv 3.7e-01 | 3.2e-12 (ratio 1e+11) EQUAL
+causal (3, 3, 3, 3, [2, 3], [2, 1]) random s = 1 P = 135 claimed 54 rank J = 81 (P - claimed = 81) sv 2.1e-02 | 9.5e-13 (ratio 2e+10) EQUAL
+tally (blocks, position bias, s, verdict): count
+(1, 'alibi', 0, 'EQUAL') 12
+(1, 'alibi', 1, 'EQUAL') 12
+(1, 'none', 0, 'EQUAL') 12
+(1, 'none', 1, 'EQUAL') 12
+(1, 'random', 0, 'EQUAL') 12
+(1, 'random', 1, 'EQUAL') 12
+(2, 'alibi', 0, 'EQUAL') 6
+(2, 'alibi', 1, 'EQUAL') 6
+(2, 'none', 0, 'EQUAL') 6
+(2, 'none', 1, 'EQUAL') 6
+(2, 'random', 0, 'EQUAL') 6
+(2, 'random', 1, 'EQUAL') 6
