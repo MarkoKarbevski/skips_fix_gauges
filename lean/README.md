@@ -13,6 +13,11 @@ the main theorems included. The other three are Lemmas A.21, A.23 and A.24 of th
 definable sets: no o-minimal structure is defined in Lean, and the one consequence of these lemmas
 that the theorems use is taken as a hypothesis.
 
+Beyond the three papers, the library has the statements of a note of 12 December 2026 that
+extends Theorem B.1, Lemma A.27 and Theorem 4.7 of the skips paper to attention with rotary
+position embeddings and with a fixed bias on the scores (ALiBi); its files are listed in the
+last section of `STATEMENTS.md`.
+
 Three results from the literature are taken as hypotheses and are not proved here:
 
 | Result | File | Used for |
@@ -34,25 +39,25 @@ statement of the papers beside its Lean statement and lists where the two differ
 
 - [`STATEMENTS.md`](STATEMENTS.md): the index. Each statement of the papers beside its Lean
   statement, with its file; the definitions; the three results assumed from the literature.
-- `SkipsLean/`: the library, 425 files. Tokens are rows and weights multiply on the right, as in
+- `SkipsLean/`: the library, 453 files. Tokens are rows and weights multiply on the right, as in
   the papers. One definition of a network serves the three papers: the hidden states are
   `h_ℓ = h_{ℓ-1} M_ℓ + f_ℓ(χ(h_{ℓ-1}) W_read^ℓ) W_write^ℓ`, with `M = 0` without skip connections,
   `M = 1` with identity skips, and a general `M` for learned skips.
-- `checks/Axioms.lean`: prints the axioms behind 2288 declarations of the library.
+- `checks/Axioms.lean`: prints the axioms behind 2440 declarations of the library.
 - `ai_notes/`: technical notes of the formalization, with their own README: the status of every
   numbered statement, the reports of the readers, and numeric checks of statements.
 
 | Folder of `SkipsLean/` | Files | Content |
 |---|---|---|
 | `Basic/` | 5 | RMSNorm and LayerNorm on rows: RMSNorm commutes with orthogonal matrices and with no other invertible matrix (for `ε = 0`, with their positive multiples); the computations that reduce LayerNorm to RMSNorm |
-| `Network/` | 10 | blocks, networks, hidden states and the function of a network; MLP, gated and attention blocks; networks of attention blocks and MLP blocks; biases; pre-LayerNorm networks; the blocks are real-analytic |
+| `Network/` | 12 | blocks, networks, hidden states and the function of a network; MLP, gated and attention blocks; attention blocks with a position kernel and a position bias on the scores (rotary embeddings, ALiBi); networks of attention blocks and MLP blocks; biases; pre-LayerNorm networks; the blocks are real-analytic |
 | `Activations/` | 13 | GELU, SiLU, ReLU and its square: analyticity, and GELU and SiLU far from zero through the Mills ratio, at real and complex arguments |
 | `Generic/` | 12 | tools for statements at almost all parameters: zero sets of analytic functions, holomorphic extension, level sets, the dimensions of the groups of changes of basis |
-| `Symmetry/` | 46 | changes of basis at the hidden states and the exact reduction; under pre-RMSNorm only orthogonal changes of basis pass; the symmetries inside the blocks, also with biases; permutations and sign flips; the groups that these generate, and where they act locally freely |
-| `Dimension/` | 52 | the parameters as a vector space; functional dimension; the upper bounds from the symmetries; the equality condition and local identifiability; rank criteria |
-| `OneBlock/` | 97 | the one-block theorems: tanh, GELU, ReLU, ReLU², gated and attention blocks, without skip connections, with identity skips and with full or upper triangular learned skips, without normalization and under pre-RMSNorm |
+| `Symmetry/` | 49 | changes of basis at the hidden states and the exact reduction; under pre-RMSNorm only orthogonal changes of basis pass; the symmetries inside the blocks, also with biases; permutations and sign flips; the groups that these generate, and where they act locally freely |
+| `Dimension/` | 55 | the parameters as a vector space; functional dimension; the upper bounds from the symmetries; the equality condition and local identifiability; rank criteria |
+| `OneBlock/` | 105 | the one-block theorems: tanh, GELU, ReLU, ReLU², gated and attention blocks, without skip connections, with identity skips and with full or upper triangular learned skips, without normalization and under pre-RMSNorm |
 | `Depth/` | 72 | networks without skip connections at any depth (Theorem 5.2 of the dimension paper): tanh, GELU and gated blocks; inactive hidden units, where the count fails |
-| `Residual/` | 82 | learned skips reduce to identity skips; the one change of basis of a residual network; residual networks at any depth, with small writes; the gain of the skip connections; residual and skipless networks compute different functions; folding and dead units of ReLU blocks |
+| `Residual/` | 94 | learned skips reduce to identity skips; the one change of basis of a residual network; residual networks at any depth, with small writes; the gain of the skip connections; residual and skipless networks compute different functions; folding and dead units of ReLU blocks |
 | `Absorb/` | 32 | the absorb paper: blocks that absorb their skip connection and blocks that never do, networks, RMSNorm, attention, limits, biases |
 | `Literature/` | 3 | the three results assumed from the literature |
 
@@ -66,6 +71,6 @@ lake build            # must finish with no `sorry` warning
 lake env lean checks/Axioms.lean
 ```
 
-The last command prints the axioms behind 2288 declarations. Each line must show only `propext`,
+The last command prints the axioms behind 2440 declarations. Each line must show only `propext`,
 `Classical.choice` and `Quot.sound`; a `sorryAx` would mean a proof that is not finished. Lean and
 Mathlib are pinned to `v4.36.0` (`lean-toolchain`, `lakefile.toml`).
