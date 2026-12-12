@@ -2982,3 +2982,77 @@
 'Skips.ae_funDimOn_skipless_add_le_attentionPos_oneBlock_residual_rmsNorm_zero' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Skips.exists_cob_heads_of_eval_eq_residual_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPosMlp_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPos_tanh_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPos_gelu_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_cob_heads_of_eval_eq_residual_attentionPosMlp_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPosMlp_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPos_tanh_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPos_gelu_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionRotaryStandard_gelu_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionRotaryStandard_gelu_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_cob_heads_of_eval_eq_residual_attentionPosGated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPosGated_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPos_swiglu_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPos_geglu_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_cob_heads_of_eval_eq_residual_attentionPosGated_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPosGated_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPos_swiglu_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPos_geglu_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionRotaryStandard_swiglu_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionRotaryStandard_swiglu_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDim_attentionAlibi_oneBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_oneBlock_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_residual_ge_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_residual_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_residual_rmsNorm_ge_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_gelu_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_gelu_residual_ge_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_gelu_residual_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_gelu_residual_rmsNorm_ge_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_swiglu_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_swiglu_residual_ge_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_swiglu_residual_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_swiglu_residual_rmsNorm_ge_add' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
