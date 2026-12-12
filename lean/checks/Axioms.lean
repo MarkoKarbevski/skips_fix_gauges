@@ -2533,3 +2533,13 @@ import SkipsLean
 #print axioms Skips.ae_funDim_attentionAlibi_swiglu_residual_rmsNorm_ge_add
 #print axioms Skips.ae_funDim_attentionBias_oneBlock_residual_eq_add
 #print axioms Skips.ae_funDim_attentionAlibi_oneBlock_residual_eq_add
+#print axioms Skips.funDimB_add_le_residual_attentionBias
+#print axioms Skips.funDimB_add_le_skipless_attentionBias
+#print axioms Skips.funDimB_attentionBias_oneBlock
+#print axioms Skips.funDimB_attentionBias_oneBlock_residual
+#print axioms Skips.ae_funDimB_attentionBias_oneBlock
+#print axioms Skips.ae_funDimB_attentionBias_oneBlock_residual
+#print axioms Skips.ae_funDimB_attentionBias_oneBlock_residual_eq_add
+#print axioms Skips.ae_funDimB_attentionAlibi_oneBlock
+#print axioms Skips.ae_funDimB_attentionAlibi_oneBlock_residual
+#print axioms Skips.ae_funDimB_attentionAlibi_oneBlock_residual_eq_add
