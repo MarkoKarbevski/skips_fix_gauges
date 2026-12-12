@@ -454,3 +454,6 @@ import SkipsLean.Residual.LocalIdentifiabilityTransformerPos
 import SkipsLean.Residual.LocalIdentifiabilityTransformerPosGated
 import SkipsLean.Residual.AttentionAlibi
 import SkipsLean.Residual.TransformerAlibi
+import SkipsLean.Symmetry.AttentionPosHeadsBiases
+import SkipsLean.OneBlock.AttentionBiasesPosDim
+import SkipsLean.OneBlock.AttentionAlibiBiases

@@ -168,3 +168,11 @@ Rules, so that the file stays small:
 - `simp [Matrix.of_zero]` leaves `of fun t j => 0`: add a private `rfl` lemma `(of fun (_ : m) (_ : n) => (0 : ℝ)) = 0` to the simp set.
 - A local `have hid : …` shadows the section variable `hid : Fin L → Type` (`Application type mismatch: hid ↑↑k …` far below): never name a local `hid`.
 - `Finset.sum_mul` does not fire on a non-square matrix product: `Matrix.sum_mul`; `(Ξ * W) t c` against `Ξ t ⬝ᵥ Wᵀ c`: state the equation by `rfl`, `simp only` it. `x ∈ s.val` (from `Multiset.le_iff_subset`): `Finset.mem_def.2 hx`; `Finset.mem_val` is an `Eq` (no `.1`).
+
+## 12 December 2026, second batch (written at 19:53 UTC)
+
+- **Error:** whnf/isDefEq timeouts and a compile that grows to several GB when a matrix of `Arch.attention` is passed to `(Arch.attentionPos sees id H dh (fun _ _ _ => 1) b).f`. **Cause:** with `χ := id` and no `(T := T) (d := d)` the type `d` stays a metavariable during unification. **Fix:** always write `Arch.attentionPos (T := T) (d := d) …`.
+- **Error:** `rfl` for `(biasTo c).E = c.E` across the bias vectors of the two architectures times out. **Fix:** `cases c; rfl`.
+- **Error:** `have h : P x = P y := congrArg Params.sumFst h₀`, with `P` the transport `toPos` as a continuous linear map and `h₀` an equality of `Params.sumOf (P x) _` terms, times out (whnf) and uses up the heartbeats of the whole lemma. **Fix:** a lemma `(Params.sumOf a c).sumFst = a` and `rw` with it; the form `Φ p = (sumOf (… .toPos K b) θ.sumSnd).cob …` is split into typed `rfl` facts on the `Arch.attention` side plus `P θ₁ = θ₁.toPos K b`.
+- Importing the modules of a bias-vector file alone peaks at about 3.75 GB of resident memory (mostly mapped `.olean` files); a compile is watched with a limit near 4.1 GB, and two such compiles do not run at once on this machine.
+- `#print axioms` on a file compiled against the `.olean` of an import that still had `sorry` shows `sorryAx`; rebuild the import first (the full build is the authority).
