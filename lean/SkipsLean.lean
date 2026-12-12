@@ -450,3 +450,7 @@ import SkipsLean.Residual.DepthTransformerPosGated
 import SkipsLean.Residual.DepthTransformerPosGatedRMS
 import SkipsLean.Residual.LocalIdentifiabilityAttentionPos
 import SkipsLean.OneBlock.ResidualRMSZeroAttentionPos
+import SkipsLean.Residual.LocalIdentifiabilityTransformerPos
+import SkipsLean.Residual.LocalIdentifiabilityTransformerPosGated
+import SkipsLean.Residual.AttentionAlibi
+import SkipsLean.Residual.TransformerAlibi
