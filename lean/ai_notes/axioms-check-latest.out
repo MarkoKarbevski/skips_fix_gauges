@@ -3056,3 +3056,5 @@
 'Skips.ae_funDim_attentionAlibi_swiglu_residual_rmsNorm_ge_add' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Skips.ae_funDim_attentionBias_oneBlock_residual_eq_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDim_attentionAlibi_oneBlock_residual_eq_add' depends on axioms: [propext, Classical.choice, Quot.sound]

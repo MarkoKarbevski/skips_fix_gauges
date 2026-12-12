@@ -328,6 +328,7 @@ theorem noSymmetricPart_attentionPos_rmsNorm (hε : 0 < ε)
   rw [Params.toPos_read, Params.toPos_write, hSv]
   exact hS
 
+omit [LinearOrder d] [∀ ℓ, DecidableEq (dh ℓ)] in
 /-- **Theorem 1 (iii) of the note at one parameter, full learned skip (`ε > 0`):** if `E` and `D`
 have rank `d`, some token sees a token, `S = ∑_i W_{V,i} W_{O,i}` is not `0` and the skip
 `A = S' 0` is invertible, the network with the full learned skip has at `(θ, A)` the functional
@@ -348,6 +349,7 @@ theorem funDimLearned_attentionPos_rmsNorm_eq_residual_add (hε : 0 < ε)
     (by rw [Params.toPos_E]; exact hE) (by rw [Params.toPos_D]; exact hD) hS'
     (noSymmetricPart_attentionPos_rmsNorm K b hε θ hE hsees hS)
 
+omit [∀ ℓ, DecidableEq (dh ℓ)] in
 /-- **Theorem 1 (iii) of the note at one parameter, upper triangular learned skip (`ε > 0`):**
 the same with an invertible upper triangular skip. -/
 theorem funDimLearnedTri_attentionPos_rmsNorm_eq_residual_add (hε : 0 < ε)
@@ -519,6 +521,7 @@ private theorem ae_eq_residual_add_lsp {A : Arch T d 1}
   generalize Fintype.card d ^ 2 = q at h hp
   omega
 
+omit [LinearOrder d] in
 /-- **Theorem 1 (iii) of the note, full learned skip, the value:** under the hypotheses of
 `ae_funDim_attentionPos_residual_rmsNorm` for one block with at least one head, at almost every
 `(θ, A)` the functional dimension is `P + d² − d (d − 1) − H (c_R + d_h²)`. -/
@@ -572,6 +575,7 @@ theorem ae_funDimLearned_attentionPos_rmsNorm [DecidableEq T] (hε : 0 < ε) [No
   generalize Fintype.card d ^ 2 = q at h1 ⊢
   omega
 
+omit [LinearOrder d] in
 /-- **Theorem 1 (iii) of the note, full learned skip:** at almost every `(θ, A)` the functional
 dimension exceeds that of the residual network at almost every `θ'` by `d (d + 1)/2`. -/
 theorem ae_funDimLearned_attentionPos_rmsNorm_eq_residual_add [DecidableEq T] (hε : 0 < ε)
