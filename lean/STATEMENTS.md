@@ -1293,7 +1293,7 @@ Notes for the authors on these statements:
 ### Note on rotary and additive position encodings (12 December 2026)
 
 The note "Rotary and additive position encodings: the functional dimension of residual networks"
-(a note of 12 December 2026 that extends Theorem B.1, Lemma A.27 and Theorem 4.7 of the skips paper; not part of the three papers). Its three
+(a note of 12 December 2026 that extends Theorem B.1, Lemma A.27 and Theorem 4.7 of the skips paper; since 13 December 2026 Appendix H of the skips paper, where Theorem 3 of the note is Theorem H.1, Theorem 1 is Theorem H.2 and Theorem 2 is Theorem H.3). Its three
 theorems are stated below. For the skipless network at depth the note has a bound and no value,
 and the bound is what is stated. Not covered by the note: bias vectors with
 rotary embeddings, two tokens under rotary embeddings, trained position biases; for `ε = 0` see
