@@ -96,6 +96,7 @@ A layer is an attention or an MLP sub-layer, and $L$ is their number.
   \begin{itemize}
   \item At least $\dm^2$ per layer.
   \item About $\dm^2/2$ per layer under pre-RMSNorm.
+  \item Every skipless network is a limit of residual networks of the same widths \citep[recalled in \cref{sec:discussion}]{mijoski2026worth}, while almost no residual network is a limit of skipless ones (\cref{thm:classes}).
   \end{itemize}
 \item \textbf{We identify all continuous symmetries of residual and skipless networks at generic points.}
   \begin{itemize}
@@ -115,10 +116,6 @@ A layer is an attention or an MLP sub-layer, and $L$ is their number.
   \item No further lossless parameter reductions exist for residual transformers and other residual networks with these layers.
   \item Any further reduction has to change the function, rely on the restriction of the inputs, or assume weights that are not generic.
   \item These networks are locally identifiable: nearby weights with the same function differ only by the symmetries (\cref{cor:localid}).
-  \end{itemize}
-\item \textbf{Almost no residual network is a limit of skipless networks of the same widths} (\cref{thm:classes}).
-  \begin{itemize}
-  \item In the other direction, every skipless network is a limit of residual networks \citep{mijoski2026worth}, recalled in \cref{sec:discussion}.
   \end{itemize}
 \item \textbf{We show that and how the symmetries can be used for parameter efficiency of models, without changing the function} (\cref{prop:reduce,prop:count}).
   \begin{itemize}
