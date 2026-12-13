@@ -63,6 +63,9 @@
 % The Frechet derivative, upright to set it apart from the readout D.
 \newcommand{\Der}{\mathrm{D}}
 \newcommand{\G}{\mathcal{G}}
+\newcommand{\Rot}{\mathcal{R}}
+\newcommand{\Com}{\mathcal{C}(\Rot)}
+\newcommand{\cR}{c_{\Rot}}
 \newcommand{\norm}[1]{\lVert #1\rVert}
 \newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
 % The one-sentence summary at the start of a main section.
@@ -221,7 +224,7 @@ N_\varepsilon(v) \;=\; \frac{v}{\sqrt{\dfrac{\norm{v}^2}{\dm} + \varepsilon}} ,
 so that $N_\varepsilon(h)$ is the matrix of the normalized rows. The constant $\varepsilon$ is fixed and is not a parameter. In a \emph{pre-RMSNorm} network $\chi = N_\varepsilon$ in \eqref{eq:nets}: the blocks and the readout read $N_\varepsilon(h)$, and the skips read $h$ itself. A learned skip and its block form one block, with $\dm$ more hidden units that apply the identity: without normalization with the read $[\,A_\ell \mid \Wread^{\ell}\,]$, and under pre-RMSNorm with the map $\chi(h) = [\,h \mid N_\varepsilon(h)\,]$ and a block-diagonal read (\cref{app:prf-junction}).
 A learned gain $\operatorname{diag}(\gamma)$ after $N_\varepsilon$ is absorbed in the read that follows it, $\Wread \mapsto \operatorname{diag}(\gamma)\,\Wread$. Below, \emph{under RMSNorm} means in a pre-RMSNorm network.
 
-\para{Scope.} Networks have no biases, and their inputs range over all of $\R^{T\times d_{\mathrm{in}}}$. Every MLP block has $\dhid \ge \dm$, and all MLP blocks are of one kind. All attention blocks have the same number $H$ of heads, of total width $Hd_h = \dm$, and act on sequences of at least two tokens. The input and the output satisfy $d_{\mathrm{in}}, d_{\mathrm{out}} \ge \dm \ge 2$. The reductions of \cref{sec:reduce} need none of this: they hold for any inputs, one-hot tokens included, and with biases. The appendix states each result in greater generality. For analytic blocks, any open set of inputs gives the same results.
+\para{Scope.} Networks have no biases, and their inputs range over all of $\R^{T\times d_{\mathrm{in}}}$. Every MLP block has $\dhid \ge \dm$, and all MLP blocks are of one kind. All attention blocks have the same number $H$ of heads, of total width $Hd_h = \dm$, and act on sequences of at least two tokens. The input and the output satisfy $d_{\mathrm{in}}, d_{\mathrm{out}} \ge \dm \ge 2$. The reductions of \cref{sec:reduce} need none of this: they hold for any inputs, one-hot tokens included, and with biases. The appendix states each result in greater generality. For analytic blocks, any open set of inputs gives the same results. For attention, \cref{thm:oneblock,thm:resdepth} and \cref{cor:localid} hold under any mask in which some token attends to itself and to another token: none, causal \citep{vaswani2017attention} or a sliding window \citep{beltagy2020longformer}, among others. They also hold with a fixed bias on the scores, as in ALiBi \citep{press2022alibi}, and with rotary position embeddings \citep{su2021roformer}, where a head has $d_h^2 + d_h$ symmetries in place of $2d_h^2$ and three tokens are needed (\cref{app:positions}).
 
 \section{Changes of basis that preserve the function}\label{sec:reduce}\label{sec:gauge}
 
@@ -994,7 +997,7 @@ For (ii), let $S = G_X(\R^{P'})$, with closure $\bar S$. The image $\pi(S)$ of $
 \end{proof}
 
 \begin{lemma}[Small writes]\label{lem:smallwrites}
-Let $\dm \ge 2$, let $E$ and $D$ have rank $\dm$, and let each block, in any order and of any width, be an attention block with heads of width at most $\dm$, causal or not, on sequences of at least two tokens, or an MLP block, with all MLP blocks $\tanh$, all GELU, all SwiGLU or all GeGLU blocks. For generic parameters
+Let $\dm \ge 2$, let $E$ and $D$ have rank $\dm$, and let each block, in any order and of any width, be an attention block with heads of width at most $\dm$, under a mask in which one token, the same in all blocks, attends to itself and to at least one other token (\cref{app:positions}), as under a causal mask or without a mask on sequences of at least two tokens, or an MLP block, with all MLP blocks $\tanh$, all GELU, all SwiGLU or all GeGLU blocks. For generic parameters
 \[
 \theta \;=\; \Big(E,\ \big\{\Wread^{\ell},\ \Wwrite^{\ell}\big\}_{\ell=1}^{L},\ D\Big)
 \]
@@ -1051,7 +1054,7 @@ First take an input whose tokens all equal $x$. Head $i$ then gives every token 
 \]
 where $i$ runs over the heads and $j$ over the hidden units. This is $\Der_\phi G(\phi, x)\,\psi$ with $M + \sum_i C_i$ in place of $M$, so for a flat $\eta$ \cref{lem:unitid} gives a rescaling at every unit. The terms of the units then vanish at every input: they act on each token separately, and they are the derivative along a rescaling, which does not change the function.
 
-Next take an input whose tokens other than the second all equal the first. Head $i$ gives the second token the output of \eqref{eq:twotok}, with $k = 1$ if its block is causal and $k = T - 1$ otherwise. The constants $-\tfrac12\log k$ act as biases of the $\tanh$ units, which \cref{lem:unitid} allows. So Step~2 for attention blocks in \cref{app:onelayer} gives $\psi_M = 0$, $\psi_{B_i} = 0$ and $\psi_{C_i} = 0$ for every head. As $E$ has full column rank and $D$ has full row rank, the last two are
+Next number the tokens so that, in every block, the second token attends to itself and to the first, and take an input whose tokens other than the second all equal the first. Head $i$ gives the second token the output of \eqref{eq:twotok}, with $k$ the number of tokens other than itself that the second token attends to in the block of head $i$: $k = 1$ if this block is causal and $k = T - 1$ if it has no mask. The constants $-\tfrac12\log k$ act as biases of the $\tanh$ units, which \cref{lem:unitid} allows. So Step~2 for attention blocks in \cref{app:onelayer} gives $\psi_M = 0$, $\psi_{B_i} = 0$ and $\psi_{C_i} = 0$ for every head. As $E$ has full column rank and $D$ has full row rank, the last two are
 \[
 \eta_{Q,i}W_{K,i}^\top + W_{Q,i}\eta_{K,i}^\top = 0, \qquad \eta_{V,i}W_{O,i} + W_{V,i}\eta_{O,i} = 0,
 \]
@@ -1254,7 +1257,7 @@ Let $\dm \ge 2$, let the input and output dimensions be at least $\dm$, let inpu
 \stpart{thm:onelayer}{v}{} Let the network be pre-RMSNorm with $\varepsilon = 0$, without biases, with a $\tanh$, GELU, SwiGLU, GeGLU or attention block. For generic parameters the skip raises the functional dimension by at least $\dm(\dm-1)/2 + 1$, the dimension of $\CO(\dm)$.
 \end{theorem}
 
-In part (ii), for the skipless network we prove here only the bound $P - \dm(\dm-1) - s$ of \cpref{thm:count}{ii}, which our checks attain (\cref{app:checks}). For $\tanh$, GELU, SwiGLU and GeGLU blocks, Theorem~\KDdepth{} of \citet{karbevski2026dimension} shows that it is attained. With parts (ii) and (iii), a learned skip under RMSNorm with $\varepsilon > 0$ adds at least $\dm^2$ over no skip if the block has width at least $\dm$, as an identity skip does without normalization. Part (i) extends to a learned absolute position embedding, $h_0 = xE + E_{\mathrm{pos}}$, for an attention block without biases, with $P$ counting $E_{\mathrm{pos}}$, and to grouped-query attention (\emph{Extensions of part (i)} below). With rotary embeddings, the change of basis between the queries and the keys of a head shrinks to an abelian group of dimension $d_h$ \citep[Theorem~4.2]{tran2026equivalence}, which changes $s$; we do not treat this case.
+In part (ii), for the skipless network we prove here only the bound $P - \dm(\dm-1) - s$ of \cpref{thm:count}{ii}, which our checks attain (\cref{app:checks}). For $\tanh$, GELU, SwiGLU and GeGLU blocks, Theorem~\KDdepth{} of \citet{karbevski2026dimension} shows that it is attained. With parts (ii) and (iii), a learned skip under RMSNorm with $\varepsilon > 0$ adds at least $\dm^2$ over no skip if the block has width at least $\dm$, as an identity skip does without normalization. Part (i) extends to a learned absolute position embedding, $h_0 = xE + E_{\mathrm{pos}}$, for an attention block without biases, with $P$ counting $E_{\mathrm{pos}}$, and to grouped-query attention (\emph{Extensions of part (i)} below). With rotary embeddings, the change of basis between the queries and the keys of a head shrinks to an abelian group of dimension $d_h$ \citep[Theorem~4.2]{tran2026equivalence}, which changes $s$; \cref{app:positions} treats this case, a fixed bias on the scores as in ALiBi, and general masks.
 
 \para{Notation and flat directions.} We write $F(\theta, x)$ for the output of the network at the parameters $\theta \in \R^P$ and the input $x$, and $\Der_\theta F(\theta, x)$ for the Fr\'echet derivative of $F(\cdot, x)$ at $\theta$, a linear map on $\R^P$. The derivative is written with an upright $\Der$ so that it is not confused with the readout matrix $D$ of the network. For a direction $\eta \in \R^P$, $\Der_\theta F(\theta, x)\,\eta$ is the derivative of $\tau \mapsto F(\theta + \tau\eta, x)$ at $\tau = 0$. We write $\eta_E$, $\eta_D$, $\eta_{\mathrm{read}}$, $\eta_{\mathrm{write}}, \dots$ for the entries of $\eta$ at the positions of $E$, $D$, $\Wread$, $\Wwrite, \dots$, and $\Der_\theta Q\,\eta$ for the derivative along $\eta$ of a matrix $Q$ that depends on the parameters; for instance $\Der_\theta M\,\eta = \eta_ED + E\eta_D$ for $M = ED$, by the product rule. Call $\eta$ \emph{flat} if $\Der_\theta F(\theta, x)\,\eta = 0$ for every input $x$, and let $\mathcal K(\theta)$ be the space of flat directions. For the ReLU-type activations, $F(\theta, x)$ is differentiable in $\theta$ at the inputs $x$ at which no hidden unit sits at its kink, which form an open set of full measure, and ``every input'' means every such input. With $\varepsilon = 0$, it also excludes the inputs at which a state that is normalized vanishes. For $\tanh$, GELU, SwiGLU, GeGLU and attention blocks, $\Der_\theta F(\theta, x)\,\eta$ is real-analytic in $x$, so a direction that is flat on an open set of inputs is flat on all inputs, and the theorem holds for inputs in any open set. For the ReLU-type blocks it does not: on a ball of inputs that meets no kink the network is a polynomial in $x$. For a batch of inputs $x_1, \dots, x_n$, the Jacobian of $\theta \mapsto (F(\theta, x_1), \dots, F(\theta, x_n))$ is the matrix of the linear map $\eta \mapsto (\Der_\theta F(\theta, x_1)\,\eta, \dots, \Der_\theta F(\theta, x_n)\,\eta)$; it has $P$ columns, and its kernel consists of the directions with $\Der_\theta F(\theta, x_k)\,\eta = 0$ for the inputs of the batch. Adding inputs can only shrink this kernel, and a decreasing chain of subspaces of $\R^P$ stops, so some finite batch has kernel exactly $\mathcal K(\theta)$. By rank--nullity, the functional dimension at $\theta$ is therefore
 \[
@@ -1375,7 +1378,7 @@ For a $\tanh$ block and for a ReLU block without a skip and without biases, the 
 \[
 M = ED, \qquad B_i = EW_{Q,i}W_{K,i}^\top E^\top/\sqrt{d_h}, \qquad C_i = EW_{V,i}W_{O,i}D, \qquad S = \textstyle\sum_i C_i,
 \]
-with $M$ only in the residual network. Head $i$ gives token $t$ the scores $x_tB_ix_s^\top$, and the output at token $t$ is $x_tM + \sum_i\sum_s a^{(i)}_{ts}\,x_sC_i$, so the parameters enter only through these matrices. We use inputs of two kinds: with a causal mask, any sequence, whose second token sees only the first two; without a mask, sequences whose tokens other than the second all equal the first. Let $k$ be the number of tokens other than the second that the second token sees, $k = 1$ with a mask and $k = T - 1$ without. With $u = x_2$ and $v = x_2 - x_1$, head $i$ puts the weight $1/(1 + k\,e^{-uB_iv^\top})$ on the second token and the rest on the copies of the first, and $1/(1 + e^{-z}) = \tfrac12 + \tfrac12\tanh(z/2)$ gives the output at the second token
+with $M$ only in the residual network. Head $i$ gives token $t$ the scores $x_tB_ix_s^\top$, and the output at token $t$ is $x_tM + \sum_i\sum_s a^{(i)}_{ts}\,x_sC_i$, so the parameters enter only through these matrices. Number the tokens so that the second token attends to itself and to the first (\cref{app:positions}), and let $k \ge 1$ be the number of tokens other than itself that the second token attends to: $k = 1$ with a causal mask and $k = T - 1$ without a mask. We use the sequences whose tokens other than the second all equal the first. With $u = x_2$ and $v = x_2 - x_1$, head $i$ puts the weight $1/(1 + k\,e^{-uB_iv^\top})$ on the second token and the rest on the copies of the first, and $1/(1 + e^{-z}) = \tfrac12 + \tfrac12\tanh(z/2)$ gives the output at the second token
 \begin{equation}\label{eq:twotok}
 y_2 = uK - \tfrac12\,vS + \tfrac12\sum_i \tanh\big(\tfrac12(uB_iv^\top - \log k)\big)\,vC_i, \qquad K = M + S.
 \end{equation}
@@ -1794,6 +1797,113 @@ For networks with polynomial activations, \citet{kileel2019expressive} measure e
 For one layer of multi-head attention, \citet[Corollary~2.3]{henry2026generic} computes the dimension of the set of parameters with the same function at a generic parameter; for the networks of this paper, this dimension is $\operatorname{red}(\theta)$ by (iii).
 
 The matrix $I_p(\theta)$ of (iv) is the Fisher information matrix of the regression model $y = F(\theta, x) + \xi$, with inputs drawn from the density $p$ and standard Gaussian noise $\xi$. \citet{rothenberg1971identification} shows that, under weak regularity conditions, local identifiability is equivalent to a nonsingular information matrix. Symmetries make $I_p(\theta)$ singular, and \cref{prop:localid} is the form of this equivalence up to the symmetries.
+
+\section{Masks, position biases and rotary embeddings}\label{app:positions}
+
+This appendix extends \cref{thm:onelayer}, \cref{lem:smallwrites} and \cref{thm:resdepth} for attention blocks in three directions: any mask, a fixed bias on the scores, and rotary position embeddings. The first two leave the statements as they are. Rotary embeddings change the symmetries inside a head, and with them the number $s$.
+
+\para{Masks.} A \emph{mask} is a fixed set of pairs of positions. Token $t$ \emph{attends to} token $s$ if the pair $(t, s)$ belongs to the mask, and the softmax of a head at token $t$ runs over the tokens that $t$ attends to. Without a mask every token attends to all tokens, as in the encoder of \citet{vaswani2017attention}. Under the causal mask of its decoder, token $t$ attends to the tokens $s \le t$, and under a sliding window \citep{beltagy2020longformer} to the tokens within a fixed distance. The proofs of \cref{app:onelayer,app:depth} use the mask only to choose their inputs: they need one token, the same in all blocks, that attends to itself and to at least one other token. So \cref{thm:onelayer}, \cref{lem:smallwrites} and the results that rest on them hold for every such mask, and the masks of two blocks may differ. With biases, every token must also attend to at least one token, so that the weights of a token sum to one. A mask under which no token attends to another token is excluded: every head then maps $h$ to $hW_{V,i}W_{O,i}$, and the block is linear. The extension to a learned position embedding (\cref{app:onelayer}) is proved for a causal mask and without a mask.
+
+\para{Additive position bias.} Let head $i$ add a fixed number $b_i(t, s)$ to the score of token $s$ for token $t$: for a block that reads $n \in \R^{T\times\dm}$, the score is $n_tW_{Q,i}W_{K,i}^\top n_s^\top/\sqrt{d_h} + b_i(t, s)$. ALiBi \citep{press2022alibi} is the case of a causal mask and $b_i(t, s) = -\mu_i\,(t - s)$, with a slope $\mu_i$ per head that is fixed before training.
+
+\para{Rotary embeddings.} Fix an orthogonal matrix $\Rot \in \R^{d_h\times d_h}$, which is not a parameter. In head $i$ the query of token $t$ is $n_tW_{Q,i}\Rot^{\,t}$ and the key of token $s$ is $n_sW_{K,i}\Rot^{\,s}$. As $\Rot^{\,t}(\Rot^{\,s})^\top = \Rot^{\,t-s}$, the score of token $s$ for token $t$ is
+\begin{equation}\label{eq:rotscore}
+n_t\,W_{Q,i}\,\Rot^{\,t-s}\,W_{K,i}^\top\,n_s^\top/\sqrt{d_h}.
+\end{equation}
+The values are not rotated. In the standard choice \citep{su2021roformer}, $d_h$ is even and $\Rot$ rotates plane $j$ by the angle $\vartheta_j = 10000^{-2(j-1)/d_h}$, for $j = 1, \dots, d_h/2$.
+
+\para{The symmetries inside a head.} Let $\Com = \{\Gamma \in \R^{d_h\times d_h} : \Gamma\Rot = \Rot\,\Gamma\}$ be the commutant of $\Rot$, and $\cR = \dim\Com$. For an invertible $\Gamma \in \Com$, the map $W_{Q,i} \mapsto W_{Q,i}\Gamma$, $W_{K,i} \mapsto W_{K,i}\Gamma^{-\top}$ leaves every score \eqref{eq:rotscore} unchanged, since $\Gamma\Rot^{\,m}\Gamma^{-1} = \Rot^{\,m}$ \citep[Theorem~4.2]{tran2026equivalence}. Between the values and the output projection every invertible matrix is a symmetry, as without rotary embeddings. So a head has symmetries of dimension $\cR + d_h^2$, in place of $2d_h^2$. If $\Rot$ rotates $d_h/2$ planes by pairwise distinct angles in $(0, \pi)$, it has $d_h$ distinct complex eigenvalues, so $\Com$ consists of the polynomials in $\Rot$ and $\cR = d_h$. The standard angles are distinct and lie in $(0, 1]$, so $\cR = d_h$ for them. For $\Rot = I$, which is no position encoding, $\cR = d_h^2$.
+
+\begin{theorem}[Additive position bias]\label{thm:posbias}
+Let every head have a fixed bias $b_i(t, s)$ on its scores, as in ALiBi, under a mask in which one token attends to itself and to at least one other token. Then parts (i), (ii), (iii) and (v) of \cref{thm:onelayer} for an attention block, \cref{lem:smallwrites} and \cref{thm:resdepth} hold as stated, with $2d_h^2$ symmetries inside every head. In \cpref{thm:onelayer}{i} this includes the values with biases on the weights, when every token attends to at least one token.
+\end{theorem}
+
+\begin{theorem}[Rotary embeddings, one block]\label{thm:rotone}
+Under the hypotheses of \cref{thm:onelayer} for an attention block, let the block have rotary embeddings with a fixed orthogonal $\Rot$, without biases, under a mask in which one token attends to itself and to the two tokens before it. Let $s_{\Rot} = H\,(d_h^2 + \cR)$.\\
+\stpart{thm:rotone}{i}{} Without normalization and with $Hd_h \ge \dm$: for generic parameters the skipless network has functional dimension $P - 2\dm^2 - s_{\Rot}$ and the residual network $P - \dm^2 - s_{\Rot}$. Both satisfy the equality condition, and the skip raises the functional dimension by exactly $\dm^2$.\\
+\stpart{thm:rotone}{ii}{} Under pre-RMSNorm with $\varepsilon > 0$: for generic parameters the residual network has functional dimension $P - \dm(\dm-1)/2 - s_{\Rot}$. If $Hd_h \ge \dm$, the skip raises the functional dimension by at least $\dm(\dm-1)/2$.\\
+\stpart{thm:rotone}{iii}{} Under pre-RMSNorm with $\varepsilon > 0$ and a learned skip, full or upper triangular: for generic parameters the functional dimension exceeds that of part (ii) by exactly $\dm(\dm+1)/2$.\\
+\stpart{thm:rotone}{iv}{} Under pre-RMSNorm with $\varepsilon = 0$: for generic parameters the skip raises the functional dimension by at least $\dm(\dm-1)/2 + 1$, as in \cpref{thm:onelayer}{v}.
+\end{theorem}
+
+\begin{theorem}[Rotary embeddings, any depth]\label{thm:rotdepth}
+In \cref{lem:smallwrites} and in \cref{thm:resdepth}, let the attention blocks have rotary embeddings, without biases, under masks as in \cref{thm:rotone}, in any order with the MLP blocks allowed there. Then both statements hold with $s$ counting $d_h^2 + \cR$ for every head: at generic parameters the residual network has functional dimension
+\begin{align*}
+&P - \dm^2 - s && \text{without normalization},\\
+&P - \dm(\dm-1)/2 - s && \text{under pre-RMSNorm with } \varepsilon > 0 .
+\end{align*}
+So the network is locally identifiable up to its symmetries, as in \cref{cor:localid}. When every block has width at least $\dm$, the skips raise the functional dimension by at least $L\dm^2$, respectively $L\dm(\dm-1)/2$.
+\end{theorem}
+
+In all three theorems the gain of the skips is that of the main text. With rotary embeddings and the standard angles, the functional dimension is larger by $d_h^2 - d_h$ per head than without a position encoding, since the head has fewer symmetries.
+
+\begin{proof}[Proof of \cref{thm:posbias}]
+The bias does not involve the weights, so the weights enter through $M$, $B_i$ and $C_i$ as in \cref{app:onelayer}, and Step~1 there is unchanged. On the inputs of \eqref{eq:twotok}, whose tokens other than the second all equal the first, head $i$ puts on the second token the weight $1/(1 + \kappa_i\,e^{-uB_iv^\top})$ with
+\[
+\kappa_i = \sum_{s \neq 2} e^{\,b_i(2, s) - b_i(2, 2)} > 0,
+\]
+the sum over the tokens $s \neq 2$ that the second token attends to. So \eqref{eq:twotok} holds with $\log\kappa_i$ in the place of $\log k$. These constants are biases of the $\tanh$ units, which \cref{lem:unitid} allows, as the proof of \cref{lem:smallwrites} notes for $\log k$. On equal tokens every head still gives $xC_i$. With biases on the queries and keys, the key biases still shift all scores of a token equally, and the value biases still enter only through $\gamma$. So every step of the proofs for attention blocks goes through. Part (v) of \cref{thm:onelayer} uses the block only through its analyticity and one generic condition on inputs with equal tokens, on which the bias does not act.
+\end{proof}
+
+\begin{proof}[Proof of \cpref{thm:rotone}{i}]
+We write the proof for a mask in which the third token attends to itself and to the first two. In general the tokens $t$, $t - 1$ and $t - 2$ of the hypothesis take the place of the tokens $3$, $2$ and $1$, since the scores depend only on differences of positions. Let $k + 1$ be the number of tokens that the third token attends to.
+
+\emph{Reduction.} For an integer $m$ let
+\[
+M = ED, \qquad B_i^{(m)} = E\,W_{Q,i}\,\Rot^{\,m}\,W_{K,i}^\top E^\top/\sqrt{d_h}, \qquad C_i = EW_{V,i}W_{O,i}D, \qquad S = \textstyle\sum_i C_i ,
+\]
+with $M$ only in the residual network. Head $i$ gives token $t$ the scores $x_tB_i^{(t-s)}x_s^\top$, and the output at token $t$ is $x_tM + \sum_i\sum_s a^{(i)}_{ts}\,x_sC_i$. So the parameters enter only through $M$, the $C_i$ and the $B_i^{(m)}$. For $\Rot = I$ all $B_i^{(m)}$ equal the $B_i$ of \cref{app:onelayer}.
+
+\emph{Step 1: the directions that keep $M$, $B_i^{(1)}$, $B_i^{(2)}$ and $C_i$.} Take the generic conditions of Step~1 in \cref{app:onelayer}, and let $\eta$ be a direction with $\Der_\theta M\,\eta = 0$ and, for every head, $\Der_\theta B_i^{(1)}\eta = \Der_\theta B_i^{(2)}\eta = 0$ and $\Der_\theta C_i\,\eta = 0$. As there, $\eta_E = EX$ and $\eta_D = -YD$: the argument multiplies $\Der_\theta B_i^{(1)}\eta = 0$ by $I - EE^+$ on the left and uses that $\Rot\,W_{K,i}^\top E^\top$ has full row rank. The equation for the values and the output projection is the one there, and gives $\eta_{V,i} = -XW_{V,i} + W_{V,i}\Gamma'_i$ and $\eta_{O,i} = W_{O,i}Y - \Gamma'_iW_{O,i}$. For the queries and keys, put $Z_1 = \eta_{Q,i} + XW_{Q,i}$ and $Z_2 = \eta_{K,i} + XW_{K,i}$. Cancelling $E$ and $E^\top$,
+\begin{equation}\label{eq:rotqk}
+Z_1\,\Rot^{\,m}\,W_{K,i}^\top + W_{Q,i}\,\Rot^{\,m}\,Z_2^\top = 0 \qquad (m = 1, 2).
+\end{equation}
+For $m = 1$, the fact from linear algebra of Step~1 in \cref{app:onelayer}, with $P_1 = W_{Q,i}$, $P_2 = W_{K,i}\Rot^\top$ and $Z_2\Rot^\top$ in the place of its $Z_2$, gives a square matrix $\Gamma$ with
+\[
+Z_1 = W_{Q,i}\,\Gamma, \qquad Z_2 = -W_{K,i}\,(\Rot^\top\Gamma\,\Rot)^\top .
+\]
+Substituting in \eqref{eq:rotqk} for $m = 2$ gives $W_{Q,i}\,(\Gamma\Rot^{\,2} - \Rot\,\Gamma\,\Rot)\,W_{K,i}^\top = 0$. As $W_{Q,i}$ and $W_{K,i}$ have full column rank, $\Gamma\Rot^{\,2} = \Rot\,\Gamma\,\Rot$, that is, $\Gamma\Rot = \Rot\,\Gamma$. So $\Gamma_i := \Gamma \in \Com$, and $\eta_{Q,i} = -XW_{Q,i} + W_{Q,i}\Gamma_i$, $\eta_{K,i} = -XW_{K,i} - W_{K,i}\Gamma_i^\top$. In the residual network $X = Y$. These are the directions of the changes of basis at $h_0$ and $h_1$ and of the symmetries inside the heads. They are independent, as in \cref{app:onelayer}, and each of them is flat, because it comes from a symmetry. Their space has dimension $2\dm^2 + s_{\Rot}$ without the skip and $\dm^2 + s_{\Rot}$ with it. One difference of positions would not be enough: \eqref{eq:rotqk} for $m = 1$ alone has the solutions above for every $\Gamma \in \R^{d_h\times d_h}$.
+
+\emph{Step 2: a flat direction keeps these matrices.} Let $\eta$ be flat. If all tokens equal $x$, every head gives every token $xC_i$, whatever the scores, since the weights of a token sum to one. The output is $xK$ with $K = M + S$, so $\Der_\theta K\,\eta = 0$.
+
+The two-token inputs of \eqref{eq:twotok} mix the scores of several differences of positions, so we use inputs that isolate one score. Let $s \in \{1, 2\}$ and $m = 3 - s$. For rows $w, z \in \R^{d_{\mathrm{in}}}$ and $\epsilon \neq 0$, take the input $x^\epsilon$ with
+\[
+x_3 = \epsilon\,w, \qquad x_s = z/\epsilon, \qquad \text{all other tokens } 0 .
+\]
+At token~$3$, head $i$ has the score $\epsilon^2\,wB_i^{(0)}w^\top$ for token $3$ itself, $wB_i^{(m)}z^\top$ for token $s$, and $0$ for the other tokens. With $a_i^\epsilon$ its weight on token $s$ and $\tilde a_i^\epsilon$ its weight on token $3$,
+\[
+\epsilon\,y_3(x^\epsilon) \;=\; \epsilon^2\,wM + \sum_i\big(a_i^\epsilon\,zC_i + \epsilon^2\,\tilde a_i^\epsilon\,wC_i\big) \;=:\; \Phi(\epsilon, \theta).
+\]
+The right side is real-analytic in $(\epsilon, \theta)$ on $\R\times\R^P$, also at $\epsilon = 0$, where
+\[
+\Phi(0, \theta) \;=\; G(w) \;:=\; \sum_i \frac{zC_i}{1 + k\,e^{-wB_i^{(m)}z^\top}} .
+\]
+For $\epsilon \neq 0$, $\Der_\theta\Phi(\epsilon, \theta)\,\eta = \epsilon\,\Der_\theta y_3(x^\epsilon)\,\eta = 0$. As $\Der_\theta\Phi$ is continuous in $\epsilon$, the derivative of $G$ along $\eta$ vanishes, for all $w$ and $z$. With $1/(1 + k e^{-q}) = \tfrac12 + \tfrac12\tanh\big(\tfrac12(q - \log k)\big)$,
+\[
+G(w) = \tfrac12\,zS + \tfrac12\sum_i \tanh\big(\tfrac12(wB_i^{(m)}z^\top - \log k)\big)\,zC_i .
+\]
+For fixed $z$ this is, as a function of $w$, a network with one hidden layer of $\tanh$ units, one per head, with input weights $\tfrac12B_i^{(m)}z^\top$, biases $-\tfrac12\log k$, output weights $\tfrac12zC_i$, no linear part and the constant $\tfrac12zS$: it is \eqref{eq:twotok} with $w$, $z$, $B_i^{(m)}$ in the place of $u$, $v$, $B_i$, without its linear part. For generic parameters and generic $z$ the vectors $B_i^{(m)}z^\top$ are nonzero and pairwise non-collinear and every $zC_i$ is nonzero, as in \cref{app:onelayer}: $B_i^{(m)}$ is the $B_i$ there with the keys $W_{K,i}(\Rot^{\,m})^\top$, and $W_{K,i} \mapsto W_{K,i}(\Rot^{\,m})^\top$ is a linear bijection of the weights. \Cref{lem:unitid} for $\tanh$ then gives $(\Der_\theta B_i^{(m)}\eta)\,z^\top = 0$ and $z\,(\Der_\theta C_i\,\eta) = 0$. This holds for all $z$ in an open set, and for $m = 1$ and $m = 2$, so
+\[
+\Der_\theta B_i^{(1)}\eta = 0, \qquad \Der_\theta B_i^{(2)}\eta = 0, \qquad \Der_\theta C_i\,\eta = 0 .
+\]
+Hence $\Der_\theta S\,\eta = 0$ and $\Der_\theta M\,\eta = \Der_\theta K\,\eta - \Der_\theta S\,\eta = 0$.
+
+\emph{Step 3: counting.} By Step~2 a flat direction satisfies the hypotheses of Step~1, so it is one of the directions found there, and these are flat. So the space of flat directions has dimension $2\dm^2 + s_{\Rot}$ without the skip and $\dm^2 + s_{\Rot}$ with it.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:rotone}, parts (ii) to (iv)]
+The proofs of parts (ii) and (iii) of \cref{thm:onelayer} use the attention block in three places. In Step~2 of part (ii), the output of the block and its derivative are bounded, because the block reads normalized tokens; this holds with rotations, which preserve norms. In Step~4 of part (ii), the derivative of the block map $n \mapsto B(n)$ along a direction vanishes for $n$ in a product of balls, hence for all $n \in \R^{T\times\dm}$ by analyticity; Steps~2 and~1 above, with $E$ and $D$ replaced by the identity and $M = 0$, then make it a direction of the symmetries inside the heads. In Step~4 of part (iii), the proof shows $q = 0$ in \eqref{eq:partc} on the two-token inputs. Under rotary embeddings take inputs whose tokens all equal a row $\nu$. Then $B(n)$ has the rows $\nu S_B$ with $S_B = \sum_i W_{V,i}W_{O,i}$, for all weights. The left side of \eqref{eq:partc} is then linear in $\nu$. On the right side the direction $q(n)\,n$ has the equal rows $q(\nu)\,\nu$, so the right side is $q(\nu)\,\nu S_B$, cubic in $\nu$. Both sides are polynomials in $\nu$ that agree on a ball, so both vanish, and $q(\nu) = 0$ wherever $\nu S_B \neq 0$; so $q = 0$. The counts follow as in \cref{app:onelayer}, with $s_{\Rot}$ in the place of $s$. Part (iv) is part (v) of \cref{thm:onelayer}, whose proof uses the block only through its analyticity and one generic condition on inputs with equal tokens, on which the rotations do not act.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:rotdepth}]
+The proof of \cref{lem:smallwrites} reduces a residual network with small writes to one wide block that holds the heads and the hidden units of all blocks, and then finds the flat directions of the limit $J_0$ on two kinds of input. On inputs with equal tokens, every head gives $xC_i$ whatever its scores are, so the matrices $B_i^{(m)}$ do not enter, and \cref{lem:unitid} gives a rescaling at every hidden unit and $\psi_M + \sum_i\psi_{C_i} = 0$, as there. In place of the inputs of \eqref{eq:twotok}, take the inputs $x^\epsilon$ of Step~2 above. The expression $\epsilon\,(J_0\eta)(x^\epsilon)$ at token~$3$ is real-analytic in $\epsilon$ and tends to the derivative of $G$ in the direction $(\psi_{B_i^{(m)}}, \psi_{C_i})$, where $\psi_{B_i^{(m)}} = E\big(\eta_{Q,i}\Rot^{\,m}W_{K,i}^\top + W_{Q,i}\Rot^{\,m}\eta_{K,i}^\top\big)E^\top/\sqrt{d_h}$. \Cref{lem:unitid} gives $\psi_{B_i^{(1)}} = \psi_{B_i^{(2)}} = 0$ and $\psi_{C_i} = 0$ for every head, hence $\psi_M = 0$. Step~1 above, with $X = Y = 0$ for the directions inside the heads, gives $\eta_{Q,i} = W_{Q,i}\Gamma_i$ and $\eta_{K,i} = -W_{K,i}\Gamma_i^\top$ with $\Gamma_i \in \Com$.
+
+Under pre-RMSNorm the proof of \cref{lem:smallwrites} follows part (ii) of \cref{thm:onelayer}, with the changes of the previous proof. The upper bounds of \cref{thm:count} count symmetries that move generic parameters in independent directions; with rotary embeddings these are the directions of Step~1. \Cref{thm:resdepth} follows from \cref{lem:smallwrites} by analyticity in the weights, unchanged, local identifiability follows as in \cref{prop:localid}, and the gain is the difference between the value and the bound of \cref{thm:count} for the skipless network.
+\end{proof}
+
+\para{Two tokens under rotary embeddings.} With two tokens and a causal mask, the only scores are $x_2B_i^{(1)}x_1^\top$ and the self-scores $x_tB_i^{(0)}x_t^\top$. A self-score depends only on the symmetric part of $B_i^{(0)}$. The directions that keep $B_i^{(1)}$ are those of Step~1 with any $\Gamma$; they change $B_i^{(0)}$ by $EW_{Q,i}(\Gamma - \Rot^\top\Gamma\Rot)W_{K,i}^\top E^\top/\sqrt{d_h}$, and they are flat when this matrix is antisymmetric. When $2d_h \le \dm$, for generic weights the column spaces of $W_{Q,i}$ and $W_{K,i}$ meet only in $0$, so the matrix must vanish, and $\Gamma \in \Com$. For wider heads there can be more such directions. We do not prove a count for two tokens.
+
+\para{Not treated.} We do not treat biases on the weights together with rotary embeddings, nor position biases that are trained. With the standard angles and a token that attends to two tokens, a shift of the key biases changes the scores of that token by different amounts, and the function changes.
 
 \section*{Use of AI}
 \addcontentsline{toc}{section}{Use of AI}
