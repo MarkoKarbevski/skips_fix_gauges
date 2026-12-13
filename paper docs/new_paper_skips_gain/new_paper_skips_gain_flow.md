@@ -77,16 +77,19 @@
 | 72 | When the bounds are attained | para |  |  | \para{Proof sketches.} With one block, the parameters enter the functi |
 | 73 | Residual and skipless networks compute different functions | para |  |  | \subsection{Residual and skipless networks compute different functions |
 | 74 | Residual and skipless networks compute different functions | para | pointwise limit | pointwise limit | The gain in functional dimension says something about the functions th |
-| 75 | Residual and skipless networks compute different functions | para |  |  | \citet{mijoski2026worth} show that, without normalization, every skipl |
+| 75 | Residual and skipless networks compute different functions | para |  |  | \citet{mijoski2026worth} show that a residual network of analytic bloc |
 | 76 | Residual and skipless networks compute different functions | statement |  |  | \begin{restatable}[Different function classes]{theorem}{thmClasses}\la |
 | 77 | Residual and skipless networks compute different functions | para |  |  | The reason is the gap between the two bounds of \cref{thm:unlock}: on  |
-| 78 | Numerical ranks, and where the gain is a lower bound | para |  |  | \subsection{Numerical ranks, and where the gain is a lower bound}\labe |
-| 79 | Numerical ranks, and where the gain is a lower bound | para |  |  | For skipless networks, the equality condition is proved in the cases o |
-| 80 | Numerical ranks, and where the gain is a lower bound | para |  |  | The rank of the Jacobian on a large batch of inputs (\cref{app:checks} |
-| 81 | Numerical ranks, and where the gain is a lower bound | para |  |  | In two cases the measured rank stays below the upper bound. In skiples |
-| 82 | Numerical ranks, and where the gain is a lower bound | para |  |  | For ReLU$^2$ and ReGLU blocks we expect the equality condition to hold |
-| 83 | Conclusion | para |  |  | \section{Conclusion}\label{sec:outlook}\label{sec:conclusion} |
-| 84 | Conclusion | para |  |  | Skip connections change how a network uses its parameters. Without ski |
-| 85 | Conclusion | para |  |  | \para{Open questions.} For skipless networks of GELU blocks without no |
-| 86 | Code availability | para |  |  | \section*{Code availability} \addcontentsline{toc}{section}{Code avail |
-| 87 | Code availability | para |  |  | \bibliographystyle{plainnat} \bibliography{refs} |
+| 78 | Residual and skipless networks compute different functions | para |  |  | \para{The other direction.} The two families are not symmetric: skiple |
+| 79 | Residual and skipless networks compute different functions | statement |  |  | \begin{restatable}[Skipless networks are limits of residual networks { |
+| 80 | Residual and skipless networks compute different functions | para |  |  | \para{Sketch of the proof.} Let $s_0, \dots, s_L$ be the hidden states |
+| 81 | Numerical ranks, and where the gain is a lower bound | para |  |  | \subsection{Numerical ranks, and where the gain is a lower bound}\labe |
+| 82 | Numerical ranks, and where the gain is a lower bound | para |  |  | For skipless networks, the equality condition is proved in the cases o |
+| 83 | Numerical ranks, and where the gain is a lower bound | para |  |  | The rank of the Jacobian on a large batch of inputs (\cref{app:checks} |
+| 84 | Numerical ranks, and where the gain is a lower bound | para |  |  | In two cases the measured rank stays below the upper bound. In skiples |
+| 85 | Numerical ranks, and where the gain is a lower bound | para |  |  | For ReLU$^2$ and ReGLU blocks we expect the equality condition to hold |
+| 86 | Conclusion | para |  |  | \section{Conclusion}\label{sec:outlook}\label{sec:conclusion} |
+| 87 | Conclusion | para |  |  | Skip connections change how a network uses its parameters. Without ski |
+| 88 | Conclusion | para |  |  | \para{Open questions.} For skipless networks of GELU blocks without no |
+| 89 | Code availability | para |  |  | \section*{Code availability} \addcontentsline{toc}{section}{Code avail |
+| 90 | Code availability | para |  |  | \bibliographystyle{plainnat} \bibliography{refs} |
