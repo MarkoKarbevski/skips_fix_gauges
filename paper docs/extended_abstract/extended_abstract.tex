@@ -96,7 +96,7 @@ A layer is an attention or an MLP sub-layer, and $L$ is their number.
   \begin{itemize}
   \item At least $\dm^2$ per layer.
   \item About $\dm^2/2$ per layer under pre-RMSNorm.
-  \item Every skipless network is a limit of residual networks of the same widths \citep[recalled in \cref{sec:discussion}]{mijoski2026worth}, while almost no residual network is a limit of skipless ones (\cref{thm:classes}).
+  \item Every skipless network is a limit of residual networks of the same widths \citep[recalled in \cref{sec:discussion}]{mijoski2026worth}.
   \end{itemize}
 \item \textbf{We identify all continuous symmetries of residual and skipless networks at generic points.}
   \begin{itemize}
@@ -221,7 +221,7 @@ These counts come with explicit parameters. Without skips, the redundant paramet
 
 Two cases are not proved here. For skipless networks of GELU blocks without normalization, and of attention blocks at depth, we do not prove that the bound of \cref{thm:skipless} is attained, although the ranks that we compute agree with it. For attention blocks with one head, without an embedding and a readout, \citet[Proposition~4.2]{konda2026identifiability} proves it. ReLU, ReLU$^2$ and ReGLU blocks are covered for one block (\cref{thm:oneblock}), and at depth the counts can fail.
 
-The gain also separates the two families of functions: almost no residual network is a limit of skipless networks of the same widths (\cref{thm:classes}). The other direction holds, as \citet{mijoski2026worth} show.
+As families of functions, skipless networks are limits of residual networks of the same widths, as \citet{mijoski2026worth} show.
 
 \begin{proposition*}[Skipless networks are limits of residual networks]
 Let $F$ be a skipless network whose blocks are locally Lipschitz, as all blocks of \cref{app:setup} are.\\
