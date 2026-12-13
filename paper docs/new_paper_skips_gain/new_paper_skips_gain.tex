@@ -154,7 +154,7 @@ where $s$ is the dimension of the symmetries that the blocks have of their own, 
 
 \para{Where the gain is exact.} The skips raise the functional dimension by exactly these numbers when the skipless network attains its bound as well. \citet{karbevski2026dimension} proves that it does for networks of one block without normalization, and at any depth for $\tanh$, SwiGLU and GeGLU blocks and, under pre-RMSNorm, for GELU blocks. In these cases the gain is exact (\cref{cor:exactgain}). For GELU blocks without normalization and for attention blocks at depth, we prove the gain as a lower bound (\cref{sec:measured}).
 
-\para{Further results.} A \emph{learned skip} multiplies the hidden state by a trainable $\dm\times\dm$ matrix before adding it, and the usual skip is an \emph{identity skip}. A network with invertible learned skips computes the same function as a residual network, with $L\dm^2$ fewer parameters (\cref{thm:learned}). The one change of basis that a residual network keeps also changes the embedding, so it is not a product of the symmetries of the blocks that \citet{wang2025gauge} characterize (\cref{app:product}). Residual networks of analytic blocks are \emph{locally identifiable} at generic parameters: nearby parameters with the same function differ only by changes of basis and by symmetries of the blocks (\cref{cor:localid}). \citet{mijoski2026worth} show that every skipless network is a limit of residual networks of the same widths, without normalization and, under a very mild assumption, with pre-RMSNorm (\cref{prop:limits}). In the other direction, almost no residual network of analytic blocks is a limit of skipless networks of the same widths, with or without pre-RMSNorm (\cpref{thm:classes}{i}).
+\para{Further results.} A \emph{learned skip} multiplies the hidden state by a trainable $\dm\times\dm$ matrix before adding it, and the usual skip is an \emph{identity skip}. A network with invertible learned skips computes the same function as a residual network, with $L\dm^2$ fewer parameters (\cref{thm:learned}). The one change of basis that a residual network keeps also changes the embedding, so it is not a product of the symmetries of the blocks that \citet{wang2025gauge} characterize (\cref{app:product}). Residual networks of analytic blocks are \emph{locally identifiable} at generic parameters: nearby parameters with the same function differ only by changes of basis and by symmetries of the blocks (\cref{cor:localid}). Every skipless network is a limit of residual networks of the same widths, without normalization and, under a very mild assumption, with pre-RMSNorm (\cref{prop:limits}). In the other direction, almost no residual network of analytic blocks is a limit of skipless networks of the same widths, with or without pre-RMSNorm (\cpref{thm:classes}{i}).
 
 \begin{table}[t]
 \centering\small
@@ -440,9 +440,9 @@ The gain in functional dimension says something about the functions themselves: 
 
 The reason is the gap between the two bounds of \cref{thm:unlock}: on a suitable finite set of inputs, the outputs of the skipless networks form a set of lower dimension than the outputs of the residual networks. Both sets are definable in an o-minimal structure \citep{speissegger1997pfaffian}, so the closure of the first has the same dimension, and it contains the outputs of the residual network only for parameters in a set of measure zero (\cref{app:depth}). In part (ii), the bound of a skipless network with $k$ more hidden units stays below that of the residual network as long as $k < L\dm/2$.
 
-\para{The other direction.} The two families are not symmetric: skipless networks are limits of residual networks of the same widths \citep{mijoski2026worth}.
+\para{The other direction.} The two families are not symmetric: skipless networks are limits of residual networks of the same widths.
 
-\begin{restatable}[Skipless networks are limits of residual networks {\citep{mijoski2026worth}}]{proposition}{propLimits}\label{prop:limits}
+\begin{restatable}[Skipless networks are limits of residual networks]{proposition}{propLimits}\label{prop:limits}
 Let $F$ be a skipless network whose blocks are locally Lipschitz, as all blocks of \cref{sec:setup} are.\\
 \stpart{prop:limits}{i}{Without normalization} $F$ is a limit of residual networks with blocks of the same kinds and widths, uniformly on bounded sets of inputs.\\
 \stpart{prop:limits}{ii}{Under pre-RMSNorm} $F$ is a limit of residual networks with blocks of the same kinds and widths, uniformly on bounded sets of inputs, when the normalization that reads $h_\ell$ in these networks computes $N_\varepsilon(\mu_\ell h_\ell)$ with a trainable scale $\mu_\ell > 0$.
@@ -1918,7 +1918,7 @@ Under pre-RMSNorm the proof of \cref{lem:smallwrites} follows part (ii) of \cref
 
 \section{Skipless networks as limits of residual networks}\label{app:limits}
 
-This appendix proves \cref{prop:limits}, following \citet{mijoski2026worth}.
+This appendix proves \cref{prop:limits}.
 
 \propLimits*
 
@@ -1949,7 +1949,7 @@ h_\ell \;&=\; h_{\ell-1} + t^\ell B_\ell\big(N_\varepsilon(t^{1-\ell}h_{\ell-1})
 Let $\mathcal X$ be a bounded set of inputs. The maps $B_\ell$ are Lipschitz on the bounded image of $N_\varepsilon$, with some constants $\mathrm{Lip}_\ell$, and $\bar s_\ell = \sup_{x \in \mathcal X}\norm{s_\ell}$ is finite. So $\norm{r_\ell} \le \mathrm{Lip}_\ell\norm{r_{\ell-1}}/\sqrt{\varepsilon} + t^{-1}(\bar s_{\ell-1} + \norm{r_{\ell-1}})$, and induction gives $\norm{r_\ell} \le C_\ell/t$ for $t \ge 1$, with $C_0 = 0$ and $C_\ell = (\mathrm{Lip}_\ell/\sqrt{\varepsilon} + 1)\,C_{\ell-1} + \bar s_{\ell-1}$. Finally $F_t(x) = N_\varepsilon(t^{-L}h_L)\,D = N_\varepsilon(s_L + r_L)\,D$, so $\norm{F_t(x) - F(x)} \le \norm{D}\,C_L/(\sqrt{\varepsilon}\,t)$ for all $x \in \mathcal X$ and $t \ge 1$.
 \end{proof}
 
-\para{Without the scales.} RMSNorm with $\varepsilon = 0$ divides each row by its root mean square and ignores the size of the hidden state. For it, \citet{mijoski2026worth} prove part (ii) without the scales, with the writes $t^\ell\Wwrite^{\ell}$ and the other weights of $F$, uniformly on compact sets of inputs at which $F$ is defined. For $\varepsilon > 0$ we do not prove part (ii) without the scales.
+\para{Without the scales.} We do not prove part (ii) without the scales.
 
 \section*{Use of AI}
 \addcontentsline{toc}{section}{Use of AI}

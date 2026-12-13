@@ -81,7 +81,7 @@
 | 76 | Residual and skipless networks compute different functions | statement |  |  | \begin{restatable}[Different function classes]{theorem}{thmClasses}\la |
 | 77 | Residual and skipless networks compute different functions | para |  |  | The reason is the gap between the two bounds of \cref{thm:unlock}: on  |
 | 78 | Residual and skipless networks compute different functions | para |  |  | \para{The other direction.} The two families are not symmetric: skiple |
-| 79 | Residual and skipless networks compute different functions | statement |  |  | \begin{restatable}[Skipless networks are limits of residual networks { |
+| 79 | Residual and skipless networks compute different functions | statement |  |  | \begin{restatable}[Skipless networks are limits of residual networks]{ |
 | 80 | Residual and skipless networks compute different functions | para |  |  | \para{Sketch of the proof.} Let $s_0, \dots, s_L$ be the hidden states |
 | 81 | Numerical ranks, and where the gain is a lower bound | para |  |  | \subsection{Numerical ranks, and where the gain is a lower bound}\labe |
 | 82 | Numerical ranks, and where the gain is a lower bound | para |  |  | For skipless networks, the equality condition is proved in the cases o |
