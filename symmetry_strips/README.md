@@ -1,0 +1,30 @@
+# Symmetry strips: a transformer with and without skips
+
+Spectra of the Jacobian of the parameter-to-output map for one small transformer: an embedding (6 by 4), a GELU MLP
+(4 -> 16 -> 4), attention (2 heads of width 2), a GELU MLP, attention, and an unembedding (4 by 6); sequences of 3
+tokens, no mask, no biases; 432 parameters, and 496 with learned skips. Six networks: without skips, with identity
+skips and with learned skips, each without normalization and with pre-RMSNorm (eps = 1e-5). 20 draws; in each draw all
+six networks share the weights and the 4000 input sequences, and the learned skips are drawn after them. Every weight
+and input entry is normal with mean 0 and variance one over the fan-in (inputs: variance 1).
+
+Ranks, the same in all 20 draws (read at the largest gap of the singular values) and equal to the number of
+parameters minus the dimension of the symmetries:
+
+| | without skips | identity skips | learned skips |
+|---|---|---|---|
+| no normalization | 320 | 384 | 384 |
+| pre-RMSNorm | 370 | 394 | 434 |
+
+## Files
+
+- `mixed_spectra.py` -> `mixed_spectra.npz`: without skips and with identity skips (about 7 minutes on 2 cores).
+- `learned_mixed_spectra.py` -> `learned_mixed_spectra.npz`: with learned skips (about 5 minutes).
+- `draw_strips.py` -> `strips_mlp_attention_learned.pdf` and `.png`: the figure. Along the axis, one vertical strip per
+  symmetry or gain, with its dimension; the script asserts every count.
+- `post_image.py` -> `strips_mlp_attention_learned_with_caption.png`: the figure with one line under it.
+
+```
+python3 mixed_spectra.py mixed_spectra.npz
+python3 learned_mixed_spectra.py learned_mixed_spectra.npz
+python3 draw_strips.py mixed_spectra.npz learned_mixed_spectra.npz strips_mlp_attention_learned.pdf
+```
