@@ -5,6 +5,8 @@ skips. Along the axis, vertical strips, one per symmetry or gain, each with its 
   past the rank with learned skips: the symmetries of the network with learned skips, which are one change of basis,
   the head symmetries, and the learned skip parameters that are redundant (hatched): all L d^2 of them without
   normalization, where the skips can be set to I, and L d(d-1)/2 under pre-RMSNorm, where they can be made triangular.
+The key names each strip with its number and the formula of that number (#Layers counts the MLP and the attention
+layers, #Heads all attention heads, d_head is the width of a head).
 Usage: python3 draw_strips.py mixed_spectra.npz learned_mixed_spectra.npz strips_mlp_attention_learned.pdf"""
 import sys
 import numpy as np
@@ -31,8 +33,9 @@ plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "
                      "xtick.color": muted, "ytick.color": muted, "axes.linewidth": 0.6, "hatch.linewidth": 0.6,
                      "hatch.color": "#1baf7a"})
 heads = 2 * n_attn * H * dh * dh
-fig, axes = plt.subplots(2, 1, figsize=(5.5, 4.5))
-checks = []
+W_IN, H_IN = 6.5, 4.9                                  # inches; the key with its formulas needs the width
+fig, axes = plt.subplots(2, 1, figsize=(W_IN, H_IN))
+checks, keys = [], []
 
 
 def series(norm):
@@ -71,29 +74,24 @@ for ax, norm in zip(axes, ("none", "rms1e-5")):
         ax.axvline(x0 + 0.5, color="white", lw=0.8, zorder=2)
         ax.text((x0 + x1) / 2 + 0.5, 10.0 ** -8.5, f"{n}", ha="center", va="center", color=ink, fontsize=8.5,
                 fontweight="bold", zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.85))
-    rows = [("none", None, None, f"{r0}", "degrees of freedom without skips", orange),
-            ("solid", c_skip, a_skip, f"{L * one}", r"$L$ changes of basis, broken by identity skips", ink)]
+    # the key: a number, its formula, and what it counts (a second line for the mechanism of the redundant skip parameters)
+    DM, LY = r"d_{\mathrm{model}}", r"\#\mathrm{Layers}"
+    m_one = rf"{DM}^{{\,2}}" if norm == "none" else rf"{DM}({DM} - 1)/2"                # one change of basis
+    f_one, f_L = f"${m_one}$", rf"${LY} \times {m_one}$"                                # one; one per layer
+    f_add = rf"${LY} \times {DM}({DM} + 1)/2$"                                          # what learned skips add
+    f_heads = r"$\#\mathrm{Heads} \times 2\,d_{\mathrm{head}}^{\,2}$"
+    f_dof = rf"$\mathrm{{Params}} - {L * one} - {one} - {heads}$"                       # minus the three symmetries below
+    assert r0 == P - L * one - one - heads and heads == (n_attn * H) * 2 * dh * dh
+    rows = [("none", None, None, r0, f_dof, "degrees of freedom without skips", None, orange),
+            ("solid", c_skip, a_skip, L * one, f_L, "changes of basis, broken by identity skips", None, ink)]
     if add:
-        rows.append(("solid", c_add, a_add, f"{add}", "learned skip parameters that add degrees of freedom", ink))
-    rows += [("solid", c_one, a_one, f"{one}", "one change of basis", ink),
-             ("solid", c_head, a_head, f"{heads}", "head symmetries", ink),
-             ("hatch", None, None, f"{L * one}", ("learned skip parameters, all redundant: the skips can be set to $I$"
-                                                  if not add else
-                                                  "learned skip parameters, redundant: the skips can be made triangular"), ink)]
-    u = PL / 240                                       # the key keeps its place when the axis is longer
-    x_sw, x_num, x_txt, y_top, step = 6 * u, 21 * u, 24 * u, -6.6, 1.55
-    for i, (kind, c, a, num, words, col) in enumerate(rows):
-        y = 10.0 ** (y_top - i * step)
-        ylo, yhi = 10.0 ** (y_top - i * step - 0.45), 10.0 ** (y_top - i * step + 0.6)
-        if kind == "solid":
-            ax.fill_between([x_sw, x_sw + 6 * u], ylo, yhi, color=c, alpha=a, lw=0, zorder=5)
-        elif kind == "hatch":
-            ax.fill_between([x_sw, x_sw + 6 * u], ylo, yhi, facecolor=(0.106, 0.686, 0.478, 0.06),
-                            edgecolor=(0.106, 0.686, 0.478, 0.55), hatch="////", lw=0, zorder=5)
-        checks.append((ax, ax.text(x_num, y, num, ha="right", va="baseline", color=col, fontsize=7.2,
-                                   fontweight="bold", zorder=6)))
-        checks.append((ax, ax.text(x_txt, y, words, ha="left", va="baseline", color=col, fontsize=7.2,
-                                   fontweight="bold" if i == 0 else "normal", zorder=6)))
+        rows.append(("solid", c_add, a_add, add, f_add, "learned skip parameters that add degrees of freedom", None, ink))
+    rows += [("solid", c_one, a_one, one, f_one, "one change of basis", None, ink),
+             ("solid", c_head, a_head, heads, f_heads, "head symmetries", None, ink),
+             ("hatch", None, None, L * one, f_L, "learned skip parameters, all redundant:" if not add else
+              "learned skip parameters, redundant:",
+              "the skips can be set to $I$" if not add else "the skips can be made triangular", ink)]
+    keys.append((ax, rows))
     title = "no normalization" if norm == "none" else r"pre-RMSNorm, $\varepsilon = 10^{-5}$"
     ax.set_title(f"embedding, MLP, attention, MLP, attention, unembedding; {title}", fontsize=8.5, color=ink,
                  loc="left", pad=3)
@@ -118,9 +116,37 @@ handles = [(Patch(color=c, alpha=0.18, lw=0), Line2D([], [], color=c, lw=1.3, ls
 fig.legend(handles, ["without skips", "with identity skips", "with learned skips"],
            handler_map={tuple: HandlerTuple(ndivide=1)}, loc="upper center", ncol=3, frameon=False, fontsize=7.5,
            handlelength=1.8, bbox_to_anchor=(0.5, 1.0))
-fig.tight_layout(pad=0.3, h_pad=1.0, rect=(0, 0, 1, 0.955))
+fig.tight_layout(pad=0.3, h_pad=1.0, rect=(0, 0, 1, 1 - 0.2 / H_IN))
 fig.canvas.draw()
 rend = fig.canvas.get_renderer()
+FS, GAP = 7.2, 7.0                                     # font size of the key; points between a formula and its words
+y_top, step = -7.9, 1.25                               # first line of the key and the distance of its lines, in decades
+u = PL / 240
+x_sw, x_num, x_txt = 6 * u, 21 * u, 23.5 * u
+for ax, rows in keys:
+    inv, line = ax.transData.inverted(), 0
+    for i, (kind, c, a, num, formula, words, words2, col) in enumerate(rows):
+        y = 10.0 ** (y_top - line * step)
+        ylo, yhi = 10.0 ** (y_top - line * step - 0.38), 10.0 ** (y_top - line * step + 0.52)
+        if kind == "solid":
+            ax.fill_between([x_sw, x_sw + 6 * u], ylo, yhi, color=c, alpha=a, lw=0, zorder=5)
+        elif kind == "hatch":
+            ax.fill_between([x_sw, x_sw + 6 * u], ylo, yhi, facecolor=(0.106, 0.686, 0.478, 0.06),
+                            edgecolor=(0.106, 0.686, 0.478, 0.55), hatch="////", lw=0, zorder=5)
+        weight = "bold" if i == 0 else "normal"
+        checks.append((ax, ax.text(x_num, y, f"{num}", ha="right", va="baseline", color=col, fontsize=FS,
+                                   fontweight="bold", zorder=6)))
+        tf = ax.text(x_txt, y, "= " + formula, ha="left", va="baseline", color=col, fontsize=FS, zorder=6)
+        checks.append((ax, tf))
+        x_words = inv.transform((tf.get_window_extent(rend).x1 + GAP * fig.dpi / 72, 0))[0]
+        checks.append((ax, ax.text(x_words, y, words, ha="left", va="baseline", color=col, fontsize=FS,
+                                   fontweight=weight, zorder=6)))
+        if words2:
+            line += 1
+            checks.append((ax, ax.text(x_words, 10.0 ** (y_top - line * step), words2, ha="left", va="baseline",
+                                       color=col, fontsize=FS, zorder=6)))
+        line += 1
+fig.canvas.draw()
 for ax, lab in checks:                                 # the words stay left of the strips, under the bands, off the axis
     norm = "none" if ax is axes[0] else "rms1e-5"
     r0 = int(z[f"{norm}_noskip_ranks"][0])

@@ -20,11 +20,15 @@ parameters minus the dimension of the symmetries:
 - `mixed_spectra.py` -> `mixed_spectra.npz`: without skips and with identity skips (about 7 minutes on 2 cores).
 - `learned_mixed_spectra.py` -> `learned_mixed_spectra.npz`: with learned skips (about 5 minutes).
 - `draw_strips.py` -> `strips_mlp_attention_learned.pdf` and `.png`: the figure. Along the axis, one vertical strip per
-  symmetry or gain, with its dimension; the script asserts every count.
+  symmetry or gain, with its dimension; the script asserts every count. The key gives each number with its formula,
+  for example 24 = #Layers x d_model (d_model - 1)/2 under pre-RMSNorm. Here #Layers = 4 counts the two MLPs and the
+  two attention layers, #Heads = 4 counts all attention heads, and d_head = 2 is the width of a head.
 - `post_image.py` -> `strips_mlp_attention_learned_with_caption.png`: the figure with one line under it.
 
 ```
 python3 mixed_spectra.py mixed_spectra.npz
 python3 learned_mixed_spectra.py learned_mixed_spectra.npz
 python3 draw_strips.py mixed_spectra.npz learned_mixed_spectra.npz strips_mlp_attention_learned.pdf
+python3 post_image.py strips_mlp_attention_learned.png strips_mlp_attention_learned_with_caption.png \
+  'Embedding, GELU MLP, attention, GELU MLP, attention, unembedding; $d_{\mathrm{model}} = 4$, 2 heads per attention, $d_{\mathrm{head}} = 2$. 432 parameters, 496 with learned skips.' 15
 ```
