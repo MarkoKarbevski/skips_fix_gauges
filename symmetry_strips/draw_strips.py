@@ -1,10 +1,13 @@
 """Embedding, MLP, attention, MLP, attention, unembedding: spectra without skips, with identity skips and with learned
-skips. Along the axis, vertical strips, one per symmetry or gain, each with its dimension:
-  from the rank without skips to the rank with identity skips: the L changes of basis that identity skips break;
-  under pre-RMSNorm, from the rank with identity skips to the rank with learned skips: what learned skips add;
-  past the rank with learned skips: the symmetries of the network with learned skips, which are one change of basis,
-  the head symmetries, and the learned skip parameters that are redundant (hatched): all L d^2 of them without
-  normalization, where the skips can be set to I, and L d(d-1)/2 under pre-RMSNorm, where they can be made triangular.
+skips. Past the rank without skips the axis is cut into vertical strips, one per symmetry or gain, each with its
+dimension, in two rows:
+  below, the networks without learned skips (P parameters): the L changes of basis that identity skips break, then,
+  from the rank with identity skips on, one global change of basis and the head symmetries;
+  above, the network with learned skips (P + L d^2 parameters): the same L changes of basis, under pre-RMSNorm what
+  learned skips add, then, from its rank on, one global change of basis, the head symmetries and the learned skip
+  parameters that are redundant (hatched): all L d^2 of them without normalization, where the skips can be set to I,
+  and L d(d-1)/2 under pre-RMSNorm, where they can be made triangular.
+A strip that both rows have in the same place takes the whole height.
 The key names each strip with its number and the formula of that number (#Layers counts the MLP and the attention
 layers, #Heads all attention heads, d_head is the width of a head).
 Usage: python3 draw_strips.py mixed_spectra.npz learned_mixed_spectra.npz strips_mlp_attention_learned.pdf"""
@@ -35,7 +38,9 @@ plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "
 heads = 2 * n_attn * H * dh * dh
 W_IN, H_IN = 6.5, 4.9                                  # inches; the key with its formulas needs the width
 fig, axes = plt.subplots(2, 1, figsize=(W_IN, H_IN))
-checks, keys = [], []
+checks, keys, notes = [], [], []
+Y_LO, Y_HI = -17.0, float(np.log10(3.0))                # the limits of the vertical axis, in decades
+Y_SPLIT, Y_UP, Y_DOWN = -9.6, -7.0, -12.6               # the split of the two rows of strips; the heights of their numbers
 
 
 def series(norm):
@@ -58,22 +63,35 @@ for ax, norm in zip(axes, ("none", "rms1e-5")):
     # the counts of the symmetries
     assert r0 == P - (L + 1) * one - heads and r1 == P - one - heads and r2 == PL - (L + 1) * one - heads, (norm, r0, r1, r2)
     assert r2 - r1 == add and add + L * one == L * d * d    # the L d^2 skip parameters: those that count, those that do not
-    strips = [(r0, r1, c_skip, a_skip, None, L * one)]
-    if add:
-        strips.append((r1, r2, c_add, a_add, None, add))
-    strips += [(r2, r2 + one, c_one, a_one, None, one), (r2 + one, r2 + one + heads, c_head, a_head, None, heads),
-               (r2 + one + heads, PL, "white", 1.0, "////", L * one)]
-    assert strips[-1][1] - strips[-1][0] == L * one and sum(s[1] - s[0] for s in strips) == PL - r0
-    for x0, x1, c, a, hatch, n in strips:
-        assert x1 - x0 == n
-        if hatch:
-            ax.axvspan(x0 + 0.5, x1 + 0.5, facecolor=(0.106, 0.686, 0.478, 0.06), edgecolor=(0.106, 0.686, 0.478, 0.55),
-                       hatch=hatch, lw=0, zorder=1)
-        else:
-            ax.axvspan(x0 + 0.5, x1 + 0.5, color=c, alpha=a, lw=0, zorder=1)
-        ax.axvline(x0 + 0.5, color="white", lw=0.8, zorder=2)
-        ax.text((x0 + x1) / 2 + 0.5, 10.0 ** -8.5, f"{n}", ha="center", va="center", color=ink, fontsize=8.5,
-                fontweight="bold", zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.85))
+    # two rows of strips. Below: the networks without learned skips (P parameters). Above: the network with learned
+    # skips (PL parameters). A strip that both rows have in the same place takes the whole height.
+    low = [(r0, r1, "skip", L * one), (r1, r1 + one, "one", one), (r1 + one, P, "head", heads)]
+    up = [(r0, r1, "skip", L * one)] + ([(r1, r2, "add", add)] if add else []) + \
+         [(r2, r2 + one, "one", one), (r2 + one, r2 + one + heads, "head", heads), (r2 + one + heads, PL, "hatch", L * one)]
+    assert low[-1][1] == P and up[-1][1] == PL and all(b - a == n for a, b, _, n in low + up)
+    assert sum(s[3] for s in low) == P - r0 and sum(s[3] for s in up) == PL - r0
+    style = {"skip": (c_skip, a_skip), "add": (c_add, a_add), "one": (c_one, a_one), "head": (c_head, a_head)}
+    f_split = (Y_SPLIT - Y_LO) / (Y_HI - Y_LO)               # the height of the split, as a fraction of the axis
+    tr = ax.get_xaxis_transform()
+    for row, f0, f1, y_num in (([s for s in up if s in low], 0.0, 1.0, Y_SPLIT),
+                               ([s for s in up if s not in low], f_split, 1.0, Y_UP),
+                               ([s for s in low if s not in up], 0.0, f_split, Y_DOWN)):
+        for x0, x1, kind, n in row:
+            if kind == "hatch":
+                ax.axvspan(x0 + 0.5, x1 + 0.5, f0, f1, facecolor=(0.106, 0.686, 0.478, 0.06),
+                           edgecolor=(0.106, 0.686, 0.478, 0.55), hatch="////", lw=0, zorder=1)
+            else:
+                ax.axvspan(x0 + 0.5, x1 + 0.5, f0, f1, color=style[kind][0], alpha=style[kind][1], lw=0, zorder=1)
+            ax.plot([x0 + 0.5, x0 + 0.5], [f0, f1], transform=tr, color="white", lw=0.8, zorder=2)
+            ax.text((x0 + x1) / 2 + 0.5, 10.0 ** y_num, f"{n}", ha="center", va="center", color=ink, fontsize=8.5,
+                    fontweight="bold", zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.85))
+    x_split = min(s[0] for s in up + low if not (s in up and s in low))          # from here on the two rows differ
+    ax.plot([x_split + 0.5, PL + 0.5], [f_split, f_split], transform=tr, color="white", lw=1.6, zorder=2)
+    notes.append((ax, ax.text(P + 5, 10.0 ** Y_DOWN, f"{P} parameters", ha="left", va="center", color=muted,
+                              fontsize=6.6, zorder=5), 0.0, f_split))
+    for f0, f1, words, col in ((f_split, 1.0, "learned skips only", aqua), (0.0, f_split, "no learned skips", muted)):
+        notes.append((ax, ax.text(1.008, (f0 + f1) / 2, words, transform=ax.transAxes, rotation=90, ha="left",
+                                  va="center", color=col, fontsize=6.6), f0, f1))
     # the key: a number, its formula, and what it counts (a second line for the mechanism of the redundant skip parameters)
     DM, LY = r"d_{\mathrm{model}}", r"\#\mathrm{Layers}"
     m_one = rf"{DM}^{{\,2}}" if norm == "none" else rf"{DM}({DM} - 1)/2"                # one change of basis
@@ -83,20 +101,20 @@ for ax, norm in zip(axes, ("none", "rms1e-5")):
     f_dof = rf"$\mathrm{{Params}} - {L * one} - {one} - {heads}$"                       # minus the three symmetries below
     assert r0 == P - L * one - one - heads and heads == (n_attn * H) * 2 * dh * dh
     rows = [("none", None, None, r0, f_dof, "degrees of freedom without skips", None, orange),
-            ("solid", c_skip, a_skip, L * one, f_L, "changes of basis, broken by identity skips", None, ink)]
+            ("solid", c_skip, a_skip, L * one, f_L, "changes of basis, broken by identity skips", None, ink),
+            ("solid", c_one, a_one, one, f_one, "one global change of basis", None, ink),
+            ("solid", c_head, a_head, heads, f_heads, "head symmetries", None, ink)]
     if add:
         rows.append(("solid", c_add, a_add, add, f_add, "learned skip parameters that add degrees of freedom", None, ink))
-    rows += [("solid", c_one, a_one, one, f_one, "one change of basis", None, ink),
-             ("solid", c_head, a_head, heads, f_heads, "head symmetries", None, ink),
-             ("hatch", None, None, L * one, f_L, "learned skip parameters, all redundant:" if not add else
-              "learned skip parameters, redundant:",
-              "the skips can be set to $I$" if not add else "the skips can be made triangular", ink)]
+    rows.append(("hatch", None, None, L * one, f_L, "learned skip parameters, all redundant:" if not add else
+                 "learned skip parameters, redundant:",
+                 "the skips can be set to $I$" if not add else "the skips can be made triangular", ink))
     keys.append((ax, rows))
     title = "no normalization" if norm == "none" else r"pre-RMSNorm, $\varepsilon = 10^{-5}$"
     ax.set_title(f"embedding, MLP, attention, MLP, attention, unembedding; {title}", fontsize=8.5, color=ink,
                  loc="left", pad=3)
     ax.set_xlim(1, PL + 0.5)
-    ax.set_ylim(1e-17, 3)
+    ax.set_ylim(10.0 ** Y_LO, 10.0 ** Y_HI)
     ax.set_yticks([1e-15, 1e-10, 1e-5, 1])
     if r2 == r1:
         ticks, cols = [r0, r1, PL], (orange, blue, ink)
@@ -160,6 +178,11 @@ for ax, lab in checks:                                 # the words stay left of 
     for kind, src, c, ls, lw in series(norm):
         lo = src[f"{norm}_{kind}_min"][max(int(xa) - 1, 0):int(xb) + 2]
         assert (10.0 ** lo).min() > 2 * ytop, (lab.get_text(), kind, float((10.0 ** lo).min()), float(ytop))
+for ax, lab, f0, f1 in notes:                          # a note stays inside its row of strips
+    bb, box = lab.get_window_extent(rend), ax.get_window_extent(rend)
+    assert box.y0 + f0 * box.height < bb.y0 and bb.y1 < box.y0 + f1 * box.height, (lab.get_text(), bb.y0, bb.y1)
+    if lab.get_rotation() == 0:
+        assert bb.x1 < box.x1 - 2, (lab.get_text(), bb.x1, box.x1)
 for ax in axes:                                        # the tick labels do not touch each other
     bbs = [t.get_window_extent(rend) for t in ax.get_xticklabels()]
     for i in range(len(bbs) - 1):
