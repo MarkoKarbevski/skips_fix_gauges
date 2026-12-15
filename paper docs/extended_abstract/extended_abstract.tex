@@ -47,7 +47,7 @@
 \newcommand{\Der}{\mathrm{D}}
 
 
-\title{\Large\bfseries\boldmath Skip Connections Unlock $O(d_{model}^2)$ Parameters per Transformer Layer\\[2pt]{\normalsize\mdseries Draft of 10 December 2026}}
+\title{\Large\bfseries\boldmath Skip Connections Unlock $\Omega(\dm^2)$ Parameters per Transformer Layer\\[2pt]{\normalsize\mdseries Draft of 15 December 2026}}
 % Anonymous for review: \anontrue. The named version is \anonfalse.
 \newif\ifanon \anonfalse
 % The link to the code: \linktrue shows it (the address is not anonymous), \linkfalse hides it.
@@ -70,7 +70,7 @@ Independent researcher\\
 \vspace{-2.2em}
 
 \begin{abstract}
-Skip connections have been shown to change the representation of transformer layers. On the other hand, transformers without skip connections have recently been trained, and a recent one outperforms its residual counterpart. We recall that such transformers have a known continuous symmetry, through which we explicit how $\sim \# \text{Layers} \times d_{model}^2/2$ percent of the parameters can be removed in a lossless fashion. On the other hand, we show that skip connections do indeed break this continuous symmetry, we identify a single different global continuous symmetry and demonstrate how it can be utilized to losslessly reduce $\sim d_{model}^2/2$ parameters. We finally show that no other symmetry survives when the model utilizes the standard activations, and using local identifiability we calculate the functional dimension and conclude that no other continuous symmetry exists. Therefore each skip connection turns at least $\dm^2$ redundant parameters into degrees of freedom, and about half as many under pre-RMSNorm. The proofs are checked in Lean.
+Skip connections have been shown to change the representation of transformer layers. On the other hand, transformers without skip connections have recently been trained, and a recent one outperforms its residual counterpart. We recall that such transformers have a known continuous symmetry, through which we make explicit how $\sim \# \text{Layers} \times \dm^2/2$ parameters can be removed in a lossless fashion. In contrast, we show that skip connections do indeed break this continuous symmetry, we identify a single different global continuous symmetry and demonstrate how it can be utilized to losslessly reduce $\sim \dm^2/2$ parameters. We finally show that no other symmetry survives when the model utilizes the standard activations, and we calculate the functional dimension, deduce local identifiability and conclude that no other continuous symmetry exists. Therefore each skip connection turns at least $\dm^2$ redundant parameters into degrees of freedom, and about half as many under pre-RMSNorm. The proofs are checked in Lean.
 \end{abstract}
 \vspace{-0.6\baselineskip}
 
