@@ -547,7 +547,7 @@ If a continuous family of maps of the weights preserves the function, the functi
 
 \leanfiles{in the folder \lf{OneBlock}.\\ Part (i): \lf{Residual.lean}, \lf{ResidualRescale.lean}, \lf{ReGLU.lean} and \lf{AttentionDim.lean}, with the skipless networks of the other MLP blocks in \lf{Tanh.lean}, \lf{GELU.lean}, \lf{SwiGLU.lean}, \lf{GeGLU.lean} and \lf{Rescale.lean}.\\ Part (ii) with the identity skip: \lf{ResidualRMSMlp.lean}, \lf{ResidualRMSGated.lean}, \lf{ResidualRMSRescale.lean}, \lf{ResidualRMSReGLU.lean} and \lf{ResidualRMSGain.lean}, and for an attention block \lf{DepthAttentionRMSDim.lean} of the folder \lf{Residual}, with $L = 1$.\\ Part (ii) with a learned skip: \lf{LearnedSkipKinds.lean}, \lf{LearnedSkipRescale.lean}, \lf{LearnedSkipReGLU.lean} and \lf{LearnedSkipAttention.lean} for a full skip, \lf{LearnedSkipTriangular.lean}, \lf{LearnedSkipTriangularSmooth.lean} and \lf{LearnedSkipTriangularRescale.lean} for an upper triangular one.}
 
-By \cref{lem:fd-forms,lem:fd-relu}, the functional dimension at $\theta$ is $\Par - \dim\mathcal K(\theta)$, where $\mathcal K(\theta)$ is the space of flat directions (\cref{def:flat,def:flat-relu}): the directions $\eta$ of the weights along which the output does not change to first order at any input, or, for a ReLU, ReLU$^2$ or ReGLU block, at any input at which no hidden unit sits at its kink. The symmetries close to the identity move $\theta$ along flat directions (\cref{app:prf-bounds}). The proof shows that for almost all weights there are no others, and counts them. We write $\eta_E$, $\eta_{\mathrm{read}}$, $\eta_{\mathrm{write}}$ and $\eta_D$ for the entries of $\eta$ at $E$, $\Wread$, $\Wwrite$ and $D$, and we say that $\eta$ keeps a matrix fixed if its derivative along $\eta$ vanishes.
+By \cref{lem:fd-forms,lem:fd-relu}, the functional dimension at $\theta$ is $\Par - \dim\mathcal K(\theta)$, where $\mathcal K(\theta)$ is the space of flat directions (\cref{def:flat}, \cref{app:fd-relu}): the directions $\eta$ of the weights along which the output does not change to first order at any input, or, for a ReLU, ReLU$^2$ or ReGLU block, at any input at which no hidden unit sits at its kink. The symmetries close to the identity move $\theta$ along flat directions (\cref{app:prf-bounds}). The proof shows that for almost all weights there are no others, and counts them. We write $\eta_E$, $\eta_{\mathrm{read}}$, $\eta_{\mathrm{write}}$ and $\eta_D$ for the entries of $\eta$ at $E$, $\Wread$, $\Wwrite$ and $D$, and we say that $\eta$ keeps a matrix fixed if its derivative along $\eta$ vanishes.
 
 \para{Part (i), MLP blocks.} Without normalization, the skipless and the residual network compute
 \[
@@ -696,11 +696,11 @@ The numbered statements of this paper outside \cref{app:fd} are stated and prove
 
 \section{The definition of the functional dimension, and its variants}\label{app:fd}
 
-The functional dimension was defined by \citet{grigsby2022functional}, for ReLU networks. They ask how well the parameters of a fixed architecture model the functions that it computes. For ReLU networks the rescalings of the hidden units are symmetries of positive dimension, so near any parameter the functions have a lower dimension than the parameters. They define the functional dimension at a parameter as the number of degrees of freedom that the function attains under all small changes of the parameter, show that it varies across the parameter space, and expect the gap to the number of parameters to bear on training by gradient descent. Earlier, \citet{kileel2019expressive} had measured the expressivity of networks with polynomial activations by the dimension of their set of functions (\cref{app:fd-analytic}). We use the functional dimension in \cref{sec:fd} to count the degrees of freedom of residual and skipless networks.
+The functional dimension was defined by \citet{grigsby2022functional}, for ReLU networks. They ask how well the parameters of a fixed architecture model the functions that it computes. For ReLU networks the rescalings of the hidden units are symmetries of positive dimension, so near any parameter the functions have a lower dimension than the parameters. They define the functional dimension at a parameter as the number of degrees of freedom that the function attains under all small changes of the parameter. Earlier, \citet{kileel2019expressive} had measured the expressivity of networks with polynomial activations by the dimension of their set of functions (\cref{app:fd-analytic}).
 
 This appendix defines the functional dimension of \cref{app:setup} exactly, gives its equivalent forms, says in which sense it is the dimension of a set of functions, and compares it with other definitions in the literature. \Cref{app:fd-analytic} treats networks of analytic blocks, in which every input enters the definition, and \cref{app:fd-relu} networks with ReLU, ReLU$^2$ or ReGLU blocks, in which the inputs at the kinks of the activations are left out.
 
-\para{Reminders.} A network with parameters $\theta$ maps an input $x \in \R^{T\times d_{\mathrm{in}}}$ to the output $F_\theta(x) \in \R^{T\times d_{\mathrm{out}}}$ through the hidden states of \eqref{eq:nets}. The parameters are the entries of all its weight matrices (\cref{app:setup}), and we read $\theta$ as a vector of $\R^{\Par}$. Where a derivative is written as a matrix, an output in $\R^{T\times d_{\mathrm{out}}}$ is read as a vector of $\R^{Td_{\mathrm{out}}}$.
+\para{Reminders.} A network with parameters $\theta$ computes the function $F_\theta$ through the hidden states of \eqref{eq:nets}. The parameters are the entries of all its weight matrices (\cref{app:setup}), and we read $\theta$ as a vector of $\R^{\Par}$. Where a derivative is written as a matrix, an output in $\R^{T\times d_{\mathrm{out}}}$ is read as a vector of $\R^{Td_{\mathrm{out}}}$.
 
 \begin{definition}[Model]\label{def:model}
 The \emph{model} of a network is the map
@@ -819,9 +819,9 @@ Let $\theta \in \R^{\Par}$, and let $Z = \{\theta' \in \R^{\Par} : \operatorname
 
 Outside $Z$, the functional dimension is thus the dimension of the set of functions computed near $\theta$, read on a batch, and $\Par - \operatorname{fd}(\theta)$ is the dimension of the set of parameters with the same function; \cref{cor:localid} follows from \cref{thm:resdepth} in this way. At the parameters in $Z$ it is smaller. For the linear model $F(\theta, x) = xM_1M_2$, whose parameters $\theta = (M_1, M_2)$ are two $\dm\times\dm$ matrices, every batch Jacobian vanishes at $\theta = (0, 0)$, so $\operatorname{fd}_F(0, 0) = 0$, while the functions computed near it are all the maps $x \mapsto xM$ with $M$ small, a set of dimension $\dm^2$.
 
-\para{Other definitions.} For networks with polynomial activations, to which the definitions above apply as they stand, \citet{kileel2019expressive} measure expressivity by the dimension of the functional variety, the Zariski closure of the set of functions, which has the dimension of the set itself (their Remark~1). Their Jacobian is that of the map from the parameters to the coefficients of the output polynomials. A polynomial vanishes at every input exactly when its coefficients vanish, so this Jacobian has the kernel $\mathcal K(\theta)$ and the rank $\operatorname{fd}(\theta)$. Their Lemma~11 then says that $\operatorname{fd}(\theta)$ is at most the dimension of the functional variety at every $\theta$, with equality for almost every $\theta$.
+\para{Other definitions.} For networks with polynomial activations, to which the definitions above apply as they stand, the functional variety of \citet{kileel2019expressive} is the Zariski closure of the set of functions, which has the dimension of the set itself (their Remark~1). Their Jacobian is that of the map from the parameters to the coefficients of the output polynomials. A polynomial vanishes at every input exactly when its coefficients vanish, so this Jacobian has the kernel $\mathcal K(\theta)$ and the rank $\operatorname{fd}(\theta)$. Their Lemma~11 then says that $\operatorname{fd}(\theta)$ is at most the dimension of the functional variety at every $\theta$, with equality for almost every $\theta$.
 
-For one layer of multi-head attention, \citet[Corollary~2.3]{henry2026generic} computes the dimension of the set of parameters with the same function at a generic parameter; for the networks of this paper, this dimension is $\Par - \operatorname{fd}(\theta)$ by \cref{lem:fd-generic}(d).
+For one layer of multi-head attention, \citet[Corollary~2.3]{henry2026generic} computes the dimension of the set of parameters with the same function at a generic parameter, which for the networks of this paper is $\Par - \operatorname{fd}(\theta)$ by \cref{lem:fd-generic}(d).
 
 For the Fisher information matrix, \citet{rothenberg1971identification} shows that, under weak regularity conditions, local identifiability is equivalent to a nonsingular information matrix. Symmetries make $I_p(\theta)$ singular, and \cref{cor:localid} is local identifiability up to the symmetries.
 
@@ -865,27 +865,7 @@ Let $\Theta = \{\theta \in \R^{\Par} : \Omega_\theta \neq \emptyset\}$. The \emp
 where the maximum is over all batches $X$ admissible at $\theta$. As in \cref{def:fd}, we write $\operatorname{fd}(\theta) = \operatorname{fd}_F(\theta)$ when the model is clear.
 \end{definition}
 
-\begin{definition}[Functional dimension of the parameter space {\citep{grigsby2022functional}}]\label{def:fdmax-relu}
-The \emph{functional dimension of the parameter space} of the model $F$ is
-\[
-\operatorname{fd}_{\max} \;=\; \operatorname{fd}_{F,\max} \;=\; \max_{\theta \in \Theta} \operatorname{fd}_F(\theta) \;\in\; \{0, 1, \dots, \Par\}.
-\]
-\end{definition}
-
-\begin{definition}[Flat directions]\label{def:flat-relu}
-The space of \emph{flat directions} at $\theta \in \Theta$ is the linear subspace
-\[
-\mathcal K(\theta) \;=\; \big\{\eta \in \R^{\Par} : \Der_\theta F(\theta, x)\,\eta = 0 \text{ for every } x \in \Omega_\theta\big\} \;\subseteq\; \R^{\Par}.
-\]
-\end{definition}
-
-\begin{definition}[Fisher information {\citep{fisher1925theory}}]\label{def:fisher-relu}
-Let $p \colon \R^{T\times d_{\mathrm{in}}} \to [0, \infty)$ be a continuous probability density. The \emph{Fisher information matrix} at $\theta \in \Theta$ is
-\[
-I_p(\theta) \;=\; \int_{\Omega_\theta} \Der_\theta F(\theta, x)^\top\,\Der_\theta F(\theta, x)\; p(x)\,dx \;\in\; \R^{\Par\times\Par},
-\]
-when the integral is finite.
-\end{definition}
+The functional dimension of the parameter space $\operatorname{fd}_{\max}$, the space of flat directions $\mathcal K(\theta)$ and the Fisher information matrix $I_p(\theta)$ are defined as in \cref{def:fdmax,def:flat,def:fisher}, for $\theta \in \Theta$ and with the admissible inputs in place of all inputs: the maximum is over $\Theta$, a flat direction $\eta$ has $\Der_\theta F(\theta, x)\,\eta = 0$ for every $x \in \Omega_\theta$, and the integral is over $\Omega_\theta$.
 
 \begin{lemma}[ReLU, ReLU$^2$ and ReGLU blocks]\label{lem:fd-relu}
 Let $\theta \in \Theta$, let $r$ be an integer, and let $p$ be a continuous probability density that is positive everywhere and for which $I_p(\theta)$ is finite. The following are equivalent:\\
