@@ -10,6 +10,8 @@
 \usepackage{placeins}
 \usepackage{graphicx}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{matrix,positioning}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{needspace}
 \usepackage[round,sort]{natbib}
@@ -41,13 +43,23 @@
 \newcommand{\norm}[1]{\lVert #1\rVert}
 \newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
 
+% The drawings of the fixed entries (Appendix B): a shaded cell or region is fixed.
+\definecolor{fixc}{RGB}{214,226,243}
+\tikzset{
+  blks/.style={matrix of math nodes, nodes in empty cells, inner sep=0pt, column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+              nodes={draw=black!45, minimum size=8.2mm, anchor=center, inner sep=0pt, font=\footnotesize}},
+  sm/.style={matrix of math nodes, nodes in empty cells, inner sep=0pt, column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+              nodes={draw=black!45, minimum size=6.0mm, anchor=center, inner sep=0pt, font=\scriptsize}},
+  fx/.style={fill=fixc}
+}
+
 % Formulas are explicit: Params, d_model, layer symmetries.
 \newcommand{\Par}{\mathrm{Params}}
 \newcommand{\Lsym}{\textnormal{layer symmetries}}
 \newcommand{\Der}{\mathrm{D}}
 
 
-\title{\Large\bfseries\boldmath Skip Connections Unlock $\Omega(\dm^2)$ Parameters per Transformer Layer\\[2pt]{\normalsize\mdseries Draft of 15 December 2026}}
+\title{\Large\bfseries\boldmath Skip Connections Unlock $\Omega(\dm^2)$ Parameters per Transformer Layer\\[2pt]{\normalsize\mdseries Draft of 16 December 2026}}
 % Anonymous for review: \anontrue. The named version is \anonfalse.
 \newif\ifanon \anonfalse
 % The link to the code: \linktrue shows it (the address is not anonymous), \linkfalse hides it.
@@ -219,6 +231,8 @@ For the blocks of \cref{thm:resdepth} and almost all weights, the skips raise th
 
 These counts come with explicit parameters. Without skips, the redundant parameters are entries that \cref{prop:reduce} fixes, and they require no storage and no computation. Under pre-RMSNorm, a triangular skip has $\dm(\dm+1)/2$ entries, and with one block none of them is redundant (\cref{thm:oneblock}). A count of dimensions does not give this in general: an orthogonal $\dm\times\dm$ matrix has $\dm(\dm-1)/2$ degrees of freedom, yet none of its $\dm^2$ entries is fixed, and it is stored in full or rebuilt from $\dm(\dm-1)/2$ numbers by a nonlinear map (\cref{app:further}).
 
+We are able to exhaust all the symmetries that we identify in order to remove parameters: those inside the layers fix entries of the weights as well (\cref{app:further}, \cref{fig:heads,fig:fixed}). With skips the reduction is modest, $1.7$ percent of the parameters of a ViT-B, which indicates that residual transformers were already close to optimal, whereas without skips it is a meaningful $9.8$ percent, $8.5$ of it from the changes of basis (\cref{sec:skipless}). After these reductions, the residual networks of \cref{thm:resdepth} are provably optimal at generic weights: they have as many parameters as degrees of freedom, and none is redundant. So are the skipless networks in the cases of equality of \cref{thm:skipless}.
+
 Two cases are not proved here. For skipless networks of GELU blocks without normalization, and of attention blocks at depth, we do not prove that the bound of \cref{thm:skipless} is attained, although the ranks that we compute agree with it. For attention blocks with one head, without an embedding and a readout, \citet[Proposition~4.2]{konda2026identifiability} proves it. ReLU, ReLU$^2$ and ReGLU blocks are covered for one block (\cref{thm:oneblock}), and at depth the counts can fail.
 
 As families of functions, skipless networks are limits of residual networks of the same widths.
@@ -319,6 +333,7 @@ The statements of this appendix hold within the scope of \cref{app:setup}. \Cref
 \quad\quad with pre-RMSNorm & $L\,\dm(\dm-1)/2$, to triangular skips & any & \rtag{Thm.}{thm:learned}(ii) \\
 \quad identity skips & $\dm^2$ & any & \rtag{Prop.}{prop:count}(ii) \\
 \quad\quad with pre-RMSNorm & $\dm(\dm-1)/2$ & any & \rtag{Prop.}{prop:count}(ii) \\
+\quad inside the blocks, in addition & $2\,d_h^2$ per head, $d_h^2 + d_h$ with rotary embeddings; $1$ per gated hidden unit & attention, gated & \hyperref[prop:inside]{App.~\ref*{app:further}} \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Dimension of the changes of basis that preserve the function}} \\
 \quad no skips & $(L+1)\,\dm^2$ & any & \rtag{Prop.}{prop:count}(i) \\
@@ -362,7 +377,7 @@ The statements of this appendix hold within the scope of \cref{app:setup}. \Cref
 \quad more hidden units, any $L$ & measure zero, if $< L\,\dm/2$ more in total & GELU & \rtag{Thm.}{thm:classes}(ii) \\
 \bottomrule
 \end{tabular}
-\caption{The results, for networks of $L$ blocks and almost all weights (scope in \cref{app:setup}). Rows without ``pre-RMSNorm'' are without normalization. ``Gated'' blocks are SwiGLU and GeGLU blocks. ``Analytic MLP'' blocks are $\tanh$, GELU and gated blocks, and ``analytic'' blocks are these and attention blocks, in any order. ``Any'' block is an analytic block or a ReLU, ReLU$^2$ or ReGLU block. The statements listed are proved in Lean (\cref{app:lean}).}
+\caption{The results, for networks of $L$ blocks and almost all weights (scope in \cref{app:setup}). Rows without ``pre-RMSNorm'' are without normalization. ``Gated'' blocks are SwiGLU and GeGLU blocks. ``Analytic MLP'' blocks are $\tanh$, GELU and gated blocks, and ``analytic'' blocks are these and attention blocks, in any order. ``Any'' block is an analytic block or a ReLU, ReLU$^2$ or ReGLU block. The statements listed are proved in Lean (\cref{app:lean}). The row on the blocks applies symmetries that are proved in Lean, with the matrices of the proposition after \cref{prop:count}.}
 \label{tab:results}
 \end{table}
 
@@ -370,6 +385,126 @@ The statements of this appendix hold within the scope of \cref{app:setup}. \Cref
 \textup{\textbf{(i)}} The changes of basis that preserve the function at all parameters form a group of dimension $(L+1)\,\dm^2$ in a skipless network and $\dm^2$ in a residual one without normalization, and of dimension $(L+1)\,\dm(\dm-1)/2$ and $\dm(\dm-1)/2$ under pre-RMSNorm.\\
 \textup{\textbf{(ii)}} In a residual network, let $\dm$ columns of one of the reads $\Wread^{1}, \dots, \Wread^{L}, D$ form an invertible matrix $W_1$. The same change of basis at all hidden states preserves the function and turns $W_1$ into the identity, for $G = W_1$ without normalization, and into the upper triangular $R$, for the factor $Q$ of $W_1 = QR$ under pre-RMSNorm.
 \end{proposition}
+
+\phantomsection\label{prop:inside}
+\begin{proposition*}[Exact reduction inside the blocks]
+In an attention block, let $B^Q_i$ and $B^V_i$ be the $d_h\times d_h$ matrices formed by the first $d_h$ rows of $W_{Q,i}$ and of $W_{V,i}$ (\cref{fig:heads}). For almost all weights they are invertible.\\
+\textup{\textbf{(i) Attention heads.}} The symmetry of \cref{tab:layersym} with $K = (B^Q_i)^{-1}$ and $K' = (B^V_i)^{-1}$,
+\begin{align*}
+W_{Q,i} &\mapsto W_{Q,i}\,(B^Q_i)^{-1}, & W_{K,i} &\mapsto W_{K,i}\,(B^Q_i)^{\top},\\
+W_{V,i} &\mapsto W_{V,i}\,(B^V_i)^{-1}, & W_{O,i} &\mapsto B^V_i\,W_{O,i},
+\end{align*}
+turns the first $d_h$ rows of $W_{Q,i}$ and of $W_{V,i}$ into the identity. This fixes $2\,d_h^2$ entries per head. With rotary position embeddings, $K$ must commute with the rotations: it turns the first row of $W_{Q,i}$ into $(1, 0, \dots, 1, 0)$, and $d_h^2 + d_h$ entries are fixed per head.\\
+\textup{\textbf{(ii) SwiGLU and GeGLU blocks.}} For hidden unit $i$, the rescaling of \cref{tab:layersym} with $\lambda$ the first entry of $e_i$, which is nonzero for almost all weights, turns this entry into $1$. This fixes one entry per hidden unit.\\
+\textup{\textbf{(iii) The whole network.}} The maps of (i) and (ii) and the changes of basis can be applied together, without changing the function (\cref{fig:fixed}). In a residual network, apply \cref{prop:count}(ii) with $W_1$ the first $\dm$ columns of the readout $D$, then (i) and (ii) in every block. In a skipless network, apply the change of basis $G_0$ at $h_0$ that turns the first $\dm$ rows of $E$ into the identity, and then, for $\ell = 1, \dots, L$ in this order, (i) and (ii) in block $\ell$ followed by the change of basis $G_\ell$ at $h_\ell$ that turns the first $\dm$ rows of $\Wwrite^{\ell}$ into the identity. Under pre-RMSNorm these changes of basis are orthogonal, and a triangular matrix takes the place of the identity. The number of fixed entries is
+\begin{align*}
+&\dm^2 \;+\; \Lsym && \text{with identity skips},\\
+&(L+1)\,\dm^2 \;+\; \Lsym && \text{without skips},
+\end{align*}
+with $\dm(\dm-1)/2$ in the place of $\dm^2$ under pre-RMSNorm. These are the numbers that \cref{thm:resdepth,thm:skipless} subtract from $\Par$.\\
+\textup{\textbf{(iv) No entry that remains is redundant.}} Consider the residual networks of \cref{thm:resdepth}, or the skipless networks in the cases of equality of \cref{thm:skipless}. For almost all values of the entries that are not fixed, the Jacobian of the reduced network in these entries has full column rank on some batch of inputs: the reduced network has as many parameters as its functional dimension.
+\end{proposition*}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\matrix[blks] (A) {
+|[fx]| B^Q_1 & |[fx]| B^Q_2 & |[fx]| B^Q_3 & |[fx]| B^Q_4 \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\node[left=1.5mm of A] {$W_Q \;=$};
+\foreach \j in {1,...,4} \node[above=0.6mm of A-1-\j, font=\scriptsize] {$W_{Q,\j}$};
+\matrix[blks, right=44mm of A] (B) {
+|[fx]| I & |[fx]| I & |[fx]| I & |[fx]| I \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\draw[->, thick] ([xshift=3mm]A.east) -- node[above, font=\footnotesize] {$W_{Q,i} \mapsto W_{Q,i}\,(B^Q_i)^{-1}$} node[below, font=\footnotesize] {$W_{K,i} \mapsto W_{K,i}\,(B^Q_i)^{\top}$} ([xshift=-3mm]B.west);
+\foreach \j in {1,...,4} \node[above=0.6mm of B-1-\j, font=\scriptsize] {head \j};
+\end{tikzpicture}
+
+\vspace{3mm}
+\begin{tikzpicture}
+\matrix[sm] (Q) {
+|[fx]| I & |[fx]| I & |[fx]| I & |[fx]| I \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\matrix[sm, right=11mm of Q] (K) {
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\matrix[sm, right=11mm of K] (V) {
+|[fx]| I & |[fx]| I & |[fx]| I & |[fx]| I \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\matrix[sm, right=11mm of V] (O) {
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\node[above=0.8mm of Q, font=\footnotesize] {$W_Q$};
+\node[above=0.8mm of K, font=\footnotesize] {$W_K$};
+\node[above=0.8mm of V, font=\footnotesize] {$W_V$};
+\node[above=0.8mm of O, font=\footnotesize] {$W_O$};
+\node[below=1.0mm of Q, font=\footnotesize] {$d_h\,\dm$ entries fixed};
+\node[below=1.0mm of K, font=\footnotesize] {all entries free};
+\node[below=1.0mm of V, font=\footnotesize] {$d_h\,\dm$ entries fixed};
+\node[below=1.0mm of O, font=\footnotesize] {all entries free};
+\end{tikzpicture}
+\caption{\textbf{The reduction inside the attention heads,} for $H = 4$ heads. A cell is a $d_h\times d_h$ block, and a column of cells is the matrix of one head. Top: the first $d_h$ rows of $W_Q$ become identity blocks. Bottom: the four matrices after the reduction; shaded blocks are fixed, stars are free.}
+\label{fig:heads}
+\end{figure}
+
+In part (iii), the change of basis at a hidden state of a skipless network is read off the matrix that writes into it, where \cref{prop:reduce} uses the matrix that reads it. The maps of part (i) multiply the read of an attention block on the right and a change of basis multiplies it on the left, so the two cannot both be read off this matrix. The write $W_O$ of an attention block is a $\dm\times\dm$ matrix and becomes the identity, as in the reduction of \citet{graef2024tricks}.
+
+Earlier work counts the layer symmetries of attention as redundant parameters. For LayerNorm transformers with identity skips, \citet{vannierop2024gauge} counts $2\,d_h^2$ per head together with the one rotation of the stream, $1{,}473{,}409$ in all for GPT-2, and notes that a choice of gauge can remove parameters ``by replacing them with the identity operator''. \citet{morrow2026identification} counts $d_h^2$ unidentified degrees of freedom for the queries and keys of a head and as many for its values and outputs, $d_h$ for the queries and keys with rotary embeddings, and writes that the other parameters have uniquely meaningful effects, ``though we can't necessarily find `the specific ones'\,''. Neither paper names the entries. The proposition does, for the blocks and the stream together, and its part (iv) rests on \cref{thm:resdepth,thm:skipless}, which exclude further symmetries.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\footnotesize]
+% One attention block of four heads and one gated block: d_model = 10, d_h = 2.5, 16 hidden units, d_in = d_out = 13 (in mm).
+\newcommand{\netrow}[2]{% #1: the height of the top edge; #2: 1 with identity skips, 0 without skips
+\begin{scope}[yshift=#1mm]
+  \ifnum#2=1
+    \fill[fixc] (112.8,0) rectangle (122.8,-10); \node at (117.8,-5) {$I$};
+  \else
+    \fill[fixc] (0,0) rectangle (10,-10); \node at (5,-5) {$I$};
+    \fill[fixc] (50.4,0) rectangle (60.4,-10); \node at (55.4,-5) {$I$};
+    \fill[fixc] (100.2,0) rectangle (110.2,-10); \node at (105.2,-5) {$I$};
+  \fi
+  \fill[fixc] (12.6,0) rectangle (22.6,-2.5);
+  \fill[fixc] (37.8,0) rectangle (47.8,-2.5);
+  \fill[fixc] (81.6,0) rectangle (97.6,-1);
+  \foreach \x in {12.6,25.2,37.8} \foreach \j in {2.5,5,7.5} \draw[black!25] (\x+\j,0) -- (\x+\j,-10);
+  \ifnum#2=1 \foreach \j in {2.5,5,7.5} \draw[black!25] (50.4,-\j) -- (60.4,-\j); \fi
+  \draw[black!55] (0,0) rectangle (10,-13);
+  \foreach \x in {12.6,25.2,37.8,50.4} \draw[black!55] (\x,0) rectangle (\x+10,-10);
+  \foreach \x in {63.0,81.6} \draw[black!55] (\x,0) rectangle (\x+16,-10);
+  \draw[black!55] (100.2,0) rectangle (110.2,-16);
+  \draw[black!55] (112.8,0) rectangle (125.8,-10);
+  \foreach \x/\n in {5/E, 17.6/W_Q, 30.2/W_K, 42.8/W_V, 55.4/W_O, 71/W_g, 89.6/W_v, 119.3/D} \node[anchor=base] at (\x,1.7) {$\n$};
+  \node[anchor=base] at (105.2,1.7) {$\Wwrite$};
+  \draw[black!55] (12.6,5.6) -- (60.4,5.6); \node[above] at (36.5,5.4) {attention block};
+  \draw[black!55] (63.0,5.6) -- (110.2,5.6); \node[above] at (86.6,5.4) {gated block};
+\end{scope}}
+\netrow{0}{1}
+\node[anchor=west] at (0,13.2) {\textbf{With identity skips,} fixed entries: $\dm^2 + {}$\Lsym};
+\netrow{-35}{0}
+\node[anchor=west] at (0,-21.8) {\textbf{Without skips,} fixed entries: $(L+1)\,\dm^2 + {}$\Lsym, here with $L = 2$};
+\end{tikzpicture}
+\caption{\textbf{The fixed entries of a reduced network,} with one attention block of four heads and one gated block, without normalization. Shaded: the fixed entries, which are identity blocks and, in $W_v$, a first row of ones. Under pre-RMSNorm the blocks marked $I$ are triangular.}
+\label{fig:fixed}
+\end{figure}
 
 \begin{theorem}[One block]\label{thm:oneblock}
 Let $L = 1$, with a $\tanh$, GELU, ReLU, ReLU$^2$, ReGLU, SwiGLU, GeGLU or attention block. Here the layer symmetries also count the rescaling of each hidden unit of a ReLU or ReLU$^2$ block, and of the gate and of the value of each hidden unit of a ReGLU block (\cref{tab:layersym}).\\
@@ -426,7 +561,7 @@ A network $F$ is a \emph{pointwise limit} of a set of networks if, on every fini
 
 \citet{lin2018resnet} show that residual ReLU networks with one hidden unit per block are universal approximators, which skipless ReLU networks with at most $d_{\mathrm{in}}$ units per layer are not \citep[Theorem~2]{lu2017expressive}. With weight matrices restricted to a matrix manifold, \citet{ren2026manifold} prove that residual ReLU networks are universal approximators and that skipless ReLU networks in general are not. \citet{mehmeti2025resnets} consider blocks with one square weight matrix and no output matrix, the residual block $x \mapsto \phi(Wx + b) + x$ and the feedforward block $x \mapsto \phi(Wx + b)$, with biases and an activation $\phi$ that is not injective. Their Lemma~1 and Proposition~2 state that the two sets of functions differ, also for compositions of such blocks: the first set contains the identity, and no function of the second is injective. Their Proposition~1 writes the residual block as a block $x \mapsto W_2\,\phi(W_1x + b_1) + b_2$ with twice as many hidden units, up to an error that is arbitrarily small on bounded inputs, and their Proposition~3 does so exactly for the ReLU, on inputs bounded from below. \citet{mijoski2026worth} show that, for most kinds of block with at least $\dm$ hidden units, almost every network with skips computes a function that no network of such blocks without skips can compute. \Cref{thm:classes} adds that it is not a limit of such networks. In the other direction, every skipless network is a limit of residual networks of the same widths (\cref{sec:discussion}, proved in \cref{app:prf-limits}).
 
-\para{LayerNorm and trained models.} LayerNorm is RMSNorm after a projection that removes the mean of each row, followed by a gain $\gamma$ and a bias $\beta$. The gain and the bias fold into the read that follows, which becomes $\mathrm{diag}(\gamma)\,\Wread$ with the bias $\beta\,\Wread$. The centering folds into the adjacent weights \citep{elhage2021circuits}, and centering every write gives a pre-RMSNorm network whose hidden states are mean-free \citep{ashkboos2024slicegpt,theus2025glmc}. So every pre-RMSNorm count holds for pre-LayerNorm networks with $\dm - 1$ in place of $\dm$.\footnote{For one linear layer followed by LayerNorm, $y = \mathrm{LN}(Wx)$ with $W \in \R^{m\times d}$, \citet[Conjecture~1]{chun2026geometric} conjectures that inputs on the simplex lower the local learning coefficient by $m/2$, against Gaussian inputs. We believe that this is false, because for $\varepsilon > 0$ LayerNorm is the centering followed by an injective map. On the simplex, which spans $\R^d$, as for Gaussian inputs, $\mathrm{LN}(Wx) = \mathrm{LN}(W'x)$ at all inputs exactly when $W' - W = \mathbf 1u^\top$ for some $u \in \R^d$, so the parameters with the same function form the same set for both kinds of input, and we expect no drop.} The skipless ViT-B \citep{dosovitskiy2021an} of \citet{ji2026cutting} has $\dm = 768$ and $12$ layers, so $L = 24$ blocks and $25$ hidden states. One triangular $767\times767$ submatrix of a read per hidden state removes $25\cdot767\cdot766/2 = 7{,}344{,}025$ parameters, the $7.3$M of \cref{sec:skipless}, which is $8.5$ percent of the $86.6$M parameters of the model.
+\para{LayerNorm and trained models.} LayerNorm is RMSNorm after a projection that removes the mean of each row, followed by a gain $\gamma$ and a bias $\beta$. The gain and the bias fold into the read that follows, which becomes $\mathrm{diag}(\gamma)\,\Wread$ with the bias $\beta\,\Wread$. The centering folds into the adjacent weights \citep{elhage2021circuits}, and centering every write gives a pre-RMSNorm network whose hidden states are mean-free \citep{ashkboos2024slicegpt,theus2025glmc}. So every pre-RMSNorm count holds for pre-LayerNorm networks with $\dm - 1$ in place of $\dm$.\footnote{For one linear layer followed by LayerNorm, $y = \mathrm{LN}(Wx)$ with $W \in \R^{m\times d}$, \citet[Conjecture~1]{chun2026geometric} conjectures that inputs on the simplex lower the local learning coefficient by $m/2$, against Gaussian inputs. We believe that this is false, because for $\varepsilon > 0$ LayerNorm is the centering followed by an injective map. On the simplex, which spans $\R^d$, as for Gaussian inputs, $\mathrm{LN}(Wx) = \mathrm{LN}(W'x)$ at all inputs exactly when $W' - W = \mathbf 1u^\top$ for some $u \in \R^d$, so the parameters with the same function form the same set for both kinds of input, and we expect no drop.} The skipless ViT-B \citep{dosovitskiy2021an} of \citet{ji2026cutting} has $\dm = 768$ and $12$ layers, so $L = 24$ blocks and $25$ hidden states. One triangular $767\times767$ submatrix of a read per hidden state removes $25\cdot767\cdot766/2 = 7{,}344{,}025$ parameters, the $7.3$M of \cref{sec:skipless}, which is $8.5$ percent of the $86.6$M parameters of the model. The reduction inside the blocks adds the heads. A ViT-B has $144$ heads of width $d_h = 64$, which fix $144\cdot2\cdot64^2 = 1{,}179{,}648$ entries, with or without skips. So the skipless ViT-B reaches $8{,}523{,}673$ fixed entries, $9.8$ percent of the model. A residual ViT-B has one triangular submatrix, $767\cdot766/2 = 293{,}761$ parameters, and reaches $1{,}473{,}409$, which is $1.7$ percent. This is the number of \citet{vannierop2024gauge} for GPT-2, a model with the same $\dm$, depth and heads.
 
 \para{Earlier exact reductions.} RMSNorm is a radial rescaling: it multiplies a row by a function of its norm. For networks whose only nonlinearities are such maps, \citet{ganev2021universal} remove hidden units without changing the function. The vectors that enter a hidden layer lie in a subspace of dimension at most one more than the width of the reduced layer before it. A radial rescaling maps this subspace into itself, and an orthogonal change of basis, found by a QR decomposition, brings it to the first coordinates, so that the other units can be removed. The gain is the narrower layers: the triangular factor is counted as a full matrix, and networks ``which do not have increasing widths anywhere, such as encoders, would not be compressible''. The orthogonal changes of basis of the narrowed network remain. \citet{ganev2022quiver} extend this to networks on acyclic graphs, in which a skip connection is an edge with its own weight matrix and every vertex applies its nonlinearity to the sum of what enters it. When no two edges join the same pair of vertices, the matrices into every hidden vertex can be made upper triangular at the original widths (their Proposition~C.1). \citet{bird2026isotropic} uses the singular value decomposition to make every second weight matrix diagonal, with an orthogonal change of basis on each side of the matrix. Under pre-RMSNorm, \cref{prop:reduce}(ii) uses the orthogonal change of basis in networks where every normalization is followed by a block with its own nonlinearity: it reaches a read from one side only, and makes $\dm$ of its columns triangular. The triangular skips of \cref{thm:learned}(ii) are the analogue for a skip that reads the hidden state itself while the block reads its normalization. These works have no identity skips: \citet{bird2026isotropic} notes that ``all residually connected layers must be transformable simultaneously'', the constraint that \cref{thm:tie} proves.
 
@@ -443,7 +578,7 @@ A network $F$ is a \emph{pointwise limit} of a set of networks if, on every fini
 \newcommand{\leanfiles}[1]{\par\smallskip{\small\raggedright\noindent\textbf{Lean:} #1\par}\smallskip}
 \newcommand{\lf}[1]{\mbox{\ttfamily #1}}
 
-This appendix has a proof or a sketch of a proof for every result of the main part and of \cref{app:further}, and for the three lemmas that it states. We prove in full the reductions of \cref{sec:skipless,sec:learned}, the upper bounds, and \cref{cor:gain,prop:count,prop:learneddepth,cor:localid}. For the statements that say that a bound is attained (\cref{thm:resdepth,thm:skipless,thm:oneblock,cor:henry}) and for \cref{thm:classes} we give sketches. A line that begins with \textbf{Lean} stands before each proof or sketch. It names the files of the formalization that state and prove the result (\cref{app:lean}), by their paths in the folder \lf{SkipsLean} of the library.
+This appendix has a proof or a sketch of a proof for every result of the main part and of \cref{app:further}, and for the three lemmas that it states. We prove in full the reductions of \cref{sec:skipless,sec:learned} and the reduction inside the blocks of \cref{app:further}, the upper bounds, and \cref{cor:gain,prop:count,prop:learneddepth,cor:localid}. For the statements that say that a bound is attained (\cref{thm:resdepth,thm:skipless,thm:oneblock,cor:henry}) and for \cref{thm:classes} we give sketches. A line that begins with \textbf{Lean} stands before each proof or sketch. It names the files of the formalization that state and prove the result (\cref{app:lean}), by their paths in the folder \lf{SkipsLean} of the library.
 
 \subsection{Changes of basis (Propositions~\ref*{prop:reduce} and~\ref*{prop:count}, Theorems~\ref*{thm:learned} and~\ref*{thm:tie})}\label{app:prf-cob}
 
@@ -519,6 +654,16 @@ Under pre-RMSNorm the same two steps apply. With all writes zero, the two networ
 \emph{Part (i).} The changes of basis that preserve the function at all parameters are closed under composition and inversion, so they form a group. In a skipless network without normalization every family $G_0, \dots, G_L$ of invertible matrices preserves the function (proof of \cref{prop:reduce}). These families form an open subset of the space of all families of $L+1$ matrices, which has dimension $(L+1)\,\dm^2$. Under pre-RMSNorm the families of orthogonal matrices preserve the function, by \cref{lem:rms}, and no others do, by \cref{lem:onlyorth}. The orthogonal $\dm\times\dm$ matrices form a manifold of dimension $\dm(\dm-1)/2$, which gives $(L+1)\,\dm(\dm-1)/2$. In a residual network, by \cref{thm:tie}, the families that preserve the function are those of one matrix at all hidden states, invertible without normalization and orthogonal under pre-RMSNorm. Their dimensions are $\dm^2$ and $\dm(\dm-1)/2$.
 
 \emph{Part (ii).} By \cref{thm:tie}, the same matrix $G$ at all hidden states preserves the function of a residual network, where $G$ is orthogonal under pre-RMSNorm. It replaces every read $W$ by $G^{-1}W$. So $G = W_1$ turns the columns $W_1$ into $G^{-1}W_1 = I$, and the factor $Q$ of $W_1 = QR$ turns them into $Q^\top W_1 = R$, as in the proof of \cref{prop:reduce}.
+\end{proof}
+
+\leanfiles{the maps of parts (i) and (ii) preserve the function: \lf{Symmetry/AttentionHeads.lean}, \lf{Symmetry/AttentionPosHeads.lean} with rotary embeddings, and \lf{Dimension/Rescaling.lean}. The choice of the matrices, the counts and part (iv) are not formalized.}
+
+\begin{proof}[Proof of the proposition of \cref{app:further} on the reduction inside the blocks]
+\emph{Parts (i) and (ii).} The maps are symmetries of \cref{tab:layersym}, so they leave the map of the block unchanged. The first $d_h$ rows of $W_{Q,i}\,(B^Q_i)^{-1}$ form the matrix $B^Q_i\,(B^Q_i)^{-1} = I$, and the same holds for $W_{V,i}$. With rotary embeddings at the standard angles, a matrix that commutes with the rotations multiplies each pair of coordinates that they rotate by a matrix $\left(\begin{smallmatrix} a & -b\\ b & a\end{smallmatrix}\right)$, and exactly one such matrix takes a nonzero pair of entries of the first row of $W_{Q,i}$ to $(1, 0)$. In a gated block, the first entry of $e_i/\lambda$ is $1$ when $\lambda$ is the first entry of $e_i$.
+
+\emph{Part (iii).} Every map preserves the function, by \cref{prop:reduce,prop:count} and by parts (i) and (ii), and a map that is applied later does not move the entries that an earlier one fixed. With identity skips, the maps of (i) and (ii) do not move $D$. Without skips, the maps of (i) and (ii) in block $\ell$ multiply its read on the right and its write on the left, and $G_\ell$ multiplies $\Wwrite^{\ell}$ on the right and $\Wread^{\ell+1}$, or $D$, on the left. So none of them moves $E$, the write of an earlier block, or the rows that (i) and (ii) fixed in the read of block $\ell$ or of an earlier block. Under pre-RMSNorm, an invertible matrix $M$ is $TQ^\top$ with $T$ lower triangular and $Q$ orthogonal, and the change of basis $Q$ turns the rows $M$ of a write into $MQ = T$. An identity matrix fixes $\dm^2$ entries and a triangular one the $\dm(\dm-1)/2$ zeros on one side of its diagonal, and by (i) and (ii) the blocks fix as many entries as the \Lsym.
+
+\emph{Part (iv).} Let $k$ be the number of fixed entries, and let $S$ be the set of weights in which these entries have their fixed values, so that the entries that are not fixed are coordinates on $S$. We call a \emph{symmetry} a choice $g$ of the changes of basis and of the maps of \cref{tab:layersym} in every block, and write $g\cdot\theta$ for the weights that it makes of $\theta$. The symmetries form a manifold of dimension $k$ (\cref{prop:count}, \cref{tab:layersym}), and each of them is a linear bijection of the weights that preserves the function. Let $\theta_0 \in S$, with nonzero diagonal entries in its triangular matrices. For $\theta$ near $\theta_0$, the steps of part (iii) determine their matrices one after the other as analytic functions of $\theta$. A change of basis is determined by the matrix that it turns into the identity; under pre-RMSNorm it is the orthogonal factor of that matrix for which the triangular factor has the signs of that of $\theta_0$ on its diagonal. Then come $K = (B^Q_i)^{-1}$, $K' = (B^V_i)^{-1}$ and $\lambda$. So every $\theta$ near $\theta_0$ is $g\cdot s$ for exactly one symmetry $g$ near the identity and one $s \in S$ near $\theta_0$, and $(g, s) \mapsto g\cdot s$ is a diffeomorphism from a neighbourhood of $(\mathrm{id}, \theta_0)$ onto a neighbourhood of $\theta_0$. We use it twice. First, its derivative at $(\mathrm{id}, \theta_0)$ is a bijection, so the $k$ directions in which the symmetries move $\theta_0$ and the directions of the entries that are not fixed are independent. Second, let $Z$ be the set of weights at which the functional dimension is less than $\Par - k$, which has measure zero by \cref{thm:resdepth,thm:skipless}. A symmetry $g$ maps $Z$ onto itself: as $F_{g\cdot\theta} = F_\theta$ for all $\theta$, the Jacobians on a batch at $\theta$ and at $g\cdot\theta$ differ by the bijection $g$, and they have the same rank. The diffeomorphism therefore maps the pairs $(g, s)$ with $s \in Z$ onto the part of $Z$ near $\theta_0$, so $Z \cap S$ has measure zero in $S$ near $\theta_0$, and then in $S$, which countably many such neighbourhoods cover up to a set of measure zero. Now let $\theta_0 \in S$ lie outside $Z$, and take a batch on which the Jacobian at $\theta_0$ has the rank $\Par - k$. Its kernel has dimension $k$ and contains the $k$ directions of the symmetries (\cref{app:prf-bounds}), so it is their span, and it contains no direction of the entries that are not fixed. In these $\Par - k$ entries the Jacobian has full column rank.
 \end{proof}
 
 \subsection{The upper bounds}\label{app:prf-bounds}
