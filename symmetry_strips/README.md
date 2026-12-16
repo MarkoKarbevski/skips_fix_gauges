@@ -22,7 +22,7 @@ parameters minus the dimension of the symmetries:
 - `draw_strips.py` -> `strips_mlp_attention_learned.pdf` and `.png`: the figure. Along the axis, one vertical strip per
   symmetry or gain, with its dimension; the script asserts every count. The strips are in two rows. Below: the networks
   without learned skips (432 parameters), where one global change of basis and the head symmetries follow the rank
-  with identity skips. Above: the network with learned skips (496 parameters). A strip that both rows have in the same
+  with identity skips; past these parameters the row is marked "N/A". Above: the network with learned skips (496 parameters). A strip that both rows have in the same
   place takes the whole height. The key gives each number with its formula,
   for example 24 = #Layers x d_model (d_model - 1)/2 under pre-RMSNorm. Here #Layers = 4 counts the two MLPs and the
   two attention layers, #Heads = 4 counts all attention heads, and d_head = 2 is the width of a head.

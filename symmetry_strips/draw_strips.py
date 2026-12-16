@@ -87,11 +87,13 @@ for ax, norm in zip(axes, ("none", "rms1e-5")):
                     fontweight="bold", zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.85))
     x_split = min(s[0] for s in up + low if not (s in up and s in low))          # from here on the two rows differ
     ax.plot([x_split + 0.5, PL + 0.5], [f_split, f_split], transform=tr, color="white", lw=1.6, zorder=2)
-    notes.append((ax, ax.text(P + 5, 10.0 ** Y_DOWN, f"{P} parameters", ha="left", va="center", color=muted,
-                              fontsize=6.6, zorder=5), 0.0, f_split))
+    # past P the lower row is empty: the networks without learned skips have no parameters there
+    notes.append((ax, ax.text((P + PL) / 2 + 0.5, 10.0 ** Y_DOWN, "N/A: parameters\nnot available\nwithout\nlearned skips",
+                              ha="center", va="center", color=muted, fontsize=7.0, linespacing=1.15, zorder=5),
+                  0.0, f_split, max(P, r2) + 0.5))
     for f0, f1, words, col in ((f_split, 1.0, "learned skips only", aqua), (0.0, f_split, "no learned skips", muted)):
         notes.append((ax, ax.text(1.008, (f0 + f1) / 2, words, transform=ax.transAxes, rotation=90, ha="left",
-                                  va="center", color=col, fontsize=6.6), f0, f1))
+                                  va="center", color=col, fontsize=7.0), f0, f1, None))
     # the key: a number, its formula, and what it counts (a second line for the mechanism of the redundant skip parameters)
     DM, LY = r"d_{\mathrm{model}}", r"\#\mathrm{Layers}"
     m_one = rf"{DM}^{{\,2}}" if norm == "none" else rf"{DM}({DM} - 1)/2"                # one change of basis
@@ -178,11 +180,16 @@ for ax, lab in checks:                                 # the words stay left of 
     for kind, src, c, ls, lw in series(norm):
         lo = src[f"{norm}_{kind}_min"][max(int(xa) - 1, 0):int(xb) + 2]
         assert (10.0 ** lo).min() > 2 * ytop, (lab.get_text(), kind, float((10.0 ** lo).min()), float(ytop))
-for ax, lab, f0, f1 in notes:                          # a note stays inside its row of strips
+for ax, lab, f0, f1, x_left in notes:                  # a note stays inside its row of strips
     bb, box = lab.get_window_extent(rend), ax.get_window_extent(rend)
     assert box.y0 + f0 * box.height < bb.y0 and bb.y1 < box.y0 + f1 * box.height, (lab.get_text(), bb.y0, bb.y1)
-    if lab.get_rotation() == 0:
-        assert bb.x1 < box.x1 - 2, (lab.get_text(), bb.x1, box.x1)
+    if x_left is not None:                             # and in the empty part of the row, clear of the last drop
+        assert ax.transData.transform((x_left, 1.0))[0] + 2 < bb.x0 and bb.x1 < box.x1 - 2, (lab.get_text(), bb.x0, bb.x1)
+        norm, inv = "none" if ax is axes[0] else "rms1e-5", ax.transData.inverted()
+        (xa, ybot), (xb, _) = inv.transform((bb.x0, bb.y0)), inv.transform((bb.x1, bb.y1))
+        for kind, src, c, ls, lw in series(norm):      # and above the tails of the curves
+            hi = src[f"{norm}_{kind}_max"][max(int(xa) - 1, 0):int(xb) + 2]
+            assert hi.size == 0 or (10.0 ** hi).max() < ybot / 2, (lab.get_text(), kind, float(ybot))
 for ax in axes:                                        # the tick labels do not touch each other
     bbs = [t.get_window_extent(rend) for t in ax.get_xticklabels()]
     for i in range(len(bbs) - 1):
