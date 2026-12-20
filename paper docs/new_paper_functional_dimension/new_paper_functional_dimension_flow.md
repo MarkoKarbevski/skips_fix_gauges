@@ -16,7 +16,7 @@
 | 11 | Results | para |  |  | \para{What is open, and where the count fails.} At depth, we do not pr |
 | 12 | Results | float | gated block | epsilon of RMSNorm, gated block | \begin{table}[t] \centering\small \renewcommand{\arraystretch}{1.1}\se |
 | 13 | Related work | para |  |  | \subsection{Related work}\label{sec:related} |
-| 14 | Related work | para |  |  | The works on the change of basis are named above. Here we name those o |
+| 14 | Related work | para |  |  | The works on the change of basis are named above. |
 | 15 | Related work | para |  |  | \para{Identifiability.} The theorems of \citet{sussmann1992} and \cite |
 | 16 | Related work | para |  |  | \para{Dimension counts.} \citet{grigsby2022functional} bound the funct |
 | 17 | Setup | para |  |  | \section{Setup}\label{sec:setup} |
