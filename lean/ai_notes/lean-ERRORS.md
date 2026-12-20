@@ -125,6 +125,8 @@ Rules, so that the file stays small:
   **Cause** Matrix's Borel instance is for `instTopologicalSpaceMatrix`, the analytic side uses the norm's topology. **Fix** `inferInstanceAs (BorelSpace (Fin 1 → d → d → ℝ))` (same for `LocallyCompactSpace`,
   `SecondCountableTopology`), `Prod.borelSpace`; then pass Borel and Haar instances as EXPLICIT arguments of a private wrapper `(hB : BorelSpace V) (hμ : μ.IsAddHaarMeasure)` around the lemma
   (no `@` with positional instances). **Where:** `Absorb/SameWidth.lean`, `OneBlock/LearnedSkipKinds.lean`, `OneBlock/LearnedSkipTriangular.lean` (`ae_funDimSkips_ge_lst`).
+- `rw [fderiv_fun_add …]` on a map from `Params` finds no pattern: `exact DFunLike.congr_fun (fderiv_fun_add h1 h2) η'`. `failed to synthesize
+  NormedAddCommGroup (Matrix …)` at `ae_jacobianRank_ge_of_isPreconnected` or `analyticOnNhd_evalBatch_…`: `open scoped Matrix.Norms.Elementwise`.
 
 ## Tactics
 
@@ -137,6 +139,7 @@ Rules, so that the file stays small:
   term order: prefer one `simp only [...]` with the full list, then `rw` on what is left; for
   `(c * s)⁻¹ • c • w` use `rw [mul_inv, smul_smul]; congr 1`.
 - A constant family needs its binder type: `fun _ : Fin (L + 1) => G₀`. `field_simp` on `(f / g) t`: `rw [Pi.div_apply]` first.
+- isDefEq timeout when a bound with lambdas is applied (`exact f1 _ hS0`): `have h := f1 _ hS0; dsimp only at h; exact h` (`Depth/FrozenFarMlp.lean`).
 - An implicit argument fixed only through a `(by linarith)`, `(by rw …)` or `rfl` argument can be assigned wrongly (`|?u|` unifies with `|0|`; `rfl : ?θ'.E = θ.E`
   sets `θ' := θ`; `congrArg Params.E h` against `a.E = a'.E` wants `h : a = a'`): pass it, `lemma (μ := 2 * u j) (by linarith)`; `have h1 := congrArg Params.E h; exact h1`.
 - `Arch.mlp`, `Arch.gated`, `Arch.sum` are `abbrev`s, so `(Arch.mlp ..).r 0` reduces to `hid 0`; if `rw`/`simp` finds no pattern (or `omega` sees two atoms, e.g. after
@@ -174,5 +177,5 @@ Rules, so that the file stays small:
 - **Error:** whnf/isDefEq timeouts and a compile that grows to several GB when a matrix of `Arch.attention` is passed to `(Arch.attentionPos sees id H dh (fun _ _ _ => 1) b).f`. **Cause:** with `χ := id` and no `(T := T) (d := d)` the type `d` stays a metavariable during unification. **Fix:** always write `Arch.attentionPos (T := T) (d := d) …`.
 - **Error:** `rfl` for `(biasTo c).E = c.E` across the bias vectors of the two architectures times out. **Fix:** `cases c; rfl`.
 - **Error:** `have h : P x = P y := congrArg Params.sumFst h₀`, with `P` the transport `toPos` as a continuous linear map and `h₀` an equality of `Params.sumOf (P x) _` terms, times out (whnf) and uses up the heartbeats of the whole lemma. **Fix:** a lemma `(Params.sumOf a c).sumFst = a` and `rw` with it; the form `Φ p = (sumOf (… .toPos K b) θ.sumSnd).cob …` is split into typed `rfl` facts on the `Arch.attention` side plus `P θ₁ = θ₁.toPos K b`.
-- Importing the modules of a bias-vector file alone peaks at about 3.75 GB of resident memory (mostly mapped `.olean` files); a compile is watched with a limit near 4.1 GB, and two such compiles do not run at once on this machine.
+- Importing the modules of a bias-vector file (or of the GELU files of 20 December) alone peaks at about 3.6 to 4.0 GB of resident memory (mostly mapped `.olean` files); a compile is watched with a limit near 4.1 GB, and two such compiles do not run at once on this machine.
 - `#print axioms` on a file compiled against the `.olean` of an import that still had `sorry` shows `sorryAx`; rebuild the import first (the full build is the authority).
