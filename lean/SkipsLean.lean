@@ -457,3 +457,15 @@ import SkipsLean.Residual.TransformerAlibi
 import SkipsLean.Symmetry.AttentionPosHeadsBiases
 import SkipsLean.OneBlock.AttentionBiasesPosDim
 import SkipsLean.OneBlock.AttentionAlibiBiases
+import SkipsLean.Depth.FrozenMlp
+import SkipsLean.Depth.FrozenFarMlp
+import SkipsLean.Depth.StepGeluN
+import SkipsLean.Depth.ThetaDoubleDagger
+import SkipsLean.Depth.GeluN
+import SkipsLean.OneBlock.GeluSphereParallel
+import SkipsLean.Residual.SmallWritesRMSZero
+import SkipsLean.Residual.DomainZeroResidual
+import SkipsLean.Residual.DepthGeluRMSZero
+import SkipsLean.Residual.DepthGeluRMSZeroBatch
+import SkipsLean.Residual.ExactGainGelu
+import SkipsLean.Residual.SmallWritesRMSZeroMlp
