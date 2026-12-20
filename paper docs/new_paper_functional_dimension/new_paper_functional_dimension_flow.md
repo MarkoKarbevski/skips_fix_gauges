@@ -69,9 +69,7 @@
 | 64 | Discussion | para |  |  | \section{Discussion}\label{sec:conclusion}\label{sec:open}\label{sec:m |
 | 65 | Discussion | para |  |  | A change of basis at every hidden state removes $\dm^2$ parameters fro |
 | 66 | Discussion | para |  |  | \para{What is open.} For the four kinds of block of \cref{thm:skipless |
-| 67 | Discussion | statement |  |  | \begin{conjecture}[GELU blocks without normalization]\label{conj:equal |
-| 68 | Discussion | para |  |  | For attention blocks we prove the count for one block (\cref{thm:onebl |
-| 69 | Discussion | para |  |  | \para{Where the count fails.} For ReLU, ReLU$^2$ and ReGLU blocks, the |
-| 70 | Discussion | para |  |  | \para{Skip connections.} Most networks in use add the input of a block |
-| 71 | Code availability | para |  |  | \section*{Code availability} \addcontentsline{toc}{section}{Code avail |
-| 72 | Code availability | para |  |  | \bibliographystyle{plainnat} \bibliography{refs} |
+| 67 | Discussion | para |  |  | \para{Where the count fails.} For ReLU, ReLU$^2$ and ReGLU blocks, the |
+| 68 | Discussion | para |  |  | \para{Skip connections.} Most networks in use add the input of a block |
+| 69 | Code availability | para |  |  | \section*{Code availability} \addcontentsline{toc}{section}{Code avail |
+| 70 | Code availability | para |  |  | \bibliographystyle{plainnat} \bibliography{refs} |
