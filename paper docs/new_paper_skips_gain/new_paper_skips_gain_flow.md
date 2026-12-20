@@ -90,6 +90,6 @@
 | 85 | Numerical ranks, and where the gain is a lower bound | para |  |  | For ReLU$^2$ and ReGLU blocks we expect the equality condition to hold |
 | 86 | Conclusion | para |  |  | \section{Conclusion}\label{sec:outlook}\label{sec:conclusion} |
 | 87 | Conclusion | para |  |  | Skip connections change how a network uses its parameters. Without ski |
-| 88 | Conclusion | para |  |  | \para{Open questions.} For skipless networks of GELU blocks without no |
+| 88 | Conclusion | para |  |  | \para{Open questions.} For skipless networks of attention blocks at de |
 | 89 | Code availability | para |  |  | \section*{Code availability} \addcontentsline{toc}{section}{Code avail |
 | 90 | Code availability | para |  |  | \bibliographystyle{plainnat} \bibliography{refs} |
