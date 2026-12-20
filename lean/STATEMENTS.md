@@ -1335,9 +1335,11 @@ Second batch (12 December 2026): the rows on local identifiability with MLP bloc
 ### Note on GELU networks, the two cases (21 December 2026)
 
 The note "GELU networks: the two cases left open" (21 December 2026) proves two cases for which the
-papers give only an upper bound: skipless GELU networks without normalization at any depth (its
-Theorem A; Conjecture 1 of the dimension paper: "Without normalization, networks of GELU blocks,
-each with at least `d_model` hidden units, satisfy the equality condition."), and residual GELU
+papers gave only an upper bound: skipless GELU networks without normalization at any depth (its
+Theorem A; until 21 December 2026 Conjecture 1 of the dimension paper, "Without normalization,
+networks of GELU blocks, each with at least `d_model` hidden units, satisfy the equality
+condition.", and since then the case (n) of its Theorem 5.2 (ii), proved in its Appendix D.8, where
+Lemmas 2.1 and 2.2 of the note are Lemmas D.22 and D.23), and residual GELU
 networks under pre-RMSNorm with `ε = 0` at any depth (its Theorem B); its Corollary C gives the
 exact gain of the skip connections in both. Not stated: in
 Lemma 2.1, the holomorphic extension to complex `u` (the Lean statement is for real `u`, with a

@@ -5,7 +5,7 @@ This repository holds three companion papers on what a skip connection changes, 
 | Paper | Authors | Main result | Folder |
 |---|---|---|---|
 | **Can an MLP Absorb Its Skip Connection Exactly?**<br>Accepted at the NeurReps workshop at NeurIPS 2026 (extended abstract track), nominated for an oral. [arXiv:2604.23705](https://arxiv.org/abs/2604.23705) | Antonij Mijoski, Marko Karbevski | Almost every ReLU or GELU block absorbs its skip with exactly `d_model` more hidden units; squared-ReLU, gated, tanh and attention blocks never do. | `paper docs/new_paper_absorb_skip/` |
-| **On the Functional Dimension of a Family of Analytic Neural Networks** | Marko Karbevski | Without skips, `d_model²` parameters per layer can be removed without changing the function, or about `d_model² / 2` under pre-RMSNorm, for layers of any kind, attention included. For tanh, SwiGLU and GeGLU layers and GELU layers under pre-RMSNorm at any depth, and for one attention block, this and the symmetries inside the layers are the only redundancy. | `paper docs/new_paper_functional_dimension/` |
+| **On the Functional Dimension of a Family of Analytic Neural Networks** | Marko Karbevski | Without skips, `d_model²` parameters per layer can be removed without changing the function, or about `d_model² / 2` under pre-RMSNorm, for layers of any kind, attention included. For tanh, GELU, SwiGLU and GeGLU layers at any depth, and for one attention block, this and the symmetries inside the layers are the only redundancy. | `paper docs/new_paper_functional_dimension/` |
 | **Skip Connections Unlock at Least d_model² Parameters per Layer** | Marko Karbevski, Antonij Mijoski | A residual network of attention, tanh, GELU, SwiGLU or GeGLU layers keeps one change of basis where a skipless one has one per hidden state, so skips unlock at least `d_model²` functional dimensions per layer, or about `d_model² / 2` under pre-RMSNorm. | `paper docs/new_paper_skips_gain/` |
 
 Each folder holds the PDF, its LaTeX source and `refs.bib`; the third also holds `figs/`.
@@ -56,7 +56,7 @@ Two more tools sit in the same folder. `make_chunks.py` writes one file per read
 
 ## Lean formalization
 
-The folder `lean/` formalizes the three papers in Lean 4 with Mathlib. The papers have 99 numbered theorems, propositions, lemmas and corollaries, and 96 of them are stated and proved there, the main theorems included. The other three are Lemmas A.21, A.23 and A.24 of the third paper, on definable sets: no o-minimal structure is defined in Lean, and the one consequence of these lemmas that the theorems use is taken as a hypothesis.
+The folder `lean/` formalizes the three papers in Lean 4 with Mathlib. The papers have 101 numbered theorems, propositions, lemmas and corollaries, and 97 of them are stated and proved there, the main theorems included. Lemma D.22 of the second paper is proved in the form that its use in Lemma D.23 needs, for real rows. The other three are Lemmas A.21, A.23 and A.24 of the third paper, on definable sets: no o-minimal structure is defined in Lean, and the one consequence of these lemmas that the theorems use is taken as a hypothesis.
 
 Three results from the literature are hypotheses of the theorems that use them and are not proved in Lean: Sard's theorem, invariance of domain, and that the closure of a definable set of measure zero has measure zero.
 

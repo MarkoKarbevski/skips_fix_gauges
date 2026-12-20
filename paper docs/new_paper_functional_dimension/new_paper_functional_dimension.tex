@@ -107,7 +107,7 @@ In Simplicity Technologies\\
 \vspace{-1.5em}
 
 \begin{abstract}
-The functional dimension of a neural network is the number of independent directions in which its parameters change the function that it computes. Symmetries of the parameters bound it from above, and for ReLU networks the bound can fail. We study deep networks in which every layer has input weights, a fixed nonlinear map and output weights, as the layers of a transformer have. Between two such layers, the output weights of the first can be multiplied by an invertible matrix and the input weights of the second by its inverse: a $\GL(\dm)$ symmetry at every hidden state, and an $\Ort(\dm)$ symmetry under pre-RMSNorm. With this symmetry we remove $\dm^2$ (resp. $\approx \dm^2/2$ under pre-RMSNorm) parameters per layer without changing the network function. This is a lossless reduction of about $8.5$ percent of the parameters of the skipless ViT-B of \citet{ji2026cutting}. We then prove that for $\tanh$, SwiGLU and GeGLU layers, and for GELU layers under pre-RMSNorm, nothing more can be removed, at any depth: these symmetries, together with those inside the layers, are the only redundancy, and the networks are locally identifiable up to them.
+The functional dimension of a neural network is the number of independent directions in which its parameters change the function that it computes. Symmetries of the parameters bound it from above, and for ReLU networks the bound can fail. We study deep networks in which every layer has input weights, a fixed nonlinear map and output weights, as the layers of a transformer have. Between two such layers, the output weights of the first can be multiplied by an invertible matrix and the input weights of the second by its inverse: a $\GL(\dm)$ symmetry at every hidden state, and an $\Ort(\dm)$ symmetry under pre-RMSNorm. With this symmetry we remove $\dm^2$ (resp. $\approx \dm^2/2$ under pre-RMSNorm) parameters per layer without changing the network function. This is a lossless reduction of about $8.5$ percent of the parameters of the skipless ViT-B of \citet{ji2026cutting}. We then prove that for $\tanh$, GELU, SwiGLU and GeGLU layers nothing more can be removed, at any depth: these symmetries, together with those inside the layers, are the only redundancy, and the networks are locally identifiable up to them.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -130,11 +130,11 @@ Deep networks that compose such blocks directly, without skip connections, have 
 \[
 P - (L+1)\dim\G - s
 \]
-for $\tanh$, GELU, SwiGLU and GeGLU blocks, with one case left open, GELU blocks without normalization (\cref{thm:skiplessbound}, \cref{tab:cases}). These four kinds of block are real-analytic, and they are the family of the title. So after the reduction no redundancy is left in a network of $\tanh$ or GELU blocks, and in a SwiGLU or GeGLU network only the rescalings. Equivalently, the networks are \emph{locally identifiable} up to their symmetries: nearby parameters with the same function differ only by changes of basis at the hidden states and by rescalings inside the blocks (\cref{cor:skiplesslocalid}).
+for $\tanh$, GELU, SwiGLU and GeGLU blocks (\cref{thm:skiplessbound}, \cref{tab:cases}). These four kinds of block are real-analytic, and they are the family of the title. So after the reduction no redundancy is left in a network of $\tanh$ or GELU blocks, and in a SwiGLU or GeGLU network only the rescalings. Equivalently, the networks are \emph{locally identifiable} up to their symmetries: nearby parameters with the same function differ only by changes of basis at the hidden states and by rescalings inside the blocks (\cref{cor:skiplesslocalid}).
 
 \para{One block.} For a network of one block without normalization, we prove the same count, $P - 2\dm^2 - s$, for every kind of block that we consider: the four above, attention, and ReLU, ReLU$^2$ and ReGLU blocks (\cref{thm:oneblock}).
 
-\para{What is open, and where the count fails.} At depth, we do not prove the count for GELU blocks without normalization, which we state as a conjecture, nor for attention blocks, where earlier work treats one head (\cref{sec:open}). In all the networks of two and three blocks for which we computed it, the numerical rank of the Jacobian is the bound, in these cases as well (\cref{app:checks}). For ReLU, ReLU$^2$ and ReGLU blocks at depth, the count fails on an open set of weights.
+\para{What is open, and where the count fails.} At depth, we do not prove the count for attention blocks, where earlier work treats one head (\cref{sec:open}). In all the networks of two and three blocks for which we computed it, the numerical rank of the Jacobian is the bound, in this case as well (\cref{app:checks}). For ReLU, ReLU$^2$ and ReGLU blocks at depth, the count fails on an open set of weights.
 
 \begin{table}[t]
 \centering\small
@@ -152,7 +152,7 @@ for $\tanh$, GELU, SwiGLU and GeGLU blocks, with one case left open, GELU blocks
 \quad any $L$ & at most $P - (L+1)\dm^2 - s$ & any & \rtag{Thm.}{thm:unlock}{} \\
 \quad\quad with pre-RMSNorm & at most $P - (L+1)\dm(\dm-1)/2 - s$ & any & \rtag{Thm.}{thm:unlock}{} \\
 \quad $L = 1$ & exactly $P - 2\dm^2 - s$ & any & \rtag{Thm.}{thm:oneblock}{} \\
-\quad any $L$ & exactly $P - (L+1)\dm^2 - s$ & $\tanh$, gated & \rtag{Thm.}{thm:skiplessbound}{} \\
+\quad any $L$ & exactly $P - (L+1)\dm^2 - s$ & $\tanh$, GELU, gated & \rtag{Thm.}{thm:skiplessbound}{} \\
 \quad\quad with pre-RMSNorm & exactly $P - (L+1)\dm(\dm-1)/2 - s$ & $\tanh$, GELU, gated & \rtag{Thm.}{thm:skiplessbound}{} \\
 \bottomrule
 \end{tabular}
@@ -334,7 +334,7 @@ P - (L+1)\dim\G - s ,
 \]
 so the network satisfies the equality condition.\\
 \stpart{thm:skiplessbound}{i}{} $\tanh$ blocks: without normalization, and under pre-RMSNorm with $\varepsilon > 0$ and with $\varepsilon = 0$.\\
-\stpart{thm:skiplessbound}{ii}{} GELU blocks: under pre-RMSNorm with $\varepsilon > 0$ and with $\varepsilon = 0$.\\
+\stpart{thm:skiplessbound}{ii}{} GELU blocks: without normalization, and under pre-RMSNorm with $\varepsilon > 0$ and with $\varepsilon = 0$.\\
 \stpart{thm:skiplessbound}{iii}{} SwiGLU blocks, and GeGLU blocks: without normalization, and under pre-RMSNorm with $\varepsilon > 0$.
 \end{restatable}
 \proofin{app:skiplessbound}
@@ -353,19 +353,13 @@ For $\varepsilon = 0$ we state no such corollary, since \cref{prop:localid} is s
 \]
 where $\Der$ is the derivative in $h$ and $\Der_\theta$ the derivative in the weights. We prove the converse, by induction from $k = L$ down to $k = 0$: every matrix $Z$ and every direction $\eta$ that satisfy this identity come from such changes of basis and, for gated blocks, from the rescalings inside the blocks. For $k = L$ this is linear algebra at the readout, and for $k = 0$ it gives the theorem.
 
-In the step from $k+1$ to $k$, the identity is written in the input $n$ of block $k+1$. By analyticity it holds at every row $n$, and we follow $n = t\,\xi$, with a row $\xi$, to infinity, as \citet{sussmann1992} does for $\tanh$ networks with one hidden layer. On this ray the hidden units of a $\tanh$ block saturate at different exponential rates, and the hidden units of a GELU block and the gates of a SwiGLU or GeGLU block differ from linear or vanishing ones by small terms of different rates. The rates tell the hidden units apart, so the identity holds with free variables in the place of their outputs. It then splits into a statement on the weights of block $k+1$ and the identity for $k+1$. Without normalization the inputs of the later blocks grow along the ray, and their hidden units add small terms of their own. A SwiGLU or GeGLU block is quadratic along the ray up to its small terms, so the small terms of the later blocks are of a smaller order than its own. A GELU block is linear along the ray, the small terms of all blocks are of the same order, and the block cannot be removed on its own. This is why \cpref{thm:skiplessbound}{ii} has no case without normalization. For GELU and gated blocks the step is made at one explicit choice of parameters, and analyticity in $\theta$ carries the rank to generic parameters. For $\varepsilon = 0$ the inputs of a block lie on a sphere, which a ray leaves, and we follow a great circle instead, continued to complex angles. \Cref{app:outline} gives this outline in full.
+In the step from $k+1$ to $k$, the identity is written in the input $n$ of block $k+1$. By analyticity it holds at every row $n$, and we follow $n = t\,\xi$, with a row $\xi$, to infinity, as \citet{sussmann1992} does for $\tanh$ networks with one hidden layer. On this ray the hidden units of a $\tanh$ block saturate at different exponential rates, and the hidden units of a GELU block and the gates of a SwiGLU or GeGLU block differ from linear or vanishing ones by small terms of different rates. The rates tell the hidden units apart, so the identity holds with free variables in the place of their outputs. It then splits into a statement on the weights of block $k+1$ and the identity for $k+1$. Without normalization the inputs of the later blocks grow along the ray, and their hidden units add small terms of their own. A SwiGLU or GeGLU block is quadratic along the ray up to its small terms, so the small terms of the later blocks are of a smaller order than its own. A GELU block is linear along the ray, and the small terms of all blocks are Gaussian. With its gates frozen, the network after the block is then a linear map, so the identity has one small term for each hidden unit of the block, and at the parameters that we choose the small terms of the later blocks decay faster than these (\cref{app:gelun}). For GELU and gated blocks the step is made at one explicit choice of parameters, and analyticity in $\theta$ carries the rank to generic parameters. For $\varepsilon = 0$ the inputs of a block lie on a sphere, which a ray leaves, and we follow a great circle instead, continued to complex angles. \Cref{app:outline} gives this outline in full.
 
 \section{Discussion}\label{sec:conclusion}\label{sec:open}\label{sec:measured}
 
-A change of basis at every hidden state removes $\dm^2$ parameters from a network of blocks, and $\dm(\dm-1)/2$ under pre-RMSNorm, whatever the blocks are. For $\tanh$, SwiGLU and GeGLU blocks, and for GELU blocks under pre-RMSNorm, nothing more can be removed but the rescalings inside the blocks: the redundancy of the network is its symmetries, and the network is locally identifiable up to them.
+A change of basis at every hidden state removes $\dm^2$ parameters from a network of blocks, and $\dm(\dm-1)/2$ under pre-RMSNorm, whatever the blocks are. For $\tanh$, GELU, SwiGLU and GeGLU blocks nothing more can be removed but the rescalings inside the blocks: the redundancy of the network is its symmetries, and the network is locally identifiable up to them.
 
-\para{What is open.} For the four kinds of block of \cref{thm:skiplessbound}, two cases are left out: GELU blocks without normalization, and SwiGLU and GeGLU blocks with $\varepsilon = 0$. We state the first as a conjecture.
-
-\begin{conjecture}[GELU blocks without normalization]\label{conj:equality}
-Without normalization, networks of GELU blocks, each with at least $\dm$ hidden units, satisfy the equality condition.
-\end{conjecture}
-
-For attention blocks we prove the count for one block (\cref{thm:oneblock}). For networks of attention blocks with one head and, as here, without skip connections, \citet{henry2025lightning} conjecture that, at any depth and at generic parameters, the function determines the weights up to the changes of basis inside and between the blocks. \citet{amarel2026identifiability} prove this for softmax, and \citet{konda2026identifiability} for every positive real-analytic function in the place of the exponential. They assume that the product of the value and output matrices of all blocks is nonzero and that no matrix $W_QW_K^\top$ before the last block is skew-symmetric, both taken in the coordinates of the input, which holds for almost all weights. The function then determines this product and these matrices. These statements are global, where ours are local. Their networks have one head, and no MLP blocks, normalization layers or biases. For $\tanh$ blocks without normalization, Proposition~2 of \citet{vlacic2020affine} gives identifiability up to the symmetries, and not only locally (\cref{rem:fefferman}). Two further questions are not treated here: this identifiability for the other networks of \cref{thm:skiplessbound}, and the count for networks with biases.
+\para{What is open.} For the four kinds of block of \cref{thm:skiplessbound}, one case is left out: SwiGLU and GeGLU blocks with $\varepsilon = 0$. For attention blocks we prove the count for one block (\cref{thm:oneblock}). For networks of attention blocks with one head and, as here, without skip connections, \citet{henry2025lightning} conjecture that, at any depth and at generic parameters, the function determines the weights up to the changes of basis inside and between the blocks. \citet{amarel2026identifiability} prove this for softmax, and \citet{konda2026identifiability} for every positive real-analytic function in the place of the exponential. They assume that the product of the value and output matrices of all blocks is nonzero and that no matrix $W_QW_K^\top$ before the last block is skew-symmetric, both taken in the coordinates of the input, which holds for almost all weights. The function then determines this product and these matrices. These statements are global, where ours are local. Their networks have one head, and no MLP blocks, normalization layers or biases. For $\tanh$ blocks without normalization, Proposition~2 of \citet{vlacic2020affine} gives identifiability up to the symmetries, and not only locally (\cref{rem:fefferman}). Two further questions are not treated here: this identifiability for the other networks of \cref{thm:skiplessbound}, and the count for networks with biases.
 
 \para{Where the count fails.} For ReLU, ReLU$^2$ and ReGLU blocks, the count holds for one block and fails at depth on an open set of weights: a hidden unit of the second block can be inactive at every input, and its weights are then redundant beyond its rescaling (\cref{prop:deadskipless}). ReLU networks lose dimensions in this way \citep[Theorem~7.3]{grigsby2022functional} and in others \citep{grigsby2023hidden}.
 
@@ -758,7 +752,7 @@ We recall the theorem.
 
 \thmSkipless*
 
-\Cref{app:outline} outlines the proof. \Cref{app:notation} fixes its notation. \Cref{app:claim} states Claim~$(D_k)$ and reduces the theorem to the step from $(D_{k+1})$ to $(D_k)$. \Cref{app:raystanh,app:raysgelu} make this step on rays, in the cases (n) and (+), and \cref{app:circle} on a great circle, in the case (0). \Cref{app:proofmain} puts the parts together. Gated blocks are treated in the cases (n) and (+) only.
+\Cref{app:outline} outlines the proof. \Cref{app:notation} fixes its notation. \Cref{app:claim} states Claim~$(D_k)$ and reduces the theorem to the step from $(D_{k+1})$ to $(D_k)$. \Cref{app:raystanh,app:raysgelu} make this step on rays, in the cases (n) and (+), and \cref{app:circle} on a great circle, in the case (0). \Cref{app:proofmain} puts the parts together, and \cref{app:gelun} treats GELU blocks in the case (n), which need a step of their own. Gated blocks are treated in the cases (n) and (+) only.
 
 \subsection{Outline of the proof}\label{app:outline}
 
@@ -833,9 +827,9 @@ So on a ray a GELU hidden unit, and the gate of a hidden unit of a SwiGLU or GeG
 
 The identity for one block is expanded in the products of these small terms and of their derivatives, and the products are removed in the order of their rates. The term without a small factor is the identity for the block with its gates \emph{frozen}: every hidden unit that is active on the ray is linear in a GELU block and quadratic in a gated block, and the others vanish. A term with one small factor belongs to one hidden unit. For GELU and GeGLU its coefficient holds the Mills ratio of the normal distribution, which agrees with no function that is meromorphic at infinity (\cref{lem:e0nomero}), and for SwiGLU a parity argument takes the place of this lemma. The terms with two or more small factors follow by induction. At the end the direction does not move what the gates read, and the identity holds with free variables in the place of the outputs of the hidden units, as for $\tanh$.
 
-\para{The later blocks.} The coefficients of the expansion come from the network after the block. Under RMSNorm the later blocks read a normalized row, which stays bounded along the ray, and the coefficients are meromorphic at infinity (\cref{lem:sbcoeff}). Without normalization the inputs of the later blocks grow along the ray, and their hidden units add small terms of their own. A SwiGLU or GeGLU block is quadratic along the ray up to its small terms, so the inputs of the later blocks grow like the square of its own input. Their small terms are then of a smaller order, and the network after the block can be replaced by a polynomial map (\cref{lem:gtfar}). A GELU block is linear along the ray, the small terms of all blocks are of the same order, and the block cannot be removed on its own. This is why \cpref{thm:skiplessbound}{ii} has no case without normalization.
+\para{The later blocks.} The coefficients of the expansion come from the network after the block. Under RMSNorm the later blocks read a normalized row, which stays bounded along the ray, and the coefficients are meromorphic at infinity (\cref{lem:sbcoeff}). Without normalization the inputs of the later blocks grow along the ray, and their hidden units add small terms of their own. A SwiGLU or GeGLU block is quadratic along the ray up to its small terms, so the inputs of the later blocks grow like the square of its own input. Their small terms are then of a smaller order, and the network after the block can be replaced by a polynomial map (\cref{lem:gtfar}). A GELU block is linear along the ray, and the small terms of the later blocks are Gaussian like its own, so \cref{lem:gtfar} does not separate them. With its gates frozen, however, the network after a GELU block is a linear map. The identity for the block is then linear in the outputs of its hidden units, with one small term for each of them, and it suffices that the small terms of the later blocks decay faster than these. This holds at parameters at which every block multiplies its input by $3$ along the ray (\cref{app:gelun}).
 
-\para{The parameters.} For $\tanh$ blocks the step holds at almost every $\theta$. For GELU and gated blocks we prove the claim at one explicit choice of parameters $\theta^\dagger$, at which every hidden state stays in the positive orthant and the frozen blocks are explicit (\cref{lem:gtstar}). At $\theta^\dagger$ the Jacobian then has the rank of the bound on some finite batch. The network is analytic in $\theta$, so the Jacobian has this rank on the same batch at generic parameters. For monomial activations, \citet[Theorem~11]{usevich2025identifiability} reduce the finite identifiability of a deep network to that of its two-layer pieces, by an induction on the Jacobian whose step is proved at one explicit choice of weights; the proof of \cref{thm:skiplessbound} has this form.
+\para{The parameters.} For $\tanh$ blocks the step holds at almost every $\theta$. For GELU and gated blocks we prove the claim at one explicit choice of parameters $\theta^\dagger$, at which every hidden state stays in the positive orthant and the frozen blocks are explicit (\cref{lem:gtstar}); for GELU blocks in the case (n), at the parameters $\theta^\ddagger$ of \cref{app:gelun}, which are $\theta^\dagger$ with the reads multiplied by $3$. At $\theta^\dagger$ the Jacobian then has the rank of the bound on some finite batch. The network is analytic in $\theta$, so the Jacobian has this rank on the same batch at generic parameters. For monomial activations, \citet[Theorem~11]{usevich2025identifiability} reduce the finite identifiability of a deep network to that of its two-layer pieces, by an induction on the Jacobian whose step is proved at one explicit choice of weights; the proof of \cref{thm:skiplessbound} has this form.
 
 \subsubsection*{The case $\varepsilon = 0$: a great circle}
 
@@ -997,7 +991,7 @@ If $D$ has rank $\dm$, then $(D_L)$ holds.
 So $h\,(ZD + \eta_D) = \mu(h)\,hD$ with a number $\mu(h)$, for every $h \neq 0$. As $h \mapsto hD$ is injective and $\dm \ge 2$, comparing $h$, $h'$ and $h + h'$ for linearly independent $h, h'$ shows that $\mu$ is a constant $\beta$, so $ZD + \eta_D = \beta D$. Then $\langle hZ, h\rangle = \beta\norm{h}^2$ for all $h$, so the symmetric part of $Z$ is $\beta I$: $Z = Y_L + \beta I$ with $Y_L$ antisymmetric, and $\eta_D = \beta D - ZD = -Y_LD$.
 \end{proof}
 
-What remains is the step from $(D_{k+1})$ to $(D_k)$. For $\tanh$ blocks in the cases (n) and (+) we prove it at almost all parameters (\cref{lem:sbsteptanh}). For GELU blocks in the case (+) and for gated blocks we prove it at explicit parameters (\cref{lem:gtstep,lem:gtstar}), and in the case (0) at suitable parameters (\cref{lem:e0steptanh,lem:e0stepgelu}).
+What remains is the step from $(D_{k+1})$ to $(D_k)$. For $\tanh$ blocks in the cases (n) and (+) we prove it at almost all parameters (\cref{lem:sbsteptanh}). For GELU blocks in the case (+) and for gated blocks we prove it at explicit parameters (\cref{lem:gtstep,lem:gtstar}), and in the case (0) at suitable parameters (\cref{lem:e0steptanh,lem:e0stepgelu}). For GELU blocks in the case (n) we prove it at the parameters $\theta^\ddagger$ of \cref{app:gelun} (\cref{lem:gnstep}).
 
 \para{The identity for one block.} Fix $k < L$, let block $k+1$ be a $\tanh$ or GELU block, and write $W = \Wread^{k+1}$, with the columns $c_1, \dots, c_q$, $V = \Wwrite^{k+1}$, with the rows $a_1, \dots, a_q$, and $\mathcal B = \mathcal B_{>k+1}$. Let $Z$ and $\eta = (\eta_W, \eta_V, \eta')$ be as in $(D_k)$, where $\eta_W$ and $\eta_V$ are the entries of $\eta$ at $W$ and $V$ and $\eta'$ is the rest. For rows $n$, $\tilde w$ and $\tilde w'$ let
 \begin{align}
@@ -1595,6 +1589,8 @@ Let $\mathcal O^0$ be the set of parameters with $xE \neq 0$ for all $x \in X$, 
 \emph{GELU blocks in the case (+), and gated blocks in the cases (n) and (+).} By \cref{lem:gtstar}, $\theta^\dagger$ is good, so it is regular, and no value column vanishes. $(D_L)$ holds at $\theta^\dagger$ (\cref{lem:e0readout}), and by \cref{lem:gtstep}, applied for $k = L-1$, then for $k = L-2$, and so on down to $k = 0$, so does $(D_0)$. By \cref{prop:e0givesrank}, the Jacobian at $\theta^\dagger$ has the rank \eqref{eq:e0upper} on some finite batch $X$. In the cases (n) and (+) the outputs on $X$ are real-analytic in $\theta \in \R^P$, and so are the minors of the Jacobian. A minor of the size \eqref{eq:e0upper} does not vanish at $\theta^\dagger$, so it vanishes only on a set of measure zero. At generic parameters the Jacobian on $X$ therefore has at least the rank \eqref{eq:e0upper}, and it has at most this rank on every batch, because $E$ and every $\Wwrite^{\ell}$ have rank $\dm$ and, in gated blocks, no value column vanishes. So the functional dimension is \eqref{eq:e0upper}.
 
 \emph{The case (0).} By \cref{lem:e0readout} and \cref{lem:e0steptanh} or \cref{lem:e0stepgelu}, Claim $(D_k)$ holds at $\theta^*$ for $k = L$, then for $k = L-1$, and so on down to $k = 0$. By \cref{prop:e0givesrank} there is a finite batch $X^*$, with $xE \neq 0$ for all its inputs, on which the Jacobian at $\theta^*$ has the rank \eqref{eq:e0upper}. By (R2), $\theta^* \in \mathcal O_{X^*}$. The sum of the squares of the minors of this size of the Jacobian of $F_{X^*}$ is real-analytic on the connected open set $\mathcal O_{X^*}$ and does not vanish at $\theta^*$, so its zero set has measure zero, and so has the complement of $\mathcal O_{X^*}$ (\cref{lem:e0domain}). Hence the rank on $X^*$ is at least \eqref{eq:e0upper} at almost every parameter. Where $E$ and every $\Wwrite^{\ell}$ have rank $\dm$, it is at most \eqref{eq:e0upper} on every batch. So at generic parameters the functional dimension is \eqref{eq:e0upper}.
+
+\emph{GELU blocks in the case (n).} This case is proved in \cref{app:gelun}.
 \end{proof}
 
 \begin{remark}[$\tanh$ blocks without normalization, from the theorem of Fefferman]\label{rem:fefferman}
@@ -1610,6 +1606,113 @@ At generic parameters of our network, the entries of the matrices $A_\ell$ satis
 
 This conclusion is also global. Every $\tanh$ network can be brought, by steps that keep its function and remove hidden units, to one of the networks of that proposition \citep[Section~2.1]{vlacic2020affine}, and at generic parameters our network is one of them. Let $\theta$ be generic and let $\theta'$, near $\theta$ or not, have the same function. No such step applies to the network of $\theta'$: it would give a network with fewer hidden units and the same function as the network of $\theta$, which that proposition excludes. So the matrices $A_\ell$ of $\theta'$ agree with those of $\theta$ up to permutations and sign flips of the hidden units, and with the uniqueness of the factorizations $\theta'$ is the image of $\theta$ under a symmetry. Hence, without normalization, a network of $\tanh$ blocks is identifiable up to its symmetries at generic parameters, and not only locally (\cref{def:ident}).
 \end{remark}
+
+\subsection{GELU blocks without normalization}\label{app:gelun}
+
+This subsection proves \cpref{thm:skiplessbound}{ii} in the case (n). The step of \cref{lem:gtstep} is not available there. A GELU block is linear along a ray up to its small terms, so the inputs of the later blocks grow like its own input, and the small terms of the later blocks are Gaussian like its own, $e^{-ct^2}$ with constants $c$ that depend on the weights. Two facts take the place of that step. With its gates frozen, the network after a GELU block is a linear map, so the identity for one block has one exponent for each hidden unit of the block, and no others. And at the parameters $\theta^\ddagger$ below, the constants $c$ of the later blocks are larger than these exponents.
+
+\para{The parameters $\theta^\ddagger$.} Let $\lambda = 3$. For each block $\ell$, with $q_\ell \ge \dm$ hidden units, choose pairwise distinct numbers $\mu_{\ell,1}, \dots, \mu_{\ell,q_\ell-\dm}$ in the open interval $\big(\frac{1}{2\dm}, \frac{1}{\dm}\big)$. Let $\theta^\ddagger$ be the parameters with $E$, $D$ and every $\Wwrite^{\ell}$ as in $\theta^\dagger$, and with the reads
+\[
+\Wread^{\ell} = \lambda\,\big[\,I \;\big|\; {-\mu_{\ell,1}\mathbf 1} \;\big|\; \cdots \;\big|\; {-\mu_{\ell,q_\ell-\dm}\mathbf 1}\,\big] .
+\]
+These are the reads of $\theta^\dagger$ multiplied by $\lambda$, with the numbers $\mu$ in a narrower interval. We write $c_j$ for the columns of a read and $a_j$ for the rows of a write. Let $\mathcal C = \R^{1\times\dm}_{>0}$ be the positive orthant. For $n \in \mathcal C$ and block $\ell$, $nc_j = \lambda n_j > 0$ for $j \le \dm$ and $nc_j = -\lambda\,\mu_{\ell,j-\dm}\,n\mathbf 1 < 0$ for $j > \dm$. So (K1) holds for the cones $\mathcal C_0 = \dots = \mathcal C_L = \mathcal C$, the active hidden units are $\mathcal A_\ell = \{1, \dots, \dm\}$, and the block with its gates frozen is
+\[
+g^\circ_\ell(n) \;=\; \sum_{j\le\dm}(nc_j)\,a_j \;=\; \lambda\,n ,
+\]
+which gives (K2). (R1) holds as for $\theta^\dagger$, no $a_j$ vanishes, and (R3) follows from (K2) as in the paragraph on good parameters. So $\theta^\ddagger$ is regular. Let $\mathcal B^\circ_{>k}$ be the network after $h_k$ with the gates of all its blocks frozen, as in \cref{app:raysgelu}:
+\[
+\mathcal B^\circ_{>L}(h) = hD, \qquad \mathcal B^\circ_{>k-1}(h) = \mathcal B^\circ_{>k}\big(g^\circ_k(h)\big), \qquad g^\circ_k(n) = \sum_{j\le\dm}(nc_j)\,a_j .
+\]
+When the weights move away from $\theta^\ddagger$, the sum stays over the hidden units $j \le \dm$, with the columns and rows of the weights at hand. So $\mathcal B^\circ_{>k}(h)$ is linear in $h$ and a polynomial in the weights, and at $\theta^\ddagger$ it is $\lambda^{L-k}\,hD$.
+
+\para{Rates.} For a row $\xi \in \mathcal C$ and block $\ell$ let $r^{\ell}_j(\xi) = (\xi c_j)^2$, for $j = 1, \dots, q_\ell$. These are the numbers $\lambda^2\xi_i^2$ and $\lambda^2\mu_{\ell,m}^2\,(\xi\mathbf 1)^2$. Let $\underline r_\ell(\xi)$ be the smallest and $\overline r_\ell(\xi)$ the largest of them. On the frozen ray from $h_k = t\,\xi$, block $\ell > k$ reads $t\,\lambda^{\ell-k-1}\,\xi$. Let
+\[
+\rho_k(\xi) \;=\; \min_{\ell = k+1, \dots, L}\ \lambda^{2(\ell-k-1)}\,\underline r_\ell(\xi) \quad (k < L), \qquad \rho_L(\xi) = +\infty ,
+\]
+so that $\rho_{k-1}(\xi) = \min\big(\underline r_k(\xi),\ \rho_k(\lambda\xi)\big)$.
+
+\begin{lemma}[The later blocks are linear up to Gaussian terms]\label{lem:gnfar}
+In the case (n), for GELU blocks, at $\theta^\ddagger$, let $k \le L$ and $\xi \in \mathcal C$, let $\eta$ be a direction of the weights of the blocks $k+1, \dots, L$ and of $D$, and let $\kappa < \rho_k(\xi)/2$ be a number. There are numbers $\varrho, t_0 > 0$ such that, for $t \ge t_0$, the maps $u \mapsto \mathcal B_{>k}\big(t\,(\xi + u)\big)$ and $u \mapsto \Der_\theta\mathcal B_{>k}\big(t\,(\xi + u)\big)\,\eta$ extend to holomorphic maps on the rows $u \in \mathbb C^{1\times\dm}$ with $\lvert u_j\rvert \le \varrho$ for all $j$, and for these $u$, at $h = t\,(\xi + u)$,
+\[
+\norm{\mathcal B_{>k}(h) - \mathcal B^\circ_{>k}(h)} \;\le\; e^{-\kappa t^2}, \qquad \norm{\Der_\theta\mathcal B_{>k}(h)\,\eta - \Der_\theta\mathcal B^\circ_{>k}(h)\,\eta} \;\le\; e^{-\kappa t^2} .
+\]
+\end{lemma}
+
+\begin{proof}
+This is the proof of \cref{lem:gtfar}, with the rates written out.
+
+\emph{One gate.} The identities \eqref{eq:sbunit} hold for every complex $y$, because $\sigma(z) - \sigma(-z) = z$ for all $z \in \mathbb C$, and so do $\delta(y) = \varphi(y)\,y\operatorname{mr}(y)$ and $\delta'(y) = \varphi(y)\,\big(\operatorname{mr}(y) - y\big)$, by \cpref{lem:e0mills}{i}. Let $b > 0$ and $0 < \epsilon \le \frac13$ be numbers, and let $y = t\,(b + w)$ with a complex number $\lvert w\rvert \le \epsilon\,b$. Then $\operatorname{Re}(y^2) \ge (1 - 2\epsilon)\,t^2b^2$ and $\lvert y\rvert \le 2\operatorname{Re}y$. By \cpref{lem:e0mills}{ii} with $m = 0$, $\lvert\operatorname{mr}(y)\rvert \le 1/\operatorname{Re}y$, so
+\[
+\lvert\delta(y)\rvert \;=\; \lvert\varphi(y)\rvert\;\lvert y\operatorname{mr}(y)\rvert \;\le\; e^{-(1-2\epsilon)\,b^2t^2/2} .
+\]
+A gate differs from a linear or a vanishing one by this term: $\sigma(y) - y = -\delta(y)$ and $\sigma(-y) = -\delta(y)$.
+
+\emph{The first bound, by induction on $L - k$.} We prove it at the weights $\theta^\ddagger + \tau\eta$ as well, for all complex numbers $\tau$ with $\lvert\tau\rvert \le \tau_0$ and a small $\tau_0 > 0$, with the gates of the hidden units $j \le \dm$ frozen. For $k = L$, $\mathcal B_{>L}(h) = hD = \mathcal B^\circ_{>L}(h)$. Let the bound hold for some $k \ge 1$, let $\xi \in \mathcal C$, and let $h = t\,(\xi + u)$. For small $\varrho$ and $\tau_0$, every $hc_j$, with the column $c_j$ of block $k$ taken at the weights $\theta^\ddagger + \tau\eta$, is $t\,(\xi c_j + w_j)$ with $\xi c_j$ taken at $\theta^\ddagger$ and $\lvert w_j\rvert \le \epsilon\,\lvert\xi c_j\rvert$. By the bound for one gate, with $b = \lvert\xi c_j\rvert$,
+\[
+\norm{g_k(h) - g^\circ_k(h)} \;\le\; \kappa_1\,e^{-(1-2\epsilon)\,\underline r_k(\xi)\,t^2/2}, \qquad g_k(h) \;=\; t\,\big(\lambda\,\xi + u'\big),
+\]
+with a number $\kappa_1$, where the entries of the row $u'$ are as small as we like when $\varrho$ and $\tau_0$ are small and $t$ is large. As $\lambda\,\xi \in \mathcal C$, the bound for $k$ at the row $\lambda\,\xi$ gives $\norm{\mathcal B_{>k}(g_k(h)) - \mathcal B^\circ_{>k}(g_k(h))} \le e^{-\kappa' t^2}$ for every $\kappa' < \rho_k(\lambda\xi)/2$. The map $\mathcal B^\circ_{>k}$ is linear, with a matrix that is bounded for $\lvert\tau\rvert \le \tau_0$, so $\norm{\mathcal B^\circ_{>k}(g_k(h)) - \mathcal B^\circ_{>k}(g^\circ_k(h))} \le \kappa_2\,e^{-(1-2\epsilon)\,\underline r_k(\xi)\,t^2/2}$. As $\mathcal B_{>k-1} = \mathcal B_{>k}\circ g_k$, $\mathcal B^\circ_{>k-1} = \mathcal B^\circ_{>k}\circ g^\circ_k$ and $\rho_{k-1}(\xi) = \min\big(\underline r_k(\xi), \rho_k(\lambda\xi)\big)$, the bound holds for $k - 1$ with every $\kappa < \rho_{k-1}(\xi)/2$, after taking $\epsilon$ small and $t_0$ large.
+
+\emph{The second bound} follows from the first, taken with a number between $\kappa$ and $\rho_k(\xi)/2$ in the place of $\kappa$, by Cauchy's estimate in $\tau$, as in \cref{lem:gtfar}.
+\end{proof}
+
+\begin{lemma}[The step for GELU blocks in the case (n)]\label{lem:gnstep}
+In the case (n), for GELU blocks, at $\theta^\ddagger$, let $k < L$. Then $(D_{k+1})$ implies $(D_k)$.
+\end{lemma}
+
+\begin{proof}
+Let $Z$ and $\eta = (\eta_W, \eta_V, \eta')$ satisfy \eqref{eq:e0D} for $k$, with the notation of \cref{app:claim}: $W = \Wread^{k+1}$, $V = \Wwrite^{k+1}$, $q = q_{k+1}$ and $\mathcal B = \mathcal B_{>k+1}$. By \cref{lem:sballrows}, $\mathcal L\big(\sigma(nW), \sigma'(nW); n\big) = 0$ for every row $n$, with $\mathcal L$ of \eqref{eq:e0L} and $\dot z(n) = n\,(ZW + \eta_W)$ of \eqref{eq:e0zdot}. Let $\mathcal A = \{1, \dots, \dm\}$, let $s_j = +1$ for $j \in \mathcal A$ and $s_j = -1$ otherwise, and let $I_{\mathcal A}$, $1_{\mathcal A}$ and $\bar s$ be as in the proof of \cref{lem:gtstep}.
+
+\emph{The frozen network.} Let $\mathcal B^\infty = \mathcal B^\circ_{>k+1}$. It is the linear map $h \mapsto hM$, with $M = \lambda^{L-k-1}D$ at $\theta^\ddagger$, and $\Der_\theta\mathcal B^\infty(h)\,\eta' = h\,\dot M$, where $\dot M$ is the derivative of the matrix of the frozen network along $\eta'$. Let $\mathcal L^\infty$ be \eqref{eq:e0L} with $\mathcal B^\infty$ in the place of $\mathcal B$. With $b_j = (\eta_V)_j\,M + a_j\,\dot M$, where $(\eta_V)_j$ is row $j$ of $\eta_V$,
+\[
+\mathcal L^\infty(\tilde w, \tilde w'; n) \;=\; \sum_{j=1}^{q}\tilde w'_j\,\dot z_j(n)\,a_jM \;+\; \sum_{j=1}^{q}\tilde w_j\,b_j .
+\]
+It is linear in $(\tilde w, \tilde w')$, where the map $\mathcal L^\infty$ of \cref{lem:gtstep} for gated blocks is a polynomial of higher degree in $\tilde w$.
+
+\emph{The rays.} Let $\mathcal O$ be the set of the rows $\xi \in \mathcal C$ such that
+\begin{itemize}[leftmargin=2.2em]
+\item[(i)] the numbers $r_j = (\xi c_j)^2$, $j = 1, \dots, q$, of block $k+1$ are pairwise distinct;
+\item[(ii)] $\overline r_{k+1}(\xi) < \rho_{k+1}(\lambda\xi)$.
+\end{itemize}
+The set $\mathcal O$ is open, and it is not empty. Indeed, at $\xi = \mathbf 1^\top$ every $r_j$ is $\lambda^2$ or $\lambda^2\mu^2\dm^2$ with one of the numbers $\mu$ of block $k+1$, so $\overline r_{k+1}(\mathbf 1^\top) = \lambda^2$, because every $\mu\,\dm < 1$, and
+\begin{equation}\label{eq:gnrates}
+\rho_{k+1}(\lambda\mathbf 1^\top) \;=\; \min_{\ell \ge k+2}\,\lambda^{2(\ell-k-1)}\,\underline r_\ell(\mathbf 1^\top) \;\ge\; \lambda^2\cdot\frac{\lambda^2}{4} \;=\; \frac{81}{4} \;>\; 9 \;=\; \lambda^2 ,
+\end{equation}
+because every $\mu\,\dm > \frac12$. So (ii) holds near $\mathbf 1^\top$, and (i) fails there only on finitely many quadrics, since the numbers $\mu$ of block $k+1$ are pairwise distinct. For $k + 1 = L$, (ii) is empty.
+
+Fix $\xi \in \mathcal O$ and a number $\kappa$ with $\overline r_{k+1}(\xi) < 2\kappa < \rho_{k+1}(\lambda\xi)$, and let $n = t\,\xi$. With $\delta_j(t) = \delta\big(t\,\lvert\xi c_j\rvert\big)$, $\delta'_j(t) = \delta'\big(t\,\lvert\xi c_j\rvert\big)$ and the rows $\delta(t)$, $\delta'(t)$ of these entries, \eqref{eq:sbunit} gives $\sigma(t\,\xi W) = t\,\xi WI_{\mathcal A} - \delta(t)$ and $\sigma'(t\,\xi W) = 1_{\mathcal A} - \bar s\odot\delta'(t)$, and by \eqref{eq:gtdelta}, for large $t$,
+\[
+\tfrac16\,e^{-r_jt^2/2} \;\le\; \delta_j(t) \;\le\; t\,\lvert\xi c_j\rvert\;e^{-r_jt^2/2}, \qquad \lvert\delta'_j(t)\rvert \;\le\; 4\,t\,\lvert\xi c_j\rvert\;\delta_j(t) .
+\] The block maps $t\,\xi$ to $t\,\big(\lambda\,\xi + u(t)\big)$ with $u(t) = -\delta(t)\,V/t \to 0$.
+
+\emph{The remainder.} At $(\tilde w, \tilde w') = \big(\sigma(t\,\xi W), \sigma'(t\,\xi W)\big)$ and $n = t\,\xi$, $\mathcal L = \mathcal L^\infty + R(t)$, where $R(t)$ is the difference of the derivatives of $\mathcal B$ and of $\mathcal B^\infty$ at the row $t\,(\lambda\,\xi + u(t))$, applied to a row that is at most a fixed power of $t$ and to $\eta'$. By \cref{lem:gnfar} for $k+1$ at the row $\lambda\,\xi$, with a number between $\kappa$ and $\rho_{k+1}(\lambda\xi)/2$ in the place of $\kappa$, and by Cauchy's estimate where $\lvert u_j\rvert \le \varrho/2$, $\norm{R(t)} \le e^{-\kappa t^2}$ for large $t$.
+
+\emph{The expansion.} As $\mathcal L^\infty$ is linear in $(\tilde w, \tilde w')$, and $\mathcal L = 0$ at this point,
+\begin{equation}\label{eq:gnexp}
+\mathcal L_0(t) \;-\; \sum_{j=1}^{q}\Big[\delta_j(t)\,b_j + s_j\,\delta'_j(t)\;t\,\dot z_j(\xi)\,a_jM\Big] \;=\; -R(t)
+\end{equation}
+with the polynomial $\mathcal L_0(t) = t\sum_{j\in\mathcal A}\big(\dot z_j(\xi)\,a_jM + (\xi c_j)\,b_j\big)$. The term of $j$ is at most a fixed power of $t$ times $e^{-r_jt^2/2}$. So the only exponents are $0$ and $r_1, \dots, r_q$, which by (i) and the choice of $\kappa$ are pairwise distinct and less than $2\kappa$.
+
+\emph{The exponent $0$.} The polynomial $\mathcal L_0(t)$ tends to $0$ faster than every power of $1/t$, so $\mathcal L_0 = 0$.
+
+\emph{The exponent $r_j$, in increasing order.} Let the terms of all $i$ with $r_i < r_j$ vanish. The other terms of \eqref{eq:gnexp} are at most a fixed power of $t$ times $e^{-r't^2/2}$ with a number $r' > r_j$, and $\delta_j(t) \ge \frac16\,e^{-r_jt^2/2}$. Dividing by $\delta_j(t)$, with $y = t\,\lvert\xi c_j\rvert$, $\delta'(y)/\delta(y) = \big(\operatorname{mr}(y) - y\big)/\big(y\operatorname{mr}(y)\big)$ and $y\operatorname{mr}(y) \le 1$,
+\[
+\big(y\,b_j + s_j\,t\,\dot z_j(\xi)\,a_jM\big)\,\operatorname{mr}(y) \;-\; s_j\,y\,t\,\dot z_j(\xi)\,a_jM \;\longrightarrow\; 0 \qquad\text{faster than every power of } 1/t .
+\]
+Both coefficients are polynomials in $t$. By \cref{lem:e0nomero} with $z(t) = \lvert\xi c_j\rvert\,t$ both vanish: $\dot z_j(\xi)\,a_jM = 0$ and $b_j = 0$.
+
+\emph{The gates.} $a_jM = \lambda^{L-k-1}\,a_jD \neq 0$, as $a_j \neq 0$ and $D$ is injective on rows. So $\dot z_j(\xi) = 0$ for every $j$ and every $\xi$ in the open set $\mathcal O$. As $\dot z(n) = n\,(ZW + \eta_W)$ is linear in $n$, $\eta_W = -ZW$.
+
+\emph{The write.} $b_j = 0$ for every $j$ is $\eta_VM + V\dot M = 0$. Let $M^+$ be a matrix with $MM^+ = I$. Then $\eta_V = VZ'$ with $Z' = -\dot MM^+$.
+
+\emph{The rest}, as in Step~3 of the proof of \cref{lem:gtstep} in the case (n). Let $\eta^\flat$ be the direction \eqref{eq:sbDconcl} for $k$ with $Z_k = Z$, $Z_{k+1} = Z'$ and $Z_\ell = 0$ for all later $\ell$; here $\mathfrak g$ contains every matrix. By the converse of the claim, $Z$ and $\eta^\flat$ satisfy \eqref{eq:e0D} for $k$, and so do $Z$ and $\eta$. So the matrix $0$ and the direction $\eta - \eta^\flat$ satisfy it, and $\eta - \eta^\flat$ vanishes at $W$ and $V$. Let $\eta''$ be its entries at the later weights. Then \eqref{eq:e0D} for $k$ reads $\Der_\theta\mathcal B_{>k+1}\big(g_{k+1}(h)\big)\,\eta'' = 0$ for all rows $h$. By (R3) the values of $g_{k+1}$ contain an open set, and the left side is real-analytic, so $\Der_\theta\mathcal B_{>k+1}(h)\,\eta'' = 0$ for all rows $h$: this is \eqref{eq:e0D} for $k+1$ with the matrix $0$. By $(D_{k+1})$, $\eta''$ is of the form \eqref{eq:sbDconcl} for $k+1$ with $Z_{k+1} = 0$. So $\eta = \eta^\flat + \eta''$ is of the form \eqref{eq:sbDconcl} for $k$.
+\end{proof}
+
+\begin{proof}[Proof of \cpref{thm:skiplessbound}{ii} in the case (n)]
+$\theta^\ddagger$ is regular. $(D_L)$ holds at $\theta^\ddagger$ (\cref{lem:e0readout}), and by \cref{lem:gnstep}, applied for $k = L-1$, then for $k = L-2$, and so on down to $k = 0$, so does $(D_0)$. By \cref{prop:e0givesrank}, the Jacobian at $\theta^\ddagger$ has the rank \eqref{eq:e0upper} on some finite batch $X$. The outputs on $X$ are real-analytic in $\theta \in \R^P$, so a minor of this size, which does not vanish at $\theta^\ddagger$, vanishes only on a set of measure zero. At generic parameters the Jacobian on $X$ therefore has at least the rank \eqref{eq:e0upper}, and it has at most this rank on every batch, because $E$ and every $\Wwrite^{\ell}$ have rank $\dm$. So the functional dimension is \eqref{eq:e0upper}, which is $P - (L+1)\dm^2$.
+\end{proof}
+
+The proof uses the value of $\lambda$ only in \eqref{eq:gnrates}, which holds for every $\lambda > 2$ and fails for $\lambda = 1$, the value of $\theta^\dagger$.
 
 \section{Inactive hidden units: where the count fails}\label{app:dead}
 
@@ -1653,7 +1756,7 @@ For each kind of MLP block and each of the three cases of normalization, we comp
 $\tanh$ & none & $8$ of $8$ & $7\times10^{8}$ & proved, \cpref{thm:skiplessbound}{i} \\
 $\tanh$ & RMSNorm, $\varepsilon = 0.1$ & $8$ of $8$ & $5\times10^{7}$ & proved, \cpref{thm:skiplessbound}{i} \\
 $\tanh$ & RMSNorm, $\varepsilon = 0$ & $8$ of $8$ & $3\times10^{7}$ & proved, \cpref{thm:skiplessbound}{i} \\
-GELU & none & $8$ of $8$ & $4\times10^{9}$ & \cref{conj:equality} \\
+GELU & none & $8$ of $8$ & $4\times10^{9}$ & proved, \cpref{thm:skiplessbound}{ii} \\
 GELU & RMSNorm, $\varepsilon = 0.1$ & $8$ of $8$ & $3\times10^{8}$ & proved, \cpref{thm:skiplessbound}{ii} \\
 GELU & RMSNorm, $\varepsilon = 0$ & $8$ of $8$ & $7\times10^{7}$ & proved, \cpref{thm:skiplessbound}{ii} \\
 SwiGLU & none & $8$ of $8$ & $4\times10^{6}$ & proved, \cpref{thm:skiplessbound}{iii} \\
