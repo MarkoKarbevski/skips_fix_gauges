@@ -1383,9 +1383,9 @@ The note "Skipless transformers with attention at depth" (22 December 2026) prov
 attention blocks and MLP blocks without skip connections, in any number and any order, attain the
 upper bound of Theorem 4.3 of the dimension paper. Its case (+), pre-RMSNorm with `ε > 0`, is stated
 and proved here; it is the last sentence of Theorem 5 of the extended abstract, and with it
-Corollary 6 there is exact for these networks. Not stated: the note's case (n), without
-normalization; a fixed bias on the scores and rotary position embeddings; masks in which some token
-does not see itself; `ε = 0`. The proof removes one block at a time, as in Appendix D of the
+Corollary 6 there is exact for these networks. The note's case (n), without
+normalization, and `ε = 0` are the next section. Not stated: a fixed bias on the scores and rotary
+position embeddings; masks in which some token does not see itself. The proof removes one block at a time, as in Appendix D of the
 dimension paper, with one difference: the step for a block is stated for any later blocks
 (`BlockStep`), so that kinds of block can be mixed. The Lean proof of the note's Lemma 3 is another
 one: real weights and a hidden state with one nonzero column.
@@ -1412,3 +1412,55 @@ discharged, and one of them computed the ranks of 34 networks with a script of i
 Where Lean differs from the note: Lemma 1 also asks that no sum of the `C_i` over a nonempty set of
 heads vanishes, which holds at almost all weights, and the proof of Lemma 2 uses the first three
 orders in one weight, where the note uses the first. Their reports are in `ai_notes/`.
+
+### Note on skipless transformers without normalization and for `ε = 0` (22 December 2026)
+
+The note "Skipless transformers at depth, without normalization and under RMSNorm with `ε = 0`"
+(22 December 2026) proves that the networks of the previous section attain the upper bound of
+Theorem 4.3 of the dimension paper in the two remaining cases: without normalization, its case (n),
+and under pre-RMSNorm with `ε = 0`, its case (0). For SwiGLU and GeGLU blocks the case (0) is stated
+with attention blocks and without them. With the previous section this is the equality of Theorem 5
+of the extended abstract, and without normalization the gain of Corollary 6 there is exact. The
+proof replaces the case (n) of the note of the previous section. It stays near hidden states whose
+rows are all equal, and lets the weights of one block grow: their attention weights, or the outputs
+of their hidden units, then become free variables. A `Bool` tells the cases apart in Lean (`false`
+for (n), `true` for (0)). Not stated: a fixed bias on the scores and rotary position embeddings;
+masks in which some token does not see itself; the exact gain of the skips for `ε = 0` (the value
+with skips is proved for GELU blocks only, see above).
+
+| Note | Lean statement | File | Status |
+|---|---|---|---|
+| Section 2: the map before the reads, hidden states with equal rows, `Rad(h)`, the dimension `g`, hidden states without zero rows, `Flat_k(θ, h*)`, and "`θ` is good at `k` with the number `r`" | `chi0`, `rowsEq`, `tangent0`, `Rad0`, `symDim`, `NonzeroFrom`, `flatLHS`, `FlatAt`, `GoodAt`, `Params.setBlock` | `EqualRows/Good.lean` | definitions |
+| **Proposition 3** (the last hidden state) | `goodAt_last` | `EqualRows/Good.lean` | proved |
+| Section 3: a family of numbers `w_λ` that is free on `B × W`, and **Lemma "Dimension"** | `FreeFamily`, `FreeFamily.exists_finrank_iInf_ker_le` | `EqualRows/FreeFamily.lean` | proved |
+| **Lemma "Separation"** and **Lemma "Separation, Gaussian"** | `eventually_eq_zero_of_sum_zpow_mul_exp`, `eventually_eq_zero_of_sum_zpow_mul_gauss` | `EqualRows/Separation.lean` | proved |
+| **Lemma "The families are free"**: attention weights; the outputs of `tanh`, the sigmoids of SiLU, and the values of `Φ` and `φ` | `freeFamily_attnWeights`, `freeFamily_tanh`, `freeFamily_sigmoid`, `freeFamily_gauss` | `EqualRows/FreeWeights.lean`, `EqualRows/FreeUnits.lean` | proved |
+| **Proposition 4** (the step), for any block with the data that the proof uses, and all blocks from the last to the first | `FreeCount`, `BlockData`, `GoodAt.exists_setBlock`, `exists_goodAt_zero` | `EqualRows/Step.lean` | proved |
+| Section 4, attention: the directions with free weights | `OffDiag`, `offWeights`, `headPart`, `headOutPart`, `dotAttention`, `coordValues`, `freeCount_attention` | `EqualRows/CountAttention.lean` | proved |
+| Section 4, MLP blocks: the directions with free variables | `dotTanh`, `scaledUnits`, `dotGelu`, `outGated`, `dotGated`, `freeCount_tanh`, `freeCount_gelu`, `freeCount_swiglu`, `freeCount_geglu` | `EqualRows/CountMlp.lean` | proved |
+| Section 4: every kind of block has the data of the step, also "Goodness (a) and (b)" | `nonempty_blockData_attention`, `nonempty_blockData_tanh`, `nonempty_blockData_gelu`, `nonempty_blockData_swiglu`, `nonempty_blockData_geglu` | `EqualRows/DataAttention.lean`, `EqualRows/DataMlp.lean`, `EqualRows/DataGated.lean` | proved |
+| **Proposition 5** (the end): from one good parameter to almost every parameter, without normalization and for `ε = 0`; for `ε = 0` also on batches of inputs without a zero row in any hidden state | `ae_finrank_le_funDim_of_goodAt`, `KeepsEqualRows`, `ae_finrank_le_funDim_of_goodAt_zero`, `exists_ae_exists_batch_of_goodAt_zero` | `EqualRows/Rank.lean` | proved |
+| **Theorem 1**, case (n): `fd = P − (L+1) d² − 2 ∑ H d_h²`, minus `∑ d_hidden` for gated blocks, at almost every parameter | `keepsEqualRows_attentionMlp`, `keepsEqualRows_attentionGated`, `ae_funDim_attention_tanh_skipless`, `ae_funDim_attention_gelu_skipless`, `ae_funDim_attention_swiglu_skipless`, `ae_funDim_attention_geglu_skipless` | `EqualRows/Theorem.lean` | proved |
+| **Theorem 1**, case (0): the same with `d(d−1)/2 + 1` in the place of `d²`, for `funDim` of Lean's total network | `ae_funDim_attention_tanh_skipless_rmsNorm_zero`, `ae_funDim_attention_gelu_skipless_rmsNorm_zero`, `ae_funDim_attention_swiglu_skipless_rmsNorm_zero`, `ae_funDim_attention_geglu_skipless_rmsNorm_zero` | `EqualRows/Theorem.lean` | proved |
+| **Theorem 1**, case (0), in the paper's own sense: at almost every parameter this rank is attained on finite batches of inputs at which no hidden state has a zero row | `exists_ae_exists_batch_attention_tanh_skipless_rmsNorm_zero`, `exists_ae_exists_batch_attention_gelu_skipless_rmsNorm_zero`, `exists_ae_exists_batch_attention_swiglu_skipless_rmsNorm_zero`, `exists_ae_exists_batch_attention_geglu_skipless_rmsNorm_zero` | `EqualRows/Theorem.lean` | proved |
+| The case (0) for SwiGLU and GeGLU blocks alone, on sequences of any number of tokens, for `funDim` of Lean's total network and on batches of inputs at which no hidden state has a zero row | `ae_funDim_swiglu_skipless_rmsNorm_zero`, `exists_ae_exists_batch_swiglu_skipless_rmsNorm_zero`, `ae_funDim_geglu_skipless_rmsNorm_zero`, `exists_ae_exists_batch_geglu_skipless_rmsNorm_zero` | `EqualRows/Theorem.lean` | proved |
+| Corollary 6 of the extended abstract without normalization: the identity skips raise `fd` by exactly `L d²` at almost every parameter | `ae_funDim_attention_tanh_residual_eq_add`, `ae_funDim_attention_gelu_residual_eq_add`, `ae_funDim_attention_swiglu_residual_eq_add`, `ae_funDim_attention_geglu_residual_eq_add` | `EqualRows/Theorem.lean` | proved |
+
+Where Lean differs from the note: the weights of the MLP blocks are explicit (read columns
+`e_{π j} + μ_j 1` with powers `μ_j` of a transcendental number, for a map `π` of the hidden units
+onto the coordinates), where the note takes them outside a null set; `freeFamily_gauss` states what it
+needs of the read columns as a hypothesis, that no rational combination of the `c_j c_j^⊤` other than
+`0` is a multiple of the identity; for the gated blocks the count asks that the value columns are not
+all parallel; and the outputs of a block with free variables contain an open set only up to positive
+factors of the rows, because for `ε = 0` a token that sees only itself keeps its output row on an
+ellipsoid.
+
+Two readers who did not write these files compared them with the note and with the extended abstract.
+The first read the statements while the last proofs were in work, and asked for the theorems on gated
+blocks alone. The second read the finished files: no statement was found false or vacuous, the final
+theorems say what the note and the paper say, a walk through the proof terms shows that they use the
+steps above, and a script of its own found the predicted rank in 528 of 528 random networks. For
+`ε = 0` and `d = 2` some of these ranks can be read only with many digits (33 of the 300 networks with
+`ε = 0`). Its remarks on the proof in the note are repaired there. The proofs do not use `hd` in
+`GoodAt.exists_setBlock`, `hrefl`, `hv` and `hBc` in `freeCount_attention`, and `hBc` in the other
+four counts. The reports are in `ai_notes/`.

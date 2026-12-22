@@ -480,3 +480,16 @@ import SkipsLean.DepthMixed.MlpTanhStep
 import SkipsLean.DepthMixed.MlpGeluStep
 import SkipsLean.DepthMixed.GatedStep
 import SkipsLean.DepthMixed.Theorem
+import SkipsLean.EqualRows.Good
+import SkipsLean.EqualRows.FreeFamily
+import SkipsLean.EqualRows.Separation
+import SkipsLean.EqualRows.Step
+import SkipsLean.EqualRows.CountAttention
+import SkipsLean.EqualRows.CountMlp
+import SkipsLean.EqualRows.FreeWeights
+import SkipsLean.EqualRows.FreeUnits
+import SkipsLean.EqualRows.Rank
+import SkipsLean.EqualRows.DataAttention
+import SkipsLean.EqualRows.DataMlp
+import SkipsLean.EqualRows.DataGated
+import SkipsLean.EqualRows.Theorem
