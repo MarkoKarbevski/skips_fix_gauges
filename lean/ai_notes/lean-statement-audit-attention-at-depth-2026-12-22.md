@@ -1,6 +1,6 @@
 # Reader report: skipless networks with attention blocks under pre-RMSNorm
 
-Paper lines are those of the trial copy; Lean paths are inside `SkipsLean/`. Statements only.
+The changes to the paper named here were made before it was published. Paper lines are those of a trial copy; Lean paths are inside `SkipsLean/`. Statements only.
 
 **Overall.** The eight theorems say what Theorem 5 (new sentence) and Corollary 6 say, or slightly more.
 No Lean statement is weaker than the paper. One sentence of the paper is false (Discussion, "One case is
