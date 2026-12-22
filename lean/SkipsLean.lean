@@ -469,3 +469,14 @@ import SkipsLean.Residual.DepthGeluRMSZero
 import SkipsLean.Residual.DepthGeluRMSZeroBatch
 import SkipsLean.Residual.ExactGainGelu
 import SkipsLean.Residual.SmallWritesRMSZeroMlp
+import SkipsLean.DepthMixed.BlockStep
+import SkipsLean.DepthMixed.Rank
+import SkipsLean.DepthMixed.RaySeparationSq
+import SkipsLean.DepthMixed.AttentionFree
+import SkipsLean.DepthMixed.AttentionStep
+import SkipsLean.DepthMixed.AttentionInvertible
+import SkipsLean.DepthMixed.AttentionBlockStep
+import SkipsLean.DepthMixed.MlpTanhStep
+import SkipsLean.DepthMixed.MlpGeluStep
+import SkipsLean.DepthMixed.GatedStep
+import SkipsLean.DepthMixed.Theorem

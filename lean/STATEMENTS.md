@@ -1376,3 +1376,39 @@ lemma in the forms for any real-analytic `σ`; its findings on headers were appl
 comparisons `eq_zero_of_blockDirRow_gelu_parallel` lost its unused hypothesis `d ≥ 2` (the
 orthonormal rows `ξ₀, ξ'₀` give it), and two statements of `Depth/ThetaDoubleDagger.lean` lost
 unused instance arguments.
+
+### Note on skipless transformers under pre-RMSNorm (22 December 2026)
+
+The note "Skipless transformers with attention at depth" (22 December 2026) proves that networks of
+attention blocks and MLP blocks without skip connections, in any number and any order, attain the
+upper bound of Theorem 4.3 of the dimension paper. Its case (+), pre-RMSNorm with `ε > 0`, is stated
+and proved here; it is the last sentence of Theorem 5 of the extended abstract, and with it
+Corollary 6 there is exact for these networks. Not stated: the note's case (n), without
+normalization; a fixed bias on the scores and rotary position embeddings; masks in which some token
+does not see itself; `ε = 0`. The proof removes one block at a time, as in Appendix D of the
+dimension paper, with one difference: the step for a block is stated for any later blocks
+(`BlockStep`), so that kinds of block can be mixed. The Lean proof of the note's Lemma 3 is another
+one: real weights and a hidden state with one nonzero column.
+
+| Note | Lean statement | File | Status |
+|---|---|---|---|
+| The step for one block, whatever the later blocks are, and "block `k` has weights with a step"; attention, MLP and gated blocks of a network with blocks of several kinds | `BlockStep`, `HasBlockStep`, `IsAttentionBlock`, `IsMlpBlock`, `IsGatedBlock` | `DepthMixed/BlockStep.lean` | definitions |
+| The identity for one block of any kind, at every hidden state `n` (equation (3); Lemma D.6 of the dimension paper) | `suffixFlat_castSucc_iff_block_rmsNorm` | `DepthMixed/BlockStep.lean` | proved |
+| Proposition D.4 of the dimension paper, case (+), for blocks of any kinds: steps at all blocks give `P ≤ fd + (L+1) d(d−1)/2 + ∑ s_ℓ`, at one parameter and at almost every parameter | `finrank_le_funDim_of_blockStep`, `ae_finrank_le_funDim_of_hasBlockStep` | `DepthMixed/Rank.lean` | proved |
+| Separation on a ray with small terms `e^{−λ_j t²}` and coefficients that are analytic in `1/t` (in the proof of Lemma 1) | `eventually_eq_zero_of_exp_neg_sq_ray` | `DepthMixed/RaySeparationSq.lean` | proved |
+| **Lemma 1** (the weights become free): the identity for an attention block holds for every `n` and all weights with row sums `1` that respect the mask; every token sees some token | `headsOut`, `scoreDot`, `weightDot`, `headsDot`, `headsLHS`, `headWeights`, `headsLHS_eq_zero_of_headWeights` | `DepthMixed/AttentionFree.lean` | proved |
+| **Lemma 2** (the step), case (+), in the products of the heads: `Z` is antisymmetric, `Ṁ_i = −ZM_i − M_iZ^⊤`, `Ṅ_i = −ZN_i + N_iZ'`, and (16) holds after the block for `Z'` | `headsStep_of_free` | `DepthMixed/AttentionStep.lean` | proved |
+| **Lemma 3** (an attention block has an invertible derivative at some hidden state): weights and a hidden state, for every mask in which every token sees itself | `exists_injective_fderiv_attentionBlock` | `DepthMixed/AttentionInvertible.lean` | proved |
+| **Lemma 2**, case (+), for the weights: an attention block has a step with at most `2 H d_h²` dimensions of symmetries inside it, for `d ≥ 2`, `d_h ≤ d ≤ H d_h` | `hasBlockStep_attention` | `DepthMixed/AttentionBlockStep.lean` | proved |
+| Section 4, case (+): `tanh`, GELU, SwiGLU and GeGLU blocks with at least `d` hidden units have a step, whatever the later blocks are (Lemmas D.7 and D.12 of the dimension paper) | `hasBlockStep_tanh`, `hasBlockStep_gelu`, `hasBlockStep_swiglu`, `hasBlockStep_geglu` | `DepthMixed/MlpTanhStep.lean`, `DepthMixed/MlpGeluStep.lean`, `DepthMixed/GatedStep.lean` | proved |
+| **Theorem 1**, case (+): `d_in, d_out ≥ d ≥ 2`, every block an attention block (`d_h ≤ d ≤ H d_h`) or an MLP block (`d_hidden ≥ d`), every token sees itself and some token another one: at almost every parameter `fd = P − (L+1) d(d−1)/2 − 2 ∑ H d_h²`, minus `∑ d_hidden` for gated blocks | `AttentionOrMlp`, `AttentionOrMlp.width_total`, `isAttentionBlock_sum`, `isMlpBlock_sum`, `isGatedBlock_sum`, `ae_funDim_attention_tanh_skipless_rmsNorm`, `ae_funDim_attention_gelu_skipless_rmsNorm`, `ae_funDim_attention_swiglu_skipless_rmsNorm`, `ae_funDim_attention_geglu_skipless_rmsNorm` | `DepthMixed/Theorem.lean` | proved |
+| Corollary 6 of the extended abstract in these cases: the identity skips raise `fd` by exactly `L d(d−1)/2` at almost every parameter | `ae_funDim_attention_tanh_residual_rmsNorm_eq_add`, `ae_funDim_attention_gelu_residual_rmsNorm_eq_add`, `ae_funDim_attention_swiglu_residual_rmsNorm_eq_add`, `ae_funDim_attention_geglu_residual_rmsNorm_eq_add` | `DepthMixed/Theorem.lean` | proved |
+
+Compared with the note and with the extended abstract by two readers who did not write the
+statements, in every row above: no statement was found false or vacuous, and the final theorems say
+what the paper says, for widths that may differ from block to block (`d_h ≤ d ≤ H d_h` in the place
+of `H d_h = d`). Both readers applied the theorems to small networks in Lean, with every hypothesis
+discharged, and one of them computed the ranks of 34 networks with a script of its own: all agree.
+Where Lean differs from the note: Lemma 1 also asks that no sum of the `C_i` over a nonempty set of
+heads vanishes, which holds at almost all weights, and the proof of Lemma 2 uses the first three
+orders in one weight, where the note uses the first. Their reports are in `ai_notes/`.
