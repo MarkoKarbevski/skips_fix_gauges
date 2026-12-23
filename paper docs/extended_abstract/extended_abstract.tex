@@ -183,7 +183,7 @@ E, \qquad Q_{\ell-1}^\top\Wread^{\ell}, \qquad \Wwrite^{\ell}Q_\ell, \qquad Q_L^
 computes the same function.
 \end{theorem}
 
-Learned skips are invertible for almost all weights, and the residual networks have $L\dm^2$ fewer parameters. Identity skips, the usual residual connections, are a reduction of generic learned linear skips. Under pre-RMSNorm the reduction stops at the triangular skips of part (ii), whose entries are no longer redundant (\cref{sec:discussion}). SliceGPT \citep{ashkboos2024slicegpt} inserts the orthogonal skips $Q_{\ell-1}^\top Q_\ell$ into a residual transformer without changing its function (Section~3.3 there), the orthogonal case of (ii) applied backwards.
+Learned skips are invertible for almost all weights, and the residual networks have $L\dm^2$ fewer parameters. Identity skips, the usual residual connections, are a reduction of generic learned linear skips. Under pre-RMSNorm the reduction stops at the triangular skips of part (ii), whose entries are no longer redundant (\cref{sec:discussion}). SliceGPT \citep{ashkboos2024slicegpt} inserts the orthogonal skips $Q_{\ell-1}^\top Q_\ell$ into a residual transformer without changing its function (Section~3.3 there), the orthogonal case of (ii) applied backwards. Orthogonal changes of basis have been used for the approximate compression of transformers \citep{ashkboos2024slicegpt,he2024getting}.
 
 What is left of the free bases once the skips are identities? An identity skip carries $h_{\ell-1}$ unchanged into $h_\ell$, so the two hidden states must change basis together.
 
