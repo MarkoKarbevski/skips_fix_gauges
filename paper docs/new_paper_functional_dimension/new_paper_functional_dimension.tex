@@ -273,7 +273,7 @@ Without normalization or under pre-RMSNorm, at generic parameters, the functiona
 \end{restatable}
 \proofin{app:prf-count}
 
-For $\varepsilon = 0$ the same bound holds, with $\G = \CO(\dm)$, for the blocks of the main result (\cref{app:notation,app:attndepth}).
+For $\varepsilon = 0$ the same bound holds, with $\G = \CO(\dm)$, for the blocks of the main result (\cref{app:notation}).
 
 \begin{definition}[Equality condition]\label{def:equality}
 A network satisfies the \emph{equality condition} if the bound of \cref{thm:unlock} is attained at generic parameters, that is, if its symmetries are its only redundancy.
@@ -344,15 +344,15 @@ Without normalization or under pre-RMSNorm with $\varepsilon > 0$, for the netwo
 
 For $\varepsilon = 0$ we state no such corollary, since \cref{prop:localid} is stated for $\varepsilon > 0$.
 
-\para{Outline of the proof.} The proof removes one block at a time. We first take networks of MLP blocks of one kind. An MLP block acts on each token separately, so we take inputs of one token, and a hidden state is a row $h$. For $k = 0, \dots, L$ let $\mathcal B_{>k}(h)$ be the output of the network when its hidden state $h_k$ is set to $h$, so that $F_\theta(x) = \mathcal B_{>0}(xE)$. Take matrices $Z_k, \dots, Z_L$ with $\exp(\tau Z_\ell) \in \G$ for all numbers $\tau$. The changes of basis $G_\ell = \exp(\tau Z_\ell)$ of \cref{prop:cob} at the hidden states $h_k, \dots, h_L$ move $h_k$ in the direction $h_kZ_k$ and the weights of the later blocks and of $D$ in a direction $\eta$, and they do not change the output. To first order in $\tau$, with $Z = Z_k$,
+\para{Outline of the proof.} The proof removes one block at a time. For $k = 0, \dots, L$ let $\mathcal B_{>k}(h)$ be the output of the network when its hidden state $h_k$ is set to $h$, so that $F_\theta(x) = \mathcal B_{>0}(xE)$. Take matrices $Z_k, \dots, Z_L$ with $\exp(\tau Z_\ell) \in \G$ for all numbers $\tau$. The changes of basis $G_\ell = \exp(\tau Z_\ell)$ of \cref{prop:cob} at the hidden states $h_k, \dots, h_L$ move $h_k$ in the direction $h_kZ_k$ and the weights of the later blocks and of $D$ in a direction $\eta$, and they do not change the output. To first order in $\tau$, with $Z = Z_k$,
 \[
-\Der\mathcal B_{>k}(h)\,(hZ) + \Der_\theta\mathcal B_{>k}(h)\,\eta \;=\; 0 \qquad\text{for all rows } h ,
+\Der\mathcal B_{>k}(h)\,(hZ) + \Der_\theta\mathcal B_{>k}(h)\,\eta \;=\; 0 \qquad\text{for all hidden states } h ,
 \]
-where $\Der$ is the derivative in $h$ and $\Der_\theta$ the derivative in the weights. We prove the converse, by induction from $k = L$ down to $k = 0$: every matrix $Z$ and every direction $\eta$ that satisfy this identity come from such changes of basis and, for gated blocks, from the rescalings inside the blocks. For $k = L$ this is linear algebra at the readout, and for $k = 0$ it gives the theorem.
+where $\Der$ is the derivative in $h$ and $\Der_\theta$ the derivative in the weights. We prove the converse at suitable weights: every matrix $Z$ and every direction $\eta$ that satisfy this identity come from such changes of basis and from the symmetries inside the blocks. The proof is an induction from $k = L$, where this is linear algebra at the readout, down to $k = 0$, where it gives the count of the theorem at these weights. Analyticity in $\theta$ then carries the count to generic parameters.
 
-In the step from $k+1$ to $k$, the identity is written in the input $n$ of block $k+1$. By analyticity it holds at every row $n$, and we follow $n = t\,\xi$, with a row $\xi$, to infinity, as \citet{sussmann1992} does for $\tanh$ networks with one hidden layer. On this ray the hidden units of a $\tanh$ block saturate at different exponential rates, and the hidden units of a GELU block and the gates of a SwiGLU or GeGLU block differ from linear or vanishing ones by small terms of different rates. The rates tell the hidden units apart, so the identity holds with free variables in the place of their outputs. It then splits into a statement on the weights of block $k+1$ and the identity for $k+1$. Without normalization the later blocks add small terms of their own. After a SwiGLU or GeGLU block, which is quadratic along the ray, these decay faster because the inputs of the later blocks grow faster, and after a GELU block, which is linear, they decay faster at the parameters that we choose (\cref{app:gelun}). For GELU and gated blocks the step is made at one explicit choice of parameters, and analyticity in $\theta$ carries the rank to generic parameters. For $\varepsilon = 0$ the inputs of a block lie on a sphere, which a ray leaves, and we follow a great circle instead, continued to complex angles. \Cref{app:outline} gives this outline in full.
+In the step from $k+1$ to $k$ we choose the weights of block $k+1$. We keep the hidden states close to one with equal rows, and we multiply the queries of an attention block, or the read columns of an MLP block (the gate columns in a gated block), by a number $\lambda$ that goes to infinity. The attention weights and the outputs of the hidden units then approach their limits at different rates, as $\tanh$ hidden units do on a ray in the proof of \citet{sussmann1992}. The rates tell them apart, so the identity holds with free variables in their place (\cref{lem:arfree}).
 
-For the other networks (\cref{app:attndepth}) we keep the hidden states close to one with equal rows, and let the weights of the block grow in the place of its input. An attention block maps equal rows to equal rows, whatever its attention weights are, so its output stays near one point while the attention weights become free variables. Where every token gives all its weight to itself, the block is linear, and the comparison with this case shows that a direction that does not change the function moves every head only by its symmetries. MLP blocks are treated alike.
+An attention block maps equal rows to equal rows, whatever its attention weights are, so its output stays close to one hidden state while the attention weights vary freely. Where every token gives all its weight to itself, the block is linear. The comparison with this case shows that a direction that satisfies the identity for $k$ changes the block only along its symmetries and the changes of basis at $h_k$ and $h_{k+1}$, and what is left is the identity for $k+1$. MLP blocks are treated alike.
 
 \section{Discussion}\label{sec:conclusion}\label{sec:open}\label{sec:measured}
 
@@ -703,7 +703,7 @@ EG_0, \qquad G_0^{-1}\Wread, \qquad \Wwrite G_1, \qquad G_1^{-1}D,
 \]
 with invertible $\dm\times\dm$ matrices $G_0$ and $G_1$. So the network is locally identifiable up to its symmetries at generic parameters, which is the equality condition (\cref{prop:localid}).
 
-The proof of that theorem restricts the hidden units to a ray $t \mapsto t\,x$ and separates them by the exponential rates at which they approach their limits. The proof of \cref{lem:unitid} for $\tanh$ and \cref{lem:raysep} use this argument. \Cref{lem:unitid} is the statement for the derivative of the network, with a linear term, which the attention blocks need, and for the other activations.
+The proof of that theorem restricts the hidden units to a ray $t \mapsto t\,x$ and separates them by the exponential rates at which they approach their limits. The proofs of \cref{lem:unitid} for $\tanh$ and of \cref{lem:arfree} use this argument. \Cref{lem:unitid} is the statement for the derivative of the network, with a linear term, which the attention blocks need, and for the other activations.
 \end{remark}
 
 \begin{remark}[One GELU block, from a lemma of Albertini and Sontag]\label{rem:gelu}
@@ -751,102 +751,23 @@ We recall the theorem.
 
 \thmSkipless*
 
-\Cref{app:outline,app:notation,app:claim,app:raystanh,app:raysgelu,app:circle,app:proofmain,app:gelun} treat networks of MLP blocks of one kind, and \cref{app:attndepth} all the others: networks with attention blocks, with MLP blocks of different kinds, and with gated blocks in the case (0). \Cref{app:outline} outlines the proof for MLP blocks of one kind. \Cref{app:notation} fixes its notation. \Cref{app:claim} states Claim~$(D_k)$ and reduces the theorem to the step from $(D_{k+1})$ to $(D_k)$. \Cref{app:raystanh,app:raysgelu} make this step on rays, in the cases (n) and (+), and \cref{app:circle} on a great circle, in the case (0). \Cref{app:proofmain} puts the parts together, and \cref{app:gelun} treats GELU blocks in the case (n), which need a step of their own.
+\Cref{app:notation} fixes the notation and gives the upper bound. \Cref{app:attndepth} states the theorem in a more general form, with position biases and rotary embeddings, and reduces it to a step for one block. In this step, the attention weights and the outputs of the hidden units become free variables (\cref{app:free}). \Cref{app:stepattn,app:stepmlp} make the step for attention and for MLP blocks, and \cref{app:stepend} ends the proof. \Cref{rem:fefferman} compares the case of $\tanh$ blocks without normalization with the theorem of \citet{fefferman1994}.
 
-\subsection{Outline of the proof}\label{app:outline}
+\subsection{Notation, and the upper bound}\label{app:notation}
 
-The proof removes one block at a time. This subsection presents it in outline, for networks of MLP blocks of one kind: the claim that is proved at every hidden state, the step for $\tanh$ blocks on a ray, the step for GELU and gated blocks, and the case $\varepsilon = 0$. The subsections after it give the proofs.
-
-\subsubsection*{One claim for every hidden state}
-
-An MLP block acts on each token separately, so in this appendix inputs have one token: a hidden state is a row $h \in \R^{1\times\dm}$, and the input of a block is a row $n = \chi(h)$. Let $\mathfrak g$ be the Lie algebra of $\G$, the set of the matrices $Z$ with $\exp(\tau Z) \in \G$ for all numbers $\tau$: all $\dm\times\dm$ matrices in the case (n), the antisymmetric ones in the case (+), and the matrices $Y + \beta I$ with $Y$ antisymmetric and $\beta$ a number in the case (0).
-
-For $k = 0, \dots, L$ and a row $h$, let $\mathcal B_{>k}(h)$ be the output of the network when its hidden state $h_k$ is set to $h$:
+\para{MLP blocks.} An MLP block acts on each token separately. Let $c_1, \dots, c_q$ be the columns of its read or, in a gated block, of the gate matrix $W_g$, let $e_1, \dots, e_q$ be the columns of the value matrix $W_v$ of a gated block, and let $a_1, \dots, a_q$ be the rows of its write. The block maps a row $n$ of its input to
 \[
-\mathcal B_{>L}(h) = \chi(h)\,D, \qquad \mathcal B_{>k-1}(h) = \mathcal B_{>k}\big(g_k(\chi(h))\big), \qquad\text{so that}\quad F_\theta(x) = \mathcal B_{>0}(xE).
+\sum_j\sigma(nc_j)\,a_j \ \text{ for a $\tanh$ or GELU block}, \qquad \sum_j\sigma(nc_j)\,(ne_j)\,a_j \ \text{ for a gated block},
 \]
-Let $\Der\mathcal B_{>k}(h)\,v$ be its derivative at $h$ along a row $v$, and $\Der_\theta\mathcal B_{>k}(h)\,\eta$ its derivative along a direction $\eta$ of the weights on which it depends, those of the blocks $k+1, \dots, L$ and of $D$. For $Z_k, \dots, Z_L \in \mathfrak g$, the changes of basis $G_\ell = \exp(\tau Z_\ell)$ of \cref{prop:cob} change the hidden state $h_k$ into $h_k\exp(\tau Z_k)$ and move the later weights along a direction $\eta$, and they do not change the output. To first order in $\tau$, with $Z = Z_k$,
-\begin{equation}\label{eq:mainD}
-\Der\mathcal B_{>k}(h)\,(hZ) + \Der_\theta\mathcal B_{>k}(h)\,\eta \;=\; 0 \qquad\text{for all rows } h .
+where the gate $\sigma$ is GELU in a GeGLU block and SiLU, $\sigma(z) = z/(1 + e^{-z})$, in a SwiGLU block.
+
+\para{Attention blocks.} We include position biases \citep{press2022alibi} and rotary embeddings \citep{su2021roformer}. Token $t$ attends to the tokens that a fixed mask allows. At the input $n$ of the block, head $i$ gives token $s$ the score
+\begin{equation}\label{eq:arscore}
+n_t\,M_i(t,s)\,n_s^\top + b_i(t,s), \qquad M_i(t,s) = \tfrac{1}{\sqrt{d_h}}\,W_{Q,i}\,\mathcal R^{\,t-s}\,W_{K,i}^\top ,
 \end{equation}
-The claim is the converse.
+with fixed numbers $b_i(t,s)$ and a fixed invertible $d_h\times d_h$ matrix $\mathcal R$. The attention blocks of \cref{sec:setup} have $\mathcal R = I$ and $b_i = 0$, a position bias has $\mathcal R = I$, and rotary embeddings rotate $d_h/2$ planes by pairwise distinct angles between $0$ and $\pi$. The softmax of the scores of token $t$ gives the attention weights $\pi^i_{ts}$, with $\sum_s\pi^i_{ts} = 1$. With $C_i = W_{V,i}W_{O,i}$, the output of the block at token $t$ is $\sum_i\sum_s\pi^i_{ts}\,n_sC_i$.
 
-\smallskip
-\noindent\emph{Claim $(D_k)$}, for $\tanh$ and GELU blocks in the cases (n) and (+). If a $\dm\times\dm$ matrix $Z$ and a direction $\eta$ of the weights of the blocks $k+1, \dots, L$ and of $D$ satisfy \eqref{eq:mainD}, then $Z \in \mathfrak g$, and with $Z_k = Z$ there are $Z_{k+1}, \dots, Z_L \in \mathfrak g$ such that
-\[
-\eta \;=\; \Big(\big\{-Z_{\ell-1}\Wread^{\ell},\ \ \Wwrite^{\ell}Z_\ell\big\}_{\ell=k+1}^{L},\ \ -Z_LD\Big).
-\]
-\smallskip
-
-\Cref{app:claim} states the claim in all cases: for gated blocks $\eta$ also holds the directions of the rescalings, and in the case (0) only the antisymmetric part of $Z_{\ell-1}$ acts on $\Wread^{\ell}$.
-
-The claim $(D_L)$ concerns the readout alone and is linear algebra (\cref{lem:e0readout}). The claim $(D_0)$ gives the theorem. If a direction $\eta \in \R^P$ has $\Der_\theta F(\theta, x)\,\eta = 0$ at every input $x$, then its entry at $E$ is $EZ$ for a matrix $Z$, which satisfies \eqref{eq:mainD} for $k = 0$ with the rest of $\eta$ (\cref{lem:e0atwrite}). By $(D_0)$, $\eta$ is then a direction of the changes of basis of \cref{prop:cob}, and the Jacobian has the rank of the bound on some finite batch (\cref{prop:e0givesrank}). So the proof is the step from $(D_{k+1})$ to $(D_k)$.
-
-\para{The identity for one block.} Let block $k+1$ be a $\tanh$ or GELU block with $q$ hidden units, with the read $W$, whose columns are $c_1, \dots, c_q$, and the write $V$, in the case (n), and write $\mathcal B = \mathcal B_{>k+1}$ and $\eta = (\eta_W, \eta_V, \eta')$, where $\eta_W$ and $\eta_V$ are the entries of $\eta$ at $W$ and $V$. By the chain rule, \eqref{eq:mainD} at the row $n$ reads
-\begin{equation}\label{eq:mainL}
-\Der\mathcal B\big(\tilde wV\big)\,\Big(\big(\tilde w'\odot n\,(ZW + \eta_W)\big)\,V + \tilde w\,\eta_V\Big) + \Der_\theta\mathcal B\big(\tilde wV\big)\,\eta' \;=\; 0 ,
-\end{equation}
-where $\tilde w = \sigma(nW)$ is the row of the outputs of the hidden units of the block, $\tilde w' = \sigma'(nW)$ the row of their derivatives, and $\odot$ the entrywise product of two rows. In the case (+) the block reads $n = N_\varepsilon(h)$, the derivative of $N_\varepsilon$ adds one term to $n\,(ZW + \eta_W)$, and the identity holds for the rows $n$ of the open ball $\norm{n}^2 < \dm$. Its left side is real-analytic in $n$, so the identity holds at every row $n \in \R^{1\times\dm}$ (\cref{lem:sballrows}). This is what lets us follow $n$ to infinity.
-
-\subsubsection*{\texorpdfstring{$\tanh$}{tanh} blocks on a ray}
-
-Take $n = t\,\xi$ with a row $\xi$, and let $t \to \infty$. With $u_j = \xi c_j$, hidden unit $j$ outputs
-\[
-\tanh(t\,u_j) \;=\; \pm\,\frac{1 - \zeta_j(t)}{1 + \zeta_j(t)}, \qquad \zeta_j(t) = e^{-2\lvert u_j\rvert t},
-\]
-with the sign of $u_j$: it saturates at the exponential rate $2\lvert u_j\rvert$. When the numbers $u_j$ are linearly independent over $\mathbb Q$, the hidden units can be told apart.
-
-\begin{restatable}[Separation on a ray]{lemma}{lemRaySep}\label{lem:raysep}
-Let $u_1, \dots, u_q$ be real numbers that are linearly independent over $\mathbb Q$, and let $\mathcal T_0, \dots, \mathcal T_K$ be real-analytic maps from $\R^{1\times q}$ to $\R^{1\times d_{\mathrm{out}}}$. If
-\[
-\sum_{i=0}^{K} t^i\ \mathcal T_i\big(\tanh(tu_1), \dots, \tanh(tu_q)\big) \;=\; 0 \qquad\text{for all } t > 0,
-\]
-then $\mathcal T_i = 0$ on $\R^{1\times q}$ for every $i$.
-\end{restatable}
-
-In the proof, every $\mathcal T_i$ is expanded in powers of $\zeta_1, \dots, \zeta_q$. The monomials decay at pairwise different rates, because the $u_j$ are linearly independent over $\mathbb Q$, so the slowest term that is left must vanish. This is the argument by which \citet[Lemma~3.1]{sussmann1992} proves that $\tanh$ hidden units with different arguments are linearly independent, applied here to analytic maps of their outputs.
-
-For $\sigma = \tanh$ we have $\sigma' = 1 - \sigma^2$, so the left side of \eqref{eq:mainL} at $n = t\,\xi$ is $t\,\mathcal T_1(\tilde w) + \mathcal T_0(\tilde w)$ at $\tilde w = \tanh(t\,\xi W)$, with
-\[
-\mathcal T_1(\tilde w) = \Der\mathcal B(\tilde wV)\,\Big(\big((1 - \tilde w^2)\odot\xi\,(ZW + \eta_W)\big)\,V\Big), \qquad \mathcal T_0(\tilde w) = \Der\mathcal B(\tilde wV)\,(\tilde w\,\eta_V) + \Der_\theta\mathcal B(\tilde wV)\,\eta' .
-\]
-By the lemma both maps vanish at every row $\tilde w \in \R^{1\times q}$: the outputs of the hidden units have become free variables. From $\mathcal T_1 = 0$ we get $\eta_W = -ZW$, since $\Der\mathcal B$ is injective at the rows of an open dense set (\cref{lem:e0tailrank}) and no row of $V$ vanishes. From $\mathcal T_0 = 0$ we get $\eta_V = VZ'$ for a matrix $Z'$ that satisfies \eqref{eq:mainD} for $k+1$ with $\eta'$ (\cref{lem:e0atwrite}), and $(D_{k+1})$ gives the rest. In the case (+) there is one more term, $t^3\,\mathcal T_3(\tilde w)$, and $\mathcal T_3 = 0$ says that $Z$ is antisymmetric (\cref{lem:sbsteptanh}). The step needs that no row of $V$ vanishes and that the columns of $W$ are linearly independent over $\mathbb Q$, which holds for almost all weights.
-
-\subsubsection*{GELU and gated blocks on a ray}
-
-GELU and SiLU, the gate of a SwiGLU block, do not saturate. Both satisfy $\sigma(z) - \sigma(-z) = z$, so with $\delta(y) = y - \sigma(y)$ we have, for every $y > 0$,
-\[
-\sigma(y) = y - \delta(y), \qquad \sigma(-y) = -\delta(y),
-\]
-and $\delta$ is small: for $y \ge 2$,
-\[
-\tfrac16\,e^{-y^p/p} \;\le\; \delta(y) \;\le\; y\,e^{-y^p/p}, \qquad p = 2 \text{ for GELU}, \quad p = 1 \text{ for SiLU} .
-\]
-So on a ray a GELU hidden unit, and the gate of a hidden unit of a SwiGLU or GeGLU block, differ from a linear or a vanishing one by a small term, whose rate depends on the hidden unit through $\lvert\xi c_j\rvert$. A GELU block has the form of a GeGLU block in which the value of every hidden unit is the number $1$, and we treat the three kinds of block together (\cref{lem:gtstep}).
-
-The identity for one block is expanded in the products of these small terms and of their derivatives, and the products are removed in the order of their rates. The term without a small factor is the identity for the block with its gates \emph{frozen}: every hidden unit that is active on the ray is linear in a GELU block and quadratic in a gated block, and the others vanish. A term with one small factor belongs to one hidden unit. For GELU and GeGLU its coefficient holds the Mills ratio of the normal distribution, which agrees with no function that is meromorphic at infinity (\cref{lem:e0nomero}), and for SwiGLU a parity argument takes the place of this lemma. The terms with two or more small factors follow by induction. At the end the direction does not move what the gates read, and the identity holds with free variables in the place of the outputs of the hidden units, as for $\tanh$.
-
-\para{The later blocks.} The coefficients of the expansion come from the network after the block. Under RMSNorm the later blocks read a normalized row, which stays bounded along the ray, and the coefficients are meromorphic at infinity (\cref{lem:sbcoeff}). Without normalization the inputs of the later blocks grow along the ray, and their hidden units add small terms of their own. A SwiGLU or GeGLU block is quadratic along the ray up to its small terms, so the inputs of the later blocks grow like the square of its own input. Their small terms are then of a smaller order, and the network after the block can be replaced by a polynomial map (\cref{lem:gtfar}). A GELU block is linear along the ray, and the small terms of the later blocks are Gaussian like its own, so \cref{lem:gtfar} does not separate them. With its gates frozen, however, the network after a GELU block is a linear map. The identity for the block is then linear in the outputs of its hidden units, with one small term for each of them, and it suffices that the small terms of the later blocks decay faster than these. This holds at parameters at which every block multiplies its input by $3$ along the ray (\cref{app:gelun}).
-
-\para{The parameters.} For $\tanh$ blocks the step holds at almost every $\theta$. For GELU and gated blocks we prove the claim at one explicit choice of parameters $\theta^\dagger$, at which every hidden state stays in the positive orthant and the frozen blocks are explicit (\cref{lem:gtstar}); for GELU blocks in the case (n), at the parameters $\theta^\ddagger$ of \cref{app:gelun}, which are $\theta^\dagger$ with the reads multiplied by $3$. At $\theta^\dagger$ the Jacobian then has the rank of the bound on some finite batch. The network is analytic in $\theta$, so the Jacobian has this rank on the same batch at generic parameters. For monomial activations, \citet[Theorem~11]{usevich2025identifiability} reduce the finite identifiability of a deep network to that of its two-layer pieces, by an induction on the Jacobian whose step is proved at one explicit choice of weights; the proof here has this form.
-
-\subsubsection*{The case $\varepsilon = 0$: a great circle}
-
-For $\varepsilon = 0$ the inputs of a block lie on the sphere $\norm{n}^2 = \dm$, and the identity for one block holds only there. A ray leaves the sphere, so we follow a great circle and continue it to complex angles. For orthonormal rows $\xi, \xi'$ let $\nu = \xi + \mathrm i\xi'$ and
-\[
-n(t) \;=\; \frac{\sqrt{\dm}}{2}\,\Big(t\,\nu + \frac{1}{t}\,\bar\nu\Big), \qquad t \in \mathbb C\setminus\{0\}.
-\]
-Then $n(t)\,n(t)^\top = \dm$ for all $t$, without complex conjugation. For $\lvert t\rvert = 1$ the row $n(t)$ is real and runs through the great circle of $\xi$ and $\xi'$, and for real $t \to \infty$ it is a complex row that grows like $t$. The network after the block extends to a holomorphic map on a complex cone around the real rows, so the identity continues along the path, and there the hidden units of a $\tanh$ or GELU block separate as on a ray (\cref{app:circle}).
-
-\subsection{Notation: blocks, the three cases, symmetries}\label{app:notation}
-
-\para{Blocks.} A hidden state is a row $h \in \R^{1\times\dm}$: an MLP block acts on each token of a sequence separately, so we take inputs with one token. As in \cref{sec:setup}, block $\ell$ has the read $\Wread^{\ell}$ and the write $\Wwrite^{\ell}$. For two rows of the same length, $\odot$ is their entrywise product. Let block $\ell$ have $q_\ell$ hidden units, and let $a_1, \dots, a_{q_\ell}$ be the rows of its write $\Wwrite^{\ell} \in \R^{q_\ell\times\dm}$. A $\tanh$ or GELU block has the activation $\sigma$, and its read $\Wread^{\ell} \in \R^{\dm\times q_\ell}$ has the columns $c_1, \dots, c_{q_\ell}$. A SwiGLU or GeGLU block, a \emph{gated} block, has the read $\Wread^{\ell} = [\,W_g^{\ell} \mid W_v^{\ell}\,]$, where $W_g^{\ell} \in \R^{\dm\times q_\ell}$ holds the gate columns $c_1, \dots, c_{q_\ell}$ and $W_v^{\ell} \in \R^{\dm\times q_\ell}$ the value columns $e_1, \dots, e_{q_\ell}$. Its gate $\sigma$ is GELU in a GeGLU block and SiLU, $\sigma(z) = z/(1 + e^{-z})$, in a SwiGLU block. Block $\ell$ maps its input $n$ to
-\begin{align*}
-g_\ell(n) \;&=\; \sigma(n\,\Wread^{\ell})\,\Wwrite^{\ell} \;=\; \sum_{j=1}^{q_\ell}\sigma(nc_j)\,a_j && \text{for a $\tanh$ or GELU block,}\\
-g_\ell(n) \;&=\; \big(\sigma(n\,W_g^{\ell})\odot n\,W_v^{\ell}\big)\,\Wwrite^{\ell} \;=\; \sum_{j=1}^{q_\ell}\sigma(nc_j)\,(ne_j)\,a_j && \text{for a gated block.}
-\end{align*}
-
-\para{The three cases.} The three cases (n), (+) and (0) are those of \cref{sec:setup}. For a row $h$, the table gives $\chi$, the set of its values, which are the inputs of the blocks, the group $\G$ of the changes of basis, and its Lie algebra $\mathfrak g$: the set of the matrices $Z$ with $\exp(\tau Z) \in \G$ for all numbers $\tau$.
+\para{The three cases.} The cases (n), (+) and (0) are those of \cref{sec:setup}. For a row $h$, the table gives $\chi$, the set of its values, which are the rows that a block reads, the group $\G$ of the changes of basis, and its Lie algebra $\mathfrak g$: the set of the matrices $Z$ with $\exp(\tau Z) \in \G$ for all numbers $\tau$.
 \begin{center}\small
 \begin{tabular}{@{}lllll@{}}
 \toprule
@@ -854,890 +775,37 @@ Case & $\chi(h)$ & Values of $\chi$ & $\G$ & $\mathfrak g$ \\
 \midrule
 (n) & $h$ & all rows $n \in \R^{1\times\dm}$ & $\GL(\dm)$ & all matrices $Z$ \\[2pt]
 (+) & $h\,\big(\norm{h}^2/\dm + \varepsilon\big)^{-1/2}$ & the ball $\norm{n}^2 < \dm$ & $\Ort(\dm)$ & antisymmetric $Z$ \\[2pt]
-(0) & $\sqrt{\dm}\;h/\norm{h}$, for $h \neq 0$ & the sphere $\mathbb S$: $\norm{n}^2 = \dm$ & $\CO(\dm)$ & $Z = Y + \beta I$ \\
+(0) & $\sqrt{\dm}\;h/\norm{h}$, for $h \neq 0$ & the sphere $\norm{n}^2 = \dm$ & $\CO(\dm)$ & $Z = Y + \beta I$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-In the last row $Y$ is antisymmetric and $\beta$ is a number, and $\mathbb S$ is the set of the rows $n \in \R^{1\times\dm}$ with $\norm{n}^2 = \dm$. In the case (0) a network is defined at the inputs $x$ for which no hidden state vanishes.
-
-\para{Symmetries.} We write $F_\theta(x)$ for the output of the network at the input $x \in \R^{1\times d_{\mathrm{in}}}$, and $\Der_\theta F(\theta, x)\,\eta$ for its derivative along a direction $\eta \in \R^P$ of the parameters. The changes of basis of \cref{prop:cob} take the following form. For $G \in \G$ let $\widehat G = G$ in the cases (n) and (+), and $\widehat G = Q$ for $G = \lambda Q$ in the case (0), with a number $\lambda > 0$ and an orthogonal $Q$. Then $\chi(hG) = \chi(h)\,\widehat G$ in all three cases. So for $G_0, \dots, G_L \in \G$ the parameters
-\[
-\Big(EG_0,\ \ \big\{\widehat G_{\ell-1}^{-1}\Wread^{\ell},\ \ \Wwrite^{\ell}G_\ell\big\}_{\ell=1}^{L},\ \ \widehat G_L^{-1}D\Big)
-\]
-give the same function, with the hidden states $h_\ell G_\ell$: one matrix of $\G$ per hidden state. For $Z \in \mathfrak g$ let $\widehat Z = Z$ in the cases (n) and (+), and $\widehat Z = Y$ for $Z = Y + \beta I$ in the case (0). For $Z_0, \dots, Z_L \in \mathfrak g$ let
-\begin{equation}\label{eq:e0eta}
-\eta^{Z} \;=\; \Big(EZ_0,\ \ \big\{-\widehat Z_{\ell-1}\Wread^{\ell},\ \ \Wwrite^{\ell}Z_\ell\big\}_{\ell=1}^{L},\ \ -\widehat Z_LD\Big) \in \R^P ,
+In the last row $Y$ is antisymmetric and $\beta$ is a number. For $Z \in \mathfrak g$ let $\widehat Z = Z$ in the cases (n) and (+), and $\widehat Z = Y$ for $Z = Y + \beta I$ in the case (0). In the case (0) a network is defined at the inputs at which no row of a hidden state vanishes. For any $\dm\times\dm$ matrix $Z$ and $n = \chi(h)$, the derivative of $\chi$ at $h$ along $hZ$ has the rows
+\begin{equation}\label{eq:sbDN}
+\tilde n_t = n_tZ - c(n_t)\,n_t, \qquad c(a) = \tfrac{1}{\dm}\langle aZ, a\rangle ,
 \end{equation}
-the derivative of these parameters at $\tau = 0$ for $G_\ell = \exp(\tau Z_\ell)$. So $\Der_\theta F(\theta, x)\,\eta^{Z} = 0$ at every input at which $F_\theta$ is defined. When $E$ and every $\Wwrite^{\ell}$ have rank $\dm$, the map $(Z_0, \dots, Z_L) \mapsto \eta^{Z}$ is injective.
+where $\langle a, b\rangle = ab^\top$ for rows $a$ and $b$, in the cases (+) and (0), and with $c = 0$ in the case (n).
 
-A gated block has, in addition, one rescaling per hidden unit. For diagonal matrices $\Delta_1, \dots, \Delta_L$, with $\Delta_\ell$ of size $q_\ell$, the parameters
-\[
-\Big(EG_0,\ \ \big\{G_{\ell-1}^{-1}W_g^{\ell},\ \ G_{\ell-1}^{-1}W_v^{\ell}\,e^{-\Delta_\ell},\ \ e^{\Delta_\ell}\,\Wwrite^{\ell}G_\ell\big\}_{\ell=1}^{L},\ \ G_L^{-1}D\Big)
-\]
-give the same function as well: the diagonal matrix $e^{\Delta_\ell}$ multiplies the write row of every hidden unit of block $\ell$ by a positive number and divides its value column by the same number. For $Z_0, \dots, Z_L \in \mathfrak g$ let
-\begin{equation}\label{eq:gteta}
-\eta^{Z,\Delta} \;=\; \Big(EZ_0,\ \big\{-Z_{\ell-1}W_g^{\ell},\ -Z_{\ell-1}W_v^{\ell} - W_v^{\ell}\Delta_\ell,\ \Delta_\ell\Wwrite^{\ell} + \Wwrite^{\ell}Z_\ell\big\}_{\ell=1}^{L},\ -Z_LD\Big) \in \R^P ,
-\end{equation}
-the derivative of these parameters at $\tau = 0$ for $G_\ell = \exp(\tau Z_\ell)$ and with $\tau\Delta_\ell$ in the place of $\Delta_\ell$. So $\Der_\theta F(\theta, x)\,\eta^{Z,\Delta} = 0$ at every input $x$. When $E$ and every $\Wwrite^{\ell}$ have rank $\dm$ and no value column vanishes, $\eta^{Z,\Delta} = 0$ only if every $Z_\ell$ and every $\Delta_\ell$ vanishes: $EZ_0 = 0$ gives $Z_0 = 0$, then $W_v^{1}\Delta_1 = 0$ gives $\Delta_1 = 0$, then $\Wwrite^{1}Z_1 = 0$ gives $Z_1 = 0$, and so on.
-
-Let $s = 0$ for $\tanh$ and GELU blocks and $s = q_1 + \dots + q_L$ for gated blocks. Under these conditions the directions of the symmetries form a space of dimension $(L+1)\dim\G + s$, so on every batch the Jacobian has rank at most
+\para{The upper bound.} The changes of basis of \cref{prop:cob} preserve the function in the three cases. So do the symmetries inside the blocks (\cref{app:prf-count}), where the change of basis between the queries and the keys of a head has to commute with $\mathcal R$, so that it preserves the scores \eqref{eq:arscore}. Let $r_{\mathcal R}$ be the dimension of the space of the matrices that commute with $\mathcal R$: it is $d_h^2$ for $\mathcal R = I$, and $d_h$ for rotary embeddings. Let $s$ be the sum of $r_{\mathcal R} + d_h^2$ over the attention heads and of $1$ over the hidden units of the gated blocks. By the argument of \cref{lem:free}, these symmetries move generic parameters in $(L+1)\dim\G + s$ independent directions, so on every batch the Jacobian has rank at most
 \begin{equation}\label{eq:e0upper}
 P - (L+1)\dim\G - s .
 \end{equation}
-In the cases (n) and (+) this is the bound of \cref{thm:unlock}, and in the case (0) it is the bound with $\G = \CO(\dm)$ that \cref{sec:sym} names.
+In the cases (n) and (+), and for $\mathcal R = I$, this is the bound of \cref{thm:unlock}, and in the case (0) it is the bound with $\G = \CO(\dm)$ that \cref{sec:sym} names.
 
-\subsection{The claim, and the reduction to one step}\label{app:claim}
+\subsection{The general theorem, and the reduction to one step}\label{app:attndepth}
 
-\para{Notation.} For rows $u, v$, real or complex, $\langle u, v\rangle = uv^\top$, without complex conjugation. For $k = 0, \dots, L$ and a row $h$, with $h \neq 0$ in the case (0), let $\mathcal B_{>k}(h)$ be the output of the network when its hidden state $h_k$ is set to $h$:
-\[
-\mathcal B_{>L}(h) = \chi(h)\,D, \qquad \mathcal B_{>k-1}(h) = \mathcal B_{>k}\big(g_k(\chi(h))\big), \qquad\text{so that}\quad F_\theta(x) = \mathcal B_{>0}(xE).
-\]
-$\mathcal B_{>k}$ depends on the weights of the blocks $k+1, \dots, L$ and on $D$. We write $\Der\mathcal B_{>k}(h)\,v$ for its derivative at $h$ along a row $v$, and $\Der_\theta\mathcal B_{>k}(h)\,\eta$ for its derivative at fixed $h$ along a direction $\eta$ of these weights. In the cases (+) and (0), for a $\dm\times\dm$ matrix $Z$ and $n = \chi(h)$,
-\begin{equation}\label{eq:sbDN}
-\Der\chi(h)\,(hZ) \;=\; nZ - \frac{\langle nZ, n\rangle}{\dm}\,n .
-\end{equation}
-In the case (0), $\mathcal B_{>k}(\lambda h) = \mathcal B_{>k}(h)$ for $\lambda > 0$, so
-\begin{equation}\label{eq:e0radial}
-\Der\mathcal B_{>k}(h)\,h = 0 .
-\end{equation}
-We call $\theta$ \emph{regular} if
-\begin{itemize}[leftmargin=2.9em]
-\item[(R1)] $E$, $D$ and every $\Wwrite^{\ell}$ have rank $\dm$;
-\item[(R2)] in the case (0), for every $\ell$ and every $n \in \mathbb S$: $g_\ell(n) \neq 0$;
-\item[(R3)] for every $\ell$: in the cases (n) and (+), $\Der g_\ell(n)$ is invertible at some row $n$; in the case (0), there is an $n \in \mathbb S$ such that no row $v \neq 0$ with $\langle v, n\rangle = 0$ has $\Der g_\ell(n)\,v \in \R\,g_\ell(n)$.
-\end{itemize}
-In the cases (n) and (+), every $\mathcal B_{>k}$ is real-analytic on all rows $h$. In the case (0), by (R2), it is defined and real-analytic on all rows $h \neq 0$.
-
-\begin{lemma}[The derivative of $\mathcal B_{>k}$]\label{lem:e0tailrank}
-Let $\theta$ be regular. For every $k$ there is an open dense set $\mathcal U_k$ of rows such that, for $h \in \mathcal U_k$, $\Der\mathcal B_{>k}(h)\,v = 0$ only if $v = 0$, in the cases (n) and (+), and only if $v \in \R\,h$, in the case (0). In the case (0), $\mathcal U_k$ consists of rows $h \neq 0$ and is closed under multiplication by positive numbers.
-\end{lemma}
-
-\begin{proof}
-\emph{The cases (n) and (+).} $\chi$ is the identity, or a diffeomorphism of $\R^{1\times\dm}$ onto the ball of the rows $n$ with $\norm{n}^2 < \dm$, with the inverse $n \mapsto \sqrt{\varepsilon}\;n\,\big(1 - \norm{n}^2/\dm\big)^{-1/2}$. So $\Der\chi(h)$ is invertible at every $h$. As $D$ is injective on rows, $\Der\mathcal B_{>L}(h)\,v = \big(\Der\chi(h)\,v\big)D$ vanishes only for $v = 0$: $\mathcal U_L$ is the set of all rows. Let $k < L$. The determinant of $\Der g_{k+1}(n)$ is real-analytic in $n$ and does not vanish identically, by (R3). So $g_{k+1}$ is a local diffeomorphism on an open dense set of rows $n$, and $g_{k+1}\circ\chi$ on an open dense set of rows $h$. Let $\mathcal U_k$ be the set of the $h$ of this set with $g_{k+1}(\chi(h)) \in \mathcal U_{k+1}$. It is open and dense, and for $h \in \mathcal U_k$,
-\[
-\Der\mathcal B_{>k}(h)\,v \;=\; \Der\mathcal B_{>k+1}\big(g_{k+1}(\chi(h))\big)\,\Big(\Der\big(g_{k+1}\circ\chi\big)(h)\,v\Big)
-\]
-vanishes only for $v = 0$.
-
-\emph{The case (0).} For a row $h \neq 0$, $\Der N_\varepsilon(h)\,v = \frac{\sqrt{\dm}}{\norm{h}}\big(v - \frac{\langle v, h\rangle}{\norm{h}^2}\,h\big)$, which vanishes exactly for $v \in \R\,h$. For $k = L$, $\Der\mathcal B_{>L}(h)\,v = \big(\Der N_\varepsilon(h)\,v\big)D$ and $D$ is injective on rows, so $\mathcal U_L$ is the set of all rows $h \neq 0$. Let $k < L$ and $g = g_{k+1}$. For $n \in \mathbb S$ and a row $v$,
-\[
-\Der\mathcal B_{>k}(n)\,v \;=\; \Der\mathcal B_{>k+1}\big(g(n)\big)\,\big(\Der g(n)\,v^\perp\big), \qquad v^\perp = v - \frac{\langle v, n\rangle}{\dm}\,n ,
-\]
-where $v^\perp$ is orthogonal to $n$ and vanishes exactly for $v \in \R\,n$. For $n \in \mathbb S$ consider the linear map $v \mapsto \Der g(n)\,v^\perp + \frac{\langle v, n\rangle}{\dm}\,g(n)$ of $\R^{1\times\dm}$. By (R2) it is injective exactly when $n$ is as in (R3), and its determinant is real-analytic in $n$. By (R3) the determinant does not vanish identically on the connected set $\mathbb S$, so the $n$ as in (R3) form an open dense subset of $\mathbb S$. On this subset the map $n \mapsto N_\varepsilon(g(n))$ from $\mathbb S$ to $\mathbb S$ has an injective derivative, so it is a local diffeomorphism, and the $n$ of the subset with $g(n) \in \mathcal U_{k+1}$ form an open dense subset of $\mathbb S$ again. For such $n$, $\Der\mathcal B_{>k}(n)\,v = 0$ gives $\Der g(n)\,v^\perp \in \R\,g(n)$, so $v^\perp = 0$ and $v \in \R\,n$. Let $\mathcal U_k$ be the set of the positive multiples of these $n$.
-\end{proof}
-
-\begin{lemma}[A direction at a write]\label{lem:e0atwrite}
-Let $\theta$ be regular, $0 \le k \le L$, and let $A$ be a matrix with $\dm$ columns and rank $\dm$. Let $\eta_A$ be a matrix of the size of $A$ and $\eta$ a direction of the weights of the blocks $k+1, \dots, L$ and of $D$. If
-\[
-\Der\mathcal B_{>k}(wA)\,(w\,\eta_A) + \Der_\theta\mathcal B_{>k}(wA)\,\eta \;=\; 0 \qquad\text{for all rows } w, \text{ with } wA \neq 0 \text{ in the case (0)},
-\]
-then $\eta_A = AZ$ for a $\dm\times\dm$ matrix $Z$, and
-\begin{equation}\label{eq:e0D}
-\Der\mathcal B_{>k}(h)\,(hZ) + \Der_\theta\mathcal B_{>k}(h)\,\eta \;=\; 0 \qquad\text{for all rows } h, \text{ with } h \neq 0 \text{ in the case (0)}.
-\end{equation}
-\end{lemma}
-
-\begin{proof}
-Let $w_1A = 0$. Subtracting the hypothesis at $w$ and at $w + w_1$ gives $\Der\mathcal B_{>k}(wA)\,(w_1\eta_A) = 0$. For $wA \in \mathcal U_k$, \cref{lem:e0tailrank} gives $w_1\eta_A = 0$ in the cases (n) and (+), and $w_1\eta_A \in \R\,wA$ in the case (0). In the case (0), as $\mathcal U_k$ is open and $\dm \ge 2$, $wA$ takes two linearly independent values in $\mathcal U_k$, so $w_1\eta_A = 0$ as well. Let $A^+$ be a matrix with $A^+A = I$. For every row $w$, $(w - wAA^+)\,A = 0$, so $w\,\eta_A = wAA^+\eta_A$: $\eta_A = AZ$ with $Z = A^+\eta_A$. The hypothesis is now \eqref{eq:e0D} at $h = wA$, which takes every value.
-\end{proof}
-
-\smallskip
-\noindent\emph{Claim $(D_k)$}, for $k = 0, \dots, L$. Let $Z$ be a $\dm\times\dm$ matrix and $\eta$ a direction of the weights of the blocks $k+1, \dots, L$ and of $D$. If \eqref{eq:e0D} holds, then $Z \in \mathfrak g$, and with $Z_k = Z$ there are $Z_{k+1}, \dots, Z_L \in \mathfrak g$ such that, for $\tanh$ and GELU blocks,
-\begin{equation}\label{eq:sbDconcl}
-\eta \;=\; \Big(\big\{-\widehat Z_{\ell-1}\Wread^{\ell},\ \ \Wwrite^{\ell}Z_\ell\big\}_{\ell=k+1}^{L},\ \ -\widehat Z_LD\Big).
-\end{equation}
-In the case (0), with $Z_\ell = Y_\ell + \beta_\ell I$ for antisymmetric matrices $Y_k, \dots, Y_L$ and numbers $\beta_k, \dots, \beta_L$, this reads
-\begin{equation}\label{eq:e0Dconcl}
-Z = Y_k + \beta_k I, \qquad \eta = \Big(\big\{-Y_{\ell-1}\Wread^{\ell},\ \ \Wwrite^{\ell}(Y_\ell + \beta_\ell I)\big\}_{\ell=k+1}^{L},\ \ -Y_LD\Big).
-\end{equation}
-For gated blocks there are, in addition, diagonal matrices $\Delta_{k+1}, \dots, \Delta_L$, with $\Delta_\ell$ of size $q_\ell$, such that
-\begin{equation}\label{eq:gtDconcl}
-\eta \;=\; \Big(\big\{-Z_{\ell-1}W_g^{\ell},\ \ -Z_{\ell-1}W_v^{\ell} - W_v^{\ell}\Delta_\ell,\ \ \Delta_\ell\Wwrite^{\ell} + \Wwrite^{\ell}Z_\ell\big\}_{\ell=k+1}^{L},\ \ -Z_LD\Big).
-\end{equation}
-
-\smallskip
-Conversely, every $Z = Z_k \in \mathfrak g$ and $\eta$ of the form \eqref{eq:sbDconcl}, or \eqref{eq:gtDconcl} for gated blocks, satisfy \eqref{eq:e0D}: it is the derivative at $\tau = 0$ of the identity
-\[
-\mathcal B_{>k}\big(h\exp(\tau Z_k)\big) \;=\; \mathcal B_{>k}(h),
-\]
-in which the left side is taken at the weights moved by the symmetries with $G_\ell = \exp(\tau Z_\ell)$ for $\ell \ge k$, and for gated blocks with $\tau\Delta_\ell$ in the place of $\Delta_\ell$.
-
-\begin{proposition}[The claim gives the rank]\label{prop:e0givesrank}
-Let $\theta$ be regular, with no vanishing value column if the blocks are gated, and let $(D_0)$ hold at $\theta$. Then the directions $\eta \in \R^P$ with $\Der_\theta F(\theta, x)\,\eta = 0$ for all $x$, with $xE \neq 0$ in the case (0), are the directions $\eta^{Z}$ of \eqref{eq:e0eta}, or $\eta^{Z,\Delta}$ of \eqref{eq:gteta} for gated blocks, and the Jacobian of the network has the rank \eqref{eq:e0upper} on some finite batch of such inputs.
-\end{proposition}
-
-\begin{proof}
-Let $\eta = (\eta_E, \eta')$ be such a direction, with $\eta_E$ its entry at $E$. As $F_\theta(x) = \mathcal B_{>0}(xE)$,
-\[
-\Der_\theta F(\theta, x)\,\eta \;=\; \Der\mathcal B_{>0}(xE)\,(x\,\eta_E) + \Der_\theta\mathcal B_{>0}(xE)\,\eta' .
-\]
-By \cref{lem:e0atwrite} with $A = E$, $\eta_E = EZ$ and \eqref{eq:e0D} holds for $k = 0$. By $(D_0)$, $\eta = \eta^{Z}$ for some $Z_0, \dots, Z_L \in \mathfrak g$ with $Z_0 = Z$, or $\eta = \eta^{Z,\Delta}$ for gated blocks. The kernels of the Jacobian on finite batches are subspaces of $\R^P$ that can only shrink when the batch grows, so on some finite batch the kernel is the space of the directions of the symmetries, which has dimension $(L+1)\dim\G + s$ by the hypotheses on $\theta$.
-\end{proof}
-
-\begin{lemma}[The readout]\label{lem:e0readout}
-If $D$ has rank $\dm$, then $(D_L)$ holds.
-\end{lemma}
-
-\begin{proof}
-\emph{The case (n).} Here \eqref{eq:e0D} is $hZD + h\,\eta_D = 0$ for all rows $h$, so $\eta_D = -ZD$, and $\mathfrak g$ contains every $Z$.
-
-\emph{The case (+).} By \eqref{eq:sbDN}, \eqref{eq:e0D} is $\big(nZ - \frac{\langle nZ, n\rangle}{\dm}\,n\big)D + n\,\eta_D = 0$ for all $n$ in the ball, hence as a polynomial in $n$. Its part of degree $1$ gives $\eta_D = -ZD$. Its part of degree $3$ gives $\langle nZ, n\rangle\,nD = 0$, and $nD \neq 0$ for $n \neq 0$, so $\langle nZ, n\rangle = 0$ for all $n$: $Z$ is antisymmetric.
-
-\emph{The case (0).} Here \eqref{eq:e0D} is $\big(\Der N_\varepsilon(h)\,(hZ)\big)D + N_\varepsilon(h)\,\eta_D = 0$. Multiplying by $\norm{h}^3/\sqrt{\dm}$ gives
-\[
-\norm{h}^2\;h\,(ZD + \eta_D) \;=\; \langle hZ, h\rangle\;hD \qquad\text{for all rows } h .
-\]
-So $h\,(ZD + \eta_D) = \mu(h)\,hD$ with a number $\mu(h)$, for every $h \neq 0$. As $h \mapsto hD$ is injective and $\dm \ge 2$, comparing $h$, $h'$ and $h + h'$ for linearly independent $h, h'$ shows that $\mu$ is a constant $\beta$, so $ZD + \eta_D = \beta D$. Then $\langle hZ, h\rangle = \beta\norm{h}^2$ for all $h$, so the symmetric part of $Z$ is $\beta I$: $Z = Y_L + \beta I$ with $Y_L$ antisymmetric, and $\eta_D = \beta D - ZD = -Y_LD$.
-\end{proof}
-
-What remains is the step from $(D_{k+1})$ to $(D_k)$. For $\tanh$ blocks in the cases (n) and (+) we prove it at almost all parameters (\cref{lem:sbsteptanh}). For GELU blocks in the case (+) and for gated blocks we prove it at explicit parameters (\cref{lem:gtstep,lem:gtstar}), and in the case (0) at suitable parameters (\cref{lem:e0steptanh,lem:e0stepgelu}). For GELU blocks in the case (n) we prove it at the parameters $\theta^\ddagger$ of \cref{app:gelun} (\cref{lem:gnstep}).
-
-\para{The identity for one block.} Fix $k < L$, let block $k+1$ be a $\tanh$ or GELU block, and write $W = \Wread^{k+1}$, with the columns $c_1, \dots, c_q$, $V = \Wwrite^{k+1}$, with the rows $a_1, \dots, a_q$, and $\mathcal B = \mathcal B_{>k+1}$. Let $Z$ and $\eta = (\eta_W, \eta_V, \eta')$ be as in $(D_k)$, where $\eta_W$ and $\eta_V$ are the entries of $\eta$ at $W$ and $V$ and $\eta'$ is the rest. For rows $n$, $\tilde w$ and $\tilde w'$ let
-\begin{align}
-\dot z(n) &= \begin{cases} nZ\,W + n\,\eta_W & \text{in the case (n),}\\[3pt] \Big(nZ - \dfrac{\langle nZ, n\rangle}{\dm}\,n\Big)\,W + n\,\eta_W & \text{in the cases (+) and (0),}\end{cases} \label{eq:e0zdot}\\[2pt]
-\mathcal L(\tilde w, \tilde w'; n) &= \Der\mathcal B(\tilde wV)\,\Big(\big(\tilde w'\odot\dot z(n)\big)\,V + \tilde w\,\eta_V\Big) + \Der_\theta\mathcal B(\tilde wV)\,\eta' . \label{eq:e0L}
-\end{align}
-By the chain rule and \eqref{eq:sbDN}, the left side of \eqref{eq:e0D} at $h$ is $\mathcal L\big(\sigma(nW), \sigma'(nW); n\big)$ at $n = \chi(h)$: $\tilde w = \sigma(nW)$ is the row of the outputs of the hidden units of block $k+1$, $\tilde w' = \sigma'(nW)$ the row of their derivatives, and $\dot z(n)$ the derivative of the row $nW$ that they read. So \eqref{eq:e0D} for $k$ is equivalent to
-\begin{equation}\label{eq:e0star}
-\mathcal L\big(\sigma(nW),\ \sigma'(nW);\ n\big) \;=\; 0 \qquad\text{for all values } n \text{ of } \chi,
-\end{equation}
-that is, for all rows $n$ in the case (n), for the rows $n$ with $\norm{n}^2 < \dm$ in the case (+), and for $n \in \mathbb S$ in the case (0).
-
-\begin{lemma}[The identity at every real row]\label{lem:sballrows}
-In the cases (n) and (+), \eqref{eq:e0D} for $k$ holds if and only if
-\begin{equation}\label{eq:sbstarall}
-\mathcal L\big(\sigma(nW),\ \sigma'(nW);\ n\big) \;=\; 0 \qquad\text{for every row } n \in \R^{1\times\dm} .
-\end{equation}
-\end{lemma}
-
-\begin{proof}
-In the case (n) this is \eqref{eq:e0star}. In the case (+), the left side of \eqref{eq:sbstarall} is real-analytic in $n$ on all of $\R^{1\times\dm}$, because $\mathcal B$ is real-analytic on all rows. So it vanishes on the ball if and only if it vanishes everywhere.
-\end{proof}
-
-In the case (0) the identity holds only on the sphere $\mathbb S$, which contains no ray. This is where the cases part: we follow rays in the cases (n) and (+), and a great circle at complex angles in the case (0).
-
-\subsection{Rays: \texorpdfstring{$\tanh$}{tanh} blocks}\label{app:raystanh}
-
-\para{Rays: no normalization, and $\varepsilon > 0$.} In the cases (n) and (+) we take $n = t\,\xi$ in \eqref{eq:sbstarall}, with a row $\xi$, and let $t \to \infty$. \Cref{lem:raysep} separates the hidden units of a $\tanh$ block.
-
-\begin{proof}[Proof of \cref{lem:raysep}]
-No $u_j$ is zero. Let $s_j$ be the sign of $u_j$ and $\zeta_j(t) = e^{-2\lvert u_j\rvert t} \in (0, 1)$, so that $\tanh(tu_j) = s_j\,(1 - \zeta_j(t))/(1 + \zeta_j(t))$. The maps $\zeta \mapsto \mathcal T_i\big(s_1\frac{1 - \zeta_1}{1 + \zeta_1}, \dots, s_q\frac{1 - \zeta_q}{1 + \zeta_q}\big)$ are real-analytic near $\zeta = 0$, so for some $\rho \in (0, 1)$ they are sums of power series $\sum_\alpha b_{i,\alpha}\,\zeta^\alpha$, over the multi-indices $\alpha = (\alpha_1, \dots, \alpha_q)$ of nonnegative integers, that converge absolutely for $\lvert\zeta_j\rvert \le \rho$. Choose $t_0 \ge 1$ with $\zeta_j(t_0) \le \rho$ for all $j$. For $t \ge t_0$ the hypothesis reads
-\[
-\sum_\alpha p_\alpha(t)\,e^{-\mu_\alpha t} = 0, \qquad p_\alpha(t) = \sum_{i=0}^{K} t^i\,b_{i,\alpha}, \qquad \mu_\alpha = 2\sum_{j=1}^{q}\alpha_j\,\lvert u_j\rvert .
-\]
-The numbers $\mu_\alpha$ are distinct for distinct $\alpha$, because the $u_j$ are linearly independent over $\mathbb Q$, and only finitely many of them lie below any bound, because every $\lvert u_j\rvert > 0$. Suppose that some $p_\alpha$ is not zero, and among these let $\alpha^*$ have the smallest $\mu_\alpha$, say $\mu^*$. Let $\gamma > 0$ be the distance from $\mu^*$ to the next larger $\mu_\alpha$. For $t \ge t_0$,
-\[
-\lvert p_{\alpha^*}(t)\rvert \;\le\; \sum_{\mu_\alpha > \mu^*}\lvert p_\alpha(t)\rvert\,e^{-(\mu_\alpha - \mu^*)t}
-\;\le\; t^K\,e^{-\gamma(t - t_0)}\,e^{\mu^*t_0}\,\sum_{i=0}^{K}\sum_\alpha\lvert b_{i,\alpha}\rvert\,\zeta(t_0)^\alpha ,
-\]
-which tends to $0$ as $t \to \infty$. A polynomial that tends to $0$ is zero, a contradiction. So every $b_{i,\alpha} = 0$, and every $\mathcal T_i$ vanishes on the image of a neighborhood of $\zeta = 0$, which is a neighborhood of the row $(s_1, \dots, s_q)$. A real-analytic map on $\R^{1\times q}$ that vanishes on an open set vanishes everywhere.
-\end{proof}
-
-Consider, for a block $\ell$ with $W = \Wread^{\ell}$ and $V = \Wwrite^{\ell}$:
-\begin{itemize}[leftmargin=2.9em]
-\item[(T1)] no row of $V$ vanishes;
-\item[(T2)] the columns of $W$ are linearly independent over $\mathbb Q$.
-\end{itemize}
-
-\begin{lemma}[The step for $\tanh$ on rays]\label{lem:sbsteptanh}
-Let $\sigma = \tanh$, in the case (n) or (+), let $\theta$ be regular, and let block $k+1$ satisfy (T1) and (T2). Then $(D_{k+1})$ implies $(D_k)$.
-\end{lemma}
-
-\begin{proof}
-Let $Z$ and $\eta$ satisfy \eqref{eq:e0D} for $k$, so that \eqref{eq:sbstarall} holds, with the notation above. Take $n = t\,\xi$ with a row $\xi$ and $t > 0$. Then $\tilde w = \tanh(t\,\xi W)$ and $\tilde w' = 1 - \tilde w^2$, the row with the entries $1 - \tilde w_j^2$. By \eqref{eq:e0zdot},
-\[
-\dot z(t\,\xi) \;=\; t\;\xi\,(ZW + \eta_W) \;-\; t^3\,\frac{\langle\xi Z, \xi\rangle}{\dm}\;\xi W
-\]
-in the case (+), and without the term in $t^3$ in the case (n). So \eqref{eq:sbstarall} at $n = t\,\xi$ reads
-\[
-t^3\,\mathcal T_3(\tilde w) + t\,\mathcal T_1(\tilde w) + \mathcal T_0(\tilde w) = 0 \qquad\text{at } \tilde w = \tanh(t\,\xi W),
-\]
-with the maps
-\begin{align*}
-\mathcal T_3(\tilde w) &= -\frac{\langle\xi Z, \xi\rangle}{\dm}\;\Der\mathcal B(\tilde wV)\,\Big(\big((1 - \tilde w^2)\odot\xi W\big)\,V\Big),\\
-\mathcal T_1(\tilde w) &= \Der\mathcal B(\tilde wV)\,\Big(\big((1 - \tilde w^2)\odot\xi\,(ZW + \eta_W)\big)\,V\Big),\\
-\mathcal T_0(\tilde w) &= \Der\mathcal B(\tilde wV)\,(\tilde w\,\eta_V) + \Der_\theta\mathcal B(\tilde wV)\,\eta' ,
-\end{align*}
-where $\mathcal T_3 = 0$ in the case (n). They are defined and real-analytic for every row $\tilde w \in \R^{1\times q}$. By (T2), for integers $\kappa_1, \dots, \kappa_q$ that are not all zero, $\sum_j\kappa_j\,\xi c_j = \xi\sum_j\kappa_jc_j$ vanishes only for $\xi$ in a hyperplane. So for $\xi$ outside countably many hyperplanes the numbers $\xi c_1, \dots, \xi c_q$ are linearly independent over $\mathbb Q$, and \cref{lem:raysep} gives $\mathcal T_3 = \mathcal T_1 = \mathcal T_0 = 0$ on $\R^{1\times q}$.
-
-We use the following fact: if a row $b \in \R^{1\times q}$ has $\Der\mathcal B(\tilde wV)\big(((1 - \tilde w^2)\odot b)\,V\big) = 0$ for all rows $\tilde w$, then $b = 0$. Indeed, by \cref{lem:e0tailrank} the row $\sum_j b_j\,(1 - \tilde w_j^2)\,a_j$ vanishes for all $\tilde w$ with $\tilde wV \in \mathcal U_{k+1}$. These $\tilde w$ form an open dense set, because $V$ has rank $\dm$, so the row vanishes as a polynomial in $\tilde w$. Its coefficient of $\tilde w_j^2$ is $-b_ja_j$, and $a_j \neq 0$ by (T1).
-
-\emph{(a) $\mathcal T_3 = 0$ gives $Z$.} In the case (n) every matrix $Z$ lies in $\mathfrak g$. In the case (+), $\xi W \neq 0$, so the fact gives $\langle\xi Z, \xi\rangle = 0$ for a dense set of rows $\xi$, hence for all: $Z$ is antisymmetric. In both cases $Z \in \mathfrak g$ and $\widehat Z = Z$.
-
-\emph{(b) $\mathcal T_1 = 0$ gives $\eta_W$.} The fact gives $\xi\,(ZW + \eta_W) = 0$ for a dense set of rows $\xi$, so $\eta_W = -ZW$.
-
-\emph{(c) $\mathcal T_0 = 0$ gives the rest.} $\Der\mathcal B(\tilde wV)\,(\tilde w\,\eta_V) + \Der_\theta\mathcal B(\tilde wV)\,\eta' = 0$ for all rows $\tilde w$. By \cref{lem:e0atwrite} with $A = V$, $\eta_V = VZ'$ and \eqref{eq:e0D} holds for $k+1$ with $Z'$ and $\eta'$. By $(D_{k+1})$, $Z' \in \mathfrak g$ and $\eta'$ is of the form \eqref{eq:sbDconcl} with $Z_{k+1} = Z'$. With (a) and (b) this is \eqref{eq:sbDconcl} for $k$.
-\end{proof}
-
-\subsection{Rays: GELU and gated blocks}\label{app:raysgelu}
-
-\para{GELU and the Mills ratio.} GELU is $\sigma(z) = \frac z2\big(1 + \operatorname{erf}(z/\sqrt2)\big)$, which is entire. For $z \in \mathbb C$ let
-\[
-\varphi(z) = \frac{e^{-z^2/2}}{\sqrt{2\pi}}, \qquad \operatorname{mr}(z) \;=\; \sqrt{\frac{\pi}{2}}\;e^{z^2/2}\,\Big(1 - \operatorname{erf}\frac{z}{\sqrt2}\Big),
-\]
-the normal density and the Mills ratio.
-
-\begin{lemma}[The Mills ratio]\label{lem:e0mills}
-\stpart{lem:e0mills}{i}{} For all $z \in \mathbb C$: $\sigma(z) = z - \varphi(z)\,z\,\operatorname{mr}(z)$ and $\sigma'(z) = 1 - \varphi(z)\,\big(\operatorname{mr}(z) - z\big)$.\\
-\stpart{lem:e0mills}{ii}{} For $\operatorname{Re}z > 0$ and every integer $m \ge 0$, with $(-1)!! = 1$,
-\[
-\Big\lvert\,\operatorname{mr}(z) - \sum_{l=0}^{m-1}\frac{(-1)^l\,(2l-1)!!}{z^{2l+1}}\,\Big\rvert \;\le\; \frac{(2m-1)!!}{(\operatorname{Re}z)^{2m+1}} .
-\]
-\end{lemma}
-
-\begin{proof}
-(i) follows from $\varphi(z)\,\operatorname{mr}(z) = \frac12\big(1 - \operatorname{erf}(z/\sqrt2)\big)$ and $\sigma'(z) = \frac12\big(1 + \operatorname{erf}(z/\sqrt2)\big) + z\,\varphi(z)$. For (ii): for real $z$, $\operatorname{mr}(z) = e^{z^2/2}\int_z^\infty e^{-y^2/2}\,dy$, and the substitution $y = z + u$ gives $\operatorname{mr}(z) = \int_0^\infty e^{-zu - u^2/2}\,du$. Both sides are entire, so this holds for all $z$. For a number $y \ge 0$, $\big\lvert e^{-y} - \sum_{l<m}\frac{(-y)^l}{l!}\big\rvert \le \frac{y^m}{m!}$. With $y = u^2/2$, and with $\int_0^\infty e^{-zu}u^{2l}\,du = \frac{(2l)!}{z^{2l+1}}$ and $\frac{(2l)!}{2^l\,l!} = (2l-1)!!$, this gives (ii).
-\end{proof}
-
-We say that a map $\Theta$ on an interval $(t_0, \infty)$ is \emph{meromorphic at infinity} if $\Theta(t) = t^{l}\,\Theta_0(1/t)$ for an integer $l$ and a map $\Theta_0$ that is holomorphic near $0$. Such a map vanishes identically if it tends to $0$ faster than every power of $1/t$.
-
-\begin{lemma}[The Mills ratio at infinity]\label{lem:e0nomero}
-Let $z(t) = \omega\,t + \omega'/t$ with $\omega, \omega' \in \mathbb C$ and $\operatorname{Re}\omega > 0$, and let $\Theta_1$ and $\Theta_2$ be meromorphic at infinity, with values in $\mathbb C^{1\times d_{\mathrm{out}}}$. If $\Theta_1(t)\,\operatorname{mr}(z(t)) + \Theta_2(t)$ tends to $0$ faster than every power of $1/t$ as $t \to +\infty$, then $\Theta_1 = 0$ and $\Theta_2 = 0$.
-\end{lemma}
-
-\begin{proof}
-Suppose that a component of $\Theta_1$ is not zero, and let $\Theta_1, \Theta_2$ stand for this component of both. Then $\operatorname{mr}(z(t)) = -\Theta_2(t)/\Theta_1(t) + O(t^{-m})$ for every $m$. For large $t$, $t = \frac{z}{2\omega}\big(1 + \sqrt{1 - 4\omega\omega'/z^2}\big)$ with $z = z(t)$, so $1/t$ is a convergent power series in $1/z$ without constant term. Hence $-\Theta_2/\Theta_1$ is, for large $t$, a convergent series in powers of $1/z$ with finitely many positive powers of $z$, and this series is an asymptotic expansion of $\operatorname{mr}(z)$ along the curve $z = z(t)$. On this curve $\operatorname{Re}z$ is at least a positive constant times $\lvert z\rvert$ for large $t$, so by \cpref{lem:e0mills}{ii} the series $\sum_l(-1)^l(2l-1)!!\,z^{-2l-1}$ is one as well. Asymptotic expansions are unique, so the two series have the same coefficients. But the numbers $(2l-1)!!$ grow faster than every geometric sequence, so the second series converges for no $z$, a contradiction. Hence $\Theta_1 = 0$, then $\Theta_2$ tends to $0$ faster than every power, and $\Theta_2 = 0$.
-\end{proof}
-
-\para{A gate on a ray.} GELU and SiLU both satisfy $\sigma(z) - \sigma(-z) = z$, and so $\sigma'(z) + \sigma'(-z) = 1$. Let $\delta(y) = y - \sigma(y)$, with the derivative $\delta'(y) = 1 - \sigma'(y)$. For every real number $y > 0$,
-\begin{equation}\label{eq:sbunit}
-\sigma(y) = y - \delta(y), \qquad \sigma(-y) = -\delta(y), \qquad \sigma'(y) = 1 - \delta'(y), \qquad \sigma'(-y) = \delta'(y) .
-\end{equation}
-By \cpref{lem:e0mills}{i}, for GELU $\delta(y) = \varphi(y)\,y\,\operatorname{mr}(y)$ and $\delta'(y) = \varphi(y)\,\big(\operatorname{mr}(y) - y\big)$, and for SiLU
-\[
-\delta(y) = \frac{y}{1 + e^{y}}, \qquad \delta'(y) = \frac{1 + e^{y} - y\,e^{y}}{(1 + e^{y})^2} .
-\]
-Let $p = 2$ for GELU and $p = 1$ for SiLU. For every real number $y \ge 2$,
-\begin{equation}\label{eq:gtdelta}
-\tfrac16\,e^{-y^p/p} \;\le\; \delta(y) \;\le\; y\,e^{-y^p/p}, \qquad \lvert\delta'(y)\rvert \;\le\; 4\,y\,\delta(y) .
-\end{equation}
-For GELU, \cpref{lem:e0mills}{ii} gives $\operatorname{mr}(y) \le 1/y$ and $\lvert\operatorname{mr}(y) - 1/y\rvert \le 1/y^3$, so $\frac34 \le y\operatorname{mr}(y) \le 1$ and $\lvert\operatorname{mr}(y) - y\rvert \le 2y$. For SiLU, $\frac12\,y\,e^{-y} \le \delta(y) \le y\,e^{-y}$ and $\lvert\delta'(y)\rvert \le (2 + y)\,e^{-y}$. So on a ray a GELU hidden unit, and the gate of a hidden unit of a gated block, differ from a linear or a vanishing one by the small term $\delta$.
-
-\begin{lemma}[The rest of the network on a ray]\label{lem:sbcoeff}
-In the case (+), let $k \le L$, let $h^\circ \neq 0$ be a row, let $v_1, \dots, v_i$ be rows, and let $\eta$ be a direction of the weights of the blocks $k+1, \dots, L$ and of $D$. With $\Der^i$ the derivative of order $i$ in $h$, the maps
-\[
-t \;\mapsto\; t^{\,i}\;\Der^{i}\mathcal B_{>k}(t\,h^\circ)\,(v_1, \dots, v_i) \qquad\text{and}\qquad t \;\mapsto\; t^{\,i}\;\Der^{i}\big(\Der_\theta\mathcal B_{>k}(\cdot)\,\eta\big)(t\,h^\circ)\,(v_1, \dots, v_i)
-\]
-are real-analytic functions of $1/t$ near $1/t = 0$, so they are meromorphic at infinity. Moreover, there are numbers $\varrho, t_0 > 0$ such that the maps $u \mapsto \mathcal B_{>k}\big(t\,(h^\circ + u)\big)$ and $u \mapsto \Der_\theta\mathcal B_{>k}\big(t\,(h^\circ + u)\big)\,\eta$ extend to holomorphic maps on the rows $u \in \mathbb C^{1\times\dm}$ with $\lvert u_j\rvert \le \varrho$ for all $j$, which are bounded uniformly in $t \ge t_0$.
-\end{lemma}
-
-\begin{proof}
-$\mathcal B_{>k} = \mathcal B^\sharp\circ N_\varepsilon$, with $\mathcal B^\sharp(n) = nD$ if $k = L$ and $\mathcal B^\sharp = \mathcal B_{>k+1}\circ g_{k+1}$ otherwise, which is real-analytic on all rows. For $t > 0$ and a row $u$,
-\[
-N_\varepsilon\big(t\,(h^\circ + u)\big) \;=\; \frac{h^\circ + u}{\sqrt{\norm{h^\circ + u}^2/\dm + \varepsilon\,t^{-2}}} ,
-\]
-and the right side is a real-analytic function of $(1/t, u)$ near $(0, 0)$, also at $1/t = 0$, because $h^\circ \neq 0$. So $\mathcal B_{>k}\big(t\,(h^\circ + u)\big)$ is a real-analytic function of $(1/t, u)$ near $(0, 0)$. It extends to a holomorphic and bounded function on a complex neighborhood of $(0, 0)$, which gives $\varrho$ and $t_0$. A derivative of order $i$ in $v = t\,u$ at $v = 0$ is $t^{-i}$ times the derivative of order $i$ in $u$ at $u = 0$. The weights enter analytically as well, which gives the same for $\Der_\theta\mathcal B_{>k}(\cdot)\,\eta$.
-\end{proof}
-
-\para{GELU and gated blocks in one form.} The rest of the treatment of rays is for GELU, SwiGLU and GeGLU blocks. A GELU block has the form of a GeGLU block in which the value $ne_j$ of every hidden unit is replaced by the number $1$. So in a GELU block let $W_g^{\ell} = \Wread^{\ell}$, and call $c_1, \dots, c_{q_\ell}$ its gate columns. For a row $n$ let $\iota^{\ell}(n) \in \R^{1\times q_\ell}$ be the row of the values of its hidden units:
-\begin{gather*}
-\iota^{\ell}(n) = n\,W_v^{\ell} \ \text{ in a gated block}, \qquad\qquad \iota^{\ell}(n) = (1, \dots, 1) \ \text{ in a GELU block},\\
-g_\ell(n) \;=\; \big(\sigma(n\,W_g^{\ell})\odot\iota^{\ell}(n)\big)\,\Wwrite^{\ell} \ \text{ in both.}
-\end{gather*}
-Let $m = 2$ for gated blocks and $m = 1$ for GELU blocks, so that $\iota^{\ell}(\lambda n) = \lambda^{m-1}\,\iota^{\ell}(n)$ for every number $\lambda > 0$. The exponent $p$ of \eqref{eq:gtdelta} is $2$ for GELU and GeGLU blocks and $1$ for SwiGLU blocks.
-
-\para{Cones and good parameters.} A \emph{cone} is a set of rows that contains $\lambda h$ for each of its rows $h$ and every number $\lambda > 0$. Let $\mathcal C_0, \dots, \mathcal C_L$ be open convex cones in $\R^{1\times\dm}$ that do not contain $0$, one for each hidden state. We call $\theta$ \emph{good} for these cones if (R1) holds and every block $\ell$, with its gate columns $c_j$, its write rows $a_j$ and the entries $\iota_j(n)$ of $\iota^{\ell}(n)$, satisfies:
-\begin{itemize}[leftmargin=2.9em]
-\item[(K1)] $nc_j \neq 0$ for every $n \in \mathcal C_{\ell-1}$ and every $j$. So every gate has one sign on $\mathcal C_{\ell-1}$. Let $\mathcal A_\ell$ be the set of the hidden units $j$ with $nc_j > 0$ on $\mathcal C_{\ell-1}$, the \emph{active} ones, and let
-\[
-g^\circ_\ell(n) \;=\; \sum_{j\in\mathcal A_\ell}(nc_j)\,\iota_j(n)\,a_j
-\]
-be the block with its gates \emph{frozen}. It is a linear map for a GELU block and a quadratic map for a gated block: $g^\circ_\ell(\lambda n) = \lambda^m\,g^\circ_\ell(n)$.
-\item[(K2)] $g^\circ_\ell(n) \in \mathcal C_\ell$ for every $n \in \mathcal C_{\ell-1}$, and $\Der g^\circ_\ell(n)$ is invertible at some row $n$.
-\item[(K3)] No $a_j$ vanishes, and in a gated block no value column $e_j$ vanishes. For GELU and GeGLU blocks the matrices $c_1c_1^\top, \dots, c_{q_\ell}c_{q_\ell}^\top$ are linearly independent over $\mathbb Q$, and for SwiGLU blocks the columns $c_1, \dots, c_{q_\ell}$ are.
-\end{itemize}
-The determinant of $\Der g^\circ_\ell(n)$ is a polynomial in $n$, so by (K2) $g^\circ_\ell$ is a local diffeomorphism on an open dense set of rows. A good $\theta$ is regular. Indeed, take $\xi \in \mathcal C_{\ell-1}$ with $\Der g^\circ_\ell(\xi)$ invertible. For a row $v$, by \eqref{eq:sbunit} and \eqref{eq:gtdelta}, in a gated block
-\begin{align*}
-\frac1t\,\Der g_\ell(t\,\xi)\,v \;&=\; \sum_j\Big[\sigma'(t\,\xi c_j)\,(vc_j)\,(\xi e_j) + \frac{\sigma(t\,\xi c_j)}{t}\,(ve_j)\Big]\,a_j \\
-&\longrightarrow\; \sum_{j\in\mathcal A_\ell}\Big[(vc_j)\,(\xi e_j) + (\xi c_j)\,(ve_j)\Big]\,a_j \;=\; \Der g^\circ_\ell(\xi)\,v \qquad\text{as } t \to \infty ,
-\end{align*}
-and in a GELU block $\Der g_\ell(t\,\xi)\,v = \sum_j\sigma'(t\,\xi c_j)\,(vc_j)\,a_j$ tends to $\sum_{j\in\mathcal A_\ell}(vc_j)\,a_j = \Der g^\circ_\ell(\xi)\,v$. So $\Der g_\ell(t\,\xi)$ is invertible for large $t$, which is (R3).
-
-\para{The frozen network.} In the case (n), for gated blocks and a good $\theta$, let $\mathcal B^\circ_{>k}$ be the network after $h_k$ with the gates of all its blocks frozen:
-\[
-\mathcal B^\circ_{>L}(h) = hD, \qquad \mathcal B^\circ_{>k-1}(h) = \mathcal B^\circ_{>k}\big(g^\circ_k(h)\big).
-\]
-It is a polynomial map of $h$ and of the weights. \Cref{lem:e0tailrank,lem:e0atwrite} hold for $\mathcal B^\circ_{>k}$ in the place of $\mathcal B_{>k}$, with an open dense set $\mathcal U^\circ_k$ of rows and with the same proofs, in which $g^\circ_{k+1}$ takes the place of $g_{k+1}$.
-
-\para{The identity for one GELU or gated block.} Fix $k < L$ and write $W_g = W_g^{k+1}$, with the columns $c_1, \dots, c_q$, $V = \Wwrite^{k+1}$, with the rows $a_1, \dots, a_q$, $\iota = \iota^{k+1}$ and $\mathcal B = \mathcal B_{>k+1}$, and in a gated block $W_v = W_v^{k+1}$, with the columns $e_1, \dots, e_q$. Let $Z$ and $\eta = (\eta_g, \eta_v, \eta_V, \eta')$ be as in $(D_k)$, where $\eta_g$, $\eta_v$ and $\eta_V$ are the entries of $\eta$ at $W_g$, $W_v$ and $V$ and $\eta'$ is the rest; in a GELU block there is no $\eta_v$. For a row $n$ let $\tilde n = nZ$ in the case (n) and $\tilde n = nZ - \frac{\langle nZ, n\rangle}{\dm}\,n$ in the case (+). For rows $n$ and $\tilde w, \tilde w' \in \R^{1\times q}$ let
-\begin{align}
-\dot z^g(n) &= \tilde n\,W_g + n\,\eta_g, \qquad\qquad \dot z^v(n) = \begin{cases} \tilde n\,W_v + n\,\eta_v & \text{in a gated block,}\\ 0 & \text{in a GELU block,}\end{cases} \label{eq:gtzdot}\\[3pt]
-\mathcal L(\tilde w, \tilde w'; n) &= \Der\mathcal B\big(\hat wV\big)\,\Big(\big(\tilde w'\odot\dot z^g(n)\odot\iota(n) + \tilde w\odot\dot z^v(n)\big)\,V + \hat w\,\eta_V\Big) + \Der_\theta\mathcal B\big(\hat wV\big)\,\eta' , \label{eq:gtL}
-\end{align}
-where $\hat w = \tilde w\odot\iota(n)$, and $\dot z^g_j(n)$ and $\dot z^v_j(n)$ are the entries of the rows \eqref{eq:gtzdot}. Here $\tilde w$ stands for the row $\sigma(nW_g)$ of the gates, $\tilde w'$ for the row $\sigma'(nW_g)$ of their derivatives, and $\hat w$ for the row of the outputs of the hidden units, and $\dot z^g(n)$ and $\dot z^v(n)$ are the derivatives of the rows $nW_g$ and $\iota(n)$. In a GELU block $\hat w = \tilde w$, and these are the maps \eqref{eq:e0zdot} and \eqref{eq:e0L}. By the chain rule and \eqref{eq:sbDN}, the left side of \eqref{eq:e0D} at $h$ is $\mathcal L\big(\sigma(nW_g), \sigma'(nW_g); n\big)$ at $n = \chi(h)$. As in \cref{lem:sballrows}, \eqref{eq:e0D} for $k$ therefore holds if and only if
-\begin{equation}\label{eq:gtstarall}
-\mathcal L\big(\sigma(nW_g),\ \sigma'(nW_g);\ n\big) \;=\; 0 \qquad\text{for every row } n \in \R^{1\times\dm} .
-\end{equation}
-We use two properties of $\mathcal L$. The row $\tilde w'$ enters only through the terms $\tilde w'_j\,\dot z^g_j(n)\,\iota_j(n)\,a_j$, so
-\begin{equation}\label{eq:gtLprime}
-\frac{\partial\mathcal L}{\partial\tilde w'_j}(\tilde w, \tilde w'; n) \;=\; \dot z^g_j(n)\;\iota_j(n)\;\Der\mathcal B\big(\hat wV\big)\,a_j .
-\end{equation}
-And in a gated block $\dot z^g$ and $\dot z^v$ are odd in $n$, while $\hat w$ does not change when $\tilde w$ and $n$ both change their sign, so
-\begin{equation}\label{eq:gtparity}
-\mathcal L(-\tilde w, \tilde w'; -n) \;=\; \mathcal L(\tilde w, \tilde w'; n) \qquad\text{in a gated block.}
-\end{equation}
-
-\begin{lemma}[The network after $h_k$ far out in its cone]\label{lem:gtfar}
-In the case (n), for gated blocks, let $\theta$ be good, $k \le L$, $h^\circ \in \mathcal C_k$, and let $\eta$ be a direction of the weights of the blocks $k+1, \dots, L$ and of $D$. There are numbers $\varrho, \kappa, t_0 > 0$ such that, for $t \ge t_0$, the maps $u \mapsto \mathcal B_{>k}\big(t\,(h^\circ + u)\big)$ and $u \mapsto \Der_\theta\mathcal B_{>k}\big(t\,(h^\circ + u)\big)\,\eta$ extend to holomorphic maps on the rows $u \in \mathbb C^{1\times\dm}$ with $\lvert u_j\rvert \le \varrho$ for all $j$, and for these $u$, at $h = t\,(h^\circ + u)$,
-\[
-\norm{\mathcal B_{>k}(h) - \mathcal B^\circ_{>k}(h)} \;\le\; e^{-\kappa t^p}, \qquad \norm{\Der_\theta\mathcal B_{>k}(h)\,\eta - \Der_\theta\mathcal B^\circ_{>k}(h)\,\eta} \;\le\; e^{-\kappa t^p} .
-\]
-\end{lemma}
-
-\begin{proof}
-\emph{One gate.} Let $z \in \mathbb C$ with $\operatorname{Re}z \ge 2$ and $\lvert\operatorname{Im}z\rvert \le \frac12\operatorname{Re}z$, so that $\operatorname{Re}(z^2) \ge \frac34(\operatorname{Re}z)^2$ and $\lvert z\rvert \le 2\operatorname{Re}z$. For GELU, by \cref{lem:e0mills}, $\sigma(z) - z = -\varphi(z)\,z\operatorname{mr}(z)$ and $\lvert z\operatorname{mr}(z)\rvert \le \lvert z\rvert/\operatorname{Re}z \le 2$, so $\lvert\sigma(z) - z\rvert \le e^{-\frac38(\operatorname{Re}z)^2}$. For SiLU, $\sigma(z) - z = -z/(1 + e^{z})$ and $\lvert 1 + e^{z}\rvert \ge \frac12\,e^{\operatorname{Re}z}$, so $\lvert\sigma(z) - z\rvert \le 4\operatorname{Re}z\;e^{-\operatorname{Re}z}$. Both gates are holomorphic at $z$ and at $-z$, and $\sigma(-z) = \sigma(z) - z$. So there is a number $\kappa_1 > 0$ such that, for large $\operatorname{Re}z$,
-\begin{equation}\label{eq:gtgate}
-\lvert\sigma(z) - z\rvert \;\le\; e^{-\kappa_1(\operatorname{Re}z)^p} \qquad\text{and}\qquad \lvert\sigma(-z)\rvert \;\le\; e^{-\kappa_1(\operatorname{Re}z)^p} .
-\end{equation}
-
-\emph{The first bound, by induction on $L - k$.} We prove it at the weights $\theta + \tau\eta$ as well, for all complex numbers $\tau$ with $\lvert\tau\rvert \le \tau_0$ and a small $\tau_0 > 0$, where the hidden units whose gates are frozen are those of $\theta$. For $k = L$, $\mathcal B_{>L}(h) = hD = \mathcal B^\circ_{>L}(h)$. Let the bound hold for some $k \ge 1$, and let $h^\circ \in \mathcal C_{k-1}$. By (K1), $h^\circ c_j \neq 0$ for the gate columns $c_j$ of block $k$ at $\theta$. Let $\varrho$ and $\tau_0$ be small, and let $h = t\,(h^\circ + u)$. For every $j$, with $c_j$ taken at the weights $\theta + \tau\eta$, the number $z = hc_j$ or $z = -hc_j$ with the sign of $h^\circ c_j$ satisfies $\operatorname{Re}z \ge \frac t2\,\lvert h^\circ c_j\rvert$ and $\lvert\operatorname{Im}z\rvert \le \frac12\operatorname{Re}z$. By \eqref{eq:gtgate}, $g_k$ is holomorphic at these $h$, and
-\[
-\norm{g_k(h) - g^\circ_k(h)} \;\le\; e^{-\kappa_2t^p}, \qquad g^\circ_k(h) \;=\; t^2\,\big(g^\circ_k(h^\circ) + u'\big),
-\]
-with a number $\kappa_2 > 0$, where $g_k$ and $g^\circ_k$ are taken at the weights $\theta + \tau\eta$ and $g^\circ_k(h^\circ)$ at $\theta$, and where the entries of the row $u'$ are as small as we like when $\varrho$ and $\tau_0$ are small. So $g_k(h)$ is $t^2\,\big(g^\circ_k(h^\circ) + u''\big)$ with a row $u''$ of the same kind. By (K2), $g^\circ_k(h^\circ) \in \mathcal C_k$. So the bound for $k$, at the row $g^\circ_k(h^\circ)$ and with $t^2$ in the place of $t$, gives $\norm{\mathcal B_{>k}(g_k(h)) - \mathcal B^\circ_{>k}(g_k(h))} \le e^{-\kappa t^{2p}}$. The derivative of the polynomial map $\mathcal B^\circ_{>k}$ is at most a fixed power of $t$ at the rows $t^2\,(g^\circ_k(h^\circ) + u')$, so $\norm{\mathcal B^\circ_{>k}(g_k(h)) - \mathcal B^\circ_{>k}(g^\circ_k(h))}$ is at most a fixed power of $t$ times $e^{-\kappa_2t^p}$. As $\mathcal B_{>k-1} = \mathcal B_{>k}\circ g_k$ and $\mathcal B^\circ_{>k-1} = \mathcal B^\circ_{>k}\circ g^\circ_k$, this gives the bound for $k - 1$, with a smaller $\kappa$.
-
-\emph{The second bound.} At $h = t\,(h^\circ + u)$ the difference of $\mathcal B_{>k}(h)$ and $\mathcal B^\circ_{>k}(h)$ at the weights $\theta + \tau\eta$ is holomorphic in $\tau$ for $\lvert\tau\rvert \le \tau_0$ and at most $e^{-\kappa t^p}$. By Cauchy's estimate its derivative at $\tau = 0$, which is $\Der_\theta\mathcal B_{>k}(h)\,\eta - \Der_\theta\mathcal B^\circ_{>k}(h)\,\eta$, is at most $e^{-\kappa t^p}/\tau_0$.
-\end{proof}
-
-\begin{lemma}[The step for GELU and gated blocks on rays]\label{lem:gtstep}
-Let the blocks be GELU blocks in the case (+), or gated blocks in the case (n) or (+). Let $\theta$ be good for the cones $\mathcal C_0, \dots, \mathcal C_L$, and let $k < L$. Then $(D_{k+1})$ implies $(D_k)$.
-\end{lemma}
-
-\begin{proof}
-Let $Z$ and $\eta$ satisfy \eqref{eq:e0D} for $k$, so that \eqref{eq:gtstarall} holds, with the notation above. Let $\mathcal A = \mathcal A_{k+1}$ and $g^\circ = g^\circ_{k+1}$. Let $s_j$ be the sign of $nc_j$ on $\mathcal C_k$ and $\bar s = (s_1, \dots, s_q)$, let $I_{\mathcal A}$ be the diagonal matrix with the entries $1$ at the hidden units of $\mathcal A$ and $0$ elsewhere, and $1_{\mathcal A}$ the row with these entries. Let
-\[
-\mathcal B^\infty = \mathcal B_{>k+1} \ \text{ in the case (+)}, \qquad \mathcal B^\infty = \mathcal B^\circ_{>k+1} \ \text{ in the case (n)},
-\]
-and let $\mathcal L^\infty$ be \eqref{eq:gtL} with $\mathcal B^\infty$ in the place of $\mathcal B$. It is real-analytic in $(\tilde w, \tilde w', n)$ on all rows, a polynomial in the case (n), and it satisfies \eqref{eq:gtLprime}, and \eqref{eq:gtparity} in a gated block, with $\mathcal B^\infty$. \Cref{lem:e0tailrank,lem:e0atwrite} hold for $\mathcal B^\infty$, and we write $\mathcal U^\infty$ for its open dense set $\mathcal U_{k+1}$ or $\mathcal U^\circ_{k+1}$.
-
-\emph{The ray.} Let $\xi \in \mathcal C_k$ and $n = t\,\xi$ with $t > 0$. Let
-\[
-r_j = \lvert\xi c_j\rvert^p, \qquad \delta_j(t) = \delta\big(t\,\lvert\xi c_j\rvert\big), \qquad \delta'_j(t) = \delta'\big(t\,\lvert\xi c_j\rvert\big),
-\]
-and let $\delta(t)$ and $\delta'(t)$ be the rows with these entries. By \eqref{eq:gtdelta}, with a constant $\kappa$, for large $t$
-\begin{equation}\label{eq:gtsizes}
-\tfrac16\,e^{-r_jt^p/p} \;\le\; \delta_j(t) \;\le\; \kappa\,t\;e^{-r_jt^p/p}, \qquad \lvert\delta'_j(t)\rvert \;\le\; \kappa\,t\;\delta_j(t) .
-\end{equation}
-By \eqref{eq:sbunit}, $\sigma(nW_g) = n\,W_gI_{\mathcal A} - \delta(t)$ and $\sigma'(nW_g) = 1_{\mathcal A} - \bar s\odot\delta'(t)$. So \eqref{eq:gtstarall} at $n = t\,\xi$ is
-\begin{equation}\label{eq:gtray}
-\mathcal L\big(t\,\xi W_gI_{\mathcal A} - \delta(t),\ \ 1_{\mathcal A} - \bar s\odot\delta'(t);\ \ t\,\xi\big) \;=\; 0 \qquad\text{for all } t > 0 .
-\end{equation}
-Without the small terms the hidden units of the block give the row $t\,\xi W_gI_{\mathcal A}\odot\iota(t\,\xi)$, and the block gives $g^\circ(t\,\xi) = t^m\,h^\circ$ with $h^\circ = g^\circ(\xi)$, which lies in $\mathcal C_{k+1}$ by (K2), so $h^\circ \neq 0$. With a row $\delta$ in the place of $\delta(t)$ the block gives $t^m\,(h^\circ + u)$ with $u = -\frac1t\,\big(\delta\odot\iota(\xi)\big)\,V$.
-
-\emph{The expansion.} For a multi-index $\alpha = (\alpha_1, \dots, \alpha_q)$ of nonnegative integers let $\delta^\alpha = \prod_j\delta_j^{\alpha_j}$, $\lvert\alpha\rvert = \sum_j\alpha_j$, $\alpha! = \prod_j\alpha_j!$ and $r_\alpha = \sum_j\alpha_jr_j$, and let $1_j$ be the multi-index with the entry $1$ at $j$ and $0$ elsewhere. Let
-\[
-\mathcal L_\alpha(t) = \frac{1}{\alpha!}\,\frac{\partial^{\lvert\alpha\rvert}\mathcal L^\infty}{\partial\tilde w^\alpha}, \qquad \mathcal L'_{\alpha,i}(t) = \frac{1}{\alpha!}\,\frac{\partial^{\lvert\alpha\rvert}}{\partial\tilde w^\alpha}\,\frac{\partial\mathcal L^\infty}{\partial\tilde w'_i}, \qquad\text{both at } \big(t\,\xi W_gI_{\mathcal A},\ 1_{\mathcal A};\ t\,\xi\big).
-\]
-We write $\mathcal L_j = \mathcal L_{1_j}$ and $\mathcal L'_j = \mathcal L'_{0,j}$. As $\mathcal L^\infty$ is real-analytic in $\tilde w$ and affine in $\tilde w'$,
-\begin{equation}\label{eq:gtseries}
-\mathcal L^\infty\big(t\,\xi W_gI_{\mathcal A} - \delta,\ \ 1_{\mathcal A} - \bar s\odot\delta';\ \ t\,\xi\big) \;=\; \sum_\alpha(-1)^{\lvert\alpha\rvert}\,\delta^\alpha\,\Big[\mathcal L_\alpha(t) - \sum_{i=1}^{q}s_i\,\mathcal L'_{\alpha,i}(t)\,\delta'_i\Big]
-\end{equation}
-for small rows $\delta$ and all rows $\delta'$. By \eqref{eq:gtsizes}, at $\delta = \delta(t)$ and $\delta' = \delta'(t)$ the term of $\delta^\alpha$ is of the order of $e^{-r_\alpha t^p/p}$, up to powers of $t$, and the term of $\delta^\alpha\delta'_i$ of the order of $e^{-(r_\alpha + r_i)t^p/p}$. We call $r_\alpha$ and $r_\alpha + r_i$ the \emph{exponents} of these terms. We use three facts.
-\begin{itemize}[leftmargin=2.2em]
-\item[(a)] Every $\mathcal L_\alpha$ and $\mathcal L'_{\alpha,i}$ is a real-analytic function of $t \in \R$ that is meromorphic at infinity. In the case (n) it is a polynomial in $t$. In the case (+) it is built from derivatives of $\mathcal B$ and of $\Der_\theta\mathcal B(\cdot)\,\eta'$ at $t^m\,h^\circ$ and from polynomials in $t$, so this is \cref{lem:sbcoeff} with $t^m$ in the place of $t$.
-\item[(b)] At $\delta = \delta(t)$ and $\delta' = \delta'(t)$, the left side of \eqref{eq:gtseries} vanishes in the case (+), by \eqref{eq:gtray}. In the case (n), where the blocks are gated and $m = 2$, it is at most $e^{-\kappa' t^{2p}}$ for large $t$, with a number $\kappa' > 0$. Indeed, by \cref{lem:gtfar} for $k+1$, at the row $h^\circ$ and with $t^2$ in the place of $t$, the maps $\mathcal B - \mathcal B^\infty$ and $\Der_\theta\mathcal B(\cdot)\,\eta' - \Der_\theta\mathcal B^\infty(\cdot)\,\eta'$ are holomorphic and at most $e^{-2\kappa' t^{2p}}$ at the rows $t^2\,(h^\circ + u)$ with $\lvert u_j\rvert \le \varrho$, and by Cauchy's estimate so is the derivative of the first, for large $t$, where $\lvert u_j\rvert \le \varrho/2$. At $\delta = \delta(t)$ the block gives such a row, with $u \to 0$, and the rows to which these derivatives are applied in \eqref{eq:gtL} are at most a fixed power of $t$. So $\mathcal L$ and $\mathcal L^\infty$ differ at the point of \eqref{eq:gtray} by at most a fixed power of $t$ times $e^{-2\kappa' t^{2p}}$, and $\mathcal L$ vanishes there.
-\item[(c)] For large $t$ the series \eqref{eq:gtseries} converges absolutely at $\delta(t)$, $\delta'(t)$, and the sum of any set of its terms is at most a fixed power of $t$ times $e^{-rt^p/p}$, where $r$ is the smallest exponent of a term of the set. In the case (n) the series is a finite sum with coefficients that are polynomials in $t$, and this follows from \eqref{eq:gtsizes}. In the case (+), by \cref{lem:sbcoeff} with $t^m$ in the place of $t$, the maps $u \mapsto \mathcal B\big(t^m(h^\circ + u)\big)$ and $u \mapsto \Der_\theta\mathcal B\big(t^m(h^\circ + u)\big)\,\eta'$ are holomorphic and bounded on the rows $u$ with $\lvert u_j\rvert \le \varrho$, uniformly in $t \ge t_0$, and by Cauchy's estimate so is the derivative of the first where $\lvert u_j\rvert \le \varrho/2$. With a row $\delta$ in the place of $\delta(t)$ the block gives $t^m\,(h^\circ + u)$, and there is a number $\varrho' > 0$ such that $\lvert u_j\rvert \le \varrho/2$ for the rows $\delta \in \mathbb C^{1\times q}$ with $\lvert\delta_j\rvert \le \varrho'\,t$ for all $j$. So the left side of \eqref{eq:gtseries}, which is affine in $\delta'$, is holomorphic in these rows $\delta$, and there its value at $\delta' = 0$ and its coefficients of the entries of $\delta'$ are at most a fixed power of $t$. By Cauchy's estimates, $\mathcal L_\alpha(t)$ and $\mathcal L'_{\alpha,i}(t)$ are at most a fixed power of $t$ times $(\varrho'\,t)^{-\lvert\alpha\rvert}$. With \eqref{eq:gtsizes}, a term with the exponent $r'$ is then at most a fixed power of $t$ times $(\kappa/\varrho')^{\lvert\alpha\rvert}\,e^{-r't^p/p}$. As $r' \ge \lvert\alpha\rvert\,\min_jr_j$, the terms with large $\lvert\alpha\rvert$ are bounded by a geometric series.
-\end{itemize}
-
-\emph{A generic ray.} We now take $\xi \in \mathcal C_k$ such that
-\begin{itemize}[leftmargin=2.2em]
-\item[(i)] the numbers $r_1, \dots, r_q$ are linearly independent over $\mathbb Q$;
-\item[(ii)] $\iota_j(\xi) \neq 0$ for every $j$;
-\item[(iii)] $g^\circ(\xi) \in \mathcal U^\infty$.
-\end{itemize}
-These $\xi$ are dense in $\mathcal C_k$. For (i): if integers $\kappa_1, \dots, \kappa_q$ are not all zero, $\sum_j\kappa_jr_j$ is $\xi\big(\sum_j\kappa_jc_jc_j^\top\big)\xi^\top$ for GELU and GeGLU blocks and $\xi\sum_j\kappa_js_jc_j$ for SwiGLU blocks, and by (K3) it vanishes only for $\xi$ on a quadric, or in a hyperplane. For (ii): in a gated block $\iota_j(\xi) = \xi e_j$, and $e_j \neq 0$ by (K3). For (iii): $g^\circ$ is a local diffeomorphism on an open dense set of rows, and $\mathcal U^\infty$ is open and dense. By (i), different multi-indices have different exponents $r_\alpha$, and only finitely many exponents lie below any bound.
-
-\emph{The induction.} We show that, for every multi-index $\alpha$,
-\begin{equation}\label{eq:gtclaim}
-\mathcal L_\alpha(t) = 0 \quad\text{and}\quad \mathcal L'_{\alpha - 1_i,\,i}(t) = 0 \ \text{ for every } i \text{ with } \alpha_i \ge 1, \qquad\text{for all } t \in \R,
-\end{equation}
-by induction on the exponent $r_\alpha$. These are the coefficients of the terms of \eqref{eq:gtseries} with the exponent $r_\alpha$. Let \eqref{eq:gtclaim} hold for all multi-indices with a smaller exponent, and let $r^+ > r_\alpha$ be the next exponent. In \eqref{eq:gtseries} at $\delta(t)$, $\delta'(t)$, the terms with a smaller exponent vanish, and by (c) the terms with a larger exponent add up to at most a fixed power of $t$ times $e^{-r^+t^p/p}$. By (b), so do the terms with the exponent $r_\alpha$, which are
-\[
-(-1)^{\lvert\alpha\rvert}\,\delta(t)^\alpha\,\Big[\mathcal L_\alpha(t) + \sum_{i:\,\alpha_i\ge1}s_i\,\mathcal L'_{\alpha - 1_i,\,i}(t)\;\frac{\delta'_i(t)}{\delta_i(t)}\Big] .
-\]
-By \eqref{eq:gtsizes}, $\delta(t)^\alpha \ge 6^{-\lvert\alpha\rvert}\,e^{-r_\alpha t^p/p}$. So
-\begin{equation}\label{eq:gtlevel}
-\mathcal L_\alpha(t) \;+\; \sum_{i:\,\alpha_i\ge1}s_i\,\mathcal L'_{\alpha - 1_i,\,i}(t)\;\frac{\delta'_i(t)}{\delta_i(t)} \;\longrightarrow\; 0 \qquad\text{faster than every power of } 1/t .
-\end{equation}
-
-\emph{No small factor, $\alpha = 0$.} \eqref{eq:gtlevel} is $\mathcal L_0(t) \to 0$, and by (a) $\mathcal L_0 = 0$.
-
-\emph{One small factor, $\alpha = 1_j$.} With $y = t\,\lvert\xi c_j\rvert$, \eqref{eq:gtlevel} is $\mathcal L_j + s_j\,\mathcal L'_j\,\delta'(y)/\delta(y) \to 0$.
-
-For GELU and GeGLU blocks, $\delta'(y)/\delta(y) = \big(\operatorname{mr}(y) - y\big)/\big(y\operatorname{mr}(y)\big)$ and $y\operatorname{mr}(y) \le 1$, so
-\[
-\big(y\,\mathcal L_j + s_j\,\mathcal L'_j\big)\,\operatorname{mr}(y) \;-\; s_j\,y\,\mathcal L'_j \;\longrightarrow\; 0 \qquad\text{faster than every power of } 1/t .
-\]
-By (a), the maps $y\,\mathcal L_j + s_j\mathcal L'_j$ and $y\,\mathcal L'_j$ are meromorphic at infinity. By \cref{lem:e0nomero} with $z(t) = \lvert\xi c_j\rvert\,t$ both vanish, so $\mathcal L'_j = 0$ and $\mathcal L_j = 0$.
-
-For SwiGLU blocks, $y\,\delta'(y)/\delta(y) = 1 - y + \delta(y)$, and $\delta(y)$ tends to $0$ faster than every power of $1/t$, so
-\[
-f(t) \;=\; \lvert\xi c_j\rvert\,t\;\mathcal L_j(t) + s_j\,\big(1 - \lvert\xi c_j\rvert\,t\big)\,\mathcal L'_j(t)
-\]
-tends to $0$ faster than every power of $1/t$ as $t \to +\infty$. By (a), $f$ is meromorphic at infinity, so $f(t) = 0$ for large $t$, and then for all $t \in \R$, because $f$ is real-analytic on $\R$. By \eqref{eq:gtparity}, $\mathcal L_j$ is odd in $t$ and $\mathcal L'_j$ is even. So $0 = f(t) - f(-t) = -2\,s_j\,\lvert\xi c_j\rvert\,t\;\mathcal L'_j(t)$: $\mathcal L'_j = 0$, and then $\mathcal L_j = 0$.
-
-For all three kinds of block, by \eqref{eq:gtLprime}, $\mathcal L'_j(t) = \dot z^g_j(t\,\xi)\;\iota_j(t\,\xi)\;\Der\mathcal B^\infty(t^m\,h^\circ)\,a_j$. By (iii), (K3) and \cref{lem:e0tailrank}, $\Der\mathcal B^\infty(h^\circ)\,a_j \neq 0$, so the last factor, which is real-analytic in $t$, vanishes only at isolated $t$. By (ii), $\iota_j(t\,\xi) = t^{m-1}\,\iota_j(\xi) \neq 0$ for $t > 0$. So
-\begin{equation}\label{eq:gtzg}
-\dot z^g_j(t\,\xi) = 0 \qquad\text{for all } t > 0 .
-\end{equation}
-
-\emph{Two or more small factors, $\lvert\alpha\rvert \ge 2$.} Let $\alpha_i \ge 1$. Then $r_i < r_\alpha$, so \eqref{eq:gtzg} holds for the hidden unit $i$, and by \eqref{eq:gtLprime} the derivative of $\mathcal L^\infty(\tilde w, \tilde w'; t\,\xi)$ in $\tilde w'_i$ vanishes for all rows $\tilde w$. So $\mathcal L'_{\alpha - 1_i,\,i} = 0$. Then \eqref{eq:gtlevel} is $\mathcal L_\alpha(t) \to 0$, and by (a) $\mathcal L_\alpha = 0$. This ends the induction.
-
-\emph{What the induction gives.} For this $\xi$ and every $t > 0$, all coefficients of the expansion of $(\tilde w, \tilde w') \mapsto \mathcal L^\infty(\tilde w, \tilde w'; t\,\xi)$ at $(t\,\xi W_gI_{\mathcal A}, 1_{\mathcal A})$ vanish, so this real-analytic map vanishes. The rows $t\,\xi$ of this kind are dense in $\mathcal C_k$. So, with \eqref{eq:gtzg}, for all $n \in \mathcal C_k$ and all rows $\tilde w \in \R^{1\times q}$, with $\hat w = \tilde w\odot\iota(n)$,
-\begin{equation}\label{eq:gtall}
-\dot z^g(n) = 0, \qquad \Der\mathcal B^\infty(\hat wV)\,\Big(\big(\tilde w\odot\dot z^v(n)\big)\,V + \hat w\,\eta_V\Big) + \Der_\theta\mathcal B^\infty(\hat wV)\,\eta' = 0 .
-\end{equation}
-
-\emph{Step 1: the gates.} By \eqref{eq:gtzdot}, $\dot z^g(n)$ is a polynomial in $n$ that vanishes on the open set $\mathcal C_k$, so it vanishes for all $n$. In the case (n) this is $n\,(ZW_g + \eta_g) = 0$, so $\eta_g = -ZW_g$, and $\mathfrak g$ contains every $Z$. In the case (+) its part of degree $3$ is $\langle nZ, n\rangle\,nW_g = 0$, so $Z$ is antisymmetric, as $W_g \neq 0$, and its part of degree $1$ gives $\eta_g = -ZW_g$. In both cases $Z \in \mathfrak g$, and in a gated block $\dot z^v(n) = n\,(ZW_v + \eta_v)$.
-
-\emph{Step 2: the values and the write.} In a gated block, fix $n \in \mathcal C_k$ with $ne_j \neq 0$ for every $j$, and let $\Delta(n)$ be the diagonal matrix with the entries $-\dot z^v_j(n)/(ne_j)$, so that $\tilde w\odot\dot z^v(n) = -\hat w\,\Delta(n)$. In a GELU block, fix $n \in \mathcal C_k$ and let $\Delta(n) = 0$. The row $\hat w$ takes every value in $\R^{1\times q}$, and \eqref{eq:gtall} reads
-\[
-\Der\mathcal B^\infty(\hat wV)\,\Big(\hat w\,\big(\eta_V - \Delta(n)\,V\big)\Big) + \Der_\theta\mathcal B^\infty(\hat wV)\,\eta' = 0 \qquad\text{for all rows } \hat w .
-\]
-By \cref{lem:e0atwrite} for $\mathcal B^\infty$, with $A = V$, there is a matrix $Z'(n)$ with
-\begin{equation}\label{eq:gtZprime}
-\eta_V - \Delta(n)\,V = V\,Z'(n), \qquad \Der\mathcal B^\infty(h)\,\big(hZ'(n)\big) + \Der_\theta\mathcal B^\infty(h)\,\eta' = 0 \quad\text{for all rows } h .
-\end{equation}
-For two such rows $n$ and $n_1$, subtracting gives $\Der\mathcal B^\infty(h)\,\big(h\,(Z'(n) - Z'(n_1))\big) = 0$ for all $h$, so $Z'(n) = Z'(n_1)$ by \cref{lem:e0tailrank}. Let $Z'$ be this matrix. Then $\Delta(n)\,V = \eta_V - VZ'$ does not depend on $n$, and no row of $V$ vanishes, so $\Delta(n)$ is one diagonal matrix $\Delta_{k+1}$ for all these $n$, with $\Delta_{k+1} = 0$ in a GELU block. So $\eta_V = \Delta_{k+1}V + VZ'$. In a gated block, $\dot z^v(n) = -n\,W_v\Delta_{k+1}$ on an open set of rows $n$, that is, $n\,(ZW_v + \eta_v + W_v\Delta_{k+1}) = 0$: $\eta_v = -ZW_v - W_v\Delta_{k+1}$.
-
-\emph{Step 3: the rest.} In the case (+), $\mathcal B^\infty = \mathcal B_{>k+1}$, and the second part of \eqref{eq:gtZprime} is \eqref{eq:e0D} for $k+1$, with $Z'$ and $\eta'$. By $(D_{k+1})$, $Z' \in \mathfrak g$ and $\eta'$ is of the form \eqref{eq:gtDconcl}, or \eqref{eq:sbDconcl} for GELU blocks, with $Z_{k+1} = Z'$. With Steps~1 and~2 this is \eqref{eq:gtDconcl}, or \eqref{eq:sbDconcl}, for $k$.
-
-In the case (n), where the blocks are gated, \eqref{eq:gtZprime} is an identity for the frozen network. The frozen network does not change along some directions along which the network does, for example along every direction of the weights of a hidden unit that is not active, so \eqref{eq:gtZprime} does not determine $\eta'$. Let $\eta^\flat$ be the direction \eqref{eq:gtDconcl} for $k$ with $Z_k = Z$, with $\Delta_{k+1}$ as in Step~2, with $Z_{k+1} = Z'$, and with $Z_\ell = 0$ and $\Delta_\ell = 0$ for all later $\ell$; here $\mathfrak g$ contains every matrix. By the converse of the claim, $Z$ and $\eta^\flat$ satisfy \eqref{eq:e0D} for $k$, and so do $Z$ and $\eta$. So the matrix $0$ and the direction $\eta - \eta^\flat$ satisfy it. By Steps~1 and~2, $\eta - \eta^\flat$ vanishes at the weights of block $k+1$. Let $\eta''$ be its entries at the later weights. Then \eqref{eq:e0D} for $k$ reads
-\[
-\Der_\theta\mathcal B_{>k+1}\big(g_{k+1}(h)\big)\,\eta'' = 0 \qquad\text{for all rows } h .
-\]
-By (R3) the values of $g_{k+1}$ contain an open set, and the left side is real-analytic, so $\Der_\theta\mathcal B_{>k+1}(h)\,\eta'' = 0$ for all rows $h$. This is \eqref{eq:e0D} for $k+1$ with the matrix $0$. By $(D_{k+1})$, $\eta''$ is of the form \eqref{eq:gtDconcl} for $k+1$ with $Z_{k+1} = 0$. So $\eta = \eta^\flat + \eta''$ is of the form \eqref{eq:gtDconcl} for $k$.
-\end{proof}
-
-\para{The parameters $\theta^\dagger$.} Let $\mathbf 1$ be the column of $\dm$ ones. Choose numbers $\mu_1, \mu_2, \dots > 0$ such that $1, \mu_1, \mu_2, \dots$ are linearly independent over $\mathbb Q$, for SwiGLU blocks, or such that $\mu_1^2, \mu_2^2, \dots$ are, for GELU and GeGLU blocks. Almost every choice of finitely many numbers is of this kind. Let $\theta^\dagger$ be the parameters with
-\[
-E = \begin{bmatrix} I \\ 0 \end{bmatrix} \in \R^{d_{\mathrm{in}}\times\dm}, \qquad D = \begin{bmatrix} I & 0 \end{bmatrix} \in \R^{\dm\times d_{\mathrm{out}}},
-\]
-and, in every block $\ell$, with $q = q_\ell$ hidden units,
-\[
-W_g^{\ell} = \big[\,I \;\big|\; {-\mu_1\mathbf 1} \;\big|\; \cdots \;\big|\; {-\mu_{q-\dm}\mathbf 1}\,\big], \qquad \Wwrite^{\ell} = \begin{bmatrix} I \\ \mathbf 1^\top \\[-3pt] \vdots \\ \mathbf 1^\top \end{bmatrix}, \qquad W_v^{\ell} = \big[\,\mathbf 1 \;\big|\; \cdots \;\big|\; \mathbf 1\,\big] ,
-\]
-where only a gated block has $W_v^{\ell}$. So the gate column $c_j$ is column $j$ of $I$ for $j \le \dm$ and $c_j = -\mu_{j-\dm}\,\mathbf 1$ for $j > \dm$, the write row $a_j$ is row $j$ of $I$ for $j \le \dm$ and $a_j = \mathbf 1^\top$ for $j > \dm$, and in a gated block every value column is $e_j = \mathbf 1$. Let $\R^{1\times\dm}_{>0}$ be the positive orthant, the set of the rows $n$ with $n_i > 0$ for every $i$. It is an open convex cone that does not contain $0$.
-
-\begin{lemma}[$\theta^\dagger$ is good]\label{lem:gtstar}
-$\theta^\dagger$ is good for the cones $\mathcal C_0 = \dots = \mathcal C_L = \R^{1\times\dm}_{>0}$. For every block, $\mathcal A_\ell = \{1, \dots, \dm\}$, and $g^\circ_\ell(n) = n$ for a GELU block and $g^\circ_\ell(n) = (n\mathbf 1)\,n$ for a gated block, where $n\mathbf 1 = n_1 + \dots + n_{\dm}$.
-\end{lemma}
-
-\begin{proof}
-(R1): $E$, $D$ and every $\Wwrite^{\ell}$ contain the identity matrix. (K1): for $n \in \R^{1\times\dm}_{>0}$, $nc_j = n_j > 0$ for $j \le \dm$ and $nc_j = -\mu_{j-\dm}\,n\mathbf 1 < 0$ for $j > \dm$. So $\mathcal A_\ell = \{1, \dots, \dm\}$, and $g^\circ_\ell(n) = \sum_{j\le\dm}n_j\,\iota_j(n)\,a_j$ is $n$ for a GELU block and $(n\mathbf 1)\,n$ for a gated block, where $\iota_j(n) = n\mathbf 1$. (K2): $g^\circ_\ell(n)$ is a positive multiple of $n$. Its derivative is the identity for a GELU block, and for a gated block the map $v \mapsto (n\mathbf 1)\,v + (v\mathbf 1)\,n$, with the determinant $2\,(n\mathbf 1)^{\dm} \neq 0$. (K3): no $a_j$ and no $e_j$ vanishes. For SwiGLU blocks, $\sum_j\kappa_jc_j = 0$ with integers $\kappa_j$ says that $\kappa_j = \sum_{i>\dm}\kappa_i\,\mu_{i-\dm}$ for every $j \le \dm$, so every $\kappa_j$ vanishes, by the choice of the $\mu_i$. For GELU and GeGLU blocks, the entries of $\sum_j\kappa_jc_jc_j^\top = 0$ off the diagonal, which exist because $\dm \ge 2$, give $\sum_{i>\dm}\kappa_i\,\mu_{i-\dm}^2 = 0$, so $\kappa_i = 0$ for $i > \dm$, and then the diagonal gives $\kappa_j = 0$ for $j \le \dm$.
-\end{proof}
-
-\subsection{The great circle: \texorpdfstring{$\varepsilon = 0$}{no regularization}}\label{app:circle}
-
-\para{The great circle: $\varepsilon = 0$.} We now treat the case (0), for $\tanh$ and GELU blocks. The identity \eqref{eq:e0star} then holds only on the sphere $\mathbb S$. We continue it along a great circle of $\mathbb S$ to complex angles, on which the inputs of the hidden units go to infinity.
-
-\para{RMSNorm at complex rows.} For $h \in \mathbb C^{1\times\dm}$ with $\operatorname{Re}\langle h, h\rangle > 0$ let
-\[
-N_\varepsilon(h) \;=\; \frac{\sqrt{\dm}\;h}{\sqrt{\langle h, h\rangle}},
-\]
-with the principal square root. It is holomorphic, $N_\varepsilon(\lambda h) = N_\varepsilon(h)$ for $\lambda > 0$, and
-\begin{equation}\label{eq:e0DN}
-\langle n, n\rangle = \dm \quad\Longrightarrow\quad N_\varepsilon(n) = n, \qquad \Der N_\varepsilon(n)\,v = v - \frac{\langle v, n\rangle}{\dm}\,n .
-\end{equation}
-For $\varkappa \in (0, 1]$ let
-\[
-\mathbb C_\varkappa \;=\; \big\{u + \mathrm iu' \ :\ u, u' \in \R^{1\times\dm},\ \norm{u'} < \varkappa\norm{u}\big\},
-\]
-an open cone in $\mathbb C^{1\times\dm}$ that contains every real row $h \neq 0$. On $\mathbb C_1$, $\operatorname{Re}\langle h, h\rangle = \norm{u}^2 - \norm{u'}^2 > 0$.
-
-\begin{lemma}[$\mathcal B_{>k}$ on a complex cone]\label{lem:e0cone}
-Let $\theta$ satisfy (R1) and (R2). For every $k$ there is a $\varkappa_k \in (0, 1]$ such that $\mathcal B_{>k}$, with its derivatives $\Der\mathcal B_{>k}$ and $\Der_\theta\mathcal B_{>k}$, extends to a holomorphic map on $\mathbb C_{\varkappa_k}$ with $\mathcal B_{>k}(\lambda h) = \mathcal B_{>k}(h)$ for $\lambda > 0$. The number $\varkappa_k$ depends only on the weights of the blocks $k+1, \dots, L$ and on $D$.
-\end{lemma}
-
-\begin{proof}
-$\mathcal B_{>L}(h) = N_\varepsilon(h)\,D$ is holomorphic on $\mathbb C_1$: $\varkappa_L = 1$. Let $k < L$. The map $g_{k+1}$ is holomorphic near $\mathbb S$ and maps the compact set $\mathbb S$ into the real rows $h \neq 0$, by (R2), hence into the open set $\mathbb C_{\varkappa_{k+1}}$. So there is a $\rho > 0$ such that $n \mapsto \mathcal B_{>k+1}(g_{k+1}(n))$ is holomorphic on the set of the $n \in \mathbb C^{1\times\dm}$ at distance less than $\rho$ from $\mathbb S$. On the compact set of the $u + \mathrm iu'$ with $\norm{u} = 1$ and $\norm{u'} \le \frac12$, $N_\varepsilon$ is uniformly continuous, and $N_\varepsilon(u) \in \mathbb S$. So there is a $\varkappa_k$ such that $N_\varepsilon$ maps $\mathbb C_{\varkappa_k}$ into the points at distance less than $\rho$ from $\mathbb S$, and $\mathcal B_{>k} = \big(\mathcal B_{>k+1}\circ g_{k+1}\big)\circ N_\varepsilon$ is holomorphic on $\mathbb C_{\varkappa_k}$. The weights enter holomorphically as well.
-\end{proof}
-
-\para{The path.} For orthonormal rows $\xi, \xi' \in \R^{1\times\dm}$ let $\nu = \xi + \mathrm i\xi'$, $\bar\nu = \xi - \mathrm i\xi'$ and
-\[
-n(t) \;=\; \frac{\sqrt{\dm}}{2}\,\Big(t\,\nu + \frac{1}{t}\,\bar\nu\Big), \qquad t \in \mathbb C\setminus\{0\}.
-\]
-As $\langle\nu, \nu\rangle = \langle\bar\nu, \bar\nu\rangle = 0$ and $\langle\nu, \bar\nu\rangle = 2$, we have $\langle n(t), n(t)\rangle = \dm$ for all $t$. For $\lvert t\rvert = 1$ the row $n(t)$ is real and runs through the great circle of $\xi$ and $\xi'$ in $\mathbb S$, with $n(1) = \sqrt{\dm}\;\xi$. For real $t \ge 1$,
-\begin{equation}\label{eq:e0path}
-n(t) \;=\; \sqrt{\dm}\,\Big(\frac{t + t^{-1}}{2}\;\xi + \mathrm i\,\frac{t - t^{-1}}{2}\;\xi'\Big).
-\end{equation}
-
-\para{The identity on the path.} With the notation of \eqref{eq:e0zdot} and \eqref{eq:e0L}, let $\varkappa = \varkappa_{k+1}$. The same formulas define $\dot z(n) \in \mathbb C^{1\times q}$ for $n \in \mathbb C^{1\times\dm}$, and $\mathcal L(\tilde w, \tilde w'; n)$ for rows $\tilde w, \tilde w' \in \mathbb C^{1\times q}$ with $\tilde wV \in \mathbb C_\varkappa$. $\mathcal L$ is holomorphic in $\tilde w$, affine in $\tilde w'$ and polynomial in $n$.
-
-\begin{lemma}[Continuation]\label{lem:e0cont}
-In the case (0), let \eqref{eq:e0star} hold, and let $\xi, \xi'$ be orthonormal. Suppose that for every real $t \ge 1$ the function $\sigma$ is holomorphic at every $n(t)\,c_j$ and $\sigma(n(t)W)\,V \in \mathbb C_\varkappa$. Then
-\[
-\mathcal L\big(\sigma(n(t)W),\ \sigma'(n(t)W);\ n(t)\big) \;=\; 0 \qquad\text{for all real } t \ge 1 .
-\]
-\end{lemma}
-
-\begin{proof}
-The left side is a holomorphic function of $t$ on an open set that contains $[1, \infty)$, hence on a connected open neighborhood of $[1, \infty)$. This neighborhood contains an arc of the unit circle around $t = 1$, on which $n(t) \in \mathbb S$ and the function vanishes by \eqref{eq:e0star}. So it vanishes on the whole neighborhood.
-\end{proof}
-
-\para{The step for $\tanh$ on the path.} Let $\sigma = \tanh$. Consider, for a block $\ell$ with $W = \Wread^{\ell}$, its columns $c_j$, $V = \Wwrite^{\ell}$ and $\varkappa_\ell$ of \cref{lem:e0cone}:
-\begin{itemize}[leftmargin=2.9em]
-\item[(S1)] any two rows of $V$ are linearly independent;
-\item[(S2)] the columns of $W$ are linearly independent over $\mathbb Q$;
-\item[(S3)] there are a unit row $\xi_0$ and a number $\rho \in (0, 1]$ such that every $\xi_0c_j \neq 0$ and, with $s_j$ the sign of $\xi_0c_j$ and $\bar s = (s_1, \dots, s_q)$: the rows $\tilde wV$ with $\lvert\tilde w_j - s_j\rvert \le \rho$ for all $j$ lie in $\mathbb C_{\varkappa_\ell}$, and $e^{-2\sqrt{\dm}\,\lvert\xi_0c_j\rvert} < \rho/3$ for every $j$.
-\end{itemize}
-(S3) asks for large reads: on the row $\sqrt{\dm}\,\xi_0$ every hidden unit of the block is close to saturation. It then stays so on the whole path \eqref{eq:e0path}, and the outputs of the block stay in a small set, on which the rest of the network is holomorphic.
-
-\begin{lemma}[Separation on the path]\label{lem:e0sep}
-Let $u_1, \dots, u_q > 0$ be linearly independent over $\mathbb Q$, let $u'_1, \dots, u'_q$ be real, and for $t \ge 1$ let
-\[
-\zeta_j(t) \;=\; \exp\Big(-\big(t + t^{-1}\big)\,u_j - \mathrm i\,\big(t - t^{-1}\big)\,u'_j\Big).
-\]
-Let $\rho_0 > \max_j e^{-2u_j}$, and let $\mathcal T_{-K}, \dots, \mathcal T_K$ be holomorphic maps from the polydisc $\{\zeta \in \mathbb C^q : \lvert\zeta_j\rvert < \rho_0\}$ to $\mathbb C^{1\times d_{\mathrm{out}}}$. If
-\[
-\sum_{i=-K}^{K} t^i\ \mathcal T_i\big(\zeta_1(t), \dots, \zeta_q(t)\big) \;=\; 0 \qquad\text{for all } t \ge 1,
-\]
-then $\mathcal T_i = 0$ for every $i$.
-\end{lemma}
-
-\begin{proof}
-This is the proof of \cref{lem:raysep}, with a phase and with negative powers. On the polydisc $\mathcal T_i(\zeta) = \sum_\alpha b_{i,\alpha}\,\zeta^\alpha$, over the multi-indices $\alpha$ of nonnegative integers, and the series converges absolutely at $\lvert\zeta_j\rvert = e^{-2u_j}$. Let $\mu_\alpha = \sum_j\alpha_ju_j$ and $p_\alpha(t) = \sum_i t^i\,b_{i,\alpha}$. Then $\lvert\zeta(t)^\alpha\rvert = e^{-(t + t^{-1})\mu_\alpha}$, and the hypothesis reads $\sum_\alpha p_\alpha(t)\,\zeta(t)^\alpha = 0$. The numbers $\mu_\alpha$ are pairwise different, and finitely many lie below any bound. Suppose that some $p_\alpha$ is not zero, let $\alpha^*$ be the one among these with the smallest $\mu_\alpha$, say $\mu^*$, and let $\gamma > 0$ be the distance from $\mu^*$ to the next larger $\mu_\alpha$. For $t \ge 1$, as $t + t^{-1} \ge 2$,
-\[
-\lvert p_{\alpha^*}(t)\rvert \;\le\; \sum_{\mu_\alpha > \mu^*}\lvert p_\alpha(t)\rvert\,e^{-(t + t^{-1})(\mu_\alpha - \mu^*)} \;\le\; t^K\,e^{-(t + t^{-1} - 2)\gamma}\,e^{2\mu^*}\sum_{i}\sum_\alpha\lvert b_{i,\alpha}\rvert\,e^{-2\mu_\alpha},
-\]
-which tends to $0$ faster than every power of $1/t$. But $p_{\alpha^*}(t) = \sum_{i=-K}^{K}t^i\,b_{i,\alpha^*}$ is not zero, so $\lvert p_{\alpha^*}(t)\rvert$ is at least a positive constant times $t^{-K}$ for large $t$, a contradiction.
-\end{proof}
-
-\begin{lemma}[A change of the reads moves the output]\label{lem:e0wedge}
-In the case (0), let $\theta$ be regular with (S1) for block $k+1$, let $V = \Wwrite^{k+1}$ have the rows $a_1, \dots, a_q$, and let $b \in \mathbb C^{1\times q}$. If
-\[
-\Der\mathcal B_{>k+1}(\tilde wV)\,\Big(\big((1 - \tilde w^2)\odot b\big)\,V\Big) \;=\; 0
-\]
-for all $\tilde w$ in a nonempty open subset of $\R^{1\times q}$, where $1 - \tilde w^2$ is the row with the entries $1 - \tilde w_j^2$, then $b = 0$.
-\end{lemma}
-
-\begin{proof}
-At real $\tilde w$ the derivative is a real linear map, so the real and the imaginary part of $b$ satisfy the hypothesis: let $b$ be real. By \cref{lem:e0tailrank}, for $\tilde w$ in an open dense subset of the open set, the row $\sum_j b_j(1 - \tilde w_j^2)\,a_j$ is a multiple of the row $\sum_l\tilde w_l\,a_l$. So all $2\times2$ minors of these two rows vanish on an open set, hence as polynomials in $\tilde w$. Their part of degree $1$ in $\tilde w$ shows that $bV$ is a multiple of every $a_l$, so $bV = 0$ by (S1). The coefficient of $\tilde w_j^2\,\tilde w_l$ with $l \neq j$ shows that $b_ja_j$ is a multiple of $a_l$, so $b_j = 0$ by (S1).
-\end{proof}
-
-\begin{lemma}[The step for $\tanh$ on the path]\label{lem:e0steptanh}
-Let $\sigma = \tanh$, in the case (0), let $\theta$ be regular, and let block $k+1$ satisfy (S1) to (S3). Then $(D_{k+1})$ implies $(D_k)$.
-\end{lemma}
-
-\begin{proof}
-Let $Z$ and $\eta$ satisfy \eqref{eq:e0D} for $k$, so that \eqref{eq:e0star} holds, with the notation above. By (S3) there is an open set $\mathcal P$ of unit rows around $\xi_0$ such that $\xi c_j$ has the sign $s_j$ and $e^{-2\sqrt{\dm}\,\lvert\xi c_j\rvert} < \rho/3$ for every $\xi \in \mathcal P$ and every $j$. By (S2), for integers $\kappa_j$ that are not all zero, $\sum_j\kappa_j\,\xi c_j = \xi\sum_j\kappa_jc_j$ vanishes only for $\xi$ in a hyperplane. Let $\mathcal P' \subset \mathcal P$ be the dense set of the $\xi$ for which $\xi c_1, \dots, \xi c_q$ are linearly independent over $\mathbb Q$.
-
-\emph{The path.} Fix $\xi \in \mathcal P'$ and a unit row $\xi'$ orthogonal to $\xi$, and let $n(t)$ be the path \eqref{eq:e0path}. Let
-\[
-\zeta_j(t) \;=\; e^{-2s_j\,n(t)\,c_j} \;=\; \exp\Big(-\big(t + t^{-1}\big)\sqrt{\dm}\,\lvert\xi c_j\rvert - \mathrm i\,\big(t - t^{-1}\big)\sqrt{\dm}\,s_j\,\xi'c_j\Big),
-\]
-so that $\lvert\zeta_j(t)\rvert < \rho/3$ for $t \ge 1$, and
-\[
-\tanh\big(n(t)\,c_j\big) = s_j\,\frac{1 - \zeta_j(t)}{1 + \zeta_j(t)}, \qquad \tanh'\big(n(t)\,c_j\big) = 1 - \tanh^2\big(n(t)\,c_j\big).
-\]
-For $\zeta$ in the polydisc $\mathbb D = \{\lvert\zeta_j\rvert < \rho/3\}$ let $\tilde w(\zeta)$ be the row with the entries $s_j\frac{1 - \zeta_j}{1 + \zeta_j}$. As $\lvert\tilde w_j(\zeta) - s_j\rvert = \frac{2\lvert\zeta_j\rvert}{\lvert1 + \zeta_j\rvert} \le 3\lvert\zeta_j\rvert < \rho$, (S3) gives $\tilde w(\zeta)\,V \in \mathbb C_\varkappa$. The function $\tanh$ is holomorphic at $n(t)\,c_j$, as $\zeta_j(t) \neq -1$. So \cref{lem:e0cont} applies:
-\begin{equation}\label{eq:e0tanhpath}
-\mathcal L\big(\tilde w(\zeta(t)),\ 1 - \tilde w(\zeta(t))^2;\ n(t)\big) \;=\; 0 \qquad\text{for all } t \ge 1 .
-\end{equation}
-
-\emph{The powers of $t$.} By \eqref{eq:e0zdot}, $\dot z(n(t)) = t^3\dot z^{(3)} + t\,\dot z^{(1)} + t^{-1}\dot z^{(-1)} + t^{-3}\dot z^{(-3)}$ with rows $\dot z^{(i)} \in \mathbb C^{1\times q}$ that do not depend on $t$, and
-\begin{equation}\label{eq:e0powers}
-\begin{aligned}
-\dot z^{(3)} &= -\frac{\sqrt{\dm}}{8}\,\langle\nu Z, \nu\rangle\;\nu W, \\
-\dot z^{(1)} &= \frac{\sqrt{\dm}}{2}\,\Big(\nu\,(ZW + \eta_W) - \frac14\Big(\big(\langle\nu Z, \bar\nu\rangle + \langle\bar\nu Z, \nu\rangle\big)\,\nu + \langle\nu Z, \nu\rangle\,\bar\nu\Big)W\Big).
-\end{aligned}
-\end{equation}
-$\mathcal L$ is affine in $\dot z$, so \eqref{eq:e0tanhpath} reads $\sum_i t^i\,\mathcal T_i(\zeta(t)) = 0$ with the maps
-\begin{align*}
-\mathcal T_i(\zeta) &= \Der\mathcal B\big(\tilde w(\zeta)V\big)\,\Big(\big((1 - \tilde w(\zeta)^2)\odot\dot z^{(i)}\big)\,V\Big) \qquad (i = \pm1, \pm3),\\
-\mathcal T_0(\zeta) &= \Der\mathcal B\big(\tilde w(\zeta)V\big)\,\big(\tilde w(\zeta)\,\eta_V\big) + \Der_\theta\mathcal B\big(\tilde w(\zeta)V\big)\,\eta' ,
-\end{align*}
-which are holomorphic on $\mathbb D$. By \cref{lem:e0sep}, with $u_j = \sqrt{\dm}\,\lvert\xi c_j\rvert$ and $\rho_0 = \rho/3$, every $\mathcal T_i$ vanishes on $\mathbb D$. For real $\zeta \in \mathbb D$ the rows $\tilde w(\zeta)$ fill a neighborhood of $\bar s$ in $\R^{1\times q}$.
-
-\emph{(a) $\mathcal T_3 = 0$ gives $Z$.} Here $\dot z^{(3)}$ is the number $-\frac{\sqrt{\dm}}{8}\langle\nu Z, \nu\rangle$ times the row $\nu W$, which is not zero. By \cref{lem:e0wedge}, $\langle\nu Z, \nu\rangle = 0$. Its imaginary part is $\xi\,(Z + Z^\top)\,\xi'^\top = 0$. This holds for every unit row $\xi'$ orthogonal to $\xi$, so $\xi\,(Z + Z^\top)$ is a multiple of $\xi$, for every $\xi \in \mathcal P'$ and then, by continuity, for every $\xi$ in the open set $\mathcal P$. A matrix for which every row of an open set is an eigenvector is a multiple of the identity. So $Z + Z^\top = 2\beta_kI$, and $Z = Y_k + \beta_kI$ with $Y_k$ antisymmetric.
-
-\emph{(b) $\mathcal T_1 = 0$ gives $\eta_W$.} Now $\langle\nu Z, \nu\rangle = 0$ and $\langle\nu Z, \bar\nu\rangle + \langle\bar\nu Z, \nu\rangle = 2\beta_k\langle\nu, \bar\nu\rangle = 4\beta_k$, so by \eqref{eq:e0powers} $\dot z^{(1)} = \frac{\sqrt{\dm}}{2}\,\nu\,(Y_kW + \eta_W)$. By \cref{lem:e0wedge}, $\dot z^{(1)} = 0$, so $\xi\,(Y_kW + \eta_W) = 0$ for every $\xi \in \mathcal P'$, and $\eta_W = -Y_kW$.
-
-\emph{(c) $\mathcal T_0 = 0$ gives the rest.} $\Der\mathcal B(\tilde wV)\,(\tilde w\,\eta_V) + \Der_\theta\mathcal B(\tilde wV)\,\eta' = 0$ for real $\tilde w$ near $\bar s$. The left side is real-analytic on the rows $\tilde w \in \R^{1\times q}$ with $\tilde wV \neq 0$. These form a connected set, the complement of a subspace of codimension $\dm \ge 2$, so the identity holds on all of it. By \cref{lem:e0atwrite} with $A = V$, $\eta_V = VZ'$ and \eqref{eq:e0D} holds for $k+1$ with $Z'$ and $\eta'$. By $(D_{k+1})$, $Z' = Y_{k+1} + \beta_{k+1}I$ and $\eta'$ is as in \eqref{eq:e0Dconcl}. With (a) and (b) this is \eqref{eq:e0Dconcl} for $k$.
-\end{proof}
-
-\para{The step for GELU on the path.} Consider, for a block $\ell$ with $W = \Wread^{\ell}$, its columns $c_j$, $V = \Wwrite^{\ell}$, its rows $a_j$, and $\varkappa_\ell$ of \cref{lem:e0cone}:
-\begin{itemize}[leftmargin=2.9em]
-\item[(P1)] the columns of $W$ are pairwise different, no row of $V$ vanishes, and the matrix $WV$ is invertible;
-\item[(P2)] there is a unit row $\xi_0$ such that, for every unit row $\xi'$ orthogonal to $\xi_0$,
-\begin{gather*}
-\lvert\xi'c_j\rvert < \xi_0c_j \ \text{ for every } j, \qquad\qquad
-\norm{\xi'\,WV} < \frac{\varkappa_\ell}{2}\,\norm{\xi_0\,WV}, \\
-\sum_{j}e^{-\dm(\xi_0c_j)^2/2}\,\norm{a_j} \;<\; \frac{\varkappa_\ell\sqrt{\dm}}{8}\,\norm{\xi_0\,WV} .
-\end{gather*}
-\end{itemize}
-(P2) asks for reads that are large and close to a matrix of rank one: every column of $W$ is close to a positive multiple of $\xi_0^\top$. Then every hidden unit is close to linear on the whole path, the output of the block is close to $n(t)\,WV$, and its imaginary part stays small against its real part, so that the rest of the network is holomorphic along the path (\cref{lem:e0cone}).
-
-\begin{lemma}[The step for GELU on the path]\label{lem:e0stepgelu}
-Let $\sigma$ be GELU, in the case (0), let $\theta$ be regular, and let block $k+1$ satisfy (P1) and (P2). Then $(D_{k+1})$ implies $(D_k)$.
-\end{lemma}
-
-\begin{proof}
-Let $Z$ and $\eta$ satisfy \eqref{eq:e0D} for $k$, so that \eqref{eq:e0star} holds, with the notation above. Both sides of every inequality of (P2), the left sides as suprema over $\xi'$, are continuous in $\xi_0$. So there is an open set $\mathcal P$ of unit rows around $\xi_0$ such that (P2) holds for every $\xi \in \mathcal P$ in the place of $\xi_0$.
-
-\emph{The path.} Fix $\xi \in \mathcal P$ and a unit row $\xi'$ orthogonal to $\xi$, let $n(t)$ be the path \eqref{eq:e0path}, and
-\[
-z_j(t) = n(t)\,c_j, \qquad r_j = (\xi c_j)^2 - (\xi'c_j)^2 > 0, \qquad \delta_j(t) = z_j - \sigma(z_j), \qquad \delta'_j(t) = 1 - \sigma'(z_j).
-\]
-Let $z(t), \delta(t), \delta'(t)$ be the rows with these entries. For $t \ge 1$, by \eqref{eq:e0path} and (P2),
-\begin{equation}\label{eq:e0zfacts}
-\begin{gathered}
-\operatorname{Re}z_j \ge \sqrt{\dm}\;\xi c_j > 0, \qquad \lvert\operatorname{Im}z_j\rvert \le \operatorname{Re}z_j, \\
-\operatorname{Re}\big(z_j^2\big) = \dm\,(\xi c_j)^2 + \frac{\dm}{4}\,\big(t - t^{-1}\big)^2\,r_j .
-\end{gathered}
-\end{equation}
-By \cref{lem:e0mills}, $\delta_j = \varphi(z_j)\,z_j\,\operatorname{mr}(z_j)$ and $\delta'_j = \varphi(z_j)\,\big(\operatorname{mr}(z_j) - z_j\big)$, with $\lvert\operatorname{mr}(z_j)\rvert \le 1/\operatorname{Re}z_j$ and $\lvert z_j\rvert \le \sqrt2\,\operatorname{Re}z_j$. So, with a constant $\kappa$,
-\begin{equation}\label{eq:e0deltabound}
-\lvert\delta_j(t)\rvert \;\le\; e^{-\dm(\xi c_j)^2/2}\;e^{-\frac{\dm}{8}(t - t^{-1})^2r_j}, \qquad \lvert\delta'_j(t)\rvert \;\le\; \kappa\,t\;e^{-\frac{\dm}{8}(t - t^{-1})^2r_j} .
-\end{equation}
-The real and the imaginary part of $n(t)\,WV$ are $\sqrt{\dm}\,\frac{t + t^{-1}}{2}\,\xi WV$ and $\sqrt{\dm}\,\frac{t - t^{-1}}{2}\,\xi'WV$. By (P2), the second is shorter than $\frac{\varkappa}{2}$ times the first, and by \eqref{eq:e0deltabound} $\norm{\delta(t)\,V} \le \sum_j\lvert\delta_j\rvert\,\norm{a_j}$ is at most $\frac{\varkappa}{8}$ times the norm of the first. Let $\varrho = \varkappa\sqrt{\dm}\,\norm{\xi WV}\big/\big(16\sum_j\norm{a_j}\big)$. For a row $\delta \in \mathbb C^{1\times q}$,
-\begin{equation}\label{eq:e0incone}
-\lvert\delta_j\rvert \le \varrho\,t \ \text{ for all } j, \ \text{ or } \delta = \delta(t) \qquad\Longrightarrow\qquad \big(z(t) - \delta\big)\,V = n(t)\,WV - \delta V \ \in \mathbb C_\varkappa,
-\end{equation}
-because then $\norm{\delta V}$ is at most $\frac{\varkappa}{8}$ times the norm of the real part of $n(t)\,WV$, and $\frac{\varkappa/2 + \varkappa/8}{1 - \varkappa/8} < \varkappa$. As $\sigma(z) = z - \delta(t)$ and $\sigma'(z) = 1 - \delta'(t)$ on the path, \cref{lem:e0cont} applies:
-\begin{equation}\label{eq:e0gelupath}
-\mathcal L\big(z(t) - \delta(t),\ 1 - \delta'(t);\ n(t)\big) \;=\; 0 \qquad\text{for all } t \ge 1 .
-\end{equation}
-
-\emph{The expansion.} For fixed $t$, by \eqref{eq:e0incone} the map $(\delta, \delta') \mapsto \mathcal L\big(z(t) - \delta, 1 - \delta'; n(t)\big)$ is holomorphic in the rows $\delta$ with $\lvert\delta_j\rvert \le \varrho\,t$ and affine in the row $\delta'$. We expand it in powers of $\delta$ and $\delta'$. Its value at $0$ and its first derivatives are
-\[
-\mathcal L_0(t) = \mathcal L\big(z(t), 1; n(t)\big), \qquad \mathcal L_j(t) = \frac{\partial\mathcal L}{\partial\tilde w_j}\big(z(t), 1; n(t)\big), \qquad \mathcal L'_j(t) = \frac{\partial\mathcal L}{\partial\tilde w'_j}\big(z(t), 1; n(t)\big),
-\]
-so that \eqref{eq:e0gelupath} is
-\begin{equation}\label{eq:e0expansion}
-\mathcal L_0(t) \;-\; \sum_j\Big[\mathcal L_j(t)\,\delta_j(t) + \mathcal L'_j(t)\,\delta'_j(t)\Big] \;+\; \big(\text{terms with two or more factors}\big) \;=\; 0 ,
-\end{equation}
-where the factors are entries of $\delta(t)$ and $\delta'(t)$. We use two facts about the coefficients. First, every coefficient is meromorphic at infinity. Indeed, it is built from derivatives of $\mathcal B$ at $z(t)\,V = n(t)\,WV$ and from polynomials in $n(t)$, and
-\[
-n(t)\,WV \;=\; \sqrt{\dm}\;\frac{t + t^{-1}}{2}\;\Big(\xi\,WV + \mathrm i\,\frac{1 - t^{-2}}{1 + t^{-2}}\;\xi'WV\Big),
-\]
-where the row in the bracket is holomorphic in $1/t$ near $0$, with values in $\mathbb C_{\varkappa/2}$, and a derivative of order $i$ of $\mathcal B$ is homogeneous of degree $-i$. Second, on the rows $u + \mathrm iu' \in \mathbb C_{3\varkappa/4}$ with $\norm{u} = 1$, $\Der\mathcal B$ and $\Der_\theta\mathcal B$ are bounded. So by Cauchy's estimates on the polydisc of \eqref{eq:e0incone}, the coefficient of a product of $i$ factors $\delta_j$ and of at most one factor $\delta'_j$ is at most a fixed power of $t$ times $(\varrho\,t)^{-i}$. With \eqref{eq:e0deltabound}, the series \eqref{eq:e0expansion} therefore converges absolutely for large $t$, and the sum of any set of its terms is at most a power of $t$ times $e^{-\frac{\dm}{8}(t - t^{-1})^2r}$, where $r$ is the smallest sum of the numbers $r_j$ of the factors of a term of the set.
-
-\emph{Step 1: the term without $\delta$ gives $\eta'$.} By \eqref{eq:e0expansion}, $\mathcal L_0(t)$ tends to $0$ faster than every power of $1/t$. It is meromorphic at infinity, so $\mathcal L_0(t) = 0$ for large $t$, and then for all $t \ge 1$, because it is holomorphic near $[1, \infty)$. At $t = 1$, where $n(t)$ is the row $n = \sqrt{\dm}\;\xi$, this reads, by \eqref{eq:e0L}, \eqref{eq:e0zdot} and \eqref{eq:e0radial},
-\[
-0 \;=\; \mathcal L\big(nW, 1; n\big) \;=\; \Der\mathcal B(n\,WV)\,\Big(n\,\big(Z\,WV + \eta_WV + W\eta_V\big)\Big) + \Der_\theta\mathcal B(n\,WV)\,\eta' .
-\]
-The right side is real-analytic and homogeneous of degree $0$ in the row $n \neq 0$, and it vanishes for $\xi$ in the open set $\mathcal P$, hence for all $n \neq 0$. With $h = n\,WV$, which takes every value by (P1), this is \eqref{eq:e0D} for $k+1$ with
-\begin{equation}\label{eq:e0Zprime}
-Z' = (WV)^{-1}\,\big(Z\,WV + \eta_WV + W\eta_V\big)
-\end{equation}
-and $\eta'$. By $(D_{k+1})$, $Z' = Y_{k+1} + \beta' I$ and $\eta'$ is as in \eqref{eq:e0Dconcl}, for antisymmetric $Y_{k+1}, \dots, Y_L$ and numbers $\beta', \beta_{k+2}, \dots, \beta_L$.
-
-\emph{Step 2: the slowest hidden unit gives $Z$.} On an open dense set of pairs $(\xi, \xi')$ the numbers $r_1, \dots, r_q$ are pairwise different: $r_i = r_j$ on an open set of pairs would make $c_ic_i^\top - c_jc_j^\top$ a multiple of the identity, which is impossible for $c_i \neq \pm c_j$, and $c_i \neq c_j$ by (P1), $c_i \neq -c_j$ by (P2). Take a hidden unit $j$ and a nonempty open set of pairs, with $\xi \in \mathcal P$, on which $r_j < r_i$ for all $i \neq j$, and let $\gamma = \min\big(r_j, \min_{i\neq j}(r_i - r_j)\big)$. By Step~1, all terms of \eqref{eq:e0expansion} other than the two of unit $j$ are, together, at most a power of $t$ times $e^{-\frac{\dm}{8}(t - t^{-1})^2(r_j + \gamma)}$. Dividing by $\varphi(z_j)$, whose absolute value is a constant times $e^{-\frac{\dm}{8}(t - t^{-1})^2r_j}$ by \eqref{eq:e0zfacts},
-\[
-\big(z_j\,\mathcal L_j + \mathcal L'_j\big)\,\operatorname{mr}(z_j) \;-\; z_j\,\mathcal L'_j \;\longrightarrow\; 0 \qquad\text{faster than every power of } 1/t .
-\]
-Here $z_j(t) = \frac{\sqrt{\dm}}{2}\big(t\,\nu c_j + \frac1t\,\bar\nu c_j\big)$ with $\operatorname{Re}(\nu c_j) = \xi c_j > 0$, and $z_j\mathcal L_j + \mathcal L'_j$ and $z_j\mathcal L'_j$ are meromorphic at infinity. By \cref{lem:e0nomero} both vanish, so
-\begin{equation}\label{eq:e0unitj}
-\mathcal L'_j(t) = 0 \quad\text{and}\quad \mathcal L_j(t) = 0 \qquad\text{for large } t, \text{ hence for all } t \ge 1 .
-\end{equation}
-By \eqref{eq:e0L}, with $\dot z_j$ the entry $j$ of $\dot z$,
-\[
-\mathcal L'_j(t) \;=\; \dot z_j\big(n(t)\big)\;\Der\mathcal B\big(n(t)\,WV\big)\,a_j .
-\]
-At $t = 1$ this is $\dot z_j(n)\,\Der\mathcal B(n\,WV)\,a_j = 0$ at $n = \sqrt{\dm}\,\xi$, for $\xi$ in an open set. By (P1), $a_j \neq 0$, so by \cref{lem:e0tailrank} $\Der\mathcal B(n\,WV)\,a_j \neq 0$ on an open dense set of $n$. So $\dot z_j(n) = 0$ on an open subset of $\mathbb S$, that is, by \eqref{eq:e0zdot},
-\[
-\norm{n}^2\;n\,\big(Zc_j + \eta_{c_j}\big) \;=\; \langle nZ, n\rangle\;nc_j
-\]
-on an open cone of rows $n$, hence for all $n$, where $\eta_{c_j}$ is column $j$ of $\eta_W$. For $n$ orthogonal to $c_j$ this gives $n\,(Zc_j + \eta_{c_j}) = 0$, so $Zc_j + \eta_{c_j} = \beta_kc_j$ for a number $\beta_k$, and then $\langle nZ, n\rangle = \beta_k\norm{n}^2$ for all $n$. So $Z = Y_k + \beta_kI$ with $Y_k$ antisymmetric.
-
-\emph{Step 3: subtracting a symmetry.} Let $\beta_{k+1} = \beta' - \beta_k$. The pair $Y_k + \beta_kI$ and $\big(-Y_kW,\ V(Y_{k+1} + \beta_{k+1}I),\ \eta'\big)$ is of the form \eqref{eq:e0Dconcl}, so it satisfies \eqref{eq:e0D} for $k$. Subtracting it from $Z$ and $\eta$ leaves the pair $0$ and $(\eta^\circ_W, \eta^\circ_V, 0)$ with
-\[
-\eta^\circ_W = \eta_W + Y_kW, \qquad \eta^\circ_V = \eta_V - V\,(Y_{k+1} + \beta_{k+1}I),
-\]
-which satisfies \eqref{eq:e0D} for $k$ as well, and by \eqref{eq:e0Zprime} and Step~1
-\begin{equation}\label{eq:e0balance}
-\eta^\circ_WV + W\eta^\circ_V \;=\; WV\,(Y_{k+1} + \beta'I) - \beta_k\,WV - WV\,(Y_{k+1} + \beta_{k+1}I) \;=\; 0 .
-\end{equation}
-For this pair, \eqref{eq:e0L} is $\mathcal L^\circ(\tilde w, \tilde w'; n) = \Der\mathcal B(\tilde wV)\,\big((\tilde w'\odot n\eta^\circ_W)\,V + \tilde w\,\eta^\circ_V\big)$. It remains to show $\eta^\circ_W = 0$ and $\eta^\circ_V = 0$.
-
-\emph{Step 4: the hidden units in the order of their rates.} Take a nonempty open set of pairs $(\xi, \xi')$, with $\xi \in \mathcal P$, on which $r_{j_1} < r_{j_2} < \dots < r_{j_q}$ for one order $j_1, \dots, j_q$ of the hidden units. We show by induction on $i$ that column $j_i$ of $\eta^\circ_W$ and row $j_i$ of $\eta^\circ_V$ vanish. Let this hold for the units $j_1, \dots, j_{i-1}$, and let $j = j_i$. If the rows $\delta$ and $\delta'$ vanish outside the entries $j_1, \dots, j_{i-1}$, then $(1 - \delta')\odot n\eta^\circ_W = n\eta^\circ_W$ and $(z - \delta)\,\eta^\circ_V = nW\eta^\circ_V$, so by \eqref{eq:e0balance}
-\[
-\mathcal L^\circ\big(z - \delta,\ 1 - \delta';\ n\big) \;=\; \Der\mathcal B\big((z - \delta)V\big)\,\Big(n\,\big(\eta^\circ_WV + W\eta^\circ_V\big)\Big) \;=\; 0 .
-\]
-So in the expansion \eqref{eq:e0expansion} of $\mathcal L^\circ$ every term has a factor $\delta_l(t)$ or $\delta'_l(t)$ of a unit $l$ other than $j_1, \dots, j_{i-1}$. Other than the two terms of unit $j$, such a term has a factor of a unit $j_{i'}$ with $i' > i$, or a factor of unit $j$ and a second factor. With $\gamma = \min(r_{j_1}, r_{j_{i+1}} - r_j)$, or $\gamma = r_{j_1}$ if $i = q$, we get \eqref{eq:e0unitj} as in Step~2: $\mathcal L^{\circ\prime}_j(t) = 0$ and $\mathcal L^\circ_j(t) = 0$ for $t \ge 1$. Here, by \eqref{eq:e0balance},
-\[
-\mathcal L^{\circ\prime}_j(t) = \big(n\,\eta^\circ_{c_j}\big)\;\Der\mathcal B(n\,WV)\,a_j, \qquad \mathcal L^\circ_j(t) = \Der\mathcal B(n\,WV)\,\eta^\circ_{a_j} \qquad\text{at } n = n(t),
-\]
-with $\eta^\circ_{c_j}$ column $j$ of $\eta^\circ_W$ and $\eta^\circ_{a_j}$ row $j$ of $\eta^\circ_V$. At $t = 1$, for $\xi$ in an open set and $n = \sqrt{\dm}\,\xi$: by \cref{lem:e0tailrank}, $n\,\eta^\circ_{c_j} = 0$, so $\eta^\circ_{c_j} = 0$, and $\eta^\circ_{a_j}$ is a multiple of $n\,WV$ for an open set of rows $n$, so $\eta^\circ_{a_j} = 0$.
-
-After $i = q$: $\eta_W = -Y_kW$ and $\eta_V = V\,(Y_{k+1} + \beta_{k+1}I)$. With Step~1 for $\eta'$ and Step~2 for $Z$ this is \eqref{eq:e0Dconcl} for $k$.
-\end{proof}
-
-\para{Parameters that satisfy all conditions, in the case (0).} We choose the blocks from the last to the first. Let $D$ and the blocks $\ell+1, \dots, L$ be chosen, regular and with (S1) to (S3) for $\tanh$, or (P1) and (P2) for GELU. This fixes $\varkappa_\ell$ (\cref{lem:e0cone}). We choose $(W, V) = (\Wread^{\ell}, \Wwrite^{\ell})$.
-
-\emph{Conditions that fail on a set of measure zero of pairs $(W, V)$.} (R1), (S1), (S2) and (P1) are of this kind; (S2) fails on countably many proper subspaces. (R2): the triples $(n, W, V)$ with $n \in \mathbb S$, $\sigma(nW) \neq 0$ and $\sigma(nW)\,V = 0$ form a manifold of dimension one less than that of the pairs $(W, V)$, so their projection to the pairs has measure zero; and $\sigma(nW) = 0$ only if $nW = 0$, which requires $W$ of rank less than $\dm$. (R3): the determinant in the proof of \cref{lem:e0tailrank} is real-analytic in $(n, W, V)$, so (R3) fails on a set of measure zero once it holds for one pair. It holds for $W = [\,I \mid 0\,]$ and $V$ with the rows of $I$ and zero rows, at any $n \in \mathbb S$ with positive entries $n_i$: there $g_\ell(n) = \sigma(n)$, and $\Der g_\ell(n)\,v = \mu\,g_\ell(n)$ gives $v_i = \mu\,\sigma(n_i)/\sigma'(n_i)$, so $0 = \langle v, n\rangle = \mu\sum_i n_i\,\sigma(n_i)/\sigma'(n_i)$ with a positive sum, hence $\mu = 0$ and $v = 0$.
-
-\emph{Conditions that hold on a nonempty open set of pairs.} (S3): take any $V$ and $W^\circ$, with the columns $c^\circ_j$, and a unit row $\xi_0$ with $\xi_0c^\circ_j \neq 0$ and $\bar sV \neq 0$ for the row $\bar s$ of the signs. As $\bar sV$ is a real nonzero row, there is a $\rho$ as in (S3). Then $W = \lambda W^\circ$ satisfies (S3) for large $\lambda > 0$, with strict inequalities and a compact set of rows $\tilde wV$ inside the open cone, so (S3) holds near $(W, V)$ as well. (P2): take a row $\alpha$ with positive entries, any $V$ with $\alpha V \neq 0$, and $W^\circ = \xi_0^\top\alpha$. For $W^\circ$ the left sides of the first two inequalities of (P2) vanish and $\xi_0c^\circ_j = \alpha_j > 0$, so these two inequalities hold for all $W = \lambda\,(W^\circ + W')$ with $\lambda > 0$ and $W'$ small. For fixed small $W'$, the third holds for large $\lambda$: its left side decreases like $e^{-\kappa\lambda^2}$ with a constant $\kappa > 0$, and its right side grows like $\lambda$. All three are strict, so (P2) holds on a nonempty open set of pairs.
-
-A nonempty open set minus a set of measure zero is not empty. So there are parameters $\theta^*$ that are regular and whose blocks all satisfy (S1) to (S3) for $\tanh$, or (P1) and (P2) for GELU.
-
-\begin{lemma}[The domain]\label{lem:e0domain}
-In the case (0), let $X$ be a finite batch of nonzero inputs, and let $\mathcal O_X \subset \R^P$ be the set of parameters at which the hidden states $h_0, \dots, h_L$ of the network are nonzero for every $x \in X$. Then $\mathcal O_X$ is open and connected, its complement has measure zero, and the outputs $F_X$ on the batch are real-analytic on $\mathcal O_X$.
-\end{lemma}
-
-\begin{proof}
-Let $\mathcal O^0$ be the set of parameters with $xE \neq 0$ for all $x \in X$, and for $\ell \ge 1$ let $\mathcal O^\ell$ be the set of parameters in $\mathcal O^{\ell-1}$ with $h_\ell \neq 0$ for all $x \in X$. The complement of $\mathcal O^0$ is a finite union of subspaces of codimension $\dm \ge 2$. Let $\ell \ge 1$ and $x \in X$. On $\mathcal O^{\ell-1}$, $h_\ell = \tilde w_\ell\,\Wwrite^{\ell}$ with $\tilde w_\ell = \sigma\big(N_\varepsilon(h_{\ell-1})\,\Wread^{\ell}\big)$, and $h_{\ell-1}$ does not depend on the weights of block $\ell$. For $\tanh$ and GELU, $\sigma(z) = 0$ only at $z = 0$. So $\tilde w_\ell = 0$ exactly where $N_\varepsilon(h_{\ell-1})\,\Wread^{\ell} = 0$, a closed submanifold of $\mathcal O^{\ell-1}$ of codimension at least $\dm \ge 2$, because the derivative with respect to $\Wread^{\ell}$ is onto. Where $\tilde w_\ell \neq 0$, the derivative of $h_\ell$ with respect to $\Wwrite^{\ell}$ is onto $\R^{1\times\dm}$, so there the parameters with $h_\ell = 0$ form a closed submanifold of codimension $\dm \ge 2$. Removing finitely many closed submanifolds of codimension at least two, one after the other, from a connected open set leaves a connected open set and removes a set of measure zero.
-\end{proof}
-
-\subsection{The parts together}\label{app:proofmain}
-
-\begin{proof}[Proof of \cref{thm:skiplessbound} for MLP blocks of one kind]
-\emph{$\tanh$ blocks in the cases (n) and (+).} Let $\theta$ satisfy (R1), let every block satisfy (T1) and (T2), and let every $\Wread^{\ell}\Wwrite^{\ell}$ be invertible. These conditions fail only on a set of measure zero; (T2) fails on countably many proper linear subspaces. Such $\theta$ are regular: $\Der g_\ell(0)$ is the map $v \mapsto v\,\Wread^{\ell}\Wwrite^{\ell}$. By \cref{lem:e0readout} and \cref{lem:sbsteptanh}, Claim $(D_k)$ holds at $\theta$ for $k = L$, then for $k = L-1$, and so on down to $k = 0$. By \cref{prop:e0givesrank}, the Jacobian at $\theta$ has the rank \eqref{eq:e0upper} on some finite batch, and by (R1) it has at most this rank on every batch. So the functional dimension is \eqref{eq:e0upper} at almost every $\theta$.
-
-\emph{GELU blocks in the case (+), and gated blocks in the cases (n) and (+).} By \cref{lem:gtstar}, $\theta^\dagger$ is good, so it is regular, and no value column vanishes. $(D_L)$ holds at $\theta^\dagger$ (\cref{lem:e0readout}), and by \cref{lem:gtstep}, applied for $k = L-1$, then for $k = L-2$, and so on down to $k = 0$, so does $(D_0)$. By \cref{prop:e0givesrank}, the Jacobian at $\theta^\dagger$ has the rank \eqref{eq:e0upper} on some finite batch $X$. In the cases (n) and (+) the outputs on $X$ are real-analytic in $\theta \in \R^P$, and so are the minors of the Jacobian. A minor of the size \eqref{eq:e0upper} does not vanish at $\theta^\dagger$, so it vanishes only on a set of measure zero. At generic parameters the Jacobian on $X$ therefore has at least the rank \eqref{eq:e0upper}, and it has at most this rank on every batch, because $E$ and every $\Wwrite^{\ell}$ have rank $\dm$ and, in gated blocks, no value column vanishes. So the functional dimension is \eqref{eq:e0upper}.
-
-\emph{The case (0).} By \cref{lem:e0readout} and \cref{lem:e0steptanh} or \cref{lem:e0stepgelu}, Claim $(D_k)$ holds at $\theta^*$ for $k = L$, then for $k = L-1$, and so on down to $k = 0$. By \cref{prop:e0givesrank} there is a finite batch $X^*$, with $xE \neq 0$ for all its inputs, on which the Jacobian at $\theta^*$ has the rank \eqref{eq:e0upper}. By (R2), $\theta^* \in \mathcal O_{X^*}$. The sum of the squares of the minors of this size of the Jacobian of $F_{X^*}$ is real-analytic on the connected open set $\mathcal O_{X^*}$ and does not vanish at $\theta^*$, so its zero set has measure zero, and so has the complement of $\mathcal O_{X^*}$ (\cref{lem:e0domain}). Hence the rank on $X^*$ is at least \eqref{eq:e0upper} at almost every parameter. Where $E$ and every $\Wwrite^{\ell}$ have rank $\dm$, it is at most \eqref{eq:e0upper} on every batch. So at generic parameters the functional dimension is \eqref{eq:e0upper}.
-
-\emph{GELU blocks in the case (n).} This case is proved in \cref{app:gelun}, and gated blocks in the case (0) in \cref{app:attndepth}.
-\end{proof}
-
-\begin{remark}[$\tanh$ blocks without normalization, from the theorem of Fefferman]\label{rem:fefferman}
-In the case (n), for $\tanh$ blocks, \cref{thm:skiplessbound} also follows from Theorem~I.B.9 of \citet{fefferman1994}. Without normalization, a network of $\tanh$ blocks computes
-\[
-x^0 = x,\qquad x^\ell = \tanh\big(x^{\ell-1}A_\ell\big)\ \ (1 \le \ell \le L),\qquad y = x^LA_{L+1},
-\]
-with $A_1 = E\Wread^{1}$, $A_\ell = \Wwrite^{\ell-1}\Wread^{\ell}$ for $2 \le \ell \le L$, and $A_{L+1} = \Wwrite^{L}D$. This is a $\tanh$ network of the kind of that paper, with one weight matrix between two layers and with all thresholds equal to zero. That paper takes $\sigma(z) = \tanh(z/2)$ and applies $\sigma$ to the output as well. As $\sigma$ is injective, two of our networks have the same output exactly when the nets of that paper with the hidden layers $x^\ell = \sigma(2x^{\ell-1}A_\ell)$ and the output layer $\sigma(x^LA_{L+1})$ do, and then so do, for every input coordinate and every output, the nets with one input and one output that keep only these.
-
-Theorem~I.B.9 (pages 517 and 518 there) is stated for nets with one input and one output. Its hypotheses are that every weight is nonzero, and that the ratio of the weights that one node sends to two nodes of the next layer, which has $q$ nodes, is never, in absolute value, a fraction $p/r$ with integers $p$ and $1 \le r \le 100\,q^2$. It puts no condition on the thresholds: the condition on the thresholds in the introduction of that paper serves to select one net among isomorphic ones (Lemma~I.A.18 there). Its conclusion is that two such nets with the same output agree up to permutations and sign flips of the nodes of each hidden layer.
-
-At generic parameters of our network, the entries of the matrices $A_\ell$ satisfy these hypotheses, and so do those of all nearby parameters. So nearby parameters with the same function have matrices $A_\ell$ that agree up to permutations and sign flips of the hidden units, which are the identity for parameters that are close enough. A matrix of rank $\dm$ has only one factorization into two factors of rank $\dm$, up to an invertible matrix between them. So the parameters with the same matrices $A_1, \dots, A_{L+1}$ are those of \cref{prop:cob}, with invertible matrices $G_0, \dots, G_L$. Hence the network is locally identifiable up to its symmetries at generic parameters, which is the equality condition (\cref{prop:localid}). The proof of \cref{thm:skiplessbound} does not use this theorem. Under normalization, $\Wwrite^{\ell-1}$ and $\Wread^{\ell}$ no longer enter through their product, and that theorem does not apply. Proposition~2 of \citet{vlacic2020affine} gives the same conclusion without the condition on the ratios, for every $\tanh$ network with nonzero weights in which no two hidden units of a layer have the same incoming weights up to sign.
-
-This conclusion is also global. Every $\tanh$ network can be brought, by steps that keep its function and remove hidden units, to one of the networks of that proposition \citep[Section~2.1]{vlacic2020affine}, and at generic parameters our network is one of them. Let $\theta$ be generic and let $\theta'$, near $\theta$ or not, have the same function. No such step applies to the network of $\theta'$: it would give a network with fewer hidden units and the same function as the network of $\theta$, which that proposition excludes. So the matrices $A_\ell$ of $\theta'$ agree with those of $\theta$ up to permutations and sign flips of the hidden units, and with the uniqueness of the factorizations $\theta'$ is the image of $\theta$ under a symmetry. Hence, without normalization, a network of $\tanh$ blocks is identifiable up to its symmetries at generic parameters, and not only locally (\cref{def:ident}).
-\end{remark}
-
-\subsection{GELU blocks without normalization}\label{app:gelun}
-
-This subsection proves \cref{thm:skiplessbound} for GELU blocks in the case (n). The step of \cref{lem:gtstep} is not available there. A GELU block is linear along a ray up to its small terms, so the inputs of the later blocks grow like its own input, and the small terms of the later blocks are Gaussian like its own, $e^{-ct^2}$ with constants $c$ of their own. Two facts take the place of that step. With its gates frozen, the network after a GELU block is a linear map, so the identity for one block has one exponent per hidden unit of the block. And at the parameters $\theta^\ddagger$ below, the constants $c$ of the later blocks are larger than these exponents.
-
-\para{The parameters $\theta^\ddagger$.} Let $\lambda = 3$. For each block $\ell$, with $q_\ell \ge \dm$ hidden units, choose pairwise distinct numbers $\mu_{\ell,1}, \dots, \mu_{\ell,q_\ell-\dm}$ in the open interval $\big(\frac{1}{2\dm}, \frac{1}{\dm}\big)$. Let $\theta^\ddagger$ be the parameters with $E$, $D$ and every $\Wwrite^{\ell}$ as in $\theta^\dagger$, and with the reads
-\[
-\Wread^{\ell} = \lambda\,\big[\,I \;\big|\; {-\mu_{\ell,1}\mathbf 1} \;\big|\; \cdots \;\big|\; {-\mu_{\ell,q_\ell-\dm}\mathbf 1}\,\big] .
-\]
-These are the reads of $\theta^\dagger$ multiplied by $\lambda$, with the numbers $\mu$ in a narrower interval. We write $c_j$ for the columns of a read and $a_j$ for the rows of a write. Let $\mathcal C = \R^{1\times\dm}_{>0}$ be the positive orthant. For $n \in \mathcal C$ and block $\ell$, $nc_j = \lambda n_j > 0$ for $j \le \dm$ and $nc_j = -\lambda\,\mu_{\ell,j-\dm}\,n\mathbf 1 < 0$ for $j > \dm$. So (K1) holds for the cones $\mathcal C_0 = \dots = \mathcal C_L = \mathcal C$, the active hidden units are $\mathcal A_\ell = \{1, \dots, \dm\}$, and the block with its gates frozen is
-\[
-g^\circ_\ell(n) \;=\; \sum_{j\le\dm}(nc_j)\,a_j \;=\; \lambda\,n ,
-\]
-which gives (K2). (R1) holds as for $\theta^\dagger$, no $a_j$ vanishes, and (R3) follows from (K2) as in the paragraph on good parameters. So $\theta^\ddagger$ is regular. Let $\mathcal B^\circ_{>k}$ be the network after $h_k$ with the gates of all its blocks frozen, as in \cref{app:raysgelu}:
-\[
-\mathcal B^\circ_{>L}(h) = hD, \qquad \mathcal B^\circ_{>k-1}(h) = \mathcal B^\circ_{>k}\big(g^\circ_k(h)\big), \qquad g^\circ_k(n) = \sum_{j\le\dm}(nc_j)\,a_j .
-\]
-When the weights move away from $\theta^\ddagger$, the sum stays over the hidden units $j \le \dm$. So $\mathcal B^\circ_{>k}(h)$ is linear in $h$ and a polynomial in the weights, and at $\theta^\ddagger$ it is $\lambda^{L-k}\,hD$.
-
-\para{Rates.} For a row $\xi \in \mathcal C$ and block $\ell$ let $r^{\ell}_j(\xi) = (\xi c_j)^2$, for $j = 1, \dots, q_\ell$. These are the numbers $\lambda^2\xi_i^2$ and $\lambda^2\mu_{\ell,m}^2\,(\xi\mathbf 1)^2$. Let $\underline r_\ell(\xi)$ be the smallest and $\overline r_\ell(\xi)$ the largest of them. On the frozen ray from $h_k = t\,\xi$, block $\ell > k$ reads $t\,\lambda^{\ell-k-1}\,\xi$. Let
-\[
-\rho_k(\xi) \;=\; \min_{\ell = k+1, \dots, L}\ \lambda^{2(\ell-k-1)}\,\underline r_\ell(\xi) \quad (k < L), \qquad \rho_L(\xi) = +\infty ,
-\]
-so that $\rho_{k-1}(\xi) = \min\big(\underline r_k(\xi),\ \rho_k(\lambda\xi)\big)$.
-
-\begin{lemma}[The later blocks are linear up to Gaussian terms]\label{lem:gnfar}
-In the case (n), for GELU blocks, at $\theta^\ddagger$, let $k \le L$ and $\xi \in \mathcal C$, let $\eta$ be a direction of the weights of the blocks $k+1, \dots, L$ and of $D$, and let $\kappa < \rho_k(\xi)/2$ be a number. There are numbers $\varrho, t_0 > 0$ such that, for $t \ge t_0$, the maps $u \mapsto \mathcal B_{>k}\big(t\,(\xi + u)\big)$ and $u \mapsto \Der_\theta\mathcal B_{>k}\big(t\,(\xi + u)\big)\,\eta$ extend to holomorphic maps on the rows $u \in \mathbb C^{1\times\dm}$ with $\lvert u_j\rvert \le \varrho$ for all $j$, and for these $u$, at $h = t\,(\xi + u)$,
-\[
-\norm{\mathcal B_{>k}(h) - \mathcal B^\circ_{>k}(h)} \;\le\; e^{-\kappa t^2}, \qquad \norm{\Der_\theta\mathcal B_{>k}(h)\,\eta - \Der_\theta\mathcal B^\circ_{>k}(h)\,\eta} \;\le\; e^{-\kappa t^2} .
-\]
-\end{lemma}
-
-\begin{proof}
-This is the proof of \cref{lem:gtfar}, with the rates written out.
-
-\emph{One gate.} The identities \eqref{eq:sbunit} hold for every complex $y$, because $\sigma(z) - \sigma(-z) = z$ for all $z \in \mathbb C$, and so do $\delta(y) = \varphi(y)\,y\operatorname{mr}(y)$ and $\delta'(y) = \varphi(y)\,\big(\operatorname{mr}(y) - y\big)$, by \cpref{lem:e0mills}{i}. Let $b > 0$ and $0 < \epsilon \le \frac13$ be numbers, and let $y = t\,(b + w)$ with a complex number $\lvert w\rvert \le \epsilon\,b$. Then $\operatorname{Re}(y^2) \ge (1 - 2\epsilon)\,t^2b^2$ and $\lvert y\rvert \le 2\operatorname{Re}y$. By \cpref{lem:e0mills}{ii} with $m = 0$, $\lvert\operatorname{mr}(y)\rvert \le 1/\operatorname{Re}y$, so
-\[
-\lvert\delta(y)\rvert \;=\; \lvert\varphi(y)\rvert\;\lvert y\operatorname{mr}(y)\rvert \;\le\; e^{-(1-2\epsilon)\,b^2t^2/2} .
-\]
-A gate differs from a linear or a vanishing one by this term: $\sigma(y) - y = -\delta(y)$ and $\sigma(-y) = -\delta(y)$.
-
-\emph{The first bound, by induction on $L - k$.} We prove it at the weights $\theta^\ddagger + \tau\eta$ as well, for all complex numbers $\tau$ with $\lvert\tau\rvert \le \tau_0$ and a small $\tau_0 > 0$, with the gates of the hidden units $j \le \dm$ frozen. For $k = L$, $\mathcal B_{>L}(h) = hD = \mathcal B^\circ_{>L}(h)$. Let the bound hold for some $k \ge 1$, let $\xi \in \mathcal C$, and let $h = t\,(\xi + u)$. For small $\varrho$ and $\tau_0$, every $hc_j$, with the column $c_j$ of block $k$ taken at the weights $\theta^\ddagger + \tau\eta$, is $t\,(\xi c_j + w_j)$ with $\xi c_j$ taken at $\theta^\ddagger$ and $\lvert w_j\rvert \le \epsilon\,\lvert\xi c_j\rvert$. By the bound for one gate, with $b = \lvert\xi c_j\rvert$,
-\[
-\norm{g_k(h) - g^\circ_k(h)} \;\le\; \kappa_1\,e^{-(1-2\epsilon)\,\underline r_k(\xi)\,t^2/2}, \qquad g_k(h) \;=\; t\,\big(\lambda\,\xi + u'\big),
-\]
-with a number $\kappa_1$, where the entries of the row $u'$ are as small as we like when $\varrho$ and $\tau_0$ are small and $t$ is large. As $\lambda\,\xi \in \mathcal C$, the bound for $k$ at the row $\lambda\,\xi$ gives $\norm{\mathcal B_{>k}(g_k(h)) - \mathcal B^\circ_{>k}(g_k(h))} \le e^{-\kappa' t^2}$ for every $\kappa' < \rho_k(\lambda\xi)/2$. The map $\mathcal B^\circ_{>k}$ is linear, with a matrix that is bounded for $\lvert\tau\rvert \le \tau_0$, so $\norm{\mathcal B^\circ_{>k}(g_k(h)) - \mathcal B^\circ_{>k}(g^\circ_k(h))} \le \kappa_2\,e^{-(1-2\epsilon)\,\underline r_k(\xi)\,t^2/2}$. As $\mathcal B_{>k-1} = \mathcal B_{>k}\circ g_k$ and $\mathcal B^\circ_{>k-1} = \mathcal B^\circ_{>k}\circ g^\circ_k$, the bound holds for $k - 1$ with every $\kappa < \rho_{k-1}(\xi)/2$, after taking $\epsilon$ small and $t_0$ large.
-
-\emph{The second bound} follows from the first, taken with a number between $\kappa$ and $\rho_k(\xi)/2$ in the place of $\kappa$, by Cauchy's estimate in $\tau$, as in \cref{lem:gtfar}.
-\end{proof}
-
-\begin{lemma}[The step for GELU blocks in the case (n)]\label{lem:gnstep}
-In the case (n), for GELU blocks, at $\theta^\ddagger$, let $k < L$. Then $(D_{k+1})$ implies $(D_k)$.
-\end{lemma}
-
-\begin{proof}
-Let $Z$ and $\eta = (\eta_W, \eta_V, \eta')$ satisfy \eqref{eq:e0D} for $k$, with the notation of \cref{app:claim}: $W = \Wread^{k+1}$, $V = \Wwrite^{k+1}$, $q = q_{k+1}$ and $\mathcal B = \mathcal B_{>k+1}$. By \cref{lem:sballrows}, $\mathcal L\big(\sigma(nW), \sigma'(nW); n\big) = 0$ for every row $n$, with $\mathcal L$ of \eqref{eq:e0L} and $\dot z(n) = n\,(ZW + \eta_W)$ of \eqref{eq:e0zdot}. Let $\mathcal A = \{1, \dots, \dm\}$, let $s_j = +1$ for $j \in \mathcal A$ and $s_j = -1$ otherwise, and let $I_{\mathcal A}$, $1_{\mathcal A}$ and $\bar s$ be as in the proof of \cref{lem:gtstep}.
-
-\emph{The frozen network.} Let $\mathcal B^\infty = \mathcal B^\circ_{>k+1}$. It is the linear map $h \mapsto hM$, with $M = \lambda^{L-k-1}D$ at $\theta^\ddagger$, and $\Der_\theta\mathcal B^\infty(h)\,\eta' = h\,\dot M$, where $\dot M$ is the derivative of the matrix of the frozen network along $\eta'$. Let $\mathcal L^\infty$ be \eqref{eq:e0L} with $\mathcal B^\infty$ in the place of $\mathcal B$. With $b_j = (\eta_V)_j\,M + a_j\,\dot M$, where $(\eta_V)_j$ is row $j$ of $\eta_V$,
-\[
-\mathcal L^\infty(\tilde w, \tilde w'; n) \;=\; \sum_{j=1}^{q}\tilde w'_j\,\dot z_j(n)\,a_jM \;+\; \sum_{j=1}^{q}\tilde w_j\,b_j .
-\]
-It is linear in $(\tilde w, \tilde w')$, where for gated blocks it is of higher degree in $\tilde w$ (\cref{lem:gtstep}).
-
-\emph{The rays.} Let $\mathcal O$ be the set of the rows $\xi \in \mathcal C$ such that
-\begin{itemize}[leftmargin=2.2em]
-\item[(i)] the numbers $r_j = (\xi c_j)^2$, $j = 1, \dots, q$, of block $k+1$ are pairwise distinct;
-\item[(ii)] $\overline r_{k+1}(\xi) < \rho_{k+1}(\lambda\xi)$.
-\end{itemize}
-The set $\mathcal O$ is open, and it is not empty. Indeed, at $\xi = \mathbf 1^\top$ every $r_j$ is $\lambda^2$ or $\lambda^2\mu^2\dm^2$ with one of the numbers $\mu$ of block $k+1$, so $\overline r_{k+1}(\mathbf 1^\top) = \lambda^2$, because every $\mu\,\dm < 1$, and
-\begin{equation}\label{eq:gnrates}
-\rho_{k+1}(\lambda\mathbf 1^\top) \;=\; \min_{\ell \ge k+2}\,\lambda^{2(\ell-k-1)}\,\underline r_\ell(\mathbf 1^\top) \;\ge\; \lambda^2\cdot\frac{\lambda^2}{4} \;=\; \frac{81}{4} \;>\; 9 \;=\; \lambda^2 ,
-\end{equation}
-because every $\mu\,\dm > \frac12$. So (ii) holds near $\mathbf 1^\top$, and (i) fails there only on finitely many quadrics, since the numbers $\mu$ of block $k+1$ are pairwise distinct. For $k + 1 = L$, (ii) is empty.
-
-Fix $\xi \in \mathcal O$ and a number $\kappa$ with $\overline r_{k+1}(\xi) < 2\kappa < \rho_{k+1}(\lambda\xi)$, and let $n = t\,\xi$. With $\delta_j(t) = \delta\big(t\,\lvert\xi c_j\rvert\big)$, $\delta'_j(t) = \delta'\big(t\,\lvert\xi c_j\rvert\big)$ and the rows $\delta(t)$, $\delta'(t)$ of these entries, \eqref{eq:sbunit} gives $\sigma(t\,\xi W) = t\,\xi WI_{\mathcal A} - \delta(t)$ and $\sigma'(t\,\xi W) = 1_{\mathcal A} - \bar s\odot\delta'(t)$, and by \eqref{eq:gtdelta}, for large $t$,
-\[
-\tfrac16\,e^{-r_jt^2/2} \;\le\; \delta_j(t) \;\le\; t\,\lvert\xi c_j\rvert\;e^{-r_jt^2/2}, \qquad \lvert\delta'_j(t)\rvert \;\le\; 4\,t\,\lvert\xi c_j\rvert\;\delta_j(t) .
-\] The block maps $t\,\xi$ to $t\,\big(\lambda\,\xi + u(t)\big)$ with $u(t) = -\delta(t)\,V/t \to 0$.
-
-\emph{The remainder.} At $(\tilde w, \tilde w') = \big(\sigma(t\,\xi W), \sigma'(t\,\xi W)\big)$ and $n = t\,\xi$, $\mathcal L = \mathcal L^\infty + R(t)$, where $R(t)$ is the difference of the derivatives of $\mathcal B$ and of $\mathcal B^\infty$ at the row $t\,(\lambda\,\xi + u(t))$, applied to a row that is at most a fixed power of $t$ and to $\eta'$. By \cref{lem:gnfar} for $k+1$ at $\lambda\,\xi$, with a number between $\kappa$ and $\rho_{k+1}(\lambda\xi)/2$ for $\kappa$, and by Cauchy's estimate where $\lvert u_j\rvert \le \varrho/2$, $\norm{R(t)} \le e^{-\kappa t^2}$ for large $t$.
-
-\emph{The expansion.} As $\mathcal L^\infty$ is linear in $(\tilde w, \tilde w')$, and $\mathcal L = 0$ at this point,
-\begin{equation}\label{eq:gnexp}
-\mathcal L_0(t) \;-\; \sum_{j=1}^{q}\Big[\delta_j(t)\,b_j + s_j\,\delta'_j(t)\;t\,\dot z_j(\xi)\,a_jM\Big] \;=\; -R(t)
-\end{equation}
-with the polynomial $\mathcal L_0(t) = t\sum_{j\in\mathcal A}\big(\dot z_j(\xi)\,a_jM + (\xi c_j)\,b_j\big)$. The term of $j$ is at most a fixed power of $t$ times $e^{-r_jt^2/2}$. So the only exponents are $0$ and $r_1, \dots, r_q$, which by (i) and the choice of $\kappa$ are pairwise distinct and less than $2\kappa$.
-
-\emph{The exponent $0$.} The polynomial $\mathcal L_0(t)$ tends to $0$ faster than every power of $1/t$, so $\mathcal L_0 = 0$.
-
-\emph{The exponent $r_j$, in increasing order.} Let the terms of all $i$ with $r_i < r_j$ vanish. The other terms of \eqref{eq:gnexp} are at most a fixed power of $t$ times $e^{-r't^2/2}$ with a number $r' > r_j$, and $\delta_j(t) \ge \frac16\,e^{-r_jt^2/2}$. Dividing by $\delta_j(t)$, with $y = t\,\lvert\xi c_j\rvert$, $\delta'(y)/\delta(y) = \big(\operatorname{mr}(y) - y\big)/\big(y\operatorname{mr}(y)\big)$ and $y\operatorname{mr}(y) \le 1$,
-\[
-\big(y\,b_j + s_j\,t\,\dot z_j(\xi)\,a_jM\big)\,\operatorname{mr}(y) \;-\; s_j\,y\,t\,\dot z_j(\xi)\,a_jM \;\longrightarrow\; 0 \qquad\text{faster than every power of } 1/t .
-\]
-Both coefficients are polynomials in $t$. By \cref{lem:e0nomero} with $z(t) = \lvert\xi c_j\rvert\,t$ both vanish: $\dot z_j(\xi)\,a_jM = 0$ and $b_j = 0$.
-
-\emph{The gates.} $a_jM = \lambda^{L-k-1}\,a_jD \neq 0$, as $a_j \neq 0$ and $D$ is injective on rows. So $\dot z_j(\xi) = 0$ for every $j$ and every $\xi$ in the open set $\mathcal O$. As $\dot z(n) = n\,(ZW + \eta_W)$ is linear in $n$, $\eta_W = -ZW$.
-
-\emph{The write.} $b_j = 0$ for every $j$ is $\eta_VM + V\dot M = 0$. So $\eta_V = VZ'$ with $Z' = -\dot MM^+$, where $MM^+ = I$.
-
-\emph{The rest}, as in Step~3 of the proof of \cref{lem:gtstep} in the case (n). Let $\eta^\flat$ be the direction \eqref{eq:sbDconcl} for $k$ with $Z_k = Z$, $Z_{k+1} = Z'$ and $Z_\ell = 0$ for all later $\ell$; here $\mathfrak g$ contains every matrix. By the converse of the claim, $Z$ and $\eta^\flat$ satisfy \eqref{eq:e0D} for $k$, and so do $Z$ and $\eta$. So $0$ and $\eta - \eta^\flat$ satisfy it, and $\eta - \eta^\flat$ vanishes at $W$ and $V$. Let $\eta''$ be its entries at the later weights. Then \eqref{eq:e0D} for $k$ reads $\Der_\theta\mathcal B_{>k+1}\big(g_{k+1}(h)\big)\,\eta'' = 0$ for all rows $h$. By (R3) the values of $g_{k+1}$ contain an open set, and the left side is real-analytic, so $\Der_\theta\mathcal B_{>k+1}(h)\,\eta'' = 0$ for all rows $h$: this is \eqref{eq:e0D} for $k+1$ with the matrix $0$. By $(D_{k+1})$, $\eta''$ is of the form \eqref{eq:sbDconcl} for $k+1$ with $Z_{k+1} = 0$. So $\eta = \eta^\flat + \eta''$ is of the form \eqref{eq:sbDconcl} for $k$.
-\end{proof}
-
-\begin{proof}[Proof of \cref{thm:skiplessbound} for GELU blocks in the case (n)]
-$\theta^\ddagger$ is regular. $(D_L)$ holds at $\theta^\ddagger$ (\cref{lem:e0readout}), and by \cref{lem:gnstep}, applied for $k = L-1$, then for $k = L-2$, and so on down to $k = 0$, so does $(D_0)$. By \cref{prop:e0givesrank}, the Jacobian at $\theta^\ddagger$ has the rank \eqref{eq:e0upper} on some finite batch $X$. The outputs on $X$ are real-analytic in $\theta \in \R^P$, so a minor of this size, which does not vanish at $\theta^\ddagger$, vanishes only on a set of measure zero. At generic parameters the Jacobian on $X$ therefore has at least the rank \eqref{eq:e0upper}, and it has at most this rank on every batch, because $E$ and every $\Wwrite^{\ell}$ have rank $\dm$. So the functional dimension is \eqref{eq:e0upper}, which is $P - (L+1)\dm^2$.
-\end{proof}
-
-The proof uses $\lambda$ only in \eqref{eq:gnrates}, which holds for every $\lambda > 2$ and fails for $\lambda = 1$ (as in $\theta^\dagger$).
-
-\subsection{Attention blocks, and all blocks near equal rows}\label{app:attndepth}
-
-This subsection proves \cref{thm:skiplessbound} for the networks that the subsections before it leave out: those with attention blocks, with MLP blocks of different kinds, and with SwiGLU or GeGLU blocks in the case (0). The argument covers every network of the theorem, in the three cases. It removes one block at a time as well, but it keeps the hidden states close to one whose rows are all equal, and it lets the weights of the block grow in the place of its input.
-
-\para{Position biases and rotary embeddings.} We include position biases \citep{press2022alibi} and rotary embeddings \citep{su2021roformer}. In an attention block, token $t$ attends to the tokens that a fixed mask allows. At the input $n$ of the block, head $i$ gives token $s$ the score
-\begin{equation}\label{eq:arscore}
-n_t\,M_i(t,s)\,n_s^\top + b_i(t,s), \qquad M_i(t,s) = \tfrac{1}{\sqrt{d_h}}\,W_{Q,i}\,\mathcal R^{\,t-s}\,W_{K,i}^\top ,
-\end{equation}
-with fixed numbers $b_i(t,s)$ and a fixed invertible $d_h\times d_h$ matrix $\mathcal R$. The attention blocks of \cref{sec:setup} have $\mathcal R = I$ and $b_i = 0$, a position bias has $\mathcal R = I$, and rotary embeddings rotate $d_h/2$ planes by pairwise distinct angles between $0$ and $\pi$. Let $r_{\mathcal R}$ be the dimension of the space of the matrices that commute with $\mathcal R$: it is $d_h^2$ for $\mathcal R = I$, and $d_h$ for rotary embeddings.
-
-\begin{theorem}[Any depth, with attention]\label{thm:attndepth}
-Let $d_{\mathrm{in}}, d_{\mathrm{out}} \ge \dm \ge 2$, and consider networks without bias vectors whose blocks are, in any order, $\tanh$, GELU, SwiGLU and GeGLU blocks with at least $\dm$ hidden units, and attention blocks with heads of width $d_h \le \dm$ and total width $Hd_h \ge \dm$. In every attention block let every token attend to itself, and let some token attend to another one, or to the two tokens before it if $\mathcal R \neq I$. In the cases (n), (+) and (0), the functional dimension at generic parameters is $P - (L+1)\dim\G - s$, where $s$ is the sum of $r_{\mathcal R} + d_h^2$ over the attention heads and of $1$ over the hidden units of the gated blocks.
+\begin{theorem}[Any depth, in general]\label{thm:attndepth}
+Let $d_{\mathrm{in}}, d_{\mathrm{out}} \ge \dm \ge 2$, and consider networks without bias vectors whose blocks are, in any order, $\tanh$, GELU, SwiGLU and GeGLU blocks with at least $\dm$ hidden units, and attention blocks with heads of width $d_h \le \dm$ and total width $Hd_h \ge \dm$. In every attention block let every token attend to itself, and let some token attend to another one, or to the two tokens before it if $\mathcal R \neq I$. In the cases (n), (+) and (0), the functional dimension at generic parameters is $P - (L+1)\dim\G - s$.
 \end{theorem}
 
-With a causal mask or without a mask, the conditions on the tokens hold on sequences of at least two tokens, or three with rotary embeddings. So \cref{thm:skiplessbound} is a special case. For $s$ and the upper bound, note that the change of basis $K$ between the queries and the keys of a head preserves the scores \eqref{eq:arscore} if $K$ commutes with $\mathcal R$. By the argument of \cref{lem:free}, the changes of basis of \cref{app:notation} and the symmetries inside the blocks move generic parameters in $(L+1)\dim\G + s$ independent directions, so on every batch the Jacobian has at most the rank of the theorem. The rest of the subsection proves the lower bound.
+With a causal mask or without a mask, the conditions on the tokens hold on sequences of at least two tokens, or three with rotary embeddings. So \cref{thm:skiplessbound} is a special case. The upper bound is \eqref{eq:e0upper}, and we prove the lower bound.
 
-\para{Notation.} Hidden states are matrices $h \in \R^{T\times\dm}$, and $\mathcal B_{>k}(h)$ is the output of the network when $h_k$ is set to $h$, as in \cref{app:claim}. For a row $v$ let $\mathbf 1v$ be the matrix whose rows all equal $v$. With $C_i = W_{V,i}W_{O,i}$ and $S = \sum_iC_i$, an attention block maps the input $\mathbf 1v$ to $\mathbf 1vS$, whatever its attention weights are. In the case (0) let $\operatorname{Rad}(h)$ be the space of the $u \in \R^{T\times\dm}$ in which every row $u_t$ is a multiple of $h_t$, and let $\operatorname{Rad}(h) = \{0\}$ in the cases (n) and (+). In the case (0), $\mathcal B_{>k}(h)$ does not change when a row of $h$ is multiplied by a positive number, so $\Der\mathcal B_{>k}(h)$ vanishes on $\operatorname{Rad}(h)$. For $n = \chi(h)$, the derivative of $\chi$ at $h$ along $hZ$ has the rows
-\[
-\tilde n_t = n_tZ - c(n_t)\,n_t, \qquad c(a) = \tfrac{1}{\dm}\langle aZ, a\rangle \ \text{ in the cases (+) and (0)}, \qquad c = 0 \ \text{ in the case (n)}
-\]
-by \eqref{eq:sbDN}. For a row $v$ let $\mathcal F_k(v)$ be the space of the pairs $(Z, \eta)$, of a $\dm\times\dm$ matrix and a direction of the weights of the blocks $k+1, \dots, L$ and of $D$, that satisfy
+\para{Equal rows.} Hidden states are matrices $h \in \R^{T\times\dm}$. For $k = 0, \dots, L$ let $\mathcal B_{>k}(h)$ be the output of the network when its hidden state $h_k$ is set to $h$. For a row $v$ let $\mathbf 1v$ be the matrix whose rows all equal $v$. With $S = \sum_iC_i$, an attention block maps the input $\mathbf 1v$ to $\mathbf 1vS$, whatever its attention weights are.
+
+\para{Good weights.} In the case (0) let $\operatorname{Rad}(h)$ be the space of the $u \in \R^{T\times\dm}$ in which every row $u_t$ is a multiple of $h_t$, and let $\operatorname{Rad}(h) = \{0\}$ in the cases (n) and (+). In the case (0), $\mathcal B_{>k}(h)$ does not change when a row of $h$ is multiplied by a positive number, so $\Der\mathcal B_{>k}(h)$ vanishes on $\operatorname{Rad}(h)$. For a row $v$ let $\mathcal F_k(v)$ be the space of the pairs $(Z, \eta)$, of a $\dm\times\dm$ matrix and a direction of the weights of the blocks $k+1, \dots, L$ and of $D$, that satisfy
 \begin{equation}\label{eq:arD}
 \Der\mathcal B_{>k}(h)\,(hZ) + \Der_\theta\mathcal B_{>k}(h)\,\eta \;=\; 0 \qquad\text{for all } h \text{ near } \mathbf 1v .
 \end{equation}
-Let $s_{>k}$ be the part of $s$ that belongs to these blocks. We call the weights of these blocks and $D$ \emph{good at $k$} if there is a row $v \neq 0$ such that
+The symmetries give such pairs, as in \cref{sec:depth}. Let $s_{>k}$ be the part of $s$ that belongs to these blocks. We call the weights of these blocks and $D$ \emph{good at $k$} if there is a row $v \neq 0$ such that
 \begin{itemize}[leftmargin=2.9em]
 \item[(G1)] in the case (0), no row of a later hidden state vanishes when $h_k = \mathbf 1v$;
 \item[(G2)] arbitrarily close to $\mathbf 1v$ there are $h$ with $\ker\Der\mathcal B_{>k}(h) = \operatorname{Rad}(h)$;
@@ -1749,21 +817,24 @@ Let $s_{>k}$ be the part of $s$ that belongs to these blocks. We call the weight
 \stpart{lem:arends}{ii}{} If some weights are good at $0$, the lower bound of \cref{thm:attndepth} holds.
 \end{lemma}
 \begin{proof}
-(i) $\mathcal B_{>L}(h) = \chi(h)\,D$ gives (G1) and (G2). For (G3), \eqref{eq:arD} is analytic in each row of $h$, so it holds for all rows, and by \cref{lem:e0readout}, $Z \in \mathfrak g$, and $Z$ determines $\eta$.
+(i) As $\mathcal B_{>L}(h) = \chi(h)\,D$ and $D$ is injective on rows, (G1) and (G2) hold. For (G3), \eqref{eq:arD} says that $n\,(ZD + \eta_D) = c(n)\,nD$ for all rows $n$ in an open set of values of $\chi$. We show that $Z \in \mathfrak g$ and $\eta_D = -\widehat ZD$, so that $\dim\mathcal F_L(v) \le \dim\G$. In the case (n), $c = 0$ gives $\eta_D = -ZD$. In the case (+) both sides are polynomials in $n$, of degree one and three, so both vanish. As $nD \neq 0$ for $n \neq 0$, $c = 0$, so $Z$ is antisymmetric. In the case (0) let $DD^+ = I$. Every $n$ in an open set of the sphere is an eigenvector of $(ZD + \eta_D)D^+$ with the eigenvalue $c(n)$. So this matrix is $\beta I$ with a number $\beta$, and $c(n) = \beta$. Hence $Z = Y + \beta I$ with $Y$ antisymmetric, and $ZD + \eta_D = \beta D$ gives $\eta_D = -YD$.
 
 (ii) Give $E$ the rank $\dm$, let the weights $\theta$ be good at $0$ with the row $v$, and let $x_0$ be an input with equal rows and $x_0E = \mathbf 1v$. Let $\eta$ satisfy $\Der_\theta F(\theta, x)\,\eta = 0$ for all $x$ near $x_0$, that is, $\Der\mathcal B_{>0}(xE)\,(x\,\eta_E) + \Der_\theta\mathcal B_{>0}(xE)\,\eta' = 0$, where $\eta'$ holds the entries of $\eta$ after $E$. If $yE = 0$, the difference of this identity at $x$ and at $x + y$ gives $y\,\eta_E \in \operatorname{Rad}(xE)$ whenever $xE$ is as in (G2). As $\operatorname{Rad}(h)$ always lies in the kernel, the $h$ as in (G2) form an open set. In the case (0) it contains two hidden states whose rows are not parallel at any token, so $y\,\eta_E = 0$. Hence $\eta_E = EZ$ for a matrix $Z$, and $(Z, \eta') \in \mathcal F_0(v)$. So these $\eta$ form a space of dimension at most $r = (L+1)\dim\G + s$.
 
-Let $\mathcal O$ be the set of the parameters at which, in the case (0), no row of $h_0, \dots, h_L$ vanishes at the input $x_0$, and $\mathcal O = \R^P$ in the other cases. As in \cref{lem:e0domain}, $\mathcal O$ is connected and its complement has measure zero: the equal rows of $h_\ell$ are a row that does not depend on $\Wwrite^{\ell}$ times $\Wwrite^{\ell}$, and for $h_{\ell-1} \neq 0$ the first row vanishes only on finitely many submanifolds of codimension at least two of the space of the reads. A direction $\eta$ satisfies $\Der_\theta F(\theta, x)\,\eta = 0$ for all $x$ near $x_0$ if and only if it lies in the kernel of every Taylor coefficient at $x_0$ of $x \mapsto \Der_\theta F(\theta, x)$. These coefficients are analytic in the parameters on $\mathcal O$. At $\theta$ the common kernel of finitely many of them has dimension at most $r$, so this holds at almost all parameters, and there some finite batch of inputs near $x_0$ gives the Jacobian a rank of at least $P - r$.
+Let $\mathcal O$ be the set of the parameters at which, in the case (0), no row of $h_0, \dots, h_L$ vanishes at the input $x_0$, and $\mathcal O = \R^P$ in the other cases. We show that $\mathcal O$ is connected and that its complement has measure zero. At $x_0$ the rows of $h_\ell$ all equal $\phi_\ell\,\Wwrite^{\ell}$, with a row $\phi_\ell$ that depends only on $h_{\ell-1}$ and $\Wread^{\ell}$. For $h_{\ell-1} \neq 0$, $\phi_\ell$ vanishes only for reads in finitely many submanifolds of codimension at least two: at the row $n$ that the block reads, every hidden unit must have $nc_j = 0$ or, in a gated block, $ne_j = 0$, and every head must have $nW_{V,i} = 0$. Where $\phi_\ell \neq 0$, the derivative of $\phi_\ell\,\Wwrite^{\ell}$ in $\Wwrite^{\ell}$ is onto $\R^{1\times\dm}$, so there $h_\ell = 0$ on a submanifold of codimension $\dm \ge 2$. So $\mathcal O$ is $\R^P$ without finitely many submanifolds of codimension at least two, removed one after the other.
+
+A direction $\eta$ satisfies $\Der_\theta F(\theta, x)\,\eta = 0$ for all $x$ near $x_0$ if and only if it lies in the kernel of every Taylor coefficient at $x_0$ of $x \mapsto \Der_\theta F(\theta, x)$. These coefficients are analytic in the parameters on $\mathcal O$. At $\theta$ the common kernel of finitely many of them has dimension at most $r$, so this holds at almost all parameters, and there some finite batch of inputs near $x_0$ gives the Jacobian a rank of at least $P - r$.
 \end{proof}
 
-\begin{proposition}[The step near equal rows]\label{prop:arstep}
+\begin{proposition}[The step]\label{prop:arstep}
 Weights that are good at $k+1$ become good at $k$ with suitable weights of block $k+1$.
 \end{proposition}
-With \cref{lem:arends} this proves \cref{thm:attndepth}.
 
-\subsubsection*{Free variables}
+With \cref{lem:arends} this proves \cref{thm:attndepth}: a readout of rank $\dm$ is good at $L$, and the step, applied for $k = L-1$ down to $k = 0$, chooses the weights of the blocks one after the other. For monomial activations, \citet[Theorem~11]{usevich2025identifiability} reduce the finite identifiability of a deep network to that of its two-layer pieces, by an induction on the Jacobian whose step is proved at one explicit choice of weights; the proof here has a similar form.
 
-The weights of block $k+1$ will depend on a number $\lambda$, which goes to infinity. In an attention block, $W_{Q,i}$ is replaced by $\lambda W_{Q,i}$. In an MLP block the read column, or gate column, $c_j$ is replaced by $\lambda c_j$ and, unless the block is a $\tanh$ block, the write row $a_j$ by $a_j/\lambda$. We collect in $w$ the numbers
+\subsection{Free variables}\label{app:free}
+
+The weights of block $k+1$ depend on a number $\lambda$, which goes to infinity. In an attention block, $W_{Q,i}$ is replaced by $\lambda W_{Q,i}$. In an MLP block the read column, or gate column, $c_j$ is replaced by $\lambda c_j$ and, unless the block is a $\tanh$ block, the write row $a_j$ by $a_j/\lambda$. We collect in $w$ the numbers
 \begin{align*}
 &\text{attention:} && \text{the attention weights } \pi^i_{ts};\\
 &\text{$\tanh$, SwiGLU:} && y_{tj} = \tanh(\lambda n_tc_j), \qquad y_{tj} = 1/(1 + e^{-\lambda n_tc_j});\\
@@ -1783,20 +854,22 @@ Let the reads of the block lie outside a set of measure zero.\\
 
 \emph{Attention.} In row $t$ of head $i$ let $u$ be the token with the largest $n_tM_i(t,u)n_u^\top$. The weight of another token $s$ is a positive constant times $e^{-\lambda\varrho}$ over $1$ plus the sum of these terms, with $\varrho = n_tM_i(t,u)n_u^\top - n_tM_i(t,s)n_s^\top$; the position bias enters only the constants. A rational relation between the numbers $\varrho$ that holds on an open set says for every $h^l$ that a sum $\sum\kappa^i_{ts}\,n_tM_i(t,s)n_s^\top$ with $\sum_s\kappa^i_{ts} = 0$ is constant. The part that is odd in $n_t$ and in $n_s$, $s \neq t$, gives $\sum_i\big(\kappa^i_{ts}M_i(t,s) + \kappa^i_{st}M_i(s,t)^\top\big) = 0$. For almost all queries and keys these $2H$ matrices are linearly independent over $\mathbb Q$, so $\kappa^i_{ts} = 0$ for $s \neq t$, and then $\kappa^i_{tt} = 0$. \emph{MLP blocks.} The small terms are $e^{-2\lambda n_tc_j}$ for $\tanh$, $e^{-\lambda n_tc_j}$ for SwiGLU, and $1 - \Phi(\lambda n_tc_j)$ and $\varphi(\lambda n_tc_j)$, with $\varrho = (n_tc_j)^2/2$, for GELU and GeGLU. A rational relation between the numbers $n_tc_j$, or between their squares, on an open set gives, token by token, a rational relation between the columns $c_j$, or a rational combination of the matrices $c_jc_j^\top$ that is $0$ or a multiple of $I$. For almost all $c_j$ there is none.
 
-Now let $\sum_a\lambda^a\psi_a = 0$ for all large $\lambda$, where every $\psi_a$ is a power series in the small terms. We show that $\psi_a = 0$. Then, on $(B\times\mathcal W)^m$, every $\psi_a$ vanishes for a dense set of $(h^l)_l$ and for an open set of $w$, so it is zero. For the first two kinds of small term, different monomials decay at different rates, and the slowest one with a nonzero coefficient, a polynomial in $\lambda$ and $1/\lambda$, would dominate all others, as in \cref{lem:raysep}. For GELU and GeGLU let $x_l$ be the numbers $n_tc_j$. By \cref{lem:e0mills}, $1 - \Phi(\lambda x_l) = \varphi(\lambda x_l)\operatorname{mr}(\lambda x_l)$, so the terms with the same total exponents $\delta_l$ of $1 - \Phi(\lambda x_l)$ and $\varphi(\lambda x_l)$ add up to $\prod_l\varphi(\lambda x_l)^{\delta_l}$ times a polynomial $\Sigma_\delta(\lambda)$ in $\lambda$, $1/\lambda$ and the numbers $\operatorname{mr}(\lambda x_l)$. For the slowest $\delta$ with a nonzero coefficient, $\Sigma_\delta(\lambda) = O(e^{-\epsilon\lambda^2})$ with a number $\epsilon > 0$. A power of $\lambda$ times $\Sigma_\delta$ is entire, and it grows at most like a polynomial for $\operatorname{Re}\lambda \ge 0$, since $\lvert\operatorname{mr}(z)\rvert \le \sqrt{\pi/2}$ for $\operatorname{Re}z \ge 0$. By the theorem of Phragm\'en and Lindel\"of, $\Sigma_\delta = 0$. For $\lambda \to -\infty$, $\operatorname{mr}(-z) = \sqrt{2\pi}\,e^{z^2/2} - \operatorname{mr}(z)$ makes the monomials in the $\operatorname{mr}(\lambda x_l)$ grow at different rates, so all coefficients of $\Sigma_\delta$ vanish, a contradiction.
+Now let $\sum_a\lambda^a\psi_a = 0$ for all large $\lambda$, where every $\psi_a$ is a power series in the small terms. We show that $\psi_a = 0$. Then, on $(B\times\mathcal W)^m$, every $\psi_a$ vanishes for a dense set of $(h^l)_l$ and for an open set of $w$, so it is zero. For attention, $\tanh$ and SwiGLU, different monomials in the small terms decay at different rates, of which only finitely many lie below any bound. So the slowest monomial with a nonzero coefficient, a polynomial in $\lambda$ and $1/\lambda$, would dominate all others. This is the argument by which \citet[Lemma~3.1]{sussmann1992} separates $\tanh$ hidden units on a ray.
+
+For GELU and GeGLU let $x_l > 0$ be the numbers $n_tc_j$, and let $\operatorname{mr}(z) = \int_0^\infty e^{-zu - u^2/2}\,du$ be the Mills ratio, an entire function. It satisfies $1 - \Phi(z) = \varphi(z)\operatorname{mr}(z)$ and $\operatorname{mr}(z) + \operatorname{mr}(-z) = \sqrt{2\pi}\,e^{z^2/2}$. So the terms with the same total exponents $\delta_l$ of $1 - \Phi(\lambda x_l)$ and $\varphi(\lambda x_l)$ add up to $\prod_l\varphi(\lambda x_l)^{\delta_l}$ times a polynomial $\Sigma_\delta(\lambda)$ in $\lambda$, $1/\lambda$ and the numbers $\operatorname{mr}(\lambda x_l)$. For the slowest $\delta$ with a nonzero coefficient, $\Sigma_\delta(\lambda) = O(e^{-\epsilon\lambda^2})$ with a number $\epsilon > 0$. A power of $\lambda$ times $\Sigma_\delta$ is entire, and it grows at most like a polynomial for $\operatorname{Re}\lambda \ge 0$, since $\lvert\operatorname{mr}(z)\rvert \le \sqrt{\pi/2}$ for $\operatorname{Re}z \ge 0$. So for every number $\rho > 0$, the theorem of Phragm\'en and Lindel\"of, applied to $e^{\rho\lambda}\,\Sigma_\delta(\lambda)$, bounds $\Sigma_\delta(\lambda)$ on this half-plane by $e^{-\rho\operatorname{Re}\lambda}$ times a polynomial in $\lvert\lambda\rvert$ that does not depend on $\rho$. Hence $\Sigma_\delta = 0$. For $\lambda \to -\infty$, the numbers $\operatorname{mr}(\lambda x_l)$ grow like $\sqrt{2\pi}\,e^{\lambda^2x_l^2/2}$, and different monomials in them grow at different rates. So all coefficients of $\Sigma_\delta$ vanish, a contradiction.
 
 (ii) Let $U$ be a complement of the common kernel at $\lambda = 1$. For suitable points $(h^l, w^l)$, $l \le m$, the Gram determinant $\Gamma$ on $U$ of the maps $\mathcal L(\lambda, h^l, w^l)$ together is nonzero at $\lambda = 1$. It is a polynomial in $\lambda$ and $1/\lambda$ with analytic coefficients. By (i), $\Gamma$ is nonzero at $w^l = w_\lambda(h^l)$ for arbitrarily large $\lambda$ and some points $h^l$, and then the common kernel at $\lambda$ meets $U$ only in $0$.
 \end{proof}
 
-\subsubsection*{Proof of \cref{prop:arstep}}
-
-Let the later weights be good at $k+1$ with the row $v'$, and write $\mathcal B = \mathcal B_{>k+1}$. We choose $v$, $B$, $\mathcal W$ and the weights of the block so that, for $(h, w) \in B\times\mathcal W$, $\operatorname{out}(n, w)$ stays in a small ball around $\mathbf 1v'$ and takes there an open set of values, in the case (0) up to positive factors of the rows. Then $\ker\Der\mathcal B(\operatorname{out}(n, w)) = \operatorname{Rad}(\operatorname{out}(n, w))$ on a dense set of $(h, w)$, by (G2) and analyticity. By the chain rule, \eqref{eq:arD} for $k$ at $h$ is
+\para{The plan of the step.} Let the later weights be good at $k+1$ with the row $v'$, and write $\mathcal B = \mathcal B_{>k+1}$. We choose $v$, $B$, $\mathcal W$ and the weights of the block so that, for $(h, w) \in B\times\mathcal W$, $\operatorname{out}(n, w)$ stays in a small ball around $\mathbf 1v'$ and takes there an open set of values, in the case (0) up to positive factors of the rows. Then $\ker\Der\mathcal B(\operatorname{out}(n, w)) = \operatorname{Rad}(\operatorname{out}(n, w))$ on a dense set of $(h, w)$, by (G2) and analyticity. By the chain rule, \eqref{eq:arD} for $k$ at $h$ is
 \begin{equation}\label{eq:arid}
 \Der\mathcal B(\operatorname{out})\,\dot w(n, w) + \Der_\theta\mathcal B(\operatorname{out})\,\eta' \;=\; 0 \qquad\text{at } w = w_\lambda(h),
 \end{equation}
-where $\operatorname{out} = \operatorname{out}(n, w)$, $\dot w(n, w)$ is the derivative of the output of the block along $(Z, \eta)$, and $\eta'$ holds the entries of $\eta$ after the block. By \cpref{lem:arfree}{ii}, (G3) holds at $k$ for arbitrarily large $\lambda$ if, at $\lambda = 1$, the pairs $(Z, \eta)$ with \eqref{eq:arid} for all free $(h, w) \in B\times\mathcal W$ form a space of dimension at most $(L-k+1)\dim\G + s_{>k}$. For these pairs we find a matrix $Z'$, linear in $(Z, \eta)$, with $(Z', \eta') \in \mathcal F_{k+1}(v')$, and we show that the pairs with $Z' = 0$ and $\eta' = 0$ have dimension at most $\dim\G$ plus the part of $s$ that belongs to the block. For $Z \in \mathfrak g$ let $\widehat Z$ be as in \cref{app:notation}: $\widehat Z = Z$ in the cases (n) and (+), and the antisymmetric part of $Z$ in the case (0). Dots denote derivatives along $(Z, \eta)$.
+where $\operatorname{out} = \operatorname{out}(n, w)$, $\dot w(n, w)$ is the derivative of the output of the block along $(Z, \eta)$, and $\eta'$ holds the entries of $\eta$ after the block. By \cpref{lem:arfree}{ii}, (G3) holds at $k$ for arbitrarily large $\lambda$ if, at $\lambda = 1$, the pairs $(Z, \eta)$ with \eqref{eq:arid} for all free $(h, w) \in B\times\mathcal W$ form a space of dimension at most $(L-k+1)\dim\G + s_{>k}$. For these pairs we find a matrix $Z'$, linear in $(Z, \eta)$, with $(Z', \eta') \in \mathcal F_{k+1}(v')$, and we show that the pairs with $Z' = 0$ and $\eta' = 0$ have dimension at most $\dim\G$ plus the part of $s$ that belongs to the block. For $Z \in \mathfrak g$ let $\widehat Z$ be as in \cref{app:notation}. Dots denote derivatives along $(Z, \eta)$.
 
-\para{Attention.} The queries and keys are generic. Let $J_1, \dots, J_H$ be sets of $d_h$ coordinates that cover all $\dm$ coordinates, and choose the values and outputs with $C_i = \gamma\,3^i\operatorname{diag}(\mathbf 1_{J_i})$ and $\gamma > 0$. Then $S$ is diagonal with positive entries, and $S - 2C_i$ is invertible, since $2\cdot3^i$ is not a sum of distinct powers of $3$. Choose $v$ with $v^\circ = v'S^{-1}$, up to a positive factor in the case (0), and with $\gamma$ large in the case (+), where $\norm{v^\circ}^2 < \dm$. As $\operatorname{out}(n, \pi)_t = \sum_i\sum_s\pi^i_{ts}\,n_sC_i$, the output is close to $\mathbf 1v'$ for all $\pi \in \mathcal W$.
+\subsection{The step for an attention block}\label{app:stepattn}
+
+The queries and keys are generic. Let $J_1, \dots, J_H$ be sets of $d_h$ coordinates that cover all $\dm$ coordinates, and choose the values and outputs with $C_i = \gamma\,3^i\operatorname{diag}(\mathbf 1_{J_i})$ and $\gamma > 0$. Then $S$ is diagonal with positive entries, and $S - 2C_i$ is invertible, since $2\cdot3^i$ is not a sum of distinct powers of $3$. Choose $v$ with $v^\circ = v'S^{-1}$, up to a positive factor in the case (0), and with $\gamma$ large in the case (+), where $\norm{v^\circ}^2 < \dm$. As $\operatorname{out}(n, \pi)_t = \sum_i\sum_s\pi^i_{ts}\,n_sC_i$, the output is close to $\mathbf 1v'$ for all $\pi \in \mathcal W$.
 
 At $\pi = I$, where every token gives all its weight to itself, $\operatorname{out} = nS$ and the attention weights do not move, so $\dot w = \tilde nS + n\dot S$. With $Z' = S^{-1}(ZS + \dot S)$, \eqref{eq:arid} is there
 \begin{equation}\label{eq:arV}
@@ -1840,7 +913,9 @@ In both cases $\Xi_i = 0$, and $c$ is a constant, so $Z = Y + cI$ with $Y$ antis
 
 \emph{The count.} By \eqref{eq:arconcl} the last term of $V$ vanishes or lies in $\operatorname{Rad}$, so \eqref{eq:arV} says that $(Z', \eta') \in \mathcal F_{k+1}(v')$. Let $Z' = 0$ and $\eta' = 0$. Then $Z \in \mathfrak g$ determines $\dot C_i$ and $\dot M_i(t,u)$ for every $u \neq t$ to which $t$ attends, and it remains to count the directions of the head with $\dot C_i = 0$ and these $\dot M_i(t,u) = 0$. As $W_{V,i}$ and $W_{O,i}$ have rank $d_h$, $\dot C_i = 0$ leaves $\dot W_{V,i} = W_{V,i}G'$ and $\dot W_{O,i} = -G'W_{O,i}$ with any $d_h\times d_h$ matrix $G'$. For $\mathcal R = I$ the queries and keys give $d_h^2$ dimensions in the same way. Otherwise take $u = t - 1$ and $u = t - 2$. As $W_{Q,i}$ and $W_{K,i}$ have rank $d_h$, the first equation gives $\dot W_{Q,i} = W_{Q,i}G$ and $\dot W_{K,i}^\top = -\mathcal R^{-1}G\mathcal R\,W_{K,i}^\top$, and the second gives $G\mathcal R^2 = \mathcal RG\mathcal R$, so $G$ commutes with $\mathcal R$. The head has $r_{\mathcal R} + d_h^2$ dimensions, as claimed.
 
-\para{MLP blocks.} Let $z_{tj} = n_tc_j$ and, in a gated block, $x_{tj} = n_te_j$ with the value column $e_j$. Choose a row $v^\circ$ in the image of $\chi$, columns $c_j$ and $e_j$ with $v^\circ c_j > 0$ and $v^\circ e_j > 0$, the $e_j$ not all parallel, and nonzero rows $a_j$ that span $\R^{1\times\dm}$, such that $\sum_jc_ja_j$ is invertible and $\operatorname{out} = \mathbf 1v'$ at $n = \mathbf 1v^\circ$ and the limit of $w$. The last condition is $\sum_ja_j = v'$ for $\tanh$, $\sum_j(v^\circ c_j)\,a_j = v'$ for GELU, and $\sum_j(v^\circ c_j)(v^\circ e_j)\,a_j = v'$ for gated blocks. The other conditions are open and can be met together with it, and the $c_j$ also avoid the set of measure zero of \cref{lem:arfree}. We follow one token and leave out its index. The output is $\sum_ju_ja_j$ with
+\subsection{The step for an MLP block}\label{app:stepmlp}
+
+Let $z_{tj} = n_tc_j$ and, in a gated block, $x_{tj} = n_te_j$ with the value column $e_j$. Choose a row $v^\circ$ in the image of $\chi$, columns $c_j$ and $e_j$ with $v^\circ c_j > 0$ and $v^\circ e_j > 0$, the $e_j$ not all parallel, and nonzero rows $a_j$ that span $\R^{1\times\dm}$, such that $\sum_jc_ja_j$ is invertible and $\operatorname{out} = \mathbf 1v'$ at $n = \mathbf 1v^\circ$ and the limit of $w$. The last condition is $\sum_ja_j = v'$ for $\tanh$, $\sum_j(v^\circ c_j)\,a_j = v'$ for GELU, and $\sum_j(v^\circ c_j)(v^\circ e_j)\,a_j = v'$ for gated blocks. The other conditions are open and can be met together with it, and the $c_j$ also avoid the set of measure zero of \cref{lem:arfree}. We follow one token and leave out its index. The output is $\sum_ju_ja_j$ with
 \[
 u_j = y_j \ (\tanh), \quad u_j = z_jP_j \ (\text{GELU}), \quad u_j = z_jy_jx_j \ (\text{SwiGLU}), \quad u_j = z_jP_jx_j \ (\text{GeGLU}).
 \]
@@ -1862,7 +937,23 @@ Now $n(Zc_j + \dot c_j) = c(n)\,nc_j$ for all $n$. In the case (n) this is $\dot
 
 \emph{The writes and the values.} For $\tanh$ and GELU, $\dot w = \sum_ju_j\dot a_j$ is left. Comparing two $u$ with the same output, (A3) gives $\dot a_j = a_jZ'$, so $\dot w = \operatorname{out}Z'$ and $(Z', \eta') \in \mathcal F_{k+1}(v')$. If $Z' = 0$, then $\dot a_j = 0$, and $Z$ determines $\dot c_j$: dimension $\dim\G$. For gated blocks $\dot w = \sum_ju_j\big(\frac{\dot x_j}{x_j}\,a_j + \dot a_j\big)$ is left. Comparing two $n$ with the same $u$, (A1) shows that $\frac{\dot x_j}{x_j} - \frac{\dot x_l}{x_l}$ does not depend on $n$. As $c$ is constant, $\dot x_j(n) = nX_j$ with a column $X_j$. If $e_l$ is not parallel to $e_j$, then $(nX_j)(ne_l) - (nX_l)(ne_j)$ is a constant times $(ne_j)(ne_l)$ for all $n$, so $nX_j = 0$ whenever $ne_j = 0$, and $X_j = \nu_je_j$ with a number $\nu_j$. So $\dot w = \sum_ju_j(\nu_ja_j + \dot a_j)$, and (A3) gives $\nu_ja_j + \dot a_j = a_jZ'$, with $(Z', \eta') \in \mathcal F_{k+1}(v')$ as before. If $Z' = 0$, then $Z$ and the numbers $\nu_j$ determine $\dot c_j$, $\dot e_j$ and $\dot a_j$: dimension at most $\dim\G$ plus the number of hidden units.
 
-\para{(G1) and (G2) at $k$.} (G1) holds at $k$ for large $\lambda$, because the output at $h_k = \mathbf 1v$ tends to $\mathbf 1v'$, up to a positive factor. For (G2) it suffices, by \cpref{lem:arfree}{i}, that $\ker\Der\mathcal B_{>k}(h) = \operatorname{Rad}(h)$ at $\lambda = 1$ for some free $(h, w)$ in place of $w_\lambda(h)$. Indeed a minor that expresses this equality, multiplied by the determinant $\Gamma$ at other points, is then nonzero for some large $\lambda$ as in the proof of \cpref{lem:arfree}{ii}, and for this $\lambda$ it is an analytic function of $h \in B$ that is not zero, so it is nonzero on a dense set. The rows $\Der\chi(h)\,u$ determine $u$ up to $\operatorname{Rad}(h)$, and in the case (0) they are orthogonal to the rows of $n$. By (G2) at $k+1$ we therefore need one $(h, w)$ at which the derivative of the block in $n$ maps no such nonzero $p$, with $p_t \perp n_t$ in the case (0), into $\operatorname{Rad}(\operatorname{out})$. For attention at $\pi = I$ the derivative is $p \mapsto pS$ and $\operatorname{out} = nS$, so this holds. For an MLP block the derivative is $p_t \mapsto p_tA_t$ with a $\dm\times\dm$ matrix $A_t$, and we need that $A_t$ is invertible and, in the case (0), that $\operatorname{out}_tA_t^{-1}n_t^\top \neq 0$. These are polynomial conditions on $w$, so it suffices to meet them for some numbers $w$, also outside $\mathcal W$. Let $A^\circ = \sum_jc_ja_j$, which is invertible. For GELU and GeGLU choose $f$ such that $A_t = \sum_j(\varsigma\,c_j + z_jP_je_j)\,a_j$, without the term of $e_j$ for GELU, with a number $\varsigma$. As $\varsigma \to \infty$, $\varsigma\operatorname{out}A_t^{-1}n^\top$ tends to $\operatorname{out}(A^\circ)^{-1}n^\top$, which is nonzero for some $P$, because the $a_j$ span. For $\tanh$ let $y_j = \pm\varsigma$, and for SwiGLU $y_j = \pm\varsigma\,(z_jx_j)^{-1/2}$, where $z_jx_j > 0$. As $\varsigma \to \infty$, $-A_t/\varsigma^2$ tends to $A^\circ$, and $-\varsigma\operatorname{out}A_t^{-1}n^\top$ to $\sum_j\pm a_j(A^\circ)^{-1}n^\top$, with the factor $(z_jx_j)^{1/2}$ in each term for SwiGLU, which is nonzero for some choice of the signs.\hfill$\qed$
+\subsection{The end of the proof}\label{app:stepend}
+
+It remains to show (G1) and (G2) at $k$. (G1) holds at $k$ for large $\lambda$, because the output at $h_k = \mathbf 1v$ tends to $\mathbf 1v'$, up to a positive factor. For (G2) it suffices, by \cpref{lem:arfree}{i}, that $\ker\Der\mathcal B_{>k}(h) = \operatorname{Rad}(h)$ at $\lambda = 1$ for some free $(h, w)$ in place of $w_\lambda(h)$. Indeed a minor that expresses this equality, multiplied by the determinant $\Gamma$ at other points, is then nonzero for some large $\lambda$ as in the proof of \cpref{lem:arfree}{ii}, and for this $\lambda$ it is an analytic function of $h \in B$ that is not zero, so it is nonzero on a dense set. The rows $\Der\chi(h)\,u$ determine $u$ up to $\operatorname{Rad}(h)$, and in the case (0) they are orthogonal to the rows of $n$. By (G2) at $k+1$ we therefore need one $(h, w)$ at which the derivative of the block in $n$ maps no such nonzero $p$, with $p_t \perp n_t$ in the case (0), into $\operatorname{Rad}(\operatorname{out})$. For attention at $\pi = I$ the derivative is $p \mapsto pS$ and $\operatorname{out} = nS$, so this holds. For an MLP block the derivative is $p_t \mapsto p_tA_t$ with a $\dm\times\dm$ matrix $A_t$, and we need that $A_t$ is invertible and, in the case (0), that $\operatorname{out}_tA_t^{-1}n_t^\top \neq 0$. These are polynomial conditions on $w$, so it suffices to meet them for some numbers $w$, also outside $\mathcal W$. Let $A^\circ = \sum_jc_ja_j$, which is invertible. For GELU and GeGLU choose $f$ such that $A_t = \sum_j(\varsigma\,c_j + z_jP_je_j)\,a_j$, without the term of $e_j$ for GELU, with a number $\varsigma$. As $\varsigma \to \infty$, $\varsigma\operatorname{out}A_t^{-1}n^\top$ tends to $\operatorname{out}(A^\circ)^{-1}n^\top$, which is nonzero for some $P$, because the $a_j$ span. For $\tanh$ let $y_j = \pm\varsigma$, and for SwiGLU $y_j = \pm\varsigma\,(z_jx_j)^{-1/2}$, where $z_jx_j > 0$. As $\varsigma \to \infty$, $-A_t/\varsigma^2$ tends to $A^\circ$, and $-\varsigma\operatorname{out}A_t^{-1}n^\top$ to $\sum_j\pm a_j(A^\circ)^{-1}n^\top$, with the factor $(z_jx_j)^{1/2}$ in each term for SwiGLU, which is nonzero for some choice of the signs. This proves \cref{prop:arstep}, and with it \cref{thm:attndepth,thm:skiplessbound}.
+
+\begin{remark}[$\tanh$ blocks without normalization, from the theorem of Fefferman]\label{rem:fefferman}
+In the case (n), for $\tanh$ blocks, \cref{thm:skiplessbound} also follows from Theorem~I.B.9 of \citet{fefferman1994}. Without normalization, a network of $\tanh$ blocks computes
+\[
+x^0 = x,\qquad x^\ell = \tanh\big(x^{\ell-1}A_\ell\big)\ \ (1 \le \ell \le L),\qquad y = x^LA_{L+1},
+\]
+with $A_1 = E\Wread^{1}$, $A_\ell = \Wwrite^{\ell-1}\Wread^{\ell}$ for $2 \le \ell \le L$, and $A_{L+1} = \Wwrite^{L}D$. This is a $\tanh$ network of the kind of that paper, with one weight matrix between two layers and with all thresholds equal to zero. That paper takes $\sigma(z) = \tanh(z/2)$ and applies $\sigma$ to the output as well. As $\sigma$ is injective, two of our networks have the same output exactly when the nets of that paper with the hidden layers $x^\ell = \sigma(2x^{\ell-1}A_\ell)$ and the output layer $\sigma(x^LA_{L+1})$ do, and then so do, for every input coordinate and every output, the nets with one input and one output that keep only these.
+
+Theorem~I.B.9 (pages 517 and 518 there) is stated for nets with one input and one output. Its hypotheses are that every weight is nonzero, and that the ratio of the weights that one node sends to two nodes of the next layer, which has $q$ nodes, is never, in absolute value, a fraction $p/r$ with integers $p$ and $1 \le r \le 100\,q^2$. It puts no condition on the thresholds: the condition on the thresholds in the introduction of that paper serves to select one net among isomorphic ones (Lemma~I.A.18 there). Its conclusion is that two such nets with the same output agree up to permutations and sign flips of the nodes of each hidden layer.
+
+At generic parameters of our network, the entries of the matrices $A_\ell$ satisfy these hypotheses, and so do those of all nearby parameters. So nearby parameters with the same function have matrices $A_\ell$ that agree up to permutations and sign flips of the hidden units, which are the identity for parameters that are close enough. A matrix of rank $\dm$ has only one factorization into two factors of rank $\dm$, up to an invertible matrix between them. So the parameters with the same matrices $A_1, \dots, A_{L+1}$ are those of \cref{prop:cob}, with invertible matrices $G_0, \dots, G_L$. Hence the network is locally identifiable up to its symmetries at generic parameters, which is the equality condition (\cref{prop:localid}). The proof of \cref{thm:skiplessbound} does not use this theorem. Under normalization, $\Wwrite^{\ell-1}$ and $\Wread^{\ell}$ no longer enter through their product, and that theorem does not apply. Proposition~2 of \citet{vlacic2020affine} gives the same conclusion without the condition on the ratios, for every $\tanh$ network with nonzero weights in which no two hidden units of a layer have the same incoming weights up to sign.
+
+This conclusion is also global. Every $\tanh$ network can be brought, by steps that keep its function and remove hidden units, to one of the networks of that proposition \citep[Section~2.1]{vlacic2020affine}, and at generic parameters our network is one of them. Let $\theta$ be generic and let $\theta'$, near $\theta$ or not, have the same function. No such step applies to the network of $\theta'$: it would give a network with fewer hidden units and the same function as the network of $\theta$, which that proposition excludes. So the matrices $A_\ell$ of $\theta'$ agree with those of $\theta$ up to permutations and sign flips of the hidden units, and with the uniqueness of the factorizations $\theta'$ is the image of $\theta$ under a symmetry. Hence, without normalization, a network of $\tanh$ blocks is identifiable up to its symmetries at generic parameters, and not only locally (\cref{def:ident}).
+\end{remark}
 
 \section{Inactive hidden units: where the count fails}\label{app:dead}
 

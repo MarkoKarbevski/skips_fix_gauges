@@ -64,9 +64,9 @@
 | 59 | Any depth | para |  |  | Here $s$ is the number of hidden units of the SwiGLU and GeGLU blocks  |
 | 60 | Any depth | para |  |  | \begin{corollary}[Local identifiability]\label{cor:skiplesslocalid} Wi |
 | 61 | Any depth | para |  |  | For $\varepsilon = 0$ we state no such corollary, since \cref{prop:loc |
-| 62 | Any depth | para | B_{>k} | B_{>k} | \para{Outline of the proof.} The proof removes one block at a time. We |
-| 63 | Any depth | para |  |  | In the step from $k+1$ to $k$, the identity is written in the input $n |
-| 64 | Any depth | para |  |  | For the other networks (\cref{app:attndepth}) we keep the hidden state |
+| 62 | Any depth | para | B_{>k} | B_{>k} | \para{Outline of the proof.} The proof removes one block at a time. Fo |
+| 63 | Any depth | para |  |  | In the step from $k+1$ to $k$ we choose the weights of block $k+1$. We |
+| 64 | Any depth | para |  |  | An attention block maps equal rows to equal rows, whatever its attenti |
 | 65 | Discussion | para |  |  | \section{Discussion}\label{sec:conclusion}\label{sec:open}\label{sec:m |
 | 66 | Discussion | para |  |  | A change of basis at every hidden state removes $\dm^2$ parameters fro |
 | 67 | Discussion | para |  |  | \para{Global identifiability.} For networks of attention blocks with o |

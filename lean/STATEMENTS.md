@@ -3,7 +3,8 @@
 For the authors. Each row puts a statement of a paper beside its Lean statement. "D" is "On the
 Functional Dimension of a Family of Analytic Neural Networks", "S" is "Skip Connections Unlock
 at Least d_model² Parameters per Layer" and "A" is "Can an MLP Absorb Its Skip Connection Exactly?"
-(numbers of the PDFs in the repository on 24 November 2026). A row is
+(numbers of the PDFs in the repository on 24 November 2026; for Appendix D of the dimension paper see
+the last section, "The papers since 23 December 2026"). A row is
 "proved" only when `lake build` passes with no `sorry` in the file and `#print axioms` shows the
 three standard axioms. Please check the middle column against the paper: a proof of a statement
 that differs from the paper's says nothing about the paper.
@@ -1555,11 +1556,17 @@ is one statement without parts: skipless networks of attention, `tanh`, GELU, Sw
 any order, in the three cases. The rows above that name its parts (i), (ii) and (iii) are its cases of
 `tanh` blocks, of GELU blocks and of SwiGLU or GeGLU blocks. This table has not been read by a second reader yet.
 
+Appendix D of the dimension paper now has one proof for all these networks, near equal rows. The earlier
+proof, for MLP blocks of one kind, is in the version of commit `146cf38`. The Lean files of `Depth/`
+follow it. So Lemmas and Propositions D.1 to D.23, Appendices D.1 to D.8 and the numbers of their
+equations, in the rows above and in the headers of the Lean files, are those of that version. Remark D.21
+there is Remark D.5 now. The table below has the numbers of the current version.
+
 | Paper | Lean | What differs |
 |---|---|---|
-| **D Theorem 5.2** and **D Theorem D.24**, MLP blocks of one kind | `Depth/`, and `EqualRows/Theorem.lean` for SwiGLU and GeGLU blocks with `ε = 0` | nothing |
-| **D Theorem 5.2** and **D Theorem D.24**, attention blocks, alone or with MLP blocks of one kind, in any order | `DepthMixed/Theorem.lean` (`ε > 0`), `EqualRows/Theorem.lean` (without normalization, and `ε = 0`), `PositionDepth/Theorem.lean`, `PositionDepth/Rotary.lean`, `PositionDepth/Bias.lean` | for `ε > 0` the Lean proof goes along rays; the paper has one argument, near equal rows, for the three cases |
-| **D Theorem 5.2** and **D Theorem D.24**, MLP blocks of different kinds in one network | not stated | proved in the paper only |
-| **D Lemma D.25**, **D Proposition D.26**, **D Lemma D.27** without normalization and for `ε = 0` | `EqualRows/Rank.lean`, `EqualRows/Step.lean`, `EqualRows/FreeFamily.lean`, `EqualRows/FreeWeights.lean`, `EqualRows/FreeUnits.lean` | the case `ε > 0` is not stated in this form |
+| **D Theorem 5.2** and **D Theorem D.1**, MLP blocks of one kind | `Depth/`, and `EqualRows/Theorem.lean` for SwiGLU and GeGLU blocks with `ε = 0` | the statement: nothing; the proof in `Depth/` is that of the earlier version |
+| **D Theorem 5.2** and **D Theorem D.1**, attention blocks, alone or with MLP blocks of one kind, in any order | `DepthMixed/Theorem.lean` (`ε > 0`), `EqualRows/Theorem.lean` (without normalization, and `ε = 0`), `PositionDepth/Theorem.lean`, `PositionDepth/Rotary.lean`, `PositionDepth/Bias.lean` | for `ε > 0` the Lean proof goes along rays; the paper has one argument, near equal rows, for the three cases |
+| **D Theorem 5.2** and **D Theorem D.1**, MLP blocks of different kinds in one network | not stated | proved in the paper only |
+| **D Lemma D.2**, **D Proposition D.3**, **D Lemma D.4** without normalization and for `ε = 0` | `EqualRows/Rank.lean`, `EqualRows/Step.lean`, `EqualRows/FreeFamily.lean`, `EqualRows/FreeWeights.lean`, `EqualRows/FreeUnits.lean` | the case `ε > 0` is not stated in this form |
 | **S Corollary 4.8** (exact gain) for attention blocks, alone or with MLP blocks | `DepthMixed/Theorem.lean`, `EqualRows/Theorem.lean`, `PositionDepth/Theorem.lean` | nothing |
 | **S Theorem J.1** and **S Corollary J.2** (`ε = 0`) | `ResidualZero/Theorem.lean`, `ResidualZero/Mlp.lean`, `ResidualZero/Attention.lean`, `ResidualZero/Rotary.lean`, `ResidualZero/Bias.lean` | nothing |

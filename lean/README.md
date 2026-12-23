@@ -7,11 +7,22 @@ Parameters per Layer" (the skips paper).
 
 ## Status
 
-The three papers have 99 numbered theorems, propositions, lemmas and corollaries: 30 in the absorb
-paper, 34 in the dimension paper and 35 in the skips paper. Of these, 96 are stated and proved here,
-the main theorems included. The other three are Lemmas A.21, A.23 and A.24 of the skips paper, on
-definable sets: no o-minimal structure is defined in Lean, and the one consequence of these lemmas
-that the theorems use is taken as a hypothesis.
+The numbered theorems, propositions, lemmas and corollaries of the three papers are stated and proved
+here, the main theorems included, with these exceptions:
+
+- Theorem 5.2 of the dimension paper is proved here for networks whose MLP blocks are all of one kind,
+  with or without attention blocks. In the paper a network can also mix the kinds.
+- For `ε > 0` the proof of Theorem 5.2 here is another one than the proof in the paper. Lemma D.2,
+  Proposition D.3 and Lemma D.4 of the dimension paper are stated here without normalization and for
+  `ε = 0`.
+- Lemma H.1 of the dimension paper and Proposition 4.12 and Lemma G.1 of the skips paper have no
+  statement of their own here.
+- Lemmas A.21, A.23 and A.24 of the skips paper are on definable sets. No o-minimal structure is
+  defined in Lean, and the one consequence of these lemmas that the theorems use is taken as a
+  hypothesis.
+
+The headers of the files, and most rows of `STATEMENTS.md`, cite Appendix D of the dimension paper by
+the numbers of an earlier version (commit `146cf38`), whose proof `Depth/` follows.
 
 Beyond the three papers, the library has the statements of a note of 12 December 2026 that
 extends Theorem B.1, Lemma A.27 and Theorem 4.7 of the skips paper to attention with rotary

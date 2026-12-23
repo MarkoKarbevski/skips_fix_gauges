@@ -56,7 +56,12 @@ Two more tools sit in the same folder. `make_chunks.py` writes one file per read
 
 ## Lean formalization
 
-The folder `lean/` formalizes the three papers in Lean 4 with Mathlib. The papers have 101 numbered theorems, propositions, lemmas and corollaries, and 97 of them are stated and proved there, the main theorems included. Lemma D.22 of the second paper is proved in the form that its use in Lemma D.23 needs, for real rows. The other three are Lemmas A.21, A.23 and A.24 of the third paper, on definable sets: no o-minimal structure is defined in Lean, and the one consequence of these lemmas that the theorems use is taken as a hypothesis.
+The folder `lean/` formalizes the three papers in Lean 4 with Mathlib. The numbered theorems, propositions, lemmas and corollaries of the papers are stated and proved there, the main theorems included, with these exceptions:
+
+- Theorem 5.2 of the second paper is proved there for networks whose MLP layers are all of one kind, with or without attention layers. In the paper a network can also mix the kinds.
+- For `ε > 0` the Lean proof of Theorem 5.2 is another one than the proof in the paper. Lemma D.2, Proposition D.3 and Lemma D.4 of the second paper are stated there without normalization and for `ε = 0`.
+- Lemma H.1 of the second paper and Proposition 4.12 and Lemma G.1 of the third have no statement of their own there.
+- Lemmas A.21, A.23 and A.24 of the third paper are on definable sets. No o-minimal structure is defined in Lean, and the one consequence of these lemmas that the theorems use is taken as a hypothesis.
 
 Three results from the literature are hypotheses of the theorems that use them and are not proved in Lean: Sard's theorem, invariance of domain, and that the closure of a definable set of measure zero has measure zero.
 
