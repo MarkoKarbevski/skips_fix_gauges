@@ -1543,7 +1543,7 @@ the tokens one and two positions before it.
 Compared with the note and with the extended abstract by two readers who did not write the
 statements: no statement was found false, vacuous or weaker than the note, and their remarks on the
 wording were followed. Both applied the final theorems to small networks in Lean, with every hypothesis
-discharged, and computed ranks with scripts of their own: 528 and 76 residual networks, all with the
-rank of Theorem 1. A token that sees no token has the output `0` in Lean. With heads wider than `d` the
+discharged, and computed ranks with scripts of their own: 88 residual networks at six draws of the
+weights each, and 76 more, all with the rank of Theorem 1. A token that sees no token has the output `0` in Lean. With heads wider than `d` the
 formula fails, and with rotary embeddings when only one token before `t` is seen it can fail. Their
 reports are in `ai_notes/`.
