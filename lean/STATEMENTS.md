@@ -1426,8 +1426,8 @@ proof replaces the case (n) of the note of the previous section. It stays near h
 rows are all equal, and lets the weights of one block grow: their attention weights, or the outputs
 of their hidden units, then become free variables. A `Bool` tells the cases apart in Lean (`false`
 for (n), `true` for (0)). A fixed bias on the scores and rotary position embeddings are in the next
-section. Not stated: masks in which some token does not see itself; the exact gain of the skips for
-`ε = 0` (the value with skips is proved for GELU blocks only, see above).
+section. Not stated: masks in which some token does not see itself. The value with identity
+skips and the exact gain for `ε = 0` are in the last section.
 
 | Note | Lean statement | File | Status |
 |---|---|---|---|
@@ -1482,8 +1482,8 @@ rotary embeddings satisfy them at a token that sees the tokens one and two posit
 the kernel `1` at a token that sees another one. A head has `c + d_h²` dimensions of symmetries, with
 `c` the dimension of the matrices that commute with the rotation: `c = d_h` for the standard angles,
 and `c = d_h²` for the kernel `1`. Not stated: masks in which some token does not see itself; rotary
-embeddings when no token sees the tokens one and two positions before it, as on two tokens; the exact
-gain of the skips for `ε = 0`. The theorems on the gain ask for heads of positive width in every
+embeddings when no token sees the tokens one and two positions before it, as on two tokens. The
+exact gain of the skips for `ε = 0` is in the last section. The theorems on the gain ask for heads of positive width in every
 block, also in the MLP blocks, which have no heads: there the width has no role and can be `1`.
 
 | Note | Lean statement | File | Status |
@@ -1507,3 +1507,43 @@ theorems to small networks in Lean, with every hypothesis discharged, and comput
 of their own: 42 networks and 117 networks, all with the rank of Theorem 1. Without the condition on
 two tokens before some token the formula can fail: on two tokens with a causal mask, the rank of one
 attention block with one head of width `d_h = d = 4` is 2 below it. Their reports are in `ai_notes/`.
+
+### Note on residual networks for `ε = 0` (23 December 2026)
+
+The note "The gain of the skips under pre-RMSNorm with `ε = 0`, with attention and at any depth"
+(23 December 2026) proves that residual networks of attention blocks with heads of width at most `d`
+and of MLP blocks of any width, all `tanh`, all GELU, all SwiGLU or all GeGLU, in any number, attain
+their upper bound under pre-RMSNorm with `ε = 0`: at almost every parameter `fd = P − (d(d−1)/2 + 1)` minus the symmetries inside the blocks.
+For GELU blocks this was proved before (`Residual/DepthGeluRMSZero.lean`). With the values without
+skips of the previous sections, the identity skips raise the functional dimension by exactly
+`L (d(d−1)/2 + 1)`: the case `ε = 0` of Corollary 6 of the extended abstract. With small writes the
+network is one wide block that reads rows on the sphere of radius `√d`. The new step finds one choice
+of weights at which the directions that move its output row by row along its input are the symmetries
+inside the blocks, first for the hidden units, on inputs with equal tokens, then for the heads. For the
+value one token sees itself and another token (with rotary embeddings, the two tokens before it); the
+exact gain asks that every token sees itself and that every block has width at least `d`, as the
+values without skips do. Not stated: local identifiability for `ε = 0`; rotary embeddings when no token sees
+the tokens one and two positions before it.
+
+| Note | Lean statement | File | Status |
+|---|---|---|---|
+| Section 2: the derivative of the wide block along its weights, the space `𝒮`, and "no hidden state has a zero row on the batch `X`" | `wideDir`, `wideDir_add`, `wideDir_smul`, `sphereDirs`, `NonzeroOn` | `ResidualZero/Defs.lean` | definitions, and proved |
+| **Lemma 6** (the weights at which the network is defined on a batch): this set is open and connected, its complement has measure zero, and the outputs on the batch are analytic on it; for any analytic blocks | `isOpen_nonzeroOn`, `measure_compl_nonzeroOn`, `isPreconnected_nonzeroOn`, `analyticOnNhd_evalBatch_nonzeroOn` | `ResidualZero/Domain.lean` | proved |
+| **Lemma 3** (small writes) and Section 5: if `dim 𝒮 ≤ r` at one choice of reads and writes, then on one batch in the domain the rank of the Jacobian is at least `P − (d(d−1)/2 + 1) − r` at almost every parameter, and equal to it with the matching upper bound; for any analytic blocks | `exists_batch_ae_of_sphereDirs`, `exists_batch_ae_eq_of_sphereDirs`, `ae_funDim_eq_of_sphereDirs` | `ResidualZero/Rank.lean` | proved |
+| **Proposition 4** (hidden units): `tanh` and GELU, SwiGLU and GeGLU | `exists_units_sphere`, `exists_gatedUnits_sphere` | `ResidualZero/Units.lean` | proved |
+| **Proposition 5** (heads), for heads of widths at most `d`, each with a kernel and a bias of its own | `exists_heads_sphere` | `ResidualZero/Heads.lean` | proved |
+| Sections 3 and 4 together: `dim 𝒮` is at most the dimension of the symmetries inside the blocks at some weights, for the four kinds of network | `exists_sphereDirs_mlp_le`, `exists_sphereDirs_gated_le`, `exists_sphereDirs_attentionPosMlp_le`, `exists_sphereDirs_attentionPosGated_le` | `ResidualZero/Blocks.lean` | proved |
+| **Theorem 1** for any kernel with `KernelAt`: the value at almost every parameter, the same on one batch at which the network is defined, and **Corollary 2**, the exact gain | `ae_funDim_attentionPosMlp_residual_rmsNorm_zero`, `exists_batch_ae_attentionPosMlp_residual_rmsNorm_zero`, `ae_funDim_attentionPosMlp_residual_rmsNorm_zero_eq_add`, `ae_funDim_attentionPosGated_residual_rmsNorm_zero`, `exists_batch_ae_attentionPosGated_residual_rmsNorm_zero`, `ae_funDim_attentionPosGated_residual_rmsNorm_zero_eq_add` | `ResidualZero/Theorem.lean` | proved |
+| The same without attention, on at least one token | `ae_funDim_mlp_residual_rmsNorm_zero`, `exists_batch_ae_mlp_residual_rmsNorm_zero`, `ae_funDim_mlp_residual_rmsNorm_zero_eq_add`, `ae_funDim_gated_residual_rmsNorm_zero`, `exists_batch_ae_gated_residual_rmsNorm_zero`, `ae_funDim_gated_residual_rmsNorm_zero_eq_add` | `ResidualZero/Mlp.lean` | proved |
+| **Theorem 1** and **Corollary 2** with rotary embeddings (the standard angles): `d_h + d_h²` per head | `ae_funDim_attentionRotaryMlp_residual_rmsNorm_zero`, `exists_batch_ae_attentionRotaryMlp_residual_rmsNorm_zero`, `ae_funDim_attentionRotaryMlp_residual_rmsNorm_zero_eq_add`, `ae_funDim_attentionRotaryGated_residual_rmsNorm_zero`, `exists_batch_ae_attentionRotaryGated_residual_rmsNorm_zero`, `ae_funDim_attentionRotaryGated_residual_rmsNorm_zero_eq_add` | `ResidualZero/Rotary.lean` | proved |
+| The same with a fixed bias alone: `2 d_h²` per head | `ae_funDim_attentionBiasMlp_residual_rmsNorm_zero`, `exists_batch_ae_attentionBiasMlp_residual_rmsNorm_zero`, `ae_funDim_attentionBiasMlp_residual_rmsNorm_zero_eq_add`, `ae_funDim_attentionBiasGated_residual_rmsNorm_zero`, `exists_batch_ae_attentionBiasGated_residual_rmsNorm_zero`, `ae_funDim_attentionBiasGated_residual_rmsNorm_zero_eq_add` | `ResidualZero/Bias.lean` | proved |
+| The same for attention without a position encoding | `attentionPosMlp_one_zero`, `attentionPosGated_one_zero`, `ae_funDim_attentionMlp_residual_rmsNorm_zero`, `exists_batch_ae_attentionMlp_residual_rmsNorm_zero`, `ae_funDim_attentionMlp_residual_rmsNorm_zero_eq_add`, `ae_funDim_attentionGated_residual_rmsNorm_zero`, `exists_batch_ae_attentionGated_residual_rmsNorm_zero`, `ae_funDim_attentionGated_residual_rmsNorm_zero_eq_add` | `ResidualZero/Attention.lean` | proved |
+| The gain of at least `L (d(d−1)/2 + 1)` when only one token sees itself, for a kernel with `KernelAt`, rotary embeddings, a bias alone and plain attention | `ae_funDim_attentionPosMlp_residual_rmsNorm_zero_ge_add`, `ae_funDim_attentionPosGated_residual_rmsNorm_zero_ge_add`, `ae_funDim_attentionRotaryMlp_residual_rmsNorm_zero_ge_add`, `ae_funDim_attentionRotaryGated_residual_rmsNorm_zero_ge_add`, `ae_funDim_attentionBiasMlp_residual_rmsNorm_zero_ge_add`, `ae_funDim_attentionBiasGated_residual_rmsNorm_zero_ge_add`, `ae_funDim_attentionMlp_residual_rmsNorm_zero_ge_add`, `ae_funDim_attentionGated_residual_rmsNorm_zero_ge_add` | `ResidualZero/AtLeast.lean` | proved |
+
+Compared with the note and with the extended abstract by two readers who did not write the
+statements: no statement was found false, vacuous or weaker than the note, and their remarks on the
+wording were followed. Both applied the final theorems to small networks in Lean, with every hypothesis
+discharged, and computed ranks with scripts of their own: 528 and 76 residual networks, all with the
+rank of Theorem 1. A token that sees no token has the output `0` in Lean. With heads wider than `d` the
+formula fails, and with rotary embeddings when only one token before `t` is seen it can fail. Their
+reports are in `ai_notes/`.

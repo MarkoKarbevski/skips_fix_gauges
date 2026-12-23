@@ -20,7 +20,7 @@ of width at most `d` and of total width at least `d`; every token sees itself; a
 satisfy `KernelAt`. The dimension is `P - (L + 1) g - ∑ H (c + d_h²)`, minus the number of hidden
 units if the MLP blocks are gated, with `g = d²`, `d (d - 1) / 2`, `d (d - 1) / 2 + 1` in the three
 cases, and `c` the dimension of the matrices that commute with `R`. The identity skips raise it by
-exactly `L g` in the first two cases.
+exactly `L g`: stated here in the first two cases, and for `ε = 0` in `ResidualZero/Theorem.lean`.
 
 `PositionDepth/Rotary.lean` and `PositionDepth/Bias.lean` have the statements for rotary embeddings
 and for a position bias alone.

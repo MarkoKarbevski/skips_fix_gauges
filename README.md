@@ -65,7 +65,7 @@ Three results from the literature are hypotheses of the theorems that use them a
     lake build            # must finish with no `sorry` warning
     lake env lean checks/Axioms.lean
 
-This needs [elan](https://github.com/leanprover/elan). The last command prints the axioms behind 2750 declarations of the library; every line must show only `propext`, `Classical.choice` and `Quot.sound`. `lean/STATEMENTS.md` puts each statement of the papers beside its Lean statement, lists where the two differ, and names the theorems that take the three hypotheses. `lean/README.md` describes the library folder by folder.
+This needs [elan](https://github.com/leanprover/elan). The last command prints the axioms behind 2809 declarations of the library; every line must show only `propext`, `Classical.choice` and `Quot.sound`. `lean/STATEMENTS.md` puts each statement of the papers beside its Lean statement, lists where the two differ, and names the theorems that take the three hypotheses. `lean/README.md` describes the library folder by folder.
 
 ## Scripts of the second paper
 

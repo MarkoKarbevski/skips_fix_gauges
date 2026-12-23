@@ -16,7 +16,8 @@ pre-RMSNorm with `ε = 0`; `DepthMixed/Theorem.lean` has the case `ε > 0`. The 
 number of heads, of width at most `d` and of total width at least `d`; every token sees itself and
 some token sees another one. The dimension is `P - (L + 1) g - 2 ∑ H d_h²`, minus the number of
 hidden units if the MLP blocks are gated, with `g = d²` without normalization and
-`g = d (d - 1) / 2 + 1` for `ε = 0`. Without normalization the identity skips raise it by exactly `L d²`.
+`g = d (d - 1) / 2 + 1` for `ε = 0`. The identity skips raise it by exactly `L g`: stated here without
+normalization, and for `ε = 0` in `ResidualZero/Attention.lean`.
 
 For `ε = 0`, `fd` is `funDim` of Lean's total network. The same value is attained on batches of
 inputs at which no hidden state has a zero row (the theorems `exists_ae_exists_batch_…`), so it is
