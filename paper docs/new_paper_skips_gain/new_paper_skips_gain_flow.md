@@ -14,11 +14,11 @@
 | 9 | Contributions | para |  |  | \para{Attention-only transformers.} For attention-only transformers wi |
 | 10 | Contributions | para |  |  | \para{Where the gain is exact.} The skips raise the functional dimensi |
 | 11 | Contributions | para | identity skip, learned skip, locally identifiable | identity skip, learned skip, locally identifiable | \para{Further results.} A \emph{learned skip} multiplies the hidden st |
-| 12 | Contributions | float | ReLU squared, functional dimension added by the skips | ReLU squared, functional dimension added by the skips, gated block | \begin{table}[t] \centering\small \renewcommand{\arraystretch}{1.1}\se |
+| 12 | Contributions | float | ReLU squared, functional dimension added by the skips | ReLU squared, functional dimension added by the skips | \begin{table}[t] \centering\small \renewcommand{\arraystretch}{1.1}\se |
 | 13 | Related work | para |  |  | \subsection{Related work}\label{sec:related} |
 | 14 | Related work | para |  |  | We name the works closest to ours, and \cref{app:related} discusses th |
 | 15 | Setup | para |  |  | \section{Setup}\label{sec:setup} This section fixes the networks that  |
-| 16 | Setup | para | B, the map of a block, B_theta, Wread, Wwrite, theta, H and d_h, T, number of tokens, chi, the map before the read, gated block, h, a hidden state, read / write (nouns) | B_theta, Wread, Wwrite, theta, H and d_h, T, number of tokens, chi, the map before the read, h, a hidden state, read / write (nouns) | \para{Blocks.} A hidden state is a matrix $h \in \R^{T\times\dm}$ whos |
+| 16 | Setup | para | B, the map of a block, B_theta, Wread, Wwrite, theta, H and d_h, T, number of tokens, chi, the map before the read, gated block, h, a hidden state, read / write (nouns) | B_theta, Wread, Wwrite, theta, H and d_h, T, number of tokens, chi, the map before the read, gated block, h, a hidden state, read / write (nouns) | \para{Blocks.} A hidden state is a matrix $h \in \R^{T\times\dm}$ whos |
 | 17 | Setup | para | A_l, a learned skip, E and D, F_theta, generic, per block, readout / unembedding, residual | A_l, a learned skip, E and D, F_theta | \para{Networks.} A network has a linear embedding $E \in \R^{d_{\mathr |
 | 18 | Setup | para | epsilon of RMSNorm, pre-RMSNorm, under rmsnorm | epsilon of RMSNorm, under rmsnorm | \para{Normalization.} RMSNorm with the constant $\varepsilon > 0$ is t |
 | 19 | Setup | para |  |  | \para{Scope.} Networks have no biases, and their inputs range over all |
@@ -68,8 +68,8 @@
 | 63 | When the bounds are attained | statement |  |  | \begin{restatable}[Equality for one block]{theorem}{thmOneBlock}\label |
 | 64 | When the bounds are attained | para |  |  | For a $\tanh$, a ReLU and an attention block without a skip, the equal |
 | 65 | When the bounds are attained | statement |  |  | \begin{restatable}[Equality for residual networks at any depth]{theore |
-| 66 | When the bounds are attained | para |  |  | \begin{corollary}[Exact gain]\label{cor:exactgain} Let all blocks be $ |
-| 67 | When the bounds are attained | para |  |  | In these cases the skipless network has the functional dimension $P -  |
+| 66 | When the bounds are attained | para |  |  | \begin{corollary}[Exact gain]\label{cor:exactgain} Let the blocks be a |
+| 67 | When the bounds are attained | para |  |  | The skipless network has the functional dimension $P - (L+1)\dim\G - s |
 | 68 | When the bounds are attained | para |  |  | \begin{corollary}[Residual networks are locally identifiable]\label{co |
 | 69 | When the bounds are attained | para |  |  | This is \cref{thm:resdepth} together with \cref{prop:localid}. For $\t |
 | 70 | When the bounds are attained | para |  |  | \begin{corollary}[Attention-only transformers: Conjecture~2.4 of \cite |
@@ -83,13 +83,12 @@
 | 78 | Residual and skipless networks compute different functions | para |  |  | \para{The other direction.} The two families are not symmetric: skiple |
 | 79 | Residual and skipless networks compute different functions | statement |  |  | \begin{restatable}[Skipless networks are limits of residual networks]{ |
 | 80 | Residual and skipless networks compute different functions | para |  |  | \para{Sketch of the proof.} Let $s_0, \dots, s_L$ be the hidden states |
-| 81 | Numerical ranks, and where the gain is a lower bound | para |  |  | \subsection{Numerical ranks, and where the gain is a lower bound}\labe |
-| 82 | Numerical ranks, and where the gain is a lower bound | para |  |  | For skipless networks, the equality condition is proved in the cases o |
-| 83 | Numerical ranks, and where the gain is a lower bound | para |  |  | The rank of the Jacobian on a large batch of inputs (\cref{app:checks} |
-| 84 | Numerical ranks, and where the gain is a lower bound | para |  |  | In two cases the measured rank stays below the upper bound. In skiples |
-| 85 | Numerical ranks, and where the gain is a lower bound | para |  |  | For ReLU$^2$ and ReGLU blocks we expect the equality condition to hold |
-| 86 | Conclusion | para |  |  | \section{Conclusion}\label{sec:outlook}\label{sec:conclusion} |
-| 87 | Conclusion | para |  |  | Skip connections change how a network uses its parameters. Without ski |
-| 88 | Conclusion | para |  |  | \para{Open questions.} For skipless networks of attention blocks at de |
-| 89 | Code availability | para |  |  | \section*{Code availability} \addcontentsline{toc}{section}{Code avail |
-| 90 | Code availability | para |  |  | \bibliographystyle{plainnat} \bibliography{refs} |
+| 81 | Numerical ranks, and where the bounds are not attained | para |  |  | \subsection{Numerical ranks, and where the bounds are not attained}\la |
+| 82 | Numerical ranks, and where the bounds are not attained | para |  |  | For ReLU, ReLU$^2$ and ReGLU blocks at depth we prove only the upper b |
+| 83 | Numerical ranks, and where the bounds are not attained | para |  |  | In two cases the measured rank stays below the upper bound. In skiples |
+| 84 | Numerical ranks, and where the bounds are not attained | para |  |  | For ReLU$^2$ and ReGLU blocks we expect the equality condition to hold |
+| 85 | Conclusion | para |  |  | \section{Conclusion}\label{sec:outlook}\label{sec:conclusion} |
+| 86 | Conclusion | para |  |  | Skip connections change how a network uses its parameters. Without ski |
+| 87 | Conclusion | para |  |  | \para{Open questions.} For residual ReLU$^2$ and ReGLU networks at dep |
+| 88 | Code availability | para |  |  | \section*{Code availability} \addcontentsline{toc}{section}{Code avail |
+| 89 | Code availability | para |  |  | \bibliographystyle{plainnat} \bibliography{refs} |

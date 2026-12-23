@@ -1547,3 +1547,19 @@ discharged, and computed ranks with scripts of their own: 88 residual networks a
 weights each, and 76 more, all with the rank of Theorem 1. A token that sees no token has the output `0` in Lean. With heads wider than `d` the
 formula fails, and with rotary embeddings when only one token before `t` is seen it can fail. Their
 reports are in `ai_notes/`.
+
+### The papers since 23 December 2026
+
+The results of the notes of 22 and 23 December are now in the papers. Theorem 5.2 of the dimension paper
+is one statement without parts: skipless networks of attention, `tanh`, GELU, SwiGLU and GeGLU blocks, in
+any order, in the three cases. The rows above that name its parts (i), (ii) and (iii) are its cases of
+`tanh` blocks, of GELU blocks and of SwiGLU or GeGLU blocks. This table has not been read by a second reader yet.
+
+| Paper | Lean | What differs |
+|---|---|---|
+| **D Theorem 5.2** and **D Theorem D.24**, MLP blocks of one kind | `Depth/`, and `EqualRows/Theorem.lean` for SwiGLU and GeGLU blocks with `ε = 0` | nothing |
+| **D Theorem 5.2** and **D Theorem D.24**, attention blocks, alone or with MLP blocks of one kind, in any order | `DepthMixed/Theorem.lean` (`ε > 0`), `EqualRows/Theorem.lean` (without normalization, and `ε = 0`), `PositionDepth/Theorem.lean`, `PositionDepth/Rotary.lean`, `PositionDepth/Bias.lean` | for `ε > 0` the Lean proof goes along rays; the paper has one argument, near equal rows, for the three cases |
+| **D Theorem 5.2** and **D Theorem D.24**, MLP blocks of different kinds in one network | not stated | proved in the paper only |
+| **D Lemma D.25**, **D Proposition D.26**, **D Lemma D.27** without normalization and for `ε = 0` | `EqualRows/Rank.lean`, `EqualRows/Step.lean`, `EqualRows/FreeFamily.lean`, `EqualRows/FreeWeights.lean`, `EqualRows/FreeUnits.lean` | the case `ε > 0` is not stated in this form |
+| **S Corollary 4.8** (exact gain) for attention blocks, alone or with MLP blocks | `DepthMixed/Theorem.lean`, `EqualRows/Theorem.lean`, `PositionDepth/Theorem.lean` | nothing |
+| **S Theorem J.1** and **S Corollary J.2** (`ε = 0`) | `ResidualZero/Theorem.lean`, `ResidualZero/Mlp.lean`, `ResidualZero/Attention.lean`, `ResidualZero/Rotary.lean`, `ResidualZero/Bias.lean` | nothing |

@@ -13,15 +13,15 @@
 | 8 | Results | para | L, the number of blocks | L, the number of blocks, change of basis | \para{An exact reduction.} At each of the $L+1$ hidden states of a net |
 | 9 | Results | para | P, the number of parameters, generic, locally identifiable, s, symmetries inside, script G, symmetries inside the blocks | P, the number of parameters, generic, s, symmetries inside, script G, symmetries inside the blocks | \para{Main result.} Whether more can be removed is a question on the f |
 | 10 | Results | para |  |  | \para{One block.} For a network of one block without normalization, we |
-| 11 | Results | para |  |  | \para{What is open, and where the count fails.} At depth, we do not pr |
-| 12 | Results | float | gated block | epsilon of RMSNorm, gated block | \begin{table}[t] \centering\small \renewcommand{\arraystretch}{1.1}\se |
+| 11 | Results | para |  |  | \para{Where the count fails.} For ReLU, ReLU$^2$ and ReGLU blocks at d |
+| 12 | Results | float |  | epsilon of RMSNorm | \begin{table}[t] \centering\small \renewcommand{\arraystretch}{1.1}\se |
 | 13 | Related work | para |  |  | \subsection{Related work}\label{sec:related} |
 | 14 | Related work | para |  |  | The works on the change of basis are named above. |
 | 15 | Related work | para |  |  | \para{Identifiability.} The theorems of \citet{sussmann1992} and \cite |
 | 16 | Related work | para |  |  | \para{Dimension counts.} \citet{grigsby2022functional} bound the funct |
 | 17 | Setup | para |  |  | \section{Setup}\label{sec:setup} |
 | 18 | Setup | para |  |  | This section fixes the networks. We write every block, MLP or attentio |
-| 19 | Setup | para | H and d_h, ReLU squared, T, number of tokens, Wread, Wwrite, chi, the map before the read, d_hidden, the number of hidden units, g, the map of a block, h, a hidden state, read / write (nouns) | H and d_h, T, number of tokens, Wread, Wwrite, chi, the map before the read, d_hidden, the number of hidden units, h, a hidden state, read / write (nouns) | \para{Blocks.} A hidden state is a matrix $h \in \R^{T\times\dm}$ whos |
+| 19 | Setup | para | H and d_h, ReLU squared, T, number of tokens, Wread, Wwrite, chi, the map before the read, d_hidden, the number of hidden units, g, the map of a block, gated block, h, a hidden state, read / write (nouns) | H and d_h, T, number of tokens, Wread, Wwrite, chi, the map before the read, d_hidden, the number of hidden units, gated block, h, a hidden state, read / write (nouns) | \para{Blocks.} A hidden state is a matrix $h \in \R^{T\times\dm}$ whos |
 | 20 | Setup | para | E and D, F_theta, readout | E and D, F_theta, g, the map of a block, readout | \para{Networks.} A network has a linear embedding $E \in \R^{d_{\mathr |
 | 21 | Setup | para | RMSNorm, epsilon of RMSNorm, pre-RMSNorm |  | \para{Normalization.} RMSNorm with the constant $\varepsilon \ge 0$ is |
 | 22 | Setup | para |  |  | \para{Scope.} Networks have no biases, and their inputs range over all |
@@ -61,15 +61,16 @@
 | 56 | Any depth | para |  |  | \subsection{Any depth}\label{sec:depth}\label{sec:proof} |
 | 57 | Any depth | para |  |  | With several blocks, the two factorizations of \cref{sec:oneblock} are |
 | 58 | Any depth | statement |  |  | \begin{restatable}[The bound is attained at any depth]{theorem}{thmSki |
-| 59 | Any depth | para |  |  | Here $s = 0$ for $\tanh$ and GELU blocks, and $s$ is the number of hid |
+| 59 | Any depth | para |  |  | Here $s$ is the number of hidden units of the SwiGLU and GeGLU blocks  |
 | 60 | Any depth | para |  |  | \begin{corollary}[Local identifiability]\label{cor:skiplesslocalid} Wi |
 | 61 | Any depth | para |  |  | For $\varepsilon = 0$ we state no such corollary, since \cref{prop:loc |
-| 62 | Any depth | para | B_{>k} | B_{>k} | \para{Outline of the proof.} The proof removes one block at a time. An |
+| 62 | Any depth | para | B_{>k} | B_{>k} | \para{Outline of the proof.} The proof removes one block at a time. We |
 | 63 | Any depth | para |  |  | In the step from $k+1$ to $k$, the identity is written in the input $n |
-| 64 | Discussion | para |  |  | \section{Discussion}\label{sec:conclusion}\label{sec:open}\label{sec:m |
-| 65 | Discussion | para |  |  | A change of basis at every hidden state removes $\dm^2$ parameters fro |
-| 66 | Discussion | para |  |  | \para{What is open.} For the four kinds of block of \cref{thm:skipless |
-| 67 | Discussion | para |  |  | \para{Where the count fails.} For ReLU, ReLU$^2$ and ReGLU blocks, the |
-| 68 | Discussion | para |  |  | \para{Skip connections.} Most networks in use add the input of a block |
-| 69 | Code availability | para |  |  | \section*{Code availability} \addcontentsline{toc}{section}{Code avail |
-| 70 | Code availability | para |  |  | \bibliographystyle{plainnat} \bibliography{refs} |
+| 64 | Any depth | para |  |  | For the other networks (\cref{app:attndepth}) we keep the hidden state |
+| 65 | Discussion | para |  |  | \section{Discussion}\label{sec:conclusion}\label{sec:open}\label{sec:m |
+| 66 | Discussion | para |  |  | A change of basis at every hidden state removes $\dm^2$ parameters fro |
+| 67 | Discussion | para |  |  | \para{Global identifiability.} For networks of attention blocks with o |
+| 68 | Discussion | para |  |  | \para{Where the count fails.} For ReLU, ReLU$^2$ and ReGLU blocks, the |
+| 69 | Discussion | para |  |  | \para{Skip connections.} Most networks in use add the input of a block |
+| 70 | Code availability | para |  |  | \section*{Code availability} \addcontentsline{toc}{section}{Code avail |
+| 71 | Code availability | para |  |  | \bibliographystyle{plainnat} \bibliography{refs} |
