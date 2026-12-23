@@ -518,3 +518,9 @@ import SkipsLean.ResidualZero.Rotary
 import SkipsLean.ResidualZero.Bias
 import SkipsLean.ResidualZero.Attention
 import SkipsLean.ResidualZero.AtLeast
+import SkipsLean.Lossless.Family
+import SkipsLean.Lossless.Entries
+import SkipsLean.Lossless.Theorem
+import SkipsLean.Lossless.Statement
+import SkipsLean.Lossless.RMSNormZero
+import SkipsLean.Lossless.RMSNormZeroKinds

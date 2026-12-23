@@ -31,7 +31,8 @@ position embeddings and with a fixed bias on the scores (ALiBi), and the result 
 the upper bound at any depth, without normalization and under pre-RMSNorm with `ε > 0` and with
 `ε = 0`, also with rotary position embeddings and with a fixed bias on the scores.
 With a note of 23 December 2026 on residual networks for `ε = 0`, the gain of the skip connections is
-exact for these networks in the three cases.
+exact for these networks in the three cases. The proposition "No lossless reduction goes further" of the
+extended abstract is proved for the same networks, with and without skip connections.
 Their files are listed in the last sections of `STATEMENTS.md`.
 
 Three results from the literature are taken as hypotheses and are not proved here:
@@ -55,11 +56,11 @@ statement of the papers beside its Lean statement and lists where the two differ
 
 - [`STATEMENTS.md`](STATEMENTS.md): the index. Each statement of the papers beside its Lean
   statement, with its file; the definitions; the three results assumed from the literature.
-- `SkipsLean/`: the library, 521 files. Tokens are rows and weights multiply on the right, as in
+- `SkipsLean/`: the library, 527 files. Tokens are rows and weights multiply on the right, as in
   the papers. One definition of a network serves the three papers: the hidden states are
   `h_ℓ = h_{ℓ-1} M_ℓ + f_ℓ(χ(h_{ℓ-1}) W_read^ℓ) W_write^ℓ`, with `M = 0` without skip connections,
   `M = 1` with identity skips, and a general `M` for learned skips.
-- `checks/Axioms.lean`: prints the axioms behind 2809 declarations of the library.
+- `checks/Axioms.lean`: prints the axioms behind 2853 declarations of the library.
 - `ai_notes/`: technical notes of the formalization, with their own README: the status of every
   numbered statement, the reports of the readers, and numeric checks of statements.
 
@@ -78,6 +79,7 @@ statement of the papers beside its Lean statement and lists where the two differ
 | `PositionDepth/` | 13 | the networks of the two folders above, without normalization and under pre-RMSNorm, with rotary position embeddings and with a fixed bias on the scores: one score matrix for every pair of tokens |
 | `Residual/` | 104 | learned skips reduce to identity skips; the one change of basis of a residual network; residual networks at any depth, with small writes; the gain of the skip connections; residual and skipless networks compute different functions; folding and dead units of ReLU blocks |
 | `ResidualZero/` | 12 | residual networks of attention blocks and MLP blocks at any depth under pre-RMSNorm with `ε = 0`: they attain the bound, and the gain of the skip connections is exact |
+| `Lossless/` | 6 | no lossless reduction goes further: a reduction that fixes entries of the weights, any family of functions that depends on fewer numbers than the functional dimension in a locally Lipschitz way, and pruning |
 | `Absorb/` | 32 | the absorb paper: blocks that absorb their skip connection and blocks that never do, networks, RMSNorm, attention, limits, biases |
 | `Literature/` | 3 | the three results assumed from the literature |
 
@@ -91,6 +93,6 @@ lake build            # must finish with no `sorry` warning
 lake env lean checks/Axioms.lean
 ```
 
-The last command prints the axioms behind 2809 declarations. Each line must show only `propext`,
+The last command prints the axioms behind 2853 declarations. Each line must show only `propext`,
 `Classical.choice` and `Quot.sound`; a `sorryAx` would mean a proof that is not finished. Lean and
 Mathlib are pinned to `v4.36.0` (`lean-toolchain`, `lakefile.toml`).

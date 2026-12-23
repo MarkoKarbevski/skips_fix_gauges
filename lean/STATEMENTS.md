@@ -1549,6 +1549,36 @@ weights each, and 76 more, all with the rank of Theorem 1. A token that sees no 
 formula fails, and with rotary embeddings when only one token before `t` is seen it can fail. Their
 reports are in `ai_notes/`.
 
+### Extended abstract, Proposition 7: no lossless reduction goes further (23 December 2026)
+
+Proposition 7 of the extended abstract ("Skip Connections Unlock Ω(d_model²) Parameters per Transformer
+Layer", version of 23 December 2026, proof in its Appendix C.6) says that nothing can be removed beyond
+the symmetries. For a network of attention, `tanh`, GELU, SwiGLU and GeGLU layers, with or without skips,
+let `r` be its functional dimension at almost all weights. A set of entries that can be fixed without
+changing the functions has at most `P − r` entries; a family of functions that depends on fewer than `r`
+numbers in a locally Lipschitz way misses the function of almost all weights; and all weights with the
+function of generic weights have at least `r` nonzero entries. The proof needs no theorem from the
+literature beyond Mathlib: the image of a set under a locally Lipschitz map into a space of higher
+dimension has measure zero, and so has its preimage under a map whose derivative is onto. Since that
+version the extended abstract says layer where the library says block.
+
+| Extended abstract | Lean statement | File | Status |
+|---|---|---|---|
+| Part (ii) for any family `F θ` with outputs that are `C¹` near almost every `θ`, and functions defined at some inputs only | `volume_image_eq_zero_of_locallyLipschitzOn`, `ae_forall_exists_ne_of_locallyLipschitzOn`, `ae_forall_ne_of_locallyLipschitzOn` | `Lossless/Family.lean` | proved |
+| The entries of the weights `(E, W_read, W_write, D)`; there are `P` of them | `Params.Entry`, `Params.entry`, `Params.entryEquiv`, `Params.card_entry` | `Lossless/Entries.lean` | definitions, and proved |
+| **Definition** (lossless parameter reduction), and the three parts for any real-analytic blocks | `IsLosslessReduction`, `ae_forall_ne_eval` (ii), `IsLosslessReduction.card_add_le` and `IsLosslessReduction.card_le` (i), `ae_forall_le_card_entry_ne_zero` (iii) | `Lossless/Theorem.lean` | proved |
+| **Proposition 7** in one statement: for any real-analytic blocks; for attention blocks with `tanh` or GELU blocks, with SwiGLU or GeGLU blocks, in any order, without normalization and for `ε > 0`, with any mask and any fixed matrices on the skips; the same with a position kernel (rotary embeddings) and a bias on the scores | `exists_ae_funDim_eq`, `noFurtherReduction`, `noFurtherReduction_attentionMlp`, `noFurtherReduction_attentionGated`, `noFurtherReduction_attentionPosMlp`, `noFurtherReduction_attentionPosGated` | `Lossless/Statement.lean` | proved |
+| The three parts for `ε = 0` (Appendices B and C.6), with functions compared at the inputs at which they are defined, from a lower bound `r` on the rank of a batch of such inputs | `inputsDefined`, `IsLosslessReductionZero`, `ae_forall_exists_ne_eval_zero` (ii), `IsLosslessReductionZero.card_add_le` (i), `ae_forall_le_card_entry_ne_zero_zero` (iii) | `Lossless/RMSNormZero.lean` | proved |
+| The same for the networks of the paper, with `r` their functional dimension: 10 kinds of residual network (Theorem 4) and 14 kinds of skipless network (the cases of equality of Theorem 5), with rotary embeddings and with a bias on the scores | `NoFurtherReductionZero`, `noFurtherReductionZero_of_batch`, and 24 theorems `noFurtherReductionZero_…_residual`, `noFurtherReductionZero_…_skipless` | `Lossless/RMSNormZeroKinds.lean` | proved |
+
+Not stated: that the reductions of Appendix B of the extended abstract reach the bound of part (i), which is
+proved there and follows the proposition as a sentence; and the case of one ReLU, ReLU² or ReGLU block.
+
+Compared with the extended abstract by a reader who did not write the statements: no statement was found
+false, vacuous or weaker than the paper. The reader asked for the theorems on the networks of the paper for
+`ε = 0`; `Lossless/RMSNormZeroKinds.lean` was written after the comparison and has not been read by a second
+reader yet. The report is in `ai_notes/`.
+
 ### The papers since 23 December 2026
 
 The results of the notes of 22 and 23 December are now in the papers. Theorem 5.2 of the dimension paper
