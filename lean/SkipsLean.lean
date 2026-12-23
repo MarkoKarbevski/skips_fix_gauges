@@ -493,3 +493,16 @@ import SkipsLean.EqualRows.DataAttention
 import SkipsLean.EqualRows.DataMlp
 import SkipsLean.EqualRows.DataGated
 import SkipsLean.EqualRows.Theorem
+import SkipsLean.PositionDepth.Defs
+import SkipsLean.PositionDepth.GenericWeights
+import SkipsLean.PositionDepth.AttentionFree
+import SkipsLean.PositionDepth.AttentionStep
+import SkipsLean.PositionDepth.FreeWeights
+import SkipsLean.PositionDepth.AttentionInvertible
+import SkipsLean.PositionDepth.BlockStep
+import SkipsLean.PositionDepth.CountAttention
+import SkipsLean.PositionDepth.DataAttention
+import SkipsLean.PositionDepth.UpperBoundZero
+import SkipsLean.PositionDepth.Theorem
+import SkipsLean.PositionDepth.Rotary
+import SkipsLean.PositionDepth.Bias

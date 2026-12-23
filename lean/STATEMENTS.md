@@ -1384,11 +1384,12 @@ attention blocks and MLP blocks without skip connections, in any number and any 
 upper bound of Theorem 4.3 of the dimension paper. Its case (+), pre-RMSNorm with `ε > 0`, is stated
 and proved here; it is the last sentence of Theorem 5 of the extended abstract, and with it
 Corollary 6 there is exact for these networks. The note's case (n), without
-normalization, and `ε = 0` are the next section. Not stated: a fixed bias on the scores and rotary
-position embeddings; masks in which some token does not see itself. The proof removes one block at a time, as in Appendix D of the
-dimension paper, with one difference: the step for a block is stated for any later blocks
-(`BlockStep`), so that kinds of block can be mixed. The Lean proof of the note's Lemma 3 is another
-one: real weights and a hidden state with one nonzero column.
+normalization, and `ε = 0` are the next section. A fixed bias on the scores
+and rotary position embeddings are in the last section. Not stated: masks in which some token does
+not see itself. The proof removes one block at a time, as in Appendix D of the dimension paper, with
+one difference: the step for a block is stated for any later blocks (`BlockStep`), so that kinds of
+block can be mixed. The Lean proof of the note's Lemma 3 is another one: real weights and a hidden
+state with one nonzero column.
 
 | Note | Lean statement | File | Status |
 |---|---|---|---|
@@ -1424,9 +1425,9 @@ of the extended abstract, and without normalization the gain of Corollary 6 ther
 proof replaces the case (n) of the note of the previous section. It stays near hidden states whose
 rows are all equal, and lets the weights of one block grow: their attention weights, or the outputs
 of their hidden units, then become free variables. A `Bool` tells the cases apart in Lean (`false`
-for (n), `true` for (0)). Not stated: a fixed bias on the scores and rotary position embeddings;
-masks in which some token does not see itself; the exact gain of the skips for `ε = 0` (the value
-with skips is proved for GELU blocks only, see above).
+for (n), `true` for (0)). A fixed bias on the scores and rotary position embeddings are in the next
+section. Not stated: masks in which some token does not see itself; the exact gain of the skips for
+`ε = 0` (the value with skips is proved for GELU blocks only, see above).
 
 | Note | Lean statement | File | Status |
 |---|---|---|---|
@@ -1464,3 +1465,45 @@ steps above, and a script of its own found the predicted rank in 528 of 528 rand
 `ε = 0`). Its remarks on the proof in the note are repaired there. The proofs do not use `hd` in
 `GoodAt.exists_setBlock`, `hrefl`, `hv` and `hBc` in `freeCount_attention`, and `hBc` in the other
 four counts. The reports are in `ai_notes/`.
+
+### Note on rotary embeddings and position biases without skips (23 December 2026)
+
+The note "Skipless transformers with rotary embeddings and with position biases" (23 December 2026)
+proves that the networks of the two previous sections attain the upper bound of Theorem 4.3 of the
+dimension paper also when the attention has rotary position embeddings or a fixed bias on its scores,
+in the three cases: without normalization, and under pre-RMSNorm with `ε > 0` and with `ε = 0`. With
+these sections it is the equality of Theorem 5 of the extended abstract, and without normalization and
+for `ε > 0` the gain of Corollary 6 there is exact. In Lean the attention blocks have any fixed kernel
+`K(t, s)` between the query of token `t` and the key of token `s`, and any fixed bias
+(`Network/AttentionPos.lean`). The conditions on the kernel are those of `KernelAt`: those of the
+note, and that every matrix that commutes with the rotation `R` commutes with the kernel, which the
+upper bound uses; the rotations of
+rotary embeddings satisfy them at a token that sees the tokens one and two positions before it, and
+the kernel `1` at a token that sees another one. A head has `c + d_h²` dimensions of symmetries, with
+`c` the dimension of the matrices that commute with the rotation: `c = d_h` for the standard angles,
+and `c = d_h²` for the kernel `1`. Not stated: masks in which some token does not see itself; rotary
+embeddings when no token sees the tokens one and two positions before it, as on two tokens; the exact
+gain of the skips for `ε = 0`. The theorems on the gain ask for heads of positive width in every
+block, also in the MLP blocks, which have no heads: there the width has no role and can be `1`.
+
+| Note | Lean statement | File | Status |
+|---|---|---|---|
+| Section 1, equation (1): the matrix `Γ(t, s)` of a pair of tokens, the scores, the weights and their derivatives, and "block `k` is an attention block with the kernel `K` and the bias `b`" | `kernelProd`, `pairScores`, `pairWeights`, `pairScoreDot`, `pairHeadsDot`, `pairHeadsLHS`, `dotAttentionPos`, `IsAttentionPosBlock`, `isAttentionPosBlock_sum`, `posScores_eq_pairScores`, `attentionPosBlock_eq_headsOut` | `PositionDepth/Defs.lean` | definitions, and proved |
+| **Lemma 2** (rates), the last sentence: at almost all queries and keys the matrices `Γ_i(t, s)`, `Γ_i(s, t)^⊤` of two different tokens are linearly independent over `ℚ` | `ae_linearIndependent_kernelProd` | `PositionDepth/GenericWeights.lean` | proved |
+| Section 2: the attention weights become free variables, for `ε > 0` on rays, and in the other two cases when the queries grow; with Lemma 2 for the rates | `pairHeadsLHS_eq_zero_of_pairWeights`, `freeFamily_pairWeights` | `PositionDepth/AttentionFree.lean`, `PositionDepth/FreeWeights.lean` | proved |
+| **Proposition 3** for `ε > 0`: `Z` is antisymmetric, `Γ̇_i(t, u) = −ZΓ_i(t, u) − Γ_i(t, u)Z^⊤` for every token `u ≠ t` that `t` sees, `Ċ_i = −ZC_i + C_iZ'`, and the identity holds after the block | `pairHeadsStep_of_free` | `PositionDepth/AttentionStep.lean` | proved |
+| Section 5: an attention block with a kernel and a bias has an injective derivative at some weights and some hidden state | `exists_injective_fderiv_attentionPosBlock` | `PositionDepth/AttentionInvertible.lean` | proved |
+| **Proposition 4** and the count, for `ε > 0`: the block has a step with `H (c + d_h²)` dimensions of symmetries inside it | `hasBlockStep_attentionPos` | `PositionDepth/BlockStep.lean` | proved |
+| **Propositions 3 and 4** without normalization and for `ε = 0`, and the data of the step | `freeCount_attentionPos`, `nonempty_blockData_attentionPos` | `PositionDepth/CountAttention.lean`, `PositionDepth/DataAttention.lean` | proved |
+| The upper bounds for `ε = 0` with a kernel and a bias, without skips and with identity skips, under the rank conditions and at almost every parameter (without normalization and for any `ε` with the orthogonal changes of basis: `Dimension/UpperBoundTransformerPos.lean`, `Dimension/UpperBoundTransformerPosGated.lean`) | `funDim_add_le_skipless_attentionPosMlp_rmsNorm_zero`, `ae_funDim_add_le_skipless_attentionPosMlp_rmsNorm_zero`, `funDim_add_le_residual_attentionPosMlp_rmsNorm_zero`, `ae_funDim_add_le_residual_attentionPosMlp_rmsNorm_zero`, `funDim_add_le_skipless_attentionPosGated_rmsNorm_zero`, `ae_funDim_add_le_skipless_attentionPosGated_rmsNorm_zero`, `funDim_add_le_residual_attentionPosGated_rmsNorm_zero`, `ae_funDim_add_le_residual_attentionPosGated_rmsNorm_zero` | `PositionDepth/UpperBoundZero.lean` | proved |
+| **Theorem 1** for any kernel with `KernelAt`: `fd = P − (L+1) g − ∑ H (c + d_h²)`, minus `∑ d_hidden` for gated blocks, at almost every parameter, with `g = d²`, `d(d−1)/2` and `d(d−1)/2 + 1` in the three cases; `tanh` or GELU blocks, and SwiGLU or GeGLU blocks | `KernelAt`, `isMlpBlock_sumPos`, `isGatedBlock_sumPos`, `keepsEqualRows_attentionPosMlp`, `keepsEqualRows_attentionPosGated`, `ae_funDim_attentionPosMlp_skipless`, `ae_funDim_attentionPosGated_skipless`, `ae_funDim_attentionPosMlp_skipless_rmsNorm`, `ae_funDim_attentionPosGated_skipless_rmsNorm`, `ae_funDim_attentionPosMlp_skipless_rmsNorm_zero`, `ae_funDim_attentionPosGated_skipless_rmsNorm_zero` | `PositionDepth/Theorem.lean` | proved |
+| The same for `ε = 0` on batches of inputs at which no hidden state has a zero row, and the exact gain `L d²`, `L d(d−1)/2` of the identity skips in the first two cases | `exists_ae_exists_batch_attentionPosMlp_skipless_rmsNorm_zero`, `exists_ae_exists_batch_attentionPosGated_skipless_rmsNorm_zero`, `ae_funDim_attentionPosMlp_residual_eq_add`, `ae_funDim_attentionPosGated_residual_eq_add`, `ae_funDim_attentionPosMlp_residual_rmsNorm_eq_add`, `ae_funDim_attentionPosGated_residual_rmsNorm_eq_add` | `PositionDepth/Theorem.lean` | proved |
+| **Theorem 1 (i)**, rotary embeddings with the standard angles, with or without a bias, for tokens at any positions such that some token sees two others one and two positions before it: `d_h + d_h²` per head | `Arch.attentionRotaryMlp`, `Arch.attentionRotaryGated`, `kernelAt_rotary`, `ae_funDim_attentionRotaryMlp_skipless`, `ae_funDim_attentionRotaryGated_skipless`, `ae_funDim_attentionRotaryMlp_skipless_rmsNorm`, `ae_funDim_attentionRotaryGated_skipless_rmsNorm`, `ae_funDim_attentionRotaryMlp_skipless_rmsNorm_zero`, `ae_funDim_attentionRotaryGated_skipless_rmsNorm_zero`, `exists_ae_exists_batch_attentionRotaryMlp_skipless_rmsNorm_zero`, `exists_ae_exists_batch_attentionRotaryGated_skipless_rmsNorm_zero`, `ae_funDim_attentionRotaryMlp_residual_eq_add`, `ae_funDim_attentionRotaryGated_residual_eq_add`, `ae_funDim_attentionRotaryMlp_residual_rmsNorm_eq_add`, `ae_funDim_attentionRotaryGated_residual_rmsNorm_eq_add` | `PositionDepth/Rotary.lean` | proved |
+| **Theorem 1 (ii)**, a fixed bias alone: `2 d_h²` per head | `kernelAt_one`, `ae_funDim_attentionBiasMlp_skipless`, `ae_funDim_attentionBiasGated_skipless`, `ae_funDim_attentionBiasMlp_skipless_rmsNorm`, `ae_funDim_attentionBiasGated_skipless_rmsNorm`, `ae_funDim_attentionBiasMlp_skipless_rmsNorm_zero`, `ae_funDim_attentionBiasGated_skipless_rmsNorm_zero`, `exists_ae_exists_batch_attentionBiasMlp_skipless_rmsNorm_zero`, `exists_ae_exists_batch_attentionBiasGated_skipless_rmsNorm_zero`, `ae_funDim_attentionBiasMlp_residual_eq_add`, `ae_funDim_attentionBiasGated_residual_eq_add`, `ae_funDim_attentionBiasMlp_residual_rmsNorm_eq_add`, `ae_funDim_attentionBiasGated_residual_rmsNorm_eq_add` | `PositionDepth/Bias.lean` | proved |
+
+Compared with the note and with the extended abstract by two readers who did not write the
+statements: no statement was found false, vacuous or weaker than the note. Both applied the final
+theorems to small networks in Lean, with every hypothesis discharged, and computed ranks with scripts
+of their own: 42 networks and 117 networks, all with the rank of Theorem 1. Without the condition on
+two tokens before some token the formula can fail: on two tokens with a causal mask, the rank of one
+attention block with one head of width `d_h = d = 4` is 2 below it. Their reports are in `ai_notes/`.
