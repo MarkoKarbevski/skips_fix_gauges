@@ -3089,3 +3089,10 @@ import SkipsLean
 #print axioms Skips.IsSemialgebraic.proj
 #print axioms Skips.isSemialgebraic_iff_isFiniteUnionOfIntervals
 #print axioms Skips.semialgebraicStructure
+-- Brouwer's fixed point theorem and invariance of domain
+#print axioms Skips.not_exists_retraction_sphere
+#print axioms Skips.exists_fixedPoint_closedBall
+#print axioms Skips.mem_interior_image_closedBall
+#print axioms Skips.isOpen_image_of_injOn
+#print axioms Skips.isOpenEmbedding_domRestrict_of_injOn
+#print axioms Skips.invarianceOfDomain

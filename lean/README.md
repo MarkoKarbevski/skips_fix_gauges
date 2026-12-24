@@ -37,13 +37,10 @@ exact for these networks in the three cases. The proposition "No lossless reduct
 extended abstract is proved for the same networks, with and without skip connections.
 Their files are listed in the last sections of `STATEMENTS.md`.
 
-One result from the literature is taken as a hypothesis and is not proved here: invariance of domain
-(`Literature/InvarianceOfDomain.lean`), for Proposition A.32 of the skips paper and Proposition 4.6 of
-the absorb paper. It is a named proposition, and the theorems that use it take it as a hypothesis. It is
-not declared as an axiom, so the axiom check below stays at the three standard axioms.
-
-Two more results that the papers take from the literature are proved in `Tame/`: Sard's theorem, and
-that the closure of the outputs of a skipless network on a batch has measure zero when the outputs do.
+The results that the papers take from the literature without a proof are proved here as well, for the
+networks of the papers: Sard's theorem, and that the closure of the outputs of a skipless network on a
+batch has measure zero when the outputs do (`Tame/`), and invariance of domain, for Proposition A.32 of
+the skips paper and Proposition 4.6 of the absorb paper (`Brouwer/`).
 
 A statement counts as proved when `lake build` passes with no `sorry` in its file and the axiom
 check shows the three standard axioms for it. The Lean statements were compared with the papers,
@@ -55,11 +52,11 @@ statement of the papers beside its Lean statement and lists where the two differ
 
 - [`STATEMENTS.md`](STATEMENTS.md): the index. Each statement of the papers beside its Lean
   statement, with its file; the definitions; what is assumed from the literature.
-- `SkipsLean/`: the library, 550 files. Tokens are rows and weights multiply on the right, as in
+- `SkipsLean/`: the library, 553 files. Tokens are rows and weights multiply on the right, as in
   the papers. One definition of a network serves the three papers: the hidden states are
   `h_ℓ = h_{ℓ-1} M_ℓ + f_ℓ(χ(h_{ℓ-1}) W_read^ℓ) W_write^ℓ`, with `M = 0` without skip connections,
   `M = 1` with identity skips, and a general `M` for learned skips.
-- `checks/Axioms.lean`: prints the axioms behind 3025 declarations of the library.
+- `checks/Axioms.lean`: prints the axioms behind 3031 declarations of the library.
 - `ai_notes/`: technical notes of the formalization, with their own README: the status of every
   numbered statement, the reports of the readers, and numeric checks of statements.
 
@@ -82,8 +79,9 @@ statement of the papers beside its Lean statement and lists where the two differ
 | `Lossless/` | 7 | no lossless reduction goes further: a reduction that fixes entries of the weights, any family of functions that depends on fewer numbers than the functional dimension in a locally Lipschitz way, also with jumps, and pruning |
 | `Tame/` | 10 | Sard's theorem for real-analytic maps; Khovanskii's bound on the zeros of Pfaffian systems; the outputs of the networks are Pfaffian functions of the weights, and the closure of a null set of outputs is null |
 | `Absorb/` | 32 | the absorb paper: blocks that absorb their skip connection and blocks that never do, networks, RMSNorm, attention, limits, biases |
+| `Brouwer/` | 3 | Brouwer's fixed point theorem and invariance of domain |
 | `OMinimal/` | 7 | an appendix: o-minimal structures on the real field, monotonicity, cell decomposition, dimension, the closure of a definable set, the semialgebraic sets, and the definability of the outputs of the networks |
-| `Literature/` | 3 | the statements of three results that the papers take from the literature: invariance of domain, which is a hypothesis, and the two that `Tame/` proves |
+| `Literature/` | 3 | the statements of three results that the papers take from the literature: invariance of domain, which `Brouwer/` proves, and the two that `Tame/` proves |
 
 ## Building
 
@@ -95,6 +93,6 @@ lake build            # must finish with no `sorry` warning
 lake env lean checks/Axioms.lean
 ```
 
-The last command prints the axioms behind 3025 declarations. Each line must show only `propext`,
+The last command prints the axioms behind 3031 declarations. Each line must show only `propext`,
 `Classical.choice` and `Quot.sound`; a `sorryAx` would mean a proof that is not finished. Lean and
 Mathlib are pinned to `v4.36.0` (`lean-toolchain`, `lakefile.toml`).

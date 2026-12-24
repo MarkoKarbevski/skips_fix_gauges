@@ -547,3 +547,6 @@ import SkipsLean.OMinimal.Dimension
 import SkipsLean.OMinimal.Frontier
 import SkipsLean.OMinimal.Networks
 import SkipsLean.OMinimal.Semialgebraic
+import SkipsLean.Brouwer.NoRetraction
+import SkipsLean.Brouwer.FixedPoint
+import SkipsLean.Brouwer.InvarianceOfDomain

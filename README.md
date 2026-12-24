@@ -63,14 +63,14 @@ The folder `lean/` formalizes the three papers in Lean 4 with Mathlib. The numbe
 - Lemma H.1 of the second paper and Proposition 4.12 and Lemma G.1 of the third have no statement of their own there.
 - Lemmas A.21, A.23 and A.24 of the third paper are on definable sets. The one consequence of these lemmas that the theorems use is proved in Lean by another route, for the same networks. An appendix of the library (`lean/SkipsLean/OMinimal/`) has the paper's route for Lemma A.23.
 
-One result from the literature is a hypothesis of the theorems that use it and is not proved in Lean: invariance of domain. Sard's theorem, for real-analytic maps, is proved there.
+The results from the literature that the proofs of these theorems use without a proof of their own are proved there as well: Sard's theorem for real-analytic maps, and invariance of domain.
 
     cd lean
     lake exe cache get    # downloads the compiled Mathlib
     lake build            # must finish with no `sorry` warning
     lake env lean checks/Axioms.lean
 
-This needs [elan](https://github.com/leanprover/elan). The last command prints the axioms behind 3025 declarations of the library; every line must show only `propext`, `Classical.choice` and `Quot.sound`. `lean/STATEMENTS.md` puts each statement of the papers beside its Lean statement, lists where the two differ, and names the theorems that take invariance of domain as a hypothesis. `lean/README.md` describes the library folder by folder.
+This needs [elan](https://github.com/leanprover/elan). The last command prints the axioms behind 3031 declarations of the library; every line must show only `propext`, `Classical.choice` and `Quot.sound`. `lean/STATEMENTS.md` puts each statement of the papers beside its Lean statement and lists where the two differ. `lean/README.md` describes the library folder by folder.
 
 ## Scripts of the second paper
 
