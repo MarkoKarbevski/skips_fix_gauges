@@ -133,6 +133,7 @@ We treat networks under pre-RMSNorm and networks without normalization. The latt
 \item \textbf{As a consequence, the symmetries are the only redundancy at generic points.}
   \begin{itemize}
   \item No further lossless\footnote{Here lossless means that the reduced network computes the same function in exact arithmetic (\cref{sec:optimal}). In floating point the outputs agree up to rounding errors.} parameter reductions exist for residual transformers and other residual networks with these layers (\cref{prop:optimal}).
+  \item Our reductions reach this limit with structured sparsity: they only fix zeros and ones, mainly in triangular and identity matrices.
   \item Any further reduction has to change the function, rely on the restriction of the inputs, or assume weights that are not generic.
   \item These networks are locally identifiable: nearby weights with the same function differ only by the symmetries (\cref{cor:localid}).
   \end{itemize}
@@ -236,7 +237,7 @@ For the layers of \cref{thm:resdepth} and almost all weights, the skips raise th
 
 \section{No lossless reduction goes further}\label{sec:optimal}
 
-The changes of basis remove parameters (\cref{prop:reduce,prop:count}), and the symmetries inside the layers remove more (\cref{app:further}). Can a method that does not come from a symmetry go further? We write $F_\theta$ for the function that a network computes with the weights $\theta$. A \emph{lossless parameter reduction} fixes a set of entries of the weights to values chosen in advance, such that for almost all weights $\theta$ some weights with these values compute the function $F_\theta$.
+The changes of basis remove parameters (\cref{prop:reduce,prop:count}), and the symmetries inside the layers remove more (\cref{app:further}). Can a method that does not come from a symmetry go further? We write $F_\theta$ for the function that a network computes with the weights $\theta$. A \emph{lossless parameter reduction} fixes a set of entries of the weights to values chosen in advance, such that for almost all weights $\theta$ some weights with these values compute the function $F_\theta$. Ours fix only zeros and ones, mainly in triangular and identity matrices. This is structured sparsity: the places of the zeros do not depend on the weights.
 
 \begin{proposition}[No lossless reduction goes further]\label{prop:optimal}
 Consider a network of attention, $\tanh$, GELU, SwiGLU or GeGLU layers, with or without skips, without normalization or under pre-RMSNorm, and let $\operatorname{fd}$ be its functional dimension at almost all weights.\\
@@ -269,7 +270,7 @@ For the proof, let $s_0, \dots, s_L$ be the hidden states of $F$, and let the re
 
 \section{Conclusion}\label{sec:conclusion}
 
-A trained skipless network carries parameters that can be removed without changing its function: $\dm^2$ per hidden state without normalization, and $\dm(\dm-1)/2$, about half as many, under pre-RMSNorm (\cref{prop:reduce}). A residual network can be thought of as one whose skips are learned matrices, invertible without normalization and orthogonal under pre-RMSNorm: the identity in their place gives exactly the same functions (\cref{thm:learned}).
+A trained skipless network carries parameters that can be removed without changing its function: $\dm^2$ per hidden state without normalization, and $\dm(\dm-1)/2$, about half as many, under pre-RMSNorm (\cref{prop:reduce}). A residual network can be thought of as one whose skips are learned matrices, invertible without normalization and orthogonal under pre-RMSNorm: the identity in their place gives exactly the same functions (\cref{thm:learned}). In transformers with GELU, SwiGLU or GeGLU layers, with or without skips, the changes of basis and the symmetries inside the layers remove as many parameters as any lossless reduction can at generic weights (\cref{prop:optimal}), and they do so with structured sparsity, in triangular and identity matrices.
 
 \needspace{5\baselineskip}\para{Future work.}\nopagebreak
 \begin{itemize}
