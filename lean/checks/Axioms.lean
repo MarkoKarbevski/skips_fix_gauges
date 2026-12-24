@@ -3238,3 +3238,272 @@ import SkipsLean
 #print axioms Skips.ae_orthogonal_of_rmsRow_attentionPosGated
 #print axioms Skips.ae_orthogonal_of_rmsRow_zero_attentionPosGated_residual
 #print axioms Skips.ae_orthogonal_of_rmsRow_zero_attentionPosGated_skipless
+-- Lossless/Tight.lean
+#print axioms Skips.Params.entry_fill_of_mem
+#print axioms Skips.Params.entry_fill_of_notMem
+#print axioms Skips.IsLosslessReduction.ae_exists_ker_eq_bot
+#print axioms Skips.IsLosslessReduction.ae_funDim_fill
+-- Lossless/OneLayerRelu.lean
+#print axioms Skips.noFurtherReductionAt_of_batch
+#print axioms Skips.locallyLipschitz_eval_params_reluMlp
+#print axioms Skips.locallyLipschitz_eval_params_reglu
+#print axioms Skips.noFurtherReductionAt_relu_oneBlock_residual
+#print axioms Skips.noFurtherReductionAt_relu_oneBlock_skipless
+#print axioms Skips.noFurtherReductionAt_relu_oneBlock_residual_rmsNorm
+#print axioms Skips.noFurtherReductionAt_reluSq_oneBlock_residual
+#print axioms Skips.noFurtherReductionAt_reluSq_oneBlock_skipless
+#print axioms Skips.noFurtherReductionAt_reluSq_oneBlock_residual_rmsNorm
+#print axioms Skips.noFurtherReductionAt_reglu_oneBlock_residual
+#print axioms Skips.noFurtherReductionAt_reglu_oneBlock_skipless
+#print axioms Skips.noFurtherReductionAt_reglu_oneBlock_residual_rmsNorm
+-- Lossless/ExplicitCount.lean
+#print axioms Skips.card_insideGated
+#print axioms Skips.card_fixedSkiplessGated
+#print axioms Skips.card_fixedResidualGated
+#print axioms Skips.card_fixedSkiplessGatedRMS
+#print axioms Skips.card_fixedResidualGatedRMS
+#print axioms Skips.card_insideMlp
+#print axioms Skips.card_fixedSkiplessMlp
+#print axioms Skips.card_fixedResidualMlp
+#print axioms Skips.card_fixedSkiplessMlpRMS
+#print axioms Skips.card_fixedResidualMlpRMS
+-- Lossless/ExplicitGated.lean
+#print axioms Skips.EntriesAnalytic.mul
+#print axioms Skips.EntriesAnalytic.transpose
+#print axioms Skips.EntriesAnalytic.det
+#print axioms Skips.EntriesAnalytic.adjugate
+#print axioms Skips.orthoRows_one
+#print axioms Skips.orthoRows_mul_transpose
+#print axioms Skips.orthoRows_mul_self
+#print axioms Skips.exists_orthogonal_of_orthoRows
+#print axioms Skips.EntriesAnalytic.orthoRows
+#print axioms Skips.hidden_eval_eq_of_blocks
+#print axioms Skips.exists_cob_insideGated
+#print axioms Skips.analyticOnNhd_params_entry
+#print axioms Skips.chainGated_zero
+#print axioms Skips.chainGated_succ
+#print axioms Skips.ae_genericGated_chain
+#print axioms Skips.ae_genericGated_readout
+#print axioms Skips.isLosslessReduction_skiplessGated
+#print axioms Skips.isLosslessReduction_residualGated
+#print axioms Skips.isLosslessReduction_skiplessGated_rmsNorm
+#print axioms Skips.isLosslessReduction_residualGated_rmsNorm
+-- Lossless/ExplicitMlp.lean
+#print axioms Skips.insideFactorMlp_one
+#print axioms Skips.insideFactorMlp_ne_zero
+#print axioms Skips.exists_cob_insideMlp
+#print axioms Skips.chainMlp_zero
+#print axioms Skips.chainMlp_succ
+#print axioms Skips.ae_genericMlp_chain
+#print axioms Skips.ae_genericMlp_readout
+#print axioms Skips.isLosslessReduction_skiplessMlp
+#print axioms Skips.isLosslessReduction_residualMlp
+#print axioms Skips.isLosslessReduction_skiplessMlp_rmsNorm
+#print axioms Skips.isLosslessReduction_residualMlp_rmsNorm
+-- Lossless/ExplicitVariants.lean
+#print axioms Skips.IsLosslessReductionSameInputs.isLosslessReductionZero
+#print axioms Skips.isLosslessReductionSameInputs_skiplessGated
+#print axioms Skips.isLosslessReductionSameInputs_residualGated
+#print axioms Skips.isLosslessReductionSameInputs_skiplessMlp
+#print axioms Skips.isLosslessReductionSameInputs_residualMlp
+#print axioms Skips.card_fixedSkiplessGatedZero
+#print axioms Skips.card_fixedResidualGatedZero
+#print axioms Skips.card_fixedSkiplessMlpZero
+#print axioms Skips.card_fixedResidualMlpZero
+#print axioms Skips.exists_queries_first_row
+#print axioms Skips.planeMatrix_mul_rotKernel
+#print axioms Skips.card_fixed_rotary
+-- Lossless/ExplicitReach.lean
+#print axioms Skips.reachesBound_of_card
+#print axioms Skips.reachesBound_of_card_of_decidable
+#print axioms Skips.reachesBound_attention_swiglu_skipless
+#print axioms Skips.reachesBound_attention_geglu_skipless
+#print axioms Skips.reachesBound_attention_tanh_skipless
+#print axioms Skips.reachesBound_attention_gelu_skipless
+#print axioms Skips.reachesBound_attention_swiglu_residual
+#print axioms Skips.reachesBound_attention_geglu_residual
+#print axioms Skips.reachesBound_attention_tanh_residual
+#print axioms Skips.reachesBound_attention_gelu_residual
+#print axioms Skips.reachesBound_attention_swiglu_skipless_rmsNorm
+#print axioms Skips.reachesBound_attention_geglu_skipless_rmsNorm
+#print axioms Skips.reachesBound_attention_tanh_skipless_rmsNorm
+#print axioms Skips.reachesBound_attention_gelu_skipless_rmsNorm
+#print axioms Skips.reachesBound_attention_swiglu_residual_rmsNorm
+#print axioms Skips.reachesBound_attention_geglu_residual_rmsNorm
+#print axioms Skips.reachesBound_attention_tanh_residual_rmsNorm
+#print axioms Skips.reachesBound_attention_gelu_residual_rmsNorm
+-- Lossless/ExplicitReachZero.lean
+#print axioms Skips.reachesBoundZero_attention_swiglu_skipless
+#print axioms Skips.reachesBoundZero_attention_geglu_skipless
+#print axioms Skips.reachesBoundZero_attention_tanh_skipless
+#print axioms Skips.reachesBoundZero_attention_gelu_skipless
+#print axioms Skips.reachesBoundZero_attention_swiglu_residual
+#print axioms Skips.reachesBoundZero_attention_geglu_residual
+#print axioms Skips.reachesBoundZero_attention_tanh_residual
+#print axioms Skips.reachesBoundZero_attention_gelu_residual
+-- Lossless/ExplicitRotary.lean
+#print axioms Skips.isLosslessReduction_skiplessRotaryGated
+#print axioms Skips.isLosslessReduction_residualRotaryGated
+#print axioms Skips.isLosslessReduction_skiplessRotaryGated_rmsNorm
+#print axioms Skips.isLosslessReduction_residualRotaryGated_rmsNorm
+#print axioms Skips.isLosslessReduction_skiplessRotaryMlp
+#print axioms Skips.isLosslessReduction_residualRotaryMlp
+#print axioms Skips.isLosslessReduction_skiplessRotaryMlp_rmsNorm
+#print axioms Skips.isLosslessReduction_residualRotaryMlp_rmsNorm
+#print axioms Skips.reachesBound_skiplessRotaryGated
+#print axioms Skips.reachesBound_residualRotaryGated
+#print axioms Skips.reachesBound_skiplessRotaryGated_rmsNorm
+#print axioms Skips.reachesBound_residualRotaryGated_rmsNorm
+#print axioms Skips.reachesBound_skiplessRotaryMlp
+#print axioms Skips.reachesBound_residualRotaryMlp
+#print axioms Skips.reachesBound_skiplessRotaryMlp_rmsNorm
+#print axioms Skips.reachesBound_residualRotaryMlp_rmsNorm
+-- Lossless/Examples.lean
+#print axioms Skips.productExample_fix_first
+#print axioms Skips.productExample_not_fix_both
+#print axioms Skips.finrank_range_fderiv_productExample
+#print axioms Skips.exists_continuous_surjective_real
+#print axioms Skips.range_tanh_add_tanh_left
+#print axioms Skips.range_tanh_add_tanh
+#print axioms Skips.tanhExample_not_fix_first
+#print axioms Skips.finrank_range_fderiv_tanhExample
+#print axioms Skips.span_orthogonalGroup_eq_top
+#print axioms Skips.eq_zero_of_forall_orthogonal_sum_eq
+#print axioms Skips.cayleyTransform_spec
+#print axioms Skips.exists_cayley_of_isUnit
+-- Absorb/LimitsScaled.lean
+#print axioms Skips.evalScaled_one
+#print axioms Skips.exists_lipschitz_rmsNorm
+#print axioms Skips.norm_rmsNorm_le
+#print axioms Skips.exists_bound_evalScaled_writeScale
+#print axioms Skips.tendstoUniformlyOn_evalScaled_writeScale
+-- Symmetry/OtherReads.lean
+#print axioms Skips.tied_iff
+#print axioms Skips.tied_iff_orthogonal
+#print axioms Skips.bijective_tied_families
+#print axioms Skips.exists_evalB_eq_of_affine
+#print axioms Skips.exists_evalB_eq_evalAffine
+#print axioms Skips.relu_commutes_iff
+#print axioms Skips.depthwise_undoes_iff
+#print axioms Skips.depthwise_commutes_iff
+-- Symmetry/LayerNormRotation.lean
+#print axioms Skips.layerNorm_rotation_read
+#print axioms Skips.evalLN_rotation
+#print axioms Skips.lightning_rescaling
+#print axioms Skips.vit_counts
+-- OneHot/Remarks.lean
+#print axioms Skips.noFurtherReduction_oneHot
+#print axioms Skips.noFurtherReduction_oneHot_zero
+#print axioms Skips.exists_table_eq_suffix
+#print axioms Skips.eval_oneHot_eq_evalTable
+#print axioms Skips.evalTable_mul
+#print axioms Skips.ae_exists_evalTable_columns_eq_one
+#print axioms Skips.ae_exists_evalTable_value_eq_one
+#print axioms Skips.ae_orthogonal_of_norm_eq
+#print axioms Skips.ae_surjective_normDeriv
+#print axioms Skips.rmsRow_smul_vecMul_of_dotProduct_eq_one
+#print axioms Skips.ae_exists_dotProduct_eq_one
+#print axioms Skips.ae_exists_not_orthogonal
+-- OneHot/Readout.lean
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosMlp_residual_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosGated_residual_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosMlp_residual_rmsNorm_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosGated_residual_rmsNorm_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosMlp_residual_rmsNorm_zero_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosGated_residual_rmsNorm_zero_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosMlp_skipless_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosGated_skipless_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosMlp_skipless_rmsNorm_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosGated_skipless_rmsNorm_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosMlp_skipless_rmsNorm_zero_readout
+#print axioms Skips.exists_ae_funDimOneHot_attentionPosGated_skipless_rmsNorm_zero_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_residual_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_residual_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_residual_rmsNorm_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_residual_rmsNorm_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_residual_rmsNorm_zero_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_residual_rmsNorm_zero_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_skipless_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_skipless_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_skipless_rmsNorm_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_skipless_rmsNorm_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_skipless_rmsNorm_zero_readout
+#print axioms Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_skipless_rmsNorm_zero_readout
+-- OneHot/NormalForms.lean
+#print axioms Skips.exists_column_eq_zero_softmax
+#print axioms Skips.ae_exists_triangular_value_signed_words
+#print axioms Skips.ae_exists_chart_norm_eq
+-- OneHot/SmallVocabulary.lean
+#print axioms Skips.QuadricFree.eq_of_vecMul_eq
+#print axioms Skips.ae_eq_of_vecMul_eq_attentionPosMlp_of_card_le
+#print axioms Skips.ae_eq_of_vecMul_eq_attentionPosGated_of_card_le
+-- Dimension/DefinitionForms.lean
+#print axioms Skips.funDim_eq_iff
+#print axioms Skips.rank_fisherMatrix
+#print axioms Skips.exists_batch_card_le_funDim
+#print axioms Skips.funDim_le_funDimMax
+#print axioms Skips.exists_funDim_eq_funDimMax
+#print axioms Skips.eventually_funDim_ge
+#print axioms Skips.isClosed_funDim_lt
+#print axioms Skips.measure_funDim_lt_eq_zero
+#print axioms Skips.funDim_eq_funDimMax_iff
+#print axioms Skips.exists_chart_of_funDim_eq_max
+-- Dimension/AdmissibleInputs.lean
+#print axioms Skips.exists_jacobianRank_eq_funDimAdm
+#print axioms Skips.funDimAdm_eq_iff
+#print axioms Skips.rank_fisherMatrixAdm
+#print axioms Skips.exists_admissible_batch_card_le_funDimAdm
+#print axioms Skips.eventually_funDimAdm_ge
+#print axioms Skips.analyticAt_relu_of_ne_zero
+#print axioms Skips.smoothInputs_of_isOpen
+#print axioms Skips.smoothInputs_admissibleMlp_of_isOpen
+#print axioms Skips.smoothInputs_admissibleMlp
+#print axioms Skips.smoothInputs_admissibleGated_of_isOpen
+#print axioms Skips.smoothInputs_admissibleGated
+#print axioms Skips.smoothInputs_relu
+#print axioms Skips.smoothInputs_reluSq
+#print axioms Skips.smoothInputs_reglu
+#print axioms Skips.linearModel_at_zero
+-- Dimension/AdmissibleInputsZero.lean
+#print axioms Skips.smoothInputs_inputsDefined
+#print axioms Skips.isOpen_inputsDefined
+#print axioms Skips.funDimAdm_eq_funDim_of_batch
+#print axioms Skips.smoothInputs_admissibleMlp_zero
+#print axioms Skips.smoothInputs_admissibleGated_zero
+#print axioms Skips.smoothInputs_relu_zero
+#print axioms Skips.smoothInputs_reluSq_zero
+#print axioms Skips.smoothInputs_reglu_zero
+-- ResidualZero/DefinedInputs.lean
+#print axioms Skips.ae_funDimAdm_attentionPosMlp_residual_rmsNorm_zero
+#print axioms Skips.ae_funDimAdm_attentionPosGated_residual_rmsNorm_zero
+#print axioms Skips.ae_funDimAdm_attentionPosMlp_skipless_rmsNorm_zero
+#print axioms Skips.ae_funDimAdm_attentionPosGated_skipless_rmsNorm_zero
+-- Residual/GlobalTanh.lean
+#print axioms Skips.ae_global_tanh_residual
+#print axioms Skips.ae_global_tanh_skipless
+-- EqualRows/MixedKinds.lean
+#print axioms Skips.ae_funDim_add_le_ofBlocks
+#print axioms Skips.ae_funDim_add_le_ofBlocks_rmsNorm
+#print axioms Skips.ae_funDim_add_le_ofBlocks_rmsNorm_zero
+#print axioms Skips.ae_funDim_ofBlocks
+#print axioms Skips.ae_funDim_ofBlocks_rmsNorm
+#print axioms Skips.ae_funDim_ofBlocks_rmsNorm_zero
+#print axioms Skips.ae_funDimAdm_ofBlocks_rmsNorm_zero
+-- OMinimal/Images.lean
+#print axioms Skips.OMinimalStructure.ae_rank_eq_of_analytic
+#print axioms Skips.OMinimalStructure.dim_range_eq_of_analytic
+#print axioms Skips.OMinimalStructure.ae_notMem_of_dim_lt
+#print axioms Skips.closure_range_sin_sqrt_two
+#print axioms Skips.volume_range_sin_sqrt_two
+#print axioms Skips.closure_range_tanh_sqrt_two
+-- ResidualZero/DefinedInputs.lean
+#print axioms Skips.ae_funDimAdm_attentionMlp_residual_rmsNorm_zero
+#print axioms Skips.ae_funDimAdm_attentionGated_residual_rmsNorm_zero
+#print axioms Skips.ae_funDimAdm_attentionMlp_skipless_rmsNorm_zero
+#print axioms Skips.ae_funDimAdm_attentionGated_skipless_rmsNorm_zero
+-- PositionDepth/FreeFamiliesRMS.lean
+#print axioms Skips.FreeFamily.comp_of_leftInverse
+#print axioms Skips.freeFamily_pairWeights_rmsNorm
+#print axioms Skips.freeFamily_tanh_rmsNorm
+#print axioms Skips.freeFamily_sigmoid_rmsNorm
+#print axioms Skips.freeFamily_gauss_rmsNorm

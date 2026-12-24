@@ -1574,8 +1574,9 @@ version the extended abstract says layer where the library says block.
 
 | Appendix B, "What it leaves out", with its proof in Appendix C.6: a model that may jump, with countably many pieces of any shape for every input; and a model without a condition, which is infinitely sensitive at every `β` that computes the function of almost all weights | `volume_image_eq_zero_of_isLittleO`, `volume_image_iUnion_eq_zero_of_isLittleO`, `ae_forall_exists_ne_of_null_images` (`Lossless/Family.lean`), `ae_forall_exists_ne_of_pieces`, `ae_forall_ne_of_locallyLipschitz_pieces`, `ae_forall_eq_imp_not_isBigO`; for the networks of the paper `MissesModels`, `misses_models`, `misses_models_attentionMlp`, `misses_models_attentionGated`, `misses_models_attentionPosMlp`, `misses_models_attentionPosGated` | `Lossless/Pieces.lean` | proved |
 
-Not stated: that the reductions of Appendix B of the extended abstract reach the bound of part (i), which is
-proved there and follows the proposition as a sentence; and the case of one ReLU, ReLU² or ReGLU block.
+That the reductions of Appendix B of the extended abstract reach the bound of part (i) is proved in
+`Lossless/ExplicitReach.lean`, and the case of one ReLU, ReLU² or ReGLU block in
+`Lossless/OneLayerRelu.lean` (last section).
 
 Compared with the extended abstract by a reader who did not write the statements: no statement was found
 false, vacuous or weaker than the paper. The reader asked for the theorems on the networks of the paper for
@@ -1654,15 +1655,16 @@ those of the other theorems at any depth, with a position kernel and a position 
 | **Changes of basis after the first block:** let a token see itself and another token. For almost all weights, at every hidden state after the first block, if `N_ε (r G) = N_ε (r) M` for all rows `r` that it takes on the sequences of words, with `G` invertible, then `G = M` without normalization, `G` is orthogonal and `M = G` for `ε > 0` (both for `card V ≥ d + 1`), and `M` is orthogonal and `G = c M` with `c > 0` for `ε = 0` (for `card V ≥ d`). Without skips and with identity skips; for `ε = 0` without skips at almost all weights that are joined to equal words | `ae_eq_of_vecMul_eq_attentionPosMlp`, `ae_orthogonal_of_rmsRow_attentionPosMlp`, `ae_orthogonal_of_rmsRow_zero_attentionPosMlp_residual`, `ae_orthogonal_of_rmsRow_zero_attentionPosMlp_skipless`, and the same with `Gated` | `OneHot/LaterStates.lean` | proved |
 | The rows of these hidden states lie on no common quadric: in general position for polynomials of degree two (`OffQuadrics`, `card V ≥ d + 1`, without normalization and for `ε > 0`), and for quadratic forms (`QuadricFree`, `card V ≥ d`, in the six cases) | `ae_offQuadrics_attentionPosMlp`, `ae_offQuadrics_attentionPosGated`, `exists_offQuadrics_attentionPosMlp`, `exists_offQuadrics_attentionPosGated`; `ae_quadricFree_attentionPosMlp`, the same with `_residual_zero` and `_skipless_zero`, and with `Gated`; `exists_quadricFree_attentionPosMlp`, `exists_quadricFree_attentionPosGated` | `OneHot/LaterStates.lean`, `OneHot/OffQuadrics.lean`, `OneHot/QuadricsGeneric.lean`, `OneHot/Quadrics.lean` | proved |
 
-Two remarks of the appendix are not stated here: that the reductions of the extended abstract stay optimal on
-one-hot inputs, and that MLP blocks before the first attention block are redundant on them. A reader who did
+Two remarks of the appendix, that the reductions of the extended abstract stay optimal on one-hot inputs and
+that MLP blocks before the first attention block are redundant on them, are in `OneHot/Remarks.lean` (last
+section). A reader who did
 not write the statements compared them with the paper and found no error
 (`ai_notes/lean-statement-audit-one-hot-2026-12-24.md`); the last two rows were compared by a second reader
 (`ai_notes/lean-statement-audit-later-states-2026-12-24.md`). `ai_notes/one_hot_inputs_check_2026-12-24.py`
 computes the ranks on small networks, also for small vocabularies, and
 `ai_notes/later_states_quadrics_check_2026-12-24.py` the quadrics through the rows of the hidden states. With
 exactly `d` words, one head and no skips, a change of basis that is not orthogonal passes at `h_1` for `ε > 0`;
-this example is checked there and is not stated in Lean. `ai_notes/one_hot_removal_check_2026-12-24.py`
+this example is checked there, and proved in `OneHot/Remarks.lean` (last section). `ai_notes/one_hot_removal_check_2026-12-24.py`
 removes the parameters that are redundant at the word table and compares the outputs and the ranks.
 
 ### Appendix: o-minimal structures (24 December 2026)
@@ -1684,7 +1686,8 @@ structure.
 | An example of an o-minimal structure: the semialgebraic sets, with the theorem of Tarski and Seidenberg | `IsSemialgebraic`, `IsSemialgebraic.proj`, `semialgebraicStructure` | `OMinimal/Semialgebraic.lean` | proved |
 
 Not stated: that there is an o-minimal structure on the real field in which the exponential and the error
-function are definable (S Lemma A.21, first sentence; a theorem of P. Speissegger, 1997); and S Lemma A.24.
+function are definable (S Lemma A.21, first sentence; a theorem of P. Speissegger, 1997). S Lemma A.24 is in
+`OMinimal/Images.lean` (last section).
 
 A reader who did not write the statements compared `OMinimal/` with the skips paper, and with the book from
 memory, and found no error (`ai_notes/lean-statement-audit-orthogonal-skips-ominimal-2026-12-24.md`).
@@ -1726,7 +1729,53 @@ there is Remark D.5 now. The table below has the numbers of the current version.
 |---|---|---|
 | **D Theorem 5.2** and **D Theorem D.1**, MLP blocks of one kind | `Depth/`, and `EqualRows/Theorem.lean` for SwiGLU and GeGLU blocks with `ε = 0` | the statement: nothing; the proof in `Depth/` is that of the earlier version |
 | **D Theorem 5.2** and **D Theorem D.1**, attention blocks, alone or with MLP blocks of one kind, in any order | `DepthMixed/Theorem.lean` (`ε > 0`), `EqualRows/Theorem.lean` (without normalization, and `ε = 0`), `PositionDepth/Theorem.lean`, `PositionDepth/Rotary.lean`, `PositionDepth/Bias.lean` | for `ε > 0` the Lean proof goes along rays; the paper has one argument, near equal rows, for the three cases |
-| **D Theorem 5.2** and **D Theorem D.1**, MLP blocks of different kinds in one network | not stated | proved in the paper only |
-| **D Lemma D.2**, **D Proposition D.3**, **D Lemma D.4** without normalization and for `ε = 0` | `EqualRows/Rank.lean`, `EqualRows/Step.lean`, `EqualRows/FreeFamily.lean`, `EqualRows/FreeWeights.lean`, `EqualRows/FreeUnits.lean` | the case `ε > 0` is not stated in this form |
+| **D Theorem 5.2** and **D Theorem D.1**, MLP blocks of different kinds in one network | `EqualRows/MixedKinds.lean`, for a fixed mask, without a position bias and without rotary embeddings | nothing |
+| **D Lemma D.4 (Free variables)** in the three cases | `EqualRows/FreeFamily.lean`, `EqualRows/FreeWeights.lean`, `EqualRows/FreeUnits.lean`, `PositionDepth/FreeWeights.lean`, and for `ε > 0` `PositionDepth/FreeFamiliesRMS.lean` | nothing |
+| **D Lemma D.2 (The two ends)**, **D Proposition D.3 (The step)** without normalization and for `ε = 0` | `EqualRows/Rank.lean`, `EqualRows/Step.lean` | the case `ε > 0` is not stated in this form; there Theorem 5.2 is proved along rays (`DepthMixed/`) |
 | **S Corollary 4.8** (exact gain) for attention blocks, alone or with MLP blocks | `DepthMixed/Theorem.lean`, `EqualRows/Theorem.lean`, `PositionDepth/Theorem.lean` | nothing |
 | **S Theorem J.1** and **S Corollary J.2** (`ε = 0`) | `ResidualZero/Theorem.lean`, `ResidualZero/Mlp.lean`, `ResidualZero/Attention.lean`, `ResidualZero/Rotary.lean`, `ResidualZero/Bias.lean` | nothing |
+
+### The extended abstract: what was left (24 December 2026)
+
+"E" is the extended abstract (`paper docs/extended_abstract/`). These statements are in its appendices, or
+restate Lemma H.1 of the dimension paper and Proposition 4.12 and Lemma G.1 of the skips paper.
+
+| Statement | Lean statement | File | Status |
+|---|---|---|---|
+| **E Appendix B, "Exact reduction inside the layers", parts (i) to (iii):** the entries that are fixed, inside the layers and by the changes of basis, and their values, zeros and ones | `ReductionRows`, `insideGated`, `insideMlp`, `basisSkiplessGated`, `basisResidualGated`, the same with `Mlp` and with `RMS`, `fixedValueGated`, `fixedValueMlp` | `Lossless/Explicit.lean` | definitions |
+| The reductions are lossless for almost all weights: skipless and residual networks of attention blocks with gated blocks or MLP blocks, without normalization and under pre-RMSNorm | `isLosslessReduction_skiplessGated`, `isLosslessReduction_residualGated`, the same with `_rmsNorm`, and the four with `Mlp` | `Lossless/ExplicitGated.lean`, `Lossless/ExplicitMlp.lean` | proved |
+| The number of fixed entries | `card_insideGated`, `card_fixedSkiplessGated`, `card_fixedResidualGated`, the same with `RMS` and with `Mlp` | `Lossless/ExplicitCount.lean` | proved |
+| **Part (iv), "No entry that remains is redundant",** for every lossless reduction that fixes `P - fd` entries | `IsLosslessReduction.ae_exists_ker_eq_bot`, `IsLosslessReduction.ae_funDim_fill` | `Lossless/Tight.lean` | proved |
+| Parts (iii) and (iv) for the networks of Theorems 4 and 5: the reductions reach the bound of "No lossless reduction goes further", and the Jacobian in the free entries has a trivial kernel on some batch, with tanh, GELU, SwiGLU or GeGLU blocks | `ReachesBound`, `reachesBound_attention_tanh_skipless` and fifteen more by kind of block, skip and normalization | `Lossless/ExplicitReach.lean` | proved |
+| The same with rotary embeddings: the first row of `W_{Q,i}` becomes `(1, 0, …, 1, 0)`, and `d_h² + d_h` entries are fixed per head | `exists_queries_first_row`, `planeMatrix_mul_rotKernel`, `card_fixed_rotary`; `isLosslessReduction_skiplessRotaryGated` and seven more, `reachesBound_skiplessRotaryGated` and seven more | `Lossless/ExplicitVariants.lean`, `Lossless/ExplicitRotary.lean` | proved |
+| **`ε = 0`:** one more fixed entry per change of basis, the reduced network is defined at the same inputs, and the bound is reached | `IsLosslessReductionSameInputs`, `isLosslessReductionSameInputs_skiplessGated` and three more, `card_fixedSkiplessGatedZero` and three more; `ReachesBoundZero`, `reachesBoundZero_attention_tanh_skipless` and seven more | `Lossless/ExplicitVariants.lean`, `Lossless/ExplicitReachZero.lean` | proved |
+| **"No lossless reduction goes further" for one ReLU, ReLU² or ReGLU layer** | `noFurtherReductionAt_relu_oneBlock_skipless` and eight more | `Lossless/OneLayerRelu.lean` | proved |
+| **E Appendix B, examples:** `(a, b) ↦ (1, ab)`; a continuous map of `ℝ` onto `ℝ^P`; `(tanh a + tanh b) x`; the orthogonal matrices span all matrices, and no affine relation holds between their entries; the Cayley transform | `productExample_fix_first`, `finrank_range_fderiv_productExample`, `exists_continuous_surjective_real`, `tanhExample_not_fix_first`, `span_orthogonalGroup_eq_top`, `cayleyTransform_spec` and six more | `Lossless/Examples.lean` | proved |
+| **E Appendix B:** a readout tied to the embedding, with and without skips; BatchNorm at inference folds into the reads; the matrices that a ReLU or a depthwise convolution can undo | `tied_iff`, `tied_iff_orthogonal`, `bijective_tied_families`, `evalAffine`, `exists_evalB_eq_evalAffine`, `relu_commutes_iff`, `depthwise_commutes_iff`, `depthwise_undoes_iff` | `Symmetry/OtherReads.lean` | proved |
+| **E Appendix B and C.2:** LayerNorm with gains and biases keeps one rotation of the stream; the rescaling of a lightning attention layer; the counts for the ViT-B | `layerNorm_rotation_read`, `evalLN_rotation`, `lightning_rescaling`, `vit_counts` | `Symmetry/LayerNormRotation.lean` | proved |
+| **E "Skipless networks are limits of residual networks", part (ii),** and **S Proposition 4.12 (ii):** under pre-RMSNorm with trainable scales, with the rate `1/t` | `evalScaled`, `exists_bound_evalScaled_writeScale`, `tendstoUniformlyOn_evalScaled_writeScale` | `Absorb/LimitsScaled.lean` | proved |
+| **E Appendix F.1, D Lemma H.1, S Lemma G.1:** the equivalent forms of the functional dimension, with the Fisher information matrix, and the generic parameters | `fisherMatrix`, `funDim_eq_iff`, `rank_fisherMatrix`, `exists_batch_card_le_funDim`, `eventually_funDim_ge`, `isClosed_funDim_lt`, `measure_funDim_lt_eq_zero`, `funDim_eq_funDimMax_iff`, `exists_chart_of_funDim_eq_max` | `Dimension/DefinitionForms.lean` | proved |
+| **E Appendix F.2, the same lemmas for ReLU, ReLU² and ReGLU layers and for `ε = 0`,** with the inputs at which no hidden unit sits at its kink and no row of a hidden state vanishes | `SmoothInputs`, `funDimAdm`, `funDimAdm_eq_iff`, `rank_fisherMatrixAdm`, `exists_admissible_batch_card_le_funDimAdm`, `eventually_funDimAdm_ge`, `smoothInputs_relu`, `smoothInputs_reluSq`, `smoothInputs_reglu`, `smoothInputs_inputsDefined`, `smoothInputs_relu_zero`, `smoothInputs_reluSq_zero`, `smoothInputs_reglu_zero` | `Dimension/AdmissibleInputs.lean`, `Dimension/AdmissibleInputsZero.lean` | proved |
+| **For `ε = 0` the values hold with the inputs at which the network is defined:** at almost all weights the functional dimension over these inputs is the one over all inputs, with and without identity skips | `funDimAdm_eq_funDim_of_batch`, `ae_funDimAdm_attentionPosMlp_residual_rmsNorm_zero`, `ae_funDimAdm_attentionPosGated_residual_rmsNorm_zero`, `ae_funDimAdm_attentionPosMlp_skipless_rmsNorm_zero`, `ae_funDimAdm_attentionPosGated_skipless_rmsNorm_zero`, and the four with `attentionMlp`, `attentionGated` | `Dimension/AdmissibleInputsZero.lean`, `ResidualZero/DefinedInputs.lean` | proved |
+| **E Theorem "One-hot inputs" with one bound on the vocabulary for all numbers of outputs** | the names of `OneHot/Theorem.lean` with `_readout` at the end | `OneHot/Readout.lean` | proved |
+| **E Appendix G.2, the remarks:** the reductions are optimal on one-hot inputs, also for `ε = 0` with identity skips; MLP layers before the first attention layer; the table of normalized rows with `W_V = I`; the matrices that keep the norms of the normalized rows; the example with `d_model` words | `noFurtherReduction_oneHot`, `noFurtherReduction_oneHot_zero`, `exists_table_eq_suffix`, `ae_exists_evalTable_columns_eq_one`, `ae_orthogonal_of_norm_eq`, `ae_surjective_normDeriv`, `ae_exists_not_orthogonal` and five more | `OneHot/Remarks.lean` | proved |
+| **E Appendix G.2, exactly `d_model` words:** part (i) of the proposition on the changes of basis after the first layer still holds | `QuadricFree.eq_of_vecMul_eq`, `ae_eq_of_vecMul_eq_attentionPosMlp_of_card_le`, `ae_eq_of_vecMul_eq_attentionPosGated_of_card_le` | `OneHot/SmallVocabulary.lean` | proved |
+| **E Appendix G, explicit reductions:** a zero column of the readout with a softmax; a triangular `W_V` and word vectors with the first entry `±1` for `ε = 0`; the solutions near the identity form a manifold of dimension `d² - n_vocab` | `exists_column_eq_zero_softmax`, `ae_exists_triangular_value_signed_words`, `ae_exists_chart_norm_eq` | `OneHot/NormalForms.lean` | proved |
+| **E Appendix B, "Global form for tanh layers":** two generic weights with the same function differ by the changes of basis and by permutations and sign flips of hidden units | `ae_global_tanh_residual`, `ae_global_tanh_skipless` | `Residual/GlobalTanh.lean` | proved, with the hypothesis `VlacicBolcskeiTanh` |
+| The result of Vlačić and Bölcskei (2021, Proposition 2) on `tanh` networks on acyclic graphs, taken as a hypothesis | `TanhNet`, `VlacicBolcskeiTanh` | `Literature/TanhNetworks.lean` | a named hypothesis, not proved here |
+| **D Theorem 5.2 for networks that mix all kinds of block,** in the three cases, with the upper bounds | `BlockSpec`, `Arch.ofBlocks`, `ae_funDim_ofBlocks`, `ae_funDim_ofBlocks_rmsNorm`, `ae_funDim_ofBlocks_rmsNorm_zero`, `ae_funDimAdm_ofBlocks_rmsNorm_zero`, and the three `ae_funDim_add_le_ofBlocks…` | `EqualRows/MixedKinds.lean` | proved |
+| **E Appendix C.3 and D Lemma D.4, "Free variables", for `ε > 0`:** the attention weights, with one matrix for every pair of tokens and a bias, and the hidden units of `tanh`, SwiGLU, GELU and GeGLU layers | `FreeFamily.comp_of_leftInverse`, `freeFamily_pairWeights_rmsNorm`, `freeFamily_tanh_rmsNorm`, `freeFamily_sigmoid_rmsNorm`, `freeFamily_gauss_rmsNorm` | `PositionDepth/FreeFamiliesRMS.lean` | proved |
+| **S Lemma A.24 (Images of definable analytic maps)** and **S Remark A.25 (Without definability the closure can gain dimension)** | `OMinimalStructure.ae_rank_eq_of_analytic`, `OMinimalStructure.dim_range_eq_of_analytic`, `OMinimalStructure.ae_notMem_of_dim_lt`; `closure_range_sin_sqrt_two`, `volume_range_sin_sqrt_two`, `closure_range_tanh_sqrt_two` | `OMinimal/Images.lean` | proved |
+
+The global form for `tanh` layers is the one result of this section that rests on the literature: the
+hypothesis `VlacicBolcskeiTanh` is Proposition 2 of V. Vlačić and H. Bölcskei, *Affine symmetries and neural
+network identifiability*, Advances in Mathematics 376 (2021), with their Lemma 1. It is an argument of the two
+theorems, and no other file uses it.
+
+Two readers who did not write the statements compared them with the papers, and found none that is false,
+vacuous or about another object (`ai_notes/lean-statement-audit-explicit-reductions-2026-12-24.md`,
+`ai_notes/lean-statement-audit-definitions-one-hot-2026-12-24.md`). Where they found a statement weaker than
+the paper it was strengthened: the kernel of the Jacobian in the free entries is in `ReachesBound`; for
+`ε = 0` the reduced network is defined at the same inputs; with rotary embeddings and identity skips one
+token that sees itself and the two tokens before it is enough. What the text has and Lean does not: the
+counts of parameters of ResNet, ConvNeXt and MobileNetV2, and the numerical estimates.

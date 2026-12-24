@@ -186,3 +186,14 @@ Rules, so that the file stays small:
 - **Error:** whnf timeout, reported at the declaration, when a generic chain rule is applied with concrete linear-map `def`s on `Params A` and `Params A.tail`. **Fix:** take each map opaquely, `obtain ⟨l, hl⟩ : ∃ l : _ →ₗ[ℝ] _, ∀ θ, l θ = … := ⟨myLin, fun _ => rfl⟩`, then `simp only [← hl, …]` and the generic lemma.
 - **Error:** `μ.IsAddHaarMeasure` not found although it is in the context, with the architecture left as `_` in a general lemma. **Fix:** pass the architecture explicitly.
 - **Error:** a stated type `… →L[ℝ] Matrix m n ℝ` gets another topology instance than the term. **Fix:** a local abbreviation for the type of these maps, or state analyticity pointwise (`∀ q, AnalyticOnNhd ℝ (fun p => D p q) Set.univ`).
+
+## 24 December 2026, the appendices of the extended abstract
+
+- **Error:** whnf timeout in a theorem that rewrites a set `Finset.univ.filter (fun e => a e ∨ b e)`. **Cause:** the statement has the instance `Classical.propDecidable` for the whole predicate, the lemma the one of `a ∨ b`. **Fix:** state the lemma for any `{inst : DecidablePred p}` and use `Subsingleton.elim` once.
+- **Error:** `IsAddHaarMeasure` for a measure on `Matrix V d ℝ` not found by a lemma on `V → d → ℝ`. **Fix:** `let μ' : Measure (V → d → ℝ) := μ` and `have : μ'.IsAddHaarMeasure := ‹_›`.
+- **Error:** `congr 1` on a sum of outputs of `Arch.sum` times out. **Fix:** `congrArg₂ (· + ·) _ _`.
+- **Error:** `Function.update_self` and `Function.update_of_ne` on `Params.read` fail with a type mismatch. **Fix:** name the family, `(β := fun ℓ => Matrix d (A.r ℓ) ℝ)`.
+- **Error:** `simpa using h` fails when `h` comes from `Filter.Tendsto.div`. **Cause:** in this pin it states the quotient of functions `f / g`. **Fix:** simplify only the limit in `h`, then `exact h`.
+- **Error:** `failed to synthesize Fintype H` in a `def` by pattern matching on an inductive type with instance arguments (`BlockSpec`). **Fix:** explicit patterns with the instances named, `@BlockSpec.attention H dh _iH _idh`.
+- **Error:** the root file fails with "environment already contains …": two files that never import each other declare the same name. Search the library for a name before a public theorem gets it.
+- `ContDiff.dimH_range_le` is deprecated: `Differentiable.dimH_range_le`. The square of `Sym2`: `Finset.card_sym2`.
