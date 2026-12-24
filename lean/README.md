@@ -54,11 +54,11 @@ statement of the papers beside its Lean statement and lists where the two differ
 
 - [`STATEMENTS.md`](STATEMENTS.md): the index. Each statement of the papers beside its Lean
   statement, with its file; the definitions; what is assumed from the literature.
-- `SkipsLean/`: the library, 570 files. Tokens are rows and weights multiply on the right, as in
+- `SkipsLean/`: the library, 574 files. Tokens are rows and weights multiply on the right, as in
   the papers. One definition of a network serves the three papers: the hidden states are
   `h_ℓ = h_{ℓ-1} M_ℓ + f_ℓ(χ(h_{ℓ-1}) W_read^ℓ) W_write^ℓ`, with `M = 0` without skip connections,
   `M = 1` with identity skips, and a general `M` for learned skips.
-- `checks/Axioms.lean`: prints the axioms behind 3143 declarations of the library.
+- `checks/Axioms.lean`: prints the axioms behind 3171 declarations of the library.
 - `ai_notes/`: technical notes of the formalization, with their own README: the status of every
   numbered statement, the reports of the readers, and numeric checks of statements.
 
@@ -79,7 +79,7 @@ statement of the papers beside its Lean statement and lists where the two differ
 | `ResidualZero/` | 13 | residual networks of attention blocks and MLP blocks at any depth under pre-RMSNorm with `ε = 0`: they attain the bound, the gain of the skip connections is exact, and they are locally identifiable |
 | `OrthogonalSkips/` | 3 | learned skips that range over the orthogonal group, under pre-RMSNorm with `ε ≥ 0`: the functional dimension of the family is that of the residual networks, and it is locally identifiable |
 | `Lossless/` | 7 | no lossless reduction goes further: a reduction that fixes entries of the weights, any family of functions that depends on fewer numbers than the functional dimension in a locally Lipschitz way, also with jumps, and pruning |
-| `OneHot/` | 17 | language models: a softmax at the end costs `d_model` dimensions; the functional dimension on one-hot inputs, for networks whose first block is an attention block, with identity skips and without skips, in the three cases of the normalization |
+| `OneHot/` | 21 | language models: a softmax at the end costs `d_model` dimensions; the functional dimension on one-hot inputs, for networks whose first block is an attention block, with identity skips and without skips, in the three cases of the normalization; the changes of basis that pass after the first block for a vocabulary of `d_model + 1` words |
 | `Tame/` | 10 | Sard's theorem for real-analytic maps; Khovanskii's bound on the zeros of Pfaffian systems; the outputs of the networks are Pfaffian functions of the weights, and the closure of a null set of outputs is null |
 | `Absorb/` | 32 | the absorb paper: blocks that absorb their skip connection and blocks that never do, networks, RMSNorm, attention, limits, biases |
 | `Brouwer/` | 3 | Brouwer's fixed point theorem and invariance of domain |
@@ -96,6 +96,6 @@ lake build            # must finish with no `sorry` warning
 lake env lean checks/Axioms.lean
 ```
 
-The last command prints the axioms behind 3143 declarations. Each line must show only `propext`,
+The last command prints the axioms behind 3171 declarations. Each line must show only `propext`,
 `Classical.choice` and `Quot.sound`; a `sorryAx` would mean a proof that is not finished. Lean and
 Mathlib are pinned to `v4.36.0` (`lean-toolchain`, `lakefile.toml`).

@@ -567,3 +567,7 @@ import SkipsLean.OneHot.UpperBound
 import SkipsLean.OneHot.Softmax
 import SkipsLean.OneHot.SoftmaxNetworks
 import SkipsLean.OneHot.Theorem
+import SkipsLean.OneHot.Quadrics
+import SkipsLean.OneHot.QuadricsGeneric
+import SkipsLean.OneHot.OffQuadrics
+import SkipsLean.OneHot.LaterStates

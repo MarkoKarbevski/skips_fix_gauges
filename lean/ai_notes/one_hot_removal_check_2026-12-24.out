@@ -1,0 +1,7 @@
+no skips       eps=None  words= 5 A: fixed 16, redundant at the table 16, outputs differ by 2e-14, rank 80 -> 80 (singular values at the rank 4e-04, after it 3e-16)
+no skips       eps=0.3   words= 5 A: fixed 16, redundant at the table 16, outputs differ by 1e-14, rank 100 -> 100 (singular values at the rank 1e-04, after it 2e-16)
+no skips       eps=0     words= 5 A: fixed 16, redundant at the table 16, outputs differ by 5e-14, rank 98 -> 98 (singular values at the rank 1e-04, after it 2e-16)
+no skips       eps=0     words=12 B: fixed 18, redundant at the table 18, outputs differ by 1e-14, rank 124 -> 124 (singular values at the rank 7e-05, after it 1e-16)
+identity skips eps=None  words= 5 A: fixed 16, redundant at the table 16, outputs differ by 2e-14, rank 112 -> 112 (singular values at the rank 8e-05, after it 2e-16)
+identity skips eps=0.3   words= 5 B: fixed 6, redundant at the table 6, outputs differ by 3e-15, rank 122 -> 122 (singular values at the rank 3e-04, after it 2e-16)
+identity skips eps=0     words= 5 B: fixed 7, redundant at the table 7, outputs differ by 5e-15, rank 121 -> 121 (singular values at the rank 2e-04, after it 2e-16)

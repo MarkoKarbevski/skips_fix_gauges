@@ -1,0 +1,24 @@
+polynomials that vanish at all rows of h_1, h_2, h_3
+eps=None  no skips       heads=1 | d+0 words: cone (0, 0, 0)  centred (1, 1, 1)  full (4, 4, 4) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=None  no skips       heads=2 | d+0 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 1) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=None  identity skips heads=1 | d+0 words: cone (0, 0, 0)  centred (0, 0, 0)  full (2, 2, 2) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=None  identity skips heads=2 | d+0 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=0.3   no skips       heads=1 | d+0 words: cone (0, 0, 0)  centred (1, 0, 1)  full (4, 2, 3) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=0.3   no skips       heads=2 | d+0 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=0.3   identity skips heads=1 | d+0 words: cone (0, 0, 0)  centred (0, 0, 0)  full (2, 2, 2) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=0.3   identity skips heads=2 | d+0 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=0     no skips       heads=1 | d+0 words: cone (0, 0, 0)  centred (1, 0, 1)  full (4, 2, 2) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=0     no skips       heads=2 | d+0 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=0     identity skips heads=1 | d+0 words: cone (0, 0, 0)  centred (0, 0, 0)  full (2, 2, 2) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+eps=0     identity skips heads=2 | d+0 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0) | d+1 words: cone (0, 0, 0)  centred (0, 0, 0)  full (0, 0, 0)
+networks: 432 with four draws each
+
+the change of basis that passes with d words (one head, no skips, eps = 0.3, T = 3)
+d=2 words=2: largest |r w - 1| = 7e-16, largest |N(rG) - N(r)M| = 1e-16, |G G^T - 1| = 0.32
+d=2 words=3: largest |r w - 1| = 1e+00, largest |N(rG) - N(r)M| = 3e-02, |G G^T - 1| = 0.39
+d=3 words=3: largest |r w - 1| = 1e-13, largest |N(rG) - N(r)M| = 2e-16, |G G^T - 1| = 0.30
+d=3 words=4: largest |r w - 1| = 2e-01, largest |N(rG) - N(r)M| = 9e-08, |G G^T - 1| = 0.30
+d=4 words=4: largest |r w - 1| = 1e-15, largest |N(rG) - N(r)M| = 7e-16, |G G^T - 1| = 0.83
+d=4 words=5: largest |r w - 1| = 7e-01, largest |N(rG) - N(r)M| = 3e-03, |G G^T - 1| = 0.31
+d=6 words=6: largest |r w - 1| = 5e-13, largest |N(rG) - N(r)M| = 1e-15, |G G^T - 1| = 0.30
+d=6 words=7: largest |r w - 1| = 3e-01, largest |N(rG) - N(r)M| = 3e-04, |G G^T - 1| = 0.30

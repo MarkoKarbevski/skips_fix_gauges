@@ -1651,12 +1651,19 @@ those of the other theorems at any depth, with a position kernel and a position 
 | The attention weights of the first block become free variables, in finitely many sequences at once, and finitely many words are enough | `freeFamily_wordWeights`, `exists_table` | `OneHot/WordWeights.lean`, `OneHot/Table.lean` | proved |
 | The motion of the word vectors along a flat direction is linear: without normalization and for `ε > 0`, for `ε = 0` without skips, for `ε = 0` with identity skips | `core_exact`, `core_sphere`, `core_sphere_residual`, with `exists_matrix_mod_row` and `exists_vector_mod_row` | `OneHot/CoreExact.lean`, `OneHot/CoreSphere.lean`, `OneHot/CoreSphereResidual.lean`, `OneHot/Koszul.lean` | proved |
 | The value at one choice of weights, and from there at almost all weights | `exists_weights_oneHot_residual`, `exists_weights_oneHot_skipless`, `exists_weights_oneHot_skipless_zero`, `exists_weights_oneHot_residual_zero`, `ae_funDimOneHot_ge`, `ae_funDimOneHot_ge_residual_zero`, `ae_funDimOneHot_ge_skipless_zero` | `OneHot/Exact.lean`, `OneHot/Sphere.lean`, `OneHot/SphereResidual.lean`, `OneHot/Rank.lean`, with `OneHot/FirstBlock.lean` and `OneHot/Tail.lean` | proved |
+| **Changes of basis after the first block:** let a token see itself and another token. For almost all weights, at every hidden state after the first block, if `N_ε (r G) = N_ε (r) M` for all rows `r` that it takes on the sequences of words, with `G` invertible, then `G = M` without normalization, `G` is orthogonal and `M = G` for `ε > 0` (both for `card V ≥ d + 1`), and `M` is orthogonal and `G = c M` with `c > 0` for `ε = 0` (for `card V ≥ d`). Without skips and with identity skips; for `ε = 0` without skips at almost all weights that are joined to equal words | `ae_eq_of_vecMul_eq_attentionPosMlp`, `ae_orthogonal_of_rmsRow_attentionPosMlp`, `ae_orthogonal_of_rmsRow_zero_attentionPosMlp_residual`, `ae_orthogonal_of_rmsRow_zero_attentionPosMlp_skipless`, and the same with `Gated` | `OneHot/LaterStates.lean` | proved |
+| The rows of these hidden states lie on no common quadric: in general position for polynomials of degree two (`OffQuadrics`, `card V ≥ d + 1`, without normalization and for `ε > 0`), and for quadratic forms (`QuadricFree`, `card V ≥ d`, in the six cases) | `ae_offQuadrics_attentionPosMlp`, `ae_offQuadrics_attentionPosGated`, `exists_offQuadrics_attentionPosMlp`, `exists_offQuadrics_attentionPosGated`; `ae_quadricFree_attentionPosMlp`, the same with `_residual_zero` and `_skipless_zero`, and with `Gated`; `exists_quadricFree_attentionPosMlp`, `exists_quadricFree_attentionPosGated` | `OneHot/LaterStates.lean`, `OneHot/OffQuadrics.lean`, `OneHot/QuadricsGeneric.lean`, `OneHot/Quadrics.lean` | proved |
 
 Two remarks of the appendix are not stated here: that the reductions of the extended abstract stay optimal on
 one-hot inputs, and that MLP blocks before the first attention block are redundant on them. A reader who did
 not write the statements compared them with the paper and found no error
-(`ai_notes/lean-statement-audit-one-hot-2026-12-24.md`). `ai_notes/one_hot_inputs_check_2026-12-24.py`
-computes the ranks on small networks, also for small vocabularies.
+(`ai_notes/lean-statement-audit-one-hot-2026-12-24.md`); the last two rows were compared by a second reader
+(`ai_notes/lean-statement-audit-later-states-2026-12-24.md`). `ai_notes/one_hot_inputs_check_2026-12-24.py`
+computes the ranks on small networks, also for small vocabularies, and
+`ai_notes/later_states_quadrics_check_2026-12-24.py` the quadrics through the rows of the hidden states. With
+exactly `d` words, one head and no skips, a change of basis that is not orthogonal passes at `h_1` for `ε > 0`;
+this example is checked there and is not stated in Lean. `ai_notes/one_hot_removal_check_2026-12-24.py`
+removes the parameters that are redundant at the word table and compares the outputs and the ranks.
 
 ### Appendix: o-minimal structures (24 December 2026)
 

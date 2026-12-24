@@ -3913,3 +3913,35 @@
 'Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_skipless_rmsNorm_zero' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Skips.QuadricFree.mul_transpose_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_quadricFree_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_quadricFree_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_quadricFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_quadricFree_residual_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_quadricFree_skipless_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_quadricFree_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_quadricFree_attentionPosMlp_residual_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_quadricFree_attentionPosMlp_skipless_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_quadricFree_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_quadricFree_attentionPosGated_residual_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_quadricFree_attentionPosGated_skipless_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OffQuadrics.eq_of_vecMul_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OffQuadrics.orthogonal_of_rmsRow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.QuadricFree.orthogonal_of_rmsRow_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_offQuadrics_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_offQuadrics_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_offQuadrics' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_offQuadrics_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_eq_of_vecMul_eq_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_orthogonal_of_rmsRow_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_orthogonal_of_rmsRow_zero_attentionPosMlp_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_orthogonal_of_rmsRow_zero_attentionPosMlp_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_offQuadrics_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_eq_of_vecMul_eq_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_orthogonal_of_rmsRow_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_orthogonal_of_rmsRow_zero_attentionPosGated_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_orthogonal_of_rmsRow_zero_attentionPosGated_skipless' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
