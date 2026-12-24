@@ -615,3 +615,11 @@ import SkipsLean.PositionDepth.MixedTheorem
 import SkipsLean.PositionDepth.FreeVariables
 import SkipsLean.PositionDepth.MixedOrbit
 import SkipsLean.PositionDepth.MixedIdentifiable
+import SkipsLean.TanhIdent.HalfIntegers
+import SkipsLean.TanhIdent.PolesNear
+import SkipsLean.TanhIdent.ComplexTanh
+import SkipsLean.TanhIdent.ComplexMaps
+import SkipsLean.TanhIdent.Clusters
+import SkipsLean.TanhIdent.Independent
+import SkipsLean.TanhIdent.AffineSymmetries
+import SkipsLean.TanhIdent.Main

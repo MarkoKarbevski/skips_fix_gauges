@@ -3586,3 +3586,49 @@ import SkipsLean
 -- Symmetry/AttentionPosHeads.lean
 #print axioms Skips.mem_commutant
 #print axioms Skips.finrank_commutant_one
+-- TanhIdent/HalfIntegers.lean
+#print axioms Skips.halfPoint_pos
+#print axioms Skips.halfPoint_pow_inv
+#print axioms Skips.tendsto_halfPoint
+#print axioms Skips.eventually_const_of_frequently_eq
+#print axioms Skips.frequently_forall_ne_half_integer
+-- TanhIdent/PolesNear.lean
+#print axioms Skips.cosh_eq_zero_iff_exists_int
+#print axioms Skips.exists_coordinate_of_pole
+#print axioms Skips.exists_frequently_cosh_eq_zero
+-- TanhIdent/ComplexTanh.lean
+#print axioms Skips.exists_isolated_of_countable
+#print axioms Skips.eq_of_frequently_eq_of_countable
+#print axioms Skips.countable_not_analyticAt
+#print axioms Skips.meromorphicAt_tanh_comp
+#print axioms Skips.analyticAt_tanh_comp
+#print axioms Skips.meromorphicOrderAt_tanh_comp_neg
+-- TanhIdent/ComplexMaps.lean
+#print axioms Skips.LineNet.exists_isComplexMap
+#print axioms Skips.LineNet.IsComplexMap.ofReal
+#print axioms Skips.LineNet.IsComplexMap.analyticAt_ofReal
+#print axioms Skips.LineNet.IsComplexMap.countable_not_meromorphicAt
+#print axioms Skips.LineNet.IsComplexMap.countable_not_analyticAt
+#print axioms Skips.LineNet.IsComplexMap.comb_eq_zero_of_eventually
+#print axioms Skips.LineNet.IsComplexMap.not_meromorphicOrderAt_neg
+-- TanhIdent/Clusters.lean
+#print axioms Skips.LineNet.clusters
+#print axioms Skips.LineNet.eq_zero_of_forall_real
+-- TanhIdent/Independent.lean
+#print axioms Skips.TanhNet.Irreducible.exists_lineNet
+#print axioms Skips.TanhNet.Irreducible.eq_zero_of_forall
+-- TanhIdent/AffineSymmetries.lean
+#print axioms Skips.isAffineSymmetry_tanh
+#print axioms Skips.isAffineSymmetry_tanh_of_pair
+#print axioms Skips.TanhNet.irreducible_iff
+-- TanhIdent/Main.lean
+#print axioms Skips.TanhNet.exists_isNodeMap
+#print axioms Skips.TanhNet.IsNodeMap.unique
+#print axioms Skips.TanhNet.IsoUpToSigns.refl
+#print axioms Skips.TanhNet.IsoUpToSigns.symm
+#print axioms Skips.TanhNet.IsoUpToSigns.trans
+#print axioms Skips.TanhNet.IsoUpToSigns.output_eq
+#print axioms Skips.TanhNet.isoUpToSigns_of_output_eq
+#print axioms Skips.TanhNet.output_eq_iff_isoUpToSigns
+-- TanhIdent/Main.lean
+#print axioms Skips.TanhNet.exists_regular

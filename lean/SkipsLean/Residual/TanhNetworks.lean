@@ -3,25 +3,26 @@ import SkipsLean.Network.Analytic
 import Mathlib.Analysis.Calculus.TangentCone.Pi
 
 /-!
-# `tanh` networks whose hidden units all read the input
+# `tanh` networks on acyclic graphs, and those whose hidden units all read the input
 
 `TanhNet I D U` is a `tanh` network with the inputs `I`, the hidden nodes `U` and `D` outputs on a
 directed acyclic graph, as in V. Vlačić and H. Bölcskei, *Affine Symmetries and Neural Network
-Identifiability*, Advances in Mathematics 376 (2021), 107485, read in the arXiv version 2006.11727v2
-(Definitions 3 and 4 there). The weight of the edge from a node to `u` is an entry of `ωIn u` or
-`ω u`, and there is no edge where the entry is `0`; `lvl` shows that the graph is acyclic, and
-`parent` that only the input nodes have no parent. The output nodes are the nodes with a nonzero
-output scalar. `IsNodeMap` says that `φ` are the functions of the
-nodes, and `TanhNet.output` is the function of the network. `TanhNet.IsoUpToSigns` is their relation
-`∼_±`: a bijection of the nodes that keeps the inputs, and signs `s_v`, such that the weights of the
-second network are `s_u ω_{uv} s_v`, the biases `s_v θ_v` and the output scalars `s_w λ_w`.
+Identifiability*, Advances in Mathematics 376 (2021), 107485, read in the arXiv version
+2006.11727v2 (Definitions 3 and 4 there). The weight of the edge from a node to `u` is an entry of
+`ωIn u` or `ω u`, and there is no edge where the entry is `0`; `lvl` shows that the graph is
+acyclic, and `parent` that only the input nodes have no parent. The output nodes are the nodes with
+a nonzero output scalar. `IsNodeMap` says that `φ` are the functions of the nodes, and
+`TanhNet.output` is the function of the network. `TanhNet.IsoUpToSigns` is their relation `∼_±`: a
+bijection of the nodes that keeps the inputs, and signs `s_v`, such that the weights of the second
+network are `s_u ω_{uv} s_v`, the biases `s_v θ_v` and the output scalars `s_w λ_w`, and the
+constant terms of the outputs are the same.
 
-Their Proposition 2 says that two networks with the same function are isomorphic up to signs if they
-are irreducible and non-degenerate, whatever the graph is. It is not used and not proved here. In a
-residual network every hidden unit reads the input directly, and the output reads every hidden unit.
-For such networks a shorter argument gives the same conclusion as soon as the vectors of incoming
-weights from the input are linearly independent over `ℚ`, which holds for almost all weights:
-`TanhNet.isoUpToSigns_of_linearIndependent`.
+Their Proposition 2 says that two networks with the same function are isomorphic up to signs if
+they are irreducible and non-degenerate, whatever the graph is. It is proved in
+`TanhIdent/Main.lean` and not used here. In a residual network every hidden unit reads the input
+directly, and the output reads every hidden unit. For such networks a shorter argument gives the
+same conclusion as soon as the vectors of incoming weights from the input are linearly independent
+over `ℚ`, which holds for almost all weights: `TanhNet.isoUpToSigns_of_linearIndependent`.
 -/
 
 namespace Skips

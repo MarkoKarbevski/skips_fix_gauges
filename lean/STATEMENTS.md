@@ -1776,8 +1776,8 @@ restate Lemma H.1 of the dimension paper and Proposition 4.12 and Lemma G.1 of t
 No theorem on the networks of the papers takes a result from the literature as a hypothesis. For almost all
 weights the global form for `tanh` layers does not need the theorem of V. Vlačić and H. Bölcskei (*Affine symmetries and
 neural network identifiability*, Advances in Mathematics 376 (2021), Proposition 2), which the paper cites for
-it, and which holds for every irreducible and non-degenerate `tanh` network on an acyclic graph. The proof
-here puts `x = t u` and lets `t` tend to infinity: every hidden unit that reads the input saturates, and the
+it, and which holds for every irreducible and non-degenerate `tanh` network on an acyclic graph (proved in
+`TanhIdent/`, last section). The proof here puts `x = t u` and lets `t` tend to infinity: every hidden unit that reads the input saturates, and the
 rates at which they do so determine the weights that they read.
 
 Two readers who did not write the statements compared them with the papers, and found none that is false,
@@ -1788,3 +1788,30 @@ the paper it was strengthened: the kernel of the Jacobian in the free entries is
 `ε = 0` the reduced network is defined at the same inputs; with rotary embeddings and identity skips one
 token that sees itself and the two tokens before it is enough. What the text has and Lean does not: the
 counts of parameters of ResNet, ConvNeXt and MobileNetV2, and the numerical estimates.
+
+### The function of a `tanh` network determines the network (24 December 2026)
+
+V. Vlačić and H. Bölcskei, *Affine Symmetries and Neural Network Identifiability*, Advances in Mathematics
+376 (2021), 107485 ("VB", read in the arXiv version 2006.11727v2), Proposition 2: two irreducible and
+non-degenerate `tanh` networks on acyclic graphs, layered or not, have the same function only if they are
+isomorphic up to signs. The extended abstract cites it for the global form for `tanh` layers, whose proof in
+Lean does not need it. The proof here follows the plan of VB, with other arguments in the steps, which are
+shorter for `tanh`. The functions of the nodes are continued to complex inputs, and by induction on the graph
+the poles of a combination of them accumulate at every singularity of the nodes in it. Near a pole of what
+the nodes read, a counting argument with the half-integers `N + 1/2` finds poles of one node that no other
+node has. This needs neither the density of poles along lines nor an approximation of the inputs, and it
+covers poles of any order. The header of `TanhIdent/Main.lean` compares the two proofs step by step.
+
+| Statement | Lean statement | File | Status |
+|---|---|---|---|
+| **VB Proposition 2 for `tanh`:** two regular networks have the same function if and only if they are isomorphic up to a permutation of the hidden nodes and sign flips | `TanhNet.Regular`, `TanhNet.isoUpToSigns_of_output_eq`, `TanhNet.output_eq_iff_isoUpToSigns`; an example: `TanhNet.exists_regular` | `TanhIdent/Main.lean` | proved |
+| The functions of the hidden nodes of an irreducible network, the coordinates of the input and `1` are linearly independent | `TanhNet.Irreducible.eq_zero_of_forall`; for one input `LineNet.eq_zero_of_forall_real` | `TanhIdent/Independent.lean`, `TanhIdent/Clusters.lean` | proved |
+| **VB Definitions 1 and 16, Lemmas 1 and 2:** the affine symmetries of `tanh` with nonzero coefficients `α_s`, `β_s` are the two trivial kinds (H. J. Sussmann, 1992), and irreducible with respect to them is the condition on pairs of nodes | `IsAffineSymmetry`, `isAffineSymmetry_tanh`, `isAffineSymmetry_tanh_of_pair`, `TanhNet.ReducibleByAffineSymmetry`, `TanhNet.irreducible_iff` | `TanhIdent/AffineSymmetries.lean` | proved |
+| The poles of a combination of node functions accumulate where one of these functions is not meromorphic | `LineNet.clusters` | `TanhIdent/Clusters.lean` | proved |
+| The functions of the nodes at complex inputs are meromorphic, and analytic, outside a countable set | `LineNet.IsComplexMap`, `LineNet.IsComplexMap.countable_not_meromorphicAt` and four more | `TanhIdent/ComplexMaps.lean`, `TanhIdent/ComplexTanh.lean` | proved |
+| Near a pole of one of the functions `h_s` there are poles of one `tanh (h_s)` that no other has; the step on half-integers | `exists_frequently_cosh_eq_zero`, `frequently_forall_ne_half_integer` | `TanhIdent/PolesNear.lean`, `TanhIdent/HalfIntegers.lean` | proved |
+
+A reader who did not write the statements compared them with the paper of VB, read whole, and found that the
+theorem says what Proposition 2 says for general networks, that no case is excluded, and that the layered
+case is the same statement for a smaller class. The corrections to the comments are applied
+(`ai_notes/lean-statement-audit-tanh-networks-2026-12-24.md`).
