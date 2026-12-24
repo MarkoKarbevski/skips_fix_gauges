@@ -5,9 +5,10 @@ import SkipsLean.EqualRows.Separation
 /-!
 # The hidden units of an MLP block give free families
 
-The note's Lemma "The families are free", part (ii): when the read of an MLP block grows with `λ`,
-the outputs of `tanh`, the sigmoids, and the pairs of values of `Φ` and `φ` at what the hidden units
-read are free families, near hidden states at which all hidden units read positive numbers.
+Paper (dimension paper), Lemma D.4 (i) for MLP blocks, without normalization and for `ε = 0`: when
+the read of an MLP block grows with `λ`, the outputs of `tanh`, the sigmoids, and the pairs of
+values of `Φ` and `φ` at what the hidden units read are free families, near hidden states at which
+all hidden units read positive numbers.
 -/
 
 namespace Skips
@@ -177,9 +178,7 @@ private lemma freeFamily_of_generic_fu {T Y : Type*} [Fintype T] [NormedAddCommG
     have han : ∀ b ∈ S, ∀ w : Fin m → Y, (∀ i, w i ∈ W) →
         AnalyticAt ℝ (fun w => ψ b (c w)) w := fun b hb w hw =>
       AnalyticAt.comp (g := ψ b) (f := c) (hψ b hb (c w) fun i => ⟨hξU i, hw i⟩) (hc w)
-    have h1 := hfree S (fun b w => ψ b (c w)) (fun b hb => han b hb w₀ hw₀) (by
-      filter_upwards [hzero] with lam hlam
-      exact hlam (row ξ) hξU) a ha
+    have h1 := hfree S (fun b w => ψ b (c w)) (fun b hb => han b hb w₀ hw₀) (hzero (row ξ) hξU) a ha
     have h2 : AnalyticOnNhd ℝ (fun w => ψ a (c w)) (Set.pi Set.univ fun _ : Fin m => W) :=
       fun w hw => han a ha w fun i => hw i (Set.mem_univ i)
     exact h2.eqOn_zero_of_preconnected_of_eventuallyEq_zero
@@ -480,8 +479,8 @@ private lemma freeFamily_chart_fu {T d : Type*} [Fintype T] [Fintype d] {hid : T
 variable {T d : Type*} [Fintype T] [Fintype d] [DecidableEq d] {hid : Type} [Fintype hid]
 
 /-- **`tanh`:** let the columns of `c` be linearly independent over `ℚ`, `d ≥ 2`, and let the
-entries of `n c`, `n = chi0 z h`, be at least `δ > 0` for `h` in the open set `B`. Then
-`tanh(λ n c)` is a free family on `B` and every connected open set `W` that contains the matrix of ones. -/
+entries of `n c`, `n = chi0 z h`, be at least `δ > 0` for `h` in the open set `B`. Then `tanh(λ n
+c)` is a free family on `B` and every connected open set `W` that contains the matrix of ones. -/
 theorem freeFamily_tanh (z : Bool) (hd : 2 ≤ Fintype.card d) (c : Matrix d hid ℝ)
     (hc : LinearIndependent ℚ fun j : hid => fun i : d => c i j) (B : Set (Matrix T d ℝ))
     (hB : IsOpen B) (hB0 : ∀ h ∈ B, ∀ t, h t ≠ 0) (δ : ℝ) (hδ : 0 < δ)
@@ -528,7 +527,9 @@ theorem freeFamily_sigmoid (z : Bool) (hd : 2 ≤ Fintype.card d) (c : Matrix d 
     simp
 
 /-- **`Φ` and `φ`:** the same for the pair `(Φ(λ n c), φ(λ n c))`, if no rational combination of the
-matrices `c_j c_j^⊤` other than `0` is a multiple of the identity matrix. -/
+matrices `c_j c_j^⊤` other than `0` is a multiple of the identity matrix. This is the condition of
+the paper for `ε = 0`; without normalization the paper asks a little less, that no combination is
+zero. -/
 theorem freeFamily_gauss (z : Bool) (hd : 2 ≤ Fintype.card d) (c : Matrix d hid ℝ)
     (hc : ∀ κ : hid → ℚ, (∃ x : ℝ, ∑ j, (κ j : ℝ) • Matrix.vecMulVec (fun i => c i j)
       (fun i => c i j)

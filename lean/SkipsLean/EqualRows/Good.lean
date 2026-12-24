@@ -4,11 +4,15 @@ import SkipsLean.DepthMixed.BlockStep
 /-!
 # Weights that are good at a hidden state, near inputs with equal tokens
 
-The note "Skipless transformers at depth, without normalization and under RMSNorm with `ε = 0`"
-(22 December 2026). It removes one block at a time from networks of attention blocks and MLP blocks
-without skip connections, in two cases: without normalization, case (n), and under pre-RMSNorm with
-`ε = 0`, case (0). The argument stays near hidden states whose rows are all equal: attention maps
-such a hidden state to another one with equal rows, so for `ε = 0` no row vanishes nearby.
+Paper (dimension paper), Appendix D.2: "Good weights", with the conditions (G1) to (G3), and Lemma
+D.2 (i), the readout. "The note" in the comments of this folder is "Skipless transformers at depth,
+without normalization and under RMSNorm with `ε = 0`" (22 December 2026), whose proof is Appendix D
+of the paper now: its proposition "The end" is Lemma D.2 (ii), "The step" is Proposition D.3, and
+its lemmas "The families are free" and "Dimension" are parts (i) and (ii) of Lemma D.4. It removes
+one block at a time from networks of attention blocks and MLP blocks without skip connections, in
+two cases: without normalization, case (n), and under pre-RMSNorm with `ε = 0`, case (0). The
+argument stays near hidden states whose rows are all equal: attention maps such a hidden state to
+another one with equal rows, so for `ε = 0` no row vanishes nearby.
 
 A `Bool` tells the cases apart: `false` is the case (n), `true` the case (0).
 
@@ -322,9 +326,9 @@ private theorem snd_eq_zero_of_flatAt_last_gl [DecidableEq d] [Nonempty T] (A : 
     rw [add_zero, Matrix.smul_vecMul, Matrix.single_one_vecMul] at e2
     exact (mul_eq_zero.1 e2).resolve_left (inv_ne_zero hs.ne')
 
-/-- **The last hidden state** (the note's proposition; Lemma D.5 of the dimension paper near one
-hidden state): if `D` has rank `d ≥ 2`, then `θ` is good at `L` with the number `g`, at every row
-`v ≠ 0`. -/
+/-- **The last hidden state** (the note's proposition; Lemma D.2 (i) of the dimension paper, near
+one hidden state): if `D` has rank `d ≥ 2`, then `θ` is good at `L` with the number `g`, at every
+row `v ≠ 0`. -/
 theorem goodAt_last [DecidableEq d] [Nonempty T] (A : Arch T d L) (z : Bool) (hχ : A.χ = chi0 z)
     (θ : Params A dIn dOut) (hD : θ.D.rank = Fintype.card d) (hd : 2 ≤ Fintype.card d) (v : d → ℝ)
     (hv : v ≠ 0) : GoodAt A z θ (Fin.last L) v (symDim z d) := by

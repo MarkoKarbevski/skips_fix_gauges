@@ -20,7 +20,8 @@ these networks.
 
 * `ae_funDim_add_le_ofBlocks`, `…_rmsNorm`, `…_rmsNorm_zero`: the upper bounds.
 * `ae_funDim_ofBlocks`, `…_rmsNorm`, `…_rmsNorm_zero`: the equality, when every token sees itself
-  and some token sees another one.
+  and some token sees another one. `PositionDepth/MixedTheorem.lean` has them with these conditions
+  asked of attention blocks only, and with masks, position kernels and biases of their own.
 * `ae_funDimAdm_ofBlocks_rmsNorm_zero`: for `ε = 0` the same value with the inputs at which the
   network is defined, the paper's functional dimension in this case.
 -/

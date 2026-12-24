@@ -3535,3 +3535,54 @@ import SkipsLean
 -- EqualRows/GenericUnits.lean
 #print axioms Skips.ae_linearIndependent_columns
 #print axioms Skips.ae_no_combination_vecMulVec
+-- EqualRows/StepRMS.lean
+#print axioms Skips.goodAt_last_rmsNorm
+#print axioms Skips.ae_finrank_le_funDim_of_goodAt_rmsNorm
+#print axioms Skips.GoodAt.exists_setBlock_rmsNorm
+-- EqualRows/DataMlpRMS.lean
+#print axioms Skips.nonempty_blockDataRMS_tanh
+#print axioms Skips.nonempty_blockDataRMS_gelu
+-- EqualRows/DataGatedRMS.lean
+#print axioms Skips.nonempty_blockDataRMS_swiglu
+#print axioms Skips.nonempty_blockDataRMS_geglu
+-- PositionDepth/DataAttentionRMS.lean
+#print axioms Skips.nonempty_blockDataRMS_attentionPos
+-- EqualRows/GoodRMS.lean
+#print axioms Skips.GoodAt.exists_setBlock_attentionPos_rmsNorm
+#print axioms Skips.GoodAt.exists_setBlock_tanh_rmsNorm
+#print axioms Skips.GoodAt.exists_setBlock_gelu_rmsNorm
+#print axioms Skips.GoodAt.exists_setBlock_swiglu_rmsNorm
+#print axioms Skips.GoodAt.exists_setBlock_geglu_rmsNorm
+-- EqualRows/TheoremRMS.lean
+#print axioms Skips.exists_goodAt_zero_rmsNorm
+#print axioms Skips.ae_funDim_ofBlocks_rmsNorm_of_goodAt
+-- PositionDepth/MixedSpec.lean
+#print axioms Skips.PosBlockSpec.Tokens.commutes
+#print axioms Skips.kernelAt_zpow
+-- PositionDepth/MixedUpper.lean
+#print axioms Skips.ae_funDim_add_le_ofPosBlocks
+#print axioms Skips.ae_funDim_add_le_ofPosBlocks_rmsNorm
+#print axioms Skips.ae_funDim_add_le_ofPosBlocks_rmsNorm_zero
+-- PositionDepth/MixedTheorem.lean
+#print axioms Skips.ae_funDim_ofPosBlocks
+#print axioms Skips.ae_funDim_ofPosBlocks_rmsNorm
+#print axioms Skips.ae_funDim_ofPosBlocks_rmsNorm_zero
+#print axioms Skips.ae_funDimAdm_ofPosBlocks_rmsNorm_zero
+-- PositionDepth/FreeVariables.lean
+#print axioms Skips.ae_freeFamily_tanh
+#print axioms Skips.ae_freeFamily_tanh_rmsNorm
+#print axioms Skips.ae_freeFamily_sigmoid
+#print axioms Skips.ae_freeFamily_sigmoid_rmsNorm
+#print axioms Skips.ae_freeFamily_gauss
+#print axioms Skips.ae_freeFamily_gauss_rmsNorm
+#print axioms Skips.ae_freeFamily_pairWeights
+#print axioms Skips.ae_freeFamily_pairWeights_rmsNorm
+-- PositionDepth/MixedOrbit.lean
+#print axioms Skips.PosBlockSpec.InsideNear.f_mul_write
+#print axioms Skips.ae_nonempty_orbit
+-- PositionDepth/MixedIdentifiable.lean
+#print axioms Skips.ae_exists_cob_of_eval_eq_ofPosBlocks
+#print axioms Skips.ae_exists_cob_of_eval_eq_ofPosBlocks_rmsNorm
+-- Symmetry/AttentionPosHeads.lean
+#print axioms Skips.mem_commutant
+#print axioms Skips.finrank_commutant_one

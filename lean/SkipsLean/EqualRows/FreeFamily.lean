@@ -4,12 +4,14 @@ import SkipsLean.Generic.AnalyticZeroSet
 /-!
 # Free families
 
-The note's "Free variables". The weights of a block depend on a number `λ → ∞`, and its output and
-the derivative of its output are Laurent polynomials in `λ` whose coefficients are analytic in the
-hidden state `h` and in some numbers `w = w_λ(h)`, such as the attention weights. The family `w_λ`
-is free if such expressions, at any number of hidden states together, vanish identically as soon as
-they vanish at `w = w_λ(h)`. Then the common kernel of linear maps of this form is, for some large
-`λ`, no larger than with `w` as a free variable.
+Paper (dimension paper), Lemma D.4 "Free variables": `FreeFamily` is the property of part (i), and
+`FreeFamily.exists_finrank_iInf_ker_le` is part (ii). The weights of a block depend on a number `λ
+→ ∞`, and its output and the derivative of its output are Laurent polynomials in `λ` whose
+coefficients are analytic in the hidden state `h` and in some numbers `w = w_λ(h)`, such as the
+attention weights. The family `w_λ` is free if such expressions, at any number of hidden states
+together, vanish identically as soon as, at every choice of the hidden states, they vanish at
+`w = w_λ(h)` for all large `λ`. Then the common kernel of linear maps of this form is, for some
+large `λ`, no larger than with `w` as a free variable.
 -/
 
 namespace Skips
@@ -20,14 +22,15 @@ open scoped Topology
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y]
   [NormedSpace ℝ Y]
 
-/-- **The family `w_λ` is free on `B × W`.** For all `m` and all analytic `ψ_a` on `(B × W)^m`: when
-`∑_a λ^a ψ_a((h_i, w_λ(h_i))_i) = 0` for all large `λ` and all `h_1, …, h_m ∈ B`, every `ψ_a`
-vanishes on `(B × W)^m`. And for large `λ` all `w_λ(h)`, `h ∈ B`, lie in `W`. -/
+/-- **The family `w_λ` is free on `B × W`.** For all `m` and all analytic `ψ_a` on `(B × W)^m`:
+when `∑_a λ^a ψ_a((h_i, w_λ(h_i))_i) = 0` for all `h_1, …, h_m ∈ B` and all large `λ`, every `ψ_a`
+vanishes on `(B × W)^m`. How large `λ` has to be may depend on `h_1, …, h_m`. And for large `λ` all
+`w_λ(h)`, `h ∈ B`, lie in `W`. -/
 structure FreeFamily (B : Set X) (W : Set Y) (wf : ℝ → X → Y) : Prop where
   mem : ∀ᶠ lam : ℝ in atTop, ∀ h ∈ B, wf lam h ∈ W
   free : ∀ (m : ℕ) (S : Finset ℤ) (ψ : ℤ → (Fin m → X × Y) → ℝ),
     (∀ a ∈ S, AnalyticOnNhd ℝ (ψ a) {p | ∀ i, p i ∈ B ×ˢ W}) →
-    (∀ᶠ lam : ℝ in atTop, ∀ h : Fin m → X, (∀ i, h i ∈ B) →
+    (∀ h : Fin m → X, (∀ i, h i ∈ B) → ∀ᶠ lam : ℝ in atTop,
       ∑ a ∈ S, lam ^ a * ψ a (fun i => (h i, wf lam (h i))) = 0) →
     ∀ a ∈ S, ∀ p : Fin m → X × Y, (∀ i, p i ∈ B ×ˢ W) → ψ a p = 0
 
@@ -163,12 +166,12 @@ private theorem finrank_le_of_disjoint_compl_ff {V : Type*} [AddCommGroup V] [Mo
   rw [hN, finrank_bot] at h2
   omega
 
-/-- **Lemma "Dimension" of the note.** Let `𝓛(λ, h, w) = ∑_a λ^a Φ_a(h, w)` be linear maps on a
-finite-dimensional space `V`, with `Φ_a` analytic on `B × W`, and let `w_λ` be free on `B × W`. If
-for one `λ₁ > 0` the common kernel of all `𝓛(λ₁, h, w)` has dimension at most `r`, then for
+/-- **Lemma D.4 (ii) of the dimension paper.** Let `𝓛(λ, h, w) = ∑_a λ^a Φ_a(h, w)` be linear maps
+on a finite-dimensional space `V`, with `Φ_a` analytic on `B × W`, and let `w_λ` be free on `B ×
+W`. If for one `λ₁ > 0` the common kernel of all `𝓛(λ₁, h, w)` has dimension at most `r`, then for
 arbitrarily large `λ` the common kernel of the `𝓛(λ, h, w_λ(h))`, `h ∈ B`, has dimension at most
-`r`. At the same `λ`, a second expression `∑_a λ^a g_a(h, w)` that is not zero for some `λ₂ > 0` and
-some `(h, w)` is not zero at `(h, w_λ(h))` for some `h ∈ B`. -/
+`r`. At the same `λ`, a second expression `∑_a λ^a g_a(h, w)` that is not zero for some `λ₂ > 0`
+and some `(h, w)` is not zero at `(h, w_λ(h))` for some `h ∈ B`. -/
 theorem FreeFamily.exists_finrank_iInf_ker_le {V E : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {B : Set X} {W : Set Y} {wf : ℝ → X → Y} (hfree : FreeFamily B W wf) (S : Finset ℤ)
@@ -272,8 +275,8 @@ theorem FreeFamily.exists_finrank_iInf_ker_le {V E : Type*} [NormedAddCommGroup 
   -- otherwise this product vanishes at `w = w_λ` for all large `λ`
   by_contra hcon
   rw [Filter.not_frequently] at hcon
-  have hzero := hfree.free (m + 1) S₀ ψ hψ (by
-    filter_upwards [hcon, hfree.mem, eventually_gt_atTop 0] with lam h1 h2 h3 h hh
+  have hzero := hfree.free (m + 1) S₀ ψ hψ (fun h hh => by
+    filter_upwards [hcon, hfree.mem, eventually_gt_atTop 0] with lam h1 h2 h3
     rw [← eψ lam h3 _ fun i => ⟨hh i, h2 _ (hh i)⟩]
     by_contra hne
     obtain ⟨hne1, hne2⟩ := mul_ne_zero_iff.1 hne

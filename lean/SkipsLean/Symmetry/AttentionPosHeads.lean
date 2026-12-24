@@ -46,6 +46,14 @@ def commutant {n : Type*} [Fintype n] (R : Matrix n n ℝ) : Submodule ℝ (Matr
 @[simp] theorem mem_commutant {n : Type*} [Fintype n] (R Γ : Matrix n n ℝ) :
     Γ ∈ commutant R ↔ Γ * R = R * Γ := Iff.rfl
 
+/-- Every matrix commutes with `1`: the commutant of `1` has dimension `d_h²`, the number of the
+papers for heads without rotary embeddings. -/
+theorem finrank_commutant_one (n : Type*) [Fintype n] [DecidableEq n] :
+    Module.finrank ℝ (commutant (1 : Matrix n n ℝ)) = Fintype.card n ^ 2 := by
+  have htop : commutant (1 : Matrix n n ℝ) = ⊤ :=
+    eq_top_iff.2 fun Γ _ => by simp [mem_commutant]
+  rw [htop, finrank_top, Module.finrank_matrix, Module.finrank_self, mul_one, sq]
+
 variable {T d dIn dOut : Type*} {L : ℕ} [Fintype T] [Fintype d] [DecidableEq d] [Fintype dIn]
   [Fintype dOut]
 variable {sees : T → T → Prop} [DecidableRel sees] {χ : Matrix T d ℝ → Matrix T d ℝ}

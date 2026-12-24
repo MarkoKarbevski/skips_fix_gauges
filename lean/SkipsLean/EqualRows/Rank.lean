@@ -10,11 +10,11 @@ import Mathlib.Analysis.Analytic.Order
 /-!
 # Good weights give the functional dimension at almost every parameter
 
-The note's proposition "The end". Without normalization the outputs are analytic in the weights, and
-one good parameter gives the lower bound almost everywhere. Under pre-RMSNorm with `ε = 0` they are
-analytic where no hidden state has a zero row; for the inputs with equal tokens this set of weights
-is open and connected and has full measure, and the Taylor coefficients of the Jacobian in the
-inputs near them are analytic functions of the weights.
+Paper (dimension paper), Lemma D.2 (ii). Without normalization the outputs are analytic in the
+weights, and one good parameter gives the lower bound almost everywhere. Under pre-RMSNorm with `ε
+= 0` they are analytic where no hidden state has a zero row; for the inputs with equal tokens this
+set of weights is open and connected and has full measure, and the Taylor coefficients of the
+Jacobian in the inputs near them are analytic functions of the weights.
 -/
 
 namespace Skips

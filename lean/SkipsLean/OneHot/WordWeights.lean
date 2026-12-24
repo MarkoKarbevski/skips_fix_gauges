@@ -163,9 +163,7 @@ private lemma freeFamily_of_generic_wwt {T Y : Type*} [Fintype T] [NormedAddComm
     have han : ∀ b ∈ S, ∀ w : Fin m → Y, (∀ i, w i ∈ W) →
         AnalyticAt ℝ (fun w => ψ b (c w)) w := fun b hb w hw =>
       AnalyticAt.comp (g := ψ b) (f := c) (hψ b hb (c w) fun i => ⟨hξU i, hw i⟩) (hc w)
-    have h1 := hfree S (fun b w => ψ b (c w)) (fun b hb => han b hb w₀ hw₀) (by
-      filter_upwards [hzero] with lam hlam
-      exact hlam (row ξ) hξU) a ha
+    have h1 := hfree S (fun b w => ψ b (c w)) (fun b hb => han b hb w₀ hw₀) (hzero (row ξ) hξU) a ha
     have h2 : AnalyticOnNhd ℝ (fun w => ψ a (c w)) (Set.pi Set.univ fun _ : Fin m => W) :=
       fun w hw => han a ha w fun i => hw i (Set.mem_univ i)
     exact h2.eqOn_zero_of_preconnected_of_eventuallyEq_zero

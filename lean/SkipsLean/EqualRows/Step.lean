@@ -4,10 +4,11 @@ import SkipsLean.EqualRows.FreeFamily
 /-!
 # The step, for any block with free variables
 
-The note's proposition "The step", for a block of any kind. What a kind of block has to give is
-collected in `BlockData`: weights `R_λ`, `V_λ`, a free family `w_λ`, the output of the block and its
-derivative written with `w_λ`, and the count of the directions that satisfy the identity with free
-variables, without the network after the block (`FreeCount`).
+Paper (dimension paper), Proposition D.3 "The step", for a block of any kind, without normalization
+and for `ε = 0`; the case `ε > 0` is in `EqualRows/StepRMS.lean`. What a kind of block has to give
+is collected in `BlockData`: weights `R_λ`, `V_λ`, a free family `w_λ`, the output of the block and
+its derivative written with `w_λ`, and the count of the directions that satisfy the identity with
+free variables, without the network after the block (`FreeCount`).
 -/
 
 namespace Skips

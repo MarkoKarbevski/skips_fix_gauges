@@ -51,10 +51,10 @@ theorem FreeFamily.comp_of_leftInverse {X X' Y : Type*} [NormedAddCommGroup X] [
     have h4 := (hψ a ha).comp hg fun q hq i => ⟨hM (hq i).1, (hq i).2⟩
     exact h4
   -- the relation for all `h_i ∈ B`, at `h_i = M n_i`, where `N (M n_i) = n_i`
-  have hz' : ∀ᶠ lam : ℝ in atTop, ∀ n : Fin m → X', (∀ i, n i ∈ B') →
+  have hz' : ∀ n : Fin m → X', (∀ i, n i ∈ B') → ∀ᶠ lam : ℝ in atTop,
       ∑ a ∈ S, lam ^ a * ψ a (fun i => (M (n i), wf lam (n i))) = 0 := by
-    filter_upwards [hz] with lam hl n hn
-    have h5 := hl (fun i => M (n i)) fun i => hM (hn i)
+    intro n hn
+    have h5 := hz (fun i => M (n i)) fun i => hM (hn i)
     simp only [hNM _ (hn _)] at h5
     exact h5
   -- the conclusion at `n_i = N h_i`, where `M (N h_i) = h_i`

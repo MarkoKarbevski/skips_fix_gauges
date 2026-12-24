@@ -56,10 +56,7 @@ Two more tools sit in the same folder. `make_chunks.py` writes one file per read
 
 ## Lean formalization
 
-The folder `lean/` formalizes the three papers in Lean 4 with Mathlib. The numbered theorems, propositions, lemmas and corollaries of the papers are stated and proved there, the main theorems included, with these exceptions:
-
-- For `ε > 0` the Lean proof of Theorem 5.2 is another one than the proof in the paper. Lemma D.2 and Proposition D.3 of the second paper are stated there without normalization and for `ε = 0`.
-- Lemmas A.21, A.23 and A.24 of the third paper are on definable sets. The one consequence of these lemmas that the theorems use is proved in Lean by another route, for the same networks. An appendix of the library (`lean/SkipsLean/OMinimal/`) has the paper's route for Lemmas A.23 and A.24 and for the second sentence of Lemma A.21. The first sentence, on the existence of an o-minimal structure with the exponential and the error function, is not proved there.
+The folder `lean/` formalizes the three papers in Lean 4 with Mathlib. The numbered theorems, propositions, lemmas and corollaries of the papers are stated and proved there, the main theorems included, with one exception, the first sentence of Lemma A.21 of the third paper: the existence of an o-minimal structure with the exponential and the error function. Lemmas A.21, A.23 and A.24 of that paper are on definable sets. The one consequence of these lemmas that the theorems use is proved in Lean by another route, for the same networks, so no theorem depends on that sentence. An appendix of the library (`lean/SkipsLean/OMinimal/`) has the paper's route for Lemmas A.23 and A.24 and for the second sentence of Lemma A.21. For networks that mix ReLU, ReLU² or ReGLU blocks with MLP blocks of another kind, the upper bound of Theorem 4.3 of the second paper takes the space of the symmetries inside the blocks as a hypothesis in Lean, and Lemma B.1 is stated for MLP blocks of one kind, alone or with attention blocks.
 
 The results from the literature that the proofs of these theorems use without a proof of their own are proved there as well: Sard's theorem for real-analytic maps, and invariance of domain.
 
@@ -68,7 +65,7 @@ The results from the literature that the proofs of these theorems use without a 
     lake build            # must finish with no `sorry` warning
     lake env lean checks/Axioms.lean
 
-This needs [elan](https://github.com/leanprover/elan). The last command prints the axioms behind 3436 declarations of the library; every line must show only `propext`, `Classical.choice` and `Quot.sound`. `lean/STATEMENTS.md` puts each statement of the papers beside its Lean statement and lists where the two differ. `lean/README.md` describes the library folder by folder.
+This needs [elan](https://github.com/leanprover/elan). The last command prints the axioms behind 3474 declarations of the library; every line must show only `propext`, `Classical.choice` and `Quot.sound`. `lean/STATEMENTS.md` puts each statement of the papers beside its Lean statement and lists where the two differ. `lean/README.md` describes the library folder by folder.
 
 ## Scripts of the second paper
 

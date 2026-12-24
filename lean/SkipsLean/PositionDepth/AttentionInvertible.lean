@@ -666,8 +666,8 @@ theorem exists_injective_fderiv_attentionPosBlock (sees : T → T → Prop) [Dec
     let pr : (Fin 1 → Matrix T d ℝ × (H → OffDiag sees → ℝ)) →L[ℝ]
         Matrix T d ℝ × (H → OffDiag sees → ℝ) := ContinuousLinearMap.proj 0
     have hzero := hfree.free 1 S (fun a p => ψ a (pr p))
-      (fun a ha p _ => (hψ a ha _ (Set.mem_univ _)).comp (pr.analyticAt p)) (by
-        filter_upwards [Filter.eventually_gt_atTop 0] with lam hl h _
+      (fun a ha p _ => (hψ a ha _ (Set.mem_univ _)).comp (pr.analyticAt p)) (fun h _ => by
+        filter_upwards [Filter.eventually_gt_atTop 0] with lam hl
         have h1 := hcon lam (h 0)
         have h2 := eψ lam hl (h 0, fun i p => pairWeights sees (fun i t s => lam • Γ i t s) b
           (h 0) i p.1.1 p.1.2) (Set.mem_univ _)

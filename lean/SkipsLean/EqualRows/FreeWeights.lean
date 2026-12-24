@@ -4,7 +4,8 @@ import SkipsLean.EqualRows.Separation
 /-!
 # The attention weights are a free family
 
-The note's Lemma "The families are free", part (i): when the scores of an attention block grow with
+Paper (dimension paper), Lemma D.4 (i) for attention blocks, without normalization and for `ε = 0`:
+when the scores of an attention block grow with
 `λ`, its attention weights off the diagonal are free on `B × W`, with `W` the ball of radius `2`.
 -/
 
@@ -161,9 +162,7 @@ private lemma freeFamily_of_generic_fw {T Y : Type*} [Fintype T] [NormedAddCommG
     have han : ∀ b ∈ S, ∀ w : Fin m → Y, (∀ i, w i ∈ W) →
         AnalyticAt ℝ (fun w => ψ b (c w)) w := fun b hb w hw =>
       AnalyticAt.comp (g := ψ b) (f := c) (hψ b hb (c w) fun i => ⟨hξU i, hw i⟩) (hc w)
-    have h1 := hfree S (fun b w => ψ b (c w)) (fun b hb => han b hb w₀ hw₀) (by
-      filter_upwards [hzero] with lam hlam
-      exact hlam (row ξ) hξU) a ha
+    have h1 := hfree S (fun b w => ψ b (c w)) (fun b hb => han b hb w₀ hw₀) (hzero (row ξ) hξU) a ha
     have h2 : AnalyticOnNhd ℝ (fun w => ψ a (c w)) (Set.pi Set.univ fun _ : Fin m => W) :=
       fun w hw => han a ha w fun i => hw i (Set.mem_univ i)
     exact h2.eqOn_zero_of_preconnected_of_eventuallyEq_zero
