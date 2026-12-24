@@ -1,0 +1,53 @@
+Part 1: redundant parameters minus the count, T = 3, least of 4 draws
+d=3 H=1 attention            no skips       none    V=3: +3  V=4: +0  V=5: +0
+d=3 H=1 attention            no skips       eps=0.3 V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention            no skips       eps=0   V=3: +5  V=4: +0  V=5: +0
+d=3 H=1 attention            identity skips none    V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention            identity skips eps=0.3 V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention            identity skips eps=0   V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention+tanh       no skips       none    V=3: +3  V=4: +0  V=5: +0
+d=3 H=1 attention+tanh       no skips       eps=0.3 V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention+tanh       no skips       eps=0   V=3: +5  V=4: +0  V=5: +0
+d=3 H=1 attention+tanh       identity skips none    V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention+tanh       identity skips eps=0.3 V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention+tanh       identity skips eps=0   V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention+attention  no skips       none    V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention+attention  no skips       eps=0.3 V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention+attention  no skips       eps=0   V=3: +5  V=4: +0  V=5: +0
+d=3 H=1 attention+attention  identity skips none    V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention+attention  identity skips eps=0.3 V=3: +6  V=4: +0  V=5: +0
+d=3 H=1 attention+attention  identity skips eps=0   V=3: +6  V=4: +0  V=5: +0
+d=4 H=2 attention            no skips       none    V=4: +4  V=5: +0  V=6: +0
+d=4 H=2 attention            no skips       eps=0.3 V=4: +4  V=5: +0  V=6: +0
+d=4 H=2 attention            no skips       eps=0   V=4: +4  V=5: +0  V=6: +0
+d=4 H=2 attention            identity skips none    V=4: +8  V=5: +0  V=6: +0
+d=4 H=2 attention            identity skips eps=0.3 V=4: +8  V=5: +0  V=6: +0
+d=4 H=2 attention            identity skips eps=0   V=4: +8  V=5: +0  V=6: +0
+d=4 H=2 attention+tanh       no skips       none    V=4: +4  V=5: +0  V=6: +0
+d=4 H=2 attention+tanh       no skips       eps=0.3 V=4: +4  V=5: +0  V=6: +0
+d=4 H=2 attention+tanh       no skips       eps=0   V=4: +4  V=5: +0  V=6: +0
+d=4 H=2 attention+tanh       identity skips none    V=4: +8  V=5: +0  V=6: +0
+d=4 H=2 attention+tanh       identity skips eps=0.3 V=4: +8  V=5: +0  V=6: +0
+d=4 H=2 attention+tanh       identity skips eps=0   V=4: +8  V=5: +0  V=6: +0
+d=4 H=2 attention+attention  no skips       none    V=4: +4  V=5: +0  V=6: +0
+d=4 H=2 attention+attention  no skips       eps=0.3 V=4: +4  V=5: +0  V=6: +0
+d=4 H=2 attention+attention  no skips       eps=0   V=4: +4  V=5: +0  V=6: +0
+d=4 H=2 attention+attention  identity skips none    V=4: +8  V=5: +0  V=6: +0
+d=4 H=2 attention+attention  identity skips eps=0.3 V=4: +8  V=5: +0  V=6: +0
+d=4 H=2 attention+attention  identity skips eps=0   V=4: +8  V=5: +0  V=6: +0
+eps = 0, no skips, T = 2, one attention layer: across V = d(d+1)/2
+d=3 V=4: +0 (max(9, 7))  V=5: +0 (max(9, 8))  V=6: +0 (max(9, 9))  V=7: +0 (max(9, 10))  V=8: +0 (max(9, 11))
+d=4 V=5: +0 (max(16, 11))  V=6: +0 (max(16, 12))  V=7: +0 (max(16, 13))  V=8: +0 (max(16, 14))  V=9: +0 (max(16, 15))  V=10: +0 (max(16, 16))  V=11: +0 (max(16, 17))  V=12: +0 (max(16, 18))
+Part 2
+d=4 V=6 T=3 attention+tanh eps=0 h_0: 4 free S, |G G^T - I| = 0.64, change of the outputs 2e-14, with one more word 1e+00
+d=4 V=6 T=3 attention+tanh eps=0 h_1: 0 free S
+d=4 V=9 T=2 attention+attention eps=0 h_0: 1 free S, |G G^T - I| = 0.60, change of the outputs 2e-14, with one more word 4e-01
+d=4 V=3 T=2 attention+attention eps=0 h_1: 1 free S, |G G^T - I| = 0.50, change of the outputs 3e-15, with one more word 5e-03
+d=4 V=2 T=2 attention+attention eps=0 h_1: 6 free S, |G G^T - I| = 0.70, change of the outputs 7e-16, with one more word 3e-02
+d=4 V=2 T=2 attention+attention eps=0 h_2: 6 free S, |G G^T - I| = 0.57, change of the outputs 2e-15, with one more word 2e-01
+d=4 V=6 T=3 attention+tanh eps=0.3 h_0: 4 free S, |G G^T - I| = 0.64, change of the outputs 6e-15, with one more word 5e-01
+d=4 V=6 T=3 attention+tanh eps=0.3 h_1: 0 free S
+d=4 V=9 T=2 attention+attention eps=0.3 h_0: 1 free S, |G G^T - I| = 0.60, change of the outputs 4e-15, with one more word 2e-01
+d=4 V=3 T=2 attention+attention eps=0.3 h_1: 1 free S, |G G^T - I| = 0.51, change of the outputs 1e-15, with one more word 2e-02
+d=4 V=2 T=2 attention+attention eps=0.3 h_1: 6 free S, |G G^T - I| = 0.55, change of the outputs 9e-16, with one more word 1e-02
+d=4 V=2 T=2 attention+attention eps=0.3 h_2: 6 free S, |G G^T - I| = 0.70, change of the outputs 2e-15, with one more word 7e-02

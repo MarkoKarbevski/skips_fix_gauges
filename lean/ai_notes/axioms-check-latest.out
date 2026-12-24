@@ -3727,3 +3727,189 @@
 'Skips.isOpen_image_of_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Skips.isOpenEmbedding_domRestrict_of_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Skips.invarianceOfDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.funDimOneHot_eq_jacobianRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_matrix_mod_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_vector_mod_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.freeFamily_wordWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.core_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.core_sphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.core_sphere_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.blockVal_mul_transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.sum_blockProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.blockProj_mul_blockProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.blockProj_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.firstWeights_mem_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.analyticOnNhd_firstWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.analyticOnNhd_headsOut_offWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.firstBlock_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_firstDot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.headsOut_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.pairHeadsDot_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.headsOut_rowsEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.pairHeadsDot_rowsEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_queries_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.finrank_headDirections_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.eval_oneHot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.fderiv_eval_oneHot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_tailGood_of_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_tailGood_attentionPosMlp_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_tailGood_attentionPosGated_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_tailGood_attentionPosMlp_residual_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_tailGood_attentionPosGated_residual_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_tailGood_attentionPosMlp_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_tailGood_attentionPosGated_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_tailGood_attentionPosMlp_skipless_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_tailGood_attentionPosGated_skipless_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_goodAt_attentionPosMlp_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_goodAt_attentionPosGated_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_weights_oneHot_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_weights_oneHot_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_weights_oneHot_skipless_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_weights_oneHot_residual_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOneHot_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOneHot_ge_residual_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.HullNonzero.joinedToEqualWords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOneHot_ge_skipless_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.funDimOneHot_le_funDim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOneHot_add_le_skipless_attentionPosMlp_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimOneHot_add_le_skipless_attentionPosGated_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimOneHot_add_le_skipless_attentionPosMlp_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimOneHot_add_le_skipless_attentionPosGated_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimOneHot_add_sq_le_skipless_attentionPosMlp_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimOneHot_add_sq_le_skipless_attentionPosGated_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.softmaxRows_eval_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.finrank_params_subLogit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.finrank_range_fderiv_softmax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.funDimSoftmax_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.funDimOneHotSoftmax_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_subLogit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOneHotSoftmax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOneHotSoftmax_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosMlp_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosGated_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosMlp_residual_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosGated_residual_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosMlp_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosGated_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosMlp_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosGated_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosMlp_skipless_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosGated_skipless_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosMlp_skipless_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimSoftmax_attentionPosGated_skipless_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attentionPosMlp_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attentionPosGated_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attention_relu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attention_relu_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attention_reluSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attention_reluSq_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attention_reglu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimSoftmax_add_le_skipless_attention_reglu_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimOneHotSoftmax_add_le_skipless_attentionPosMlp_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_funDimOneHotSoftmax_add_le_skipless_attentionPosGated_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.isOpen_joinedToEqualWords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosMlp_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosGated_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosMlp_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosGated_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosMlp_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosGated_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosMlp_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosGated_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosMlp_skipless_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosGated_skipless_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosMlp_skipless_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHot_attentionPosGated_skipless_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.nonempty_joinedToEqualWords_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.nonempty_joinedToEqualWords_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_residual' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_residual_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_skipless' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_skipless' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_skipless_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_skipless_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosMlp_skipless_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_ae_funDimOneHotSoftmax_attentionPosGated_skipless_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

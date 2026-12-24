@@ -179,3 +179,10 @@ Rules, so that the file stays small:
 - **Error:** `have h : P x = P y := congrArg Params.sumFst h₀`, with `P` the transport `toPos` as a continuous linear map and `h₀` an equality of `Params.sumOf (P x) _` terms, times out (whnf) and uses up the heartbeats of the whole lemma. **Fix:** a lemma `(Params.sumOf a c).sumFst = a` and `rw` with it; the form `Φ p = (sumOf (… .toPos K b) θ.sumSnd).cob …` is split into typed `rfl` facts on the `Arch.attention` side plus `P θ₁ = θ₁.toPos K b`.
 - Importing the modules of a bias-vector file (or of the GELU files of 20 December) alone peaks at about 3.6 to 4.0 GB of resident memory (mostly mapped `.olean` files); a compile is watched with a limit near 4.1 GB, and two such compiles do not run at once on this machine.
 - `#print axioms` on a file compiled against the `.olean` of an import that still had `sorry` shows `sorryAx`; rebuild the import first (the full build is the authority).
+
+## 24 December 2026, one-hot inputs (`OneHot/`)
+
+- **Error:** `Differentiable.div`, `DifferentiableAt.div` do not apply to functions of a vector. **Cause:** in this pin they are for functions of one variable. **Fix:** `simp only [div_eq_mul_inv]`, then `hf.fun_mul (hg.fun_inv hne)`.
+- **Error:** whnf timeout, reported at the declaration, when a generic chain rule is applied with concrete linear-map `def`s on `Params A` and `Params A.tail`. **Fix:** take each map opaquely, `obtain ⟨l, hl⟩ : ∃ l : _ →ₗ[ℝ] _, ∀ θ, l θ = … := ⟨myLin, fun _ => rfl⟩`, then `simp only [← hl, …]` and the generic lemma.
+- **Error:** `μ.IsAddHaarMeasure` not found although it is in the context, with the architecture left as `_` in a general lemma. **Fix:** pass the architecture explicitly.
+- **Error:** a stated type `… →L[ℝ] Matrix m n ℝ` gets another topology instance than the term. **Fix:** a local abbreviation for the type of these maps, or state analyticity pointwise (`∀ q, AnalyticOnNhd ℝ (fun p => D p q) Set.univ`).

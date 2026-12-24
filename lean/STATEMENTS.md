@@ -1630,6 +1630,34 @@ A reader who did not write the statements compared them with the known theorems,
 Proposition 4.6 with the papers, and found no error
 (`ai_notes/lean-statement-audit-invariance-of-domain-2026-12-24.md`).
 
+### Language models: softmax output and one-hot inputs (24 December 2026)
+
+The last appendix of the extended abstract. A network reads one word of a vocabulary `V` per token, through
+a table with one row per word (`oneHot`, `evalContexts`), and `funDimOneHot` is the rank of the Jacobian on
+the batch of all sequences of words. Here `L + 1` counts the blocks, `g` is `d²` without normalization,
+`d (d - 1) / 2` for `ε > 0` and `d (d - 1) / 2 + 1` for `ε = 0`, and the symmetries inside the blocks are
+those of the other theorems at any depth, with a position kernel and a position bias.
+
+| Statement | Lean statement | File | Status |
+|---|---|---|---|
+| **Softmax output:** two networks with a softmax at the end compute the same function if and only if the networks with the readout `D'` (the columns of `D` minus one of them) do; the functional dimension is that with the readout `D'`, on real and on one-hot inputs; so a value at almost all weights is lower by `d` | `softmaxRows_eval_eq_iff`, `funDimSoftmax_eq`, `funDimOneHotSoftmax_eq`, `finrank_params_subLogit`, `ae_subLogit`, `ae_funDimSoftmax`, `ae_funDimOneHotSoftmax` | `OneHot/Softmax.lean` | proved |
+| The values and the bounds of the theorems on residual and on skipless networks with a softmax at the end, on real inputs, for `d < d_out`: `d` dimensions less. The bounds without skips also with ReLU, ReLU² and ReGLU blocks | `ae_funDimSoftmax_attentionPosMlp_residual`, `ae_funDimSoftmax_attentionPosGated_residual`, `ae_funDimSoftmax_attentionPosMlp_skipless`, `ae_funDimSoftmax_attentionPosGated_skipless` and the same with `_rmsNorm` and `_rmsNorm_zero`; `ae_funDimSoftmax_add_le_skipless_…` | `OneHot/SoftmaxNetworks.lean` | proved |
+| **One-hot inputs, identity skips:** for a vocabulary that is large enough and almost all weights the functional dimension on one-hot inputs is `P - g`, minus the symmetries inside the blocks, as on real inputs | `exists_ae_funDimOneHot_attentionPosMlp_residual`, `exists_ae_funDimOneHot_attentionPosGated_residual`, and the same with `_rmsNorm` and `_rmsNorm_zero` | `OneHot/Theorem.lean` | proved |
+| **One-hot inputs, no skips:** it is `P - d² - (L + 1) g`, minus the symmetries inside the blocks, without normalization and for `ε > 0` | `exists_ae_funDimOneHot_attentionPosMlp_skipless`, `exists_ae_funDimOneHot_attentionPosGated_skipless`, and the same with `_rmsNorm` | `OneHot/Theorem.lean` | proved |
+| The same for `ε = 0`, with `card V + d (d - 1) / 2` in the place of `d²`, for almost all weights that can be joined to weights with a table of equal words without a zero row in a hidden state; they form an open set that is not empty | `exists_ae_funDimOneHot_attentionPosMlp_skipless_rmsNorm_zero`, `exists_ae_funDimOneHot_attentionPosGated_skipless_rmsNorm_zero`, `JoinedToEqualWords`, `isOpen_joinedToEqualWords`, `nonempty_joinedToEqualWords_attentionPosMlp`, `nonempty_joinedToEqualWords_attentionPosGated` | `OneHot/Theorem.lean`, `OneHot/Rank.lean` | proved |
+| The twelve values above with a softmax at the end and one output more: `d` dimensions less | `exists_ae_funDimOneHotSoftmax_…` | `OneHot/Theorem.lean` | proved |
+| The upper bounds: at most the functional dimension on real inputs; without skips and under pre-RMSNorm the bounds above for every vocabulary with at least `d` words and almost all weights, also for `ε = 0` | `funDimOneHot_le_funDim`, `ae_funDimOneHot_add_le_skipless_…` | `OneHot/UpperBound.lean` | proved |
+| Small vocabularies for `ε = 0` without skips: at least `d²` dimensions are lost at `h_0`, which is more than `card V + d (d - 1) / 2` for `card V < d (d + 1) / 2` | `ae_funDimOneHot_add_sq_le_skipless_attentionPosMlp_rmsNorm_zero`, `ae_funDimOneHot_add_sq_le_skipless_attentionPosGated_rmsNorm_zero` | `OneHot/UpperBound.lean` | proved |
+| The attention weights of the first block become free variables, in finitely many sequences at once, and finitely many words are enough | `freeFamily_wordWeights`, `exists_table` | `OneHot/WordWeights.lean`, `OneHot/Table.lean` | proved |
+| The motion of the word vectors along a flat direction is linear: without normalization and for `ε > 0`, for `ε = 0` without skips, for `ε = 0` with identity skips | `core_exact`, `core_sphere`, `core_sphere_residual`, with `exists_matrix_mod_row` and `exists_vector_mod_row` | `OneHot/CoreExact.lean`, `OneHot/CoreSphere.lean`, `OneHot/CoreSphereResidual.lean`, `OneHot/Koszul.lean` | proved |
+| The value at one choice of weights, and from there at almost all weights | `exists_weights_oneHot_residual`, `exists_weights_oneHot_skipless`, `exists_weights_oneHot_skipless_zero`, `exists_weights_oneHot_residual_zero`, `ae_funDimOneHot_ge`, `ae_funDimOneHot_ge_residual_zero`, `ae_funDimOneHot_ge_skipless_zero` | `OneHot/Exact.lean`, `OneHot/Sphere.lean`, `OneHot/SphereResidual.lean`, `OneHot/Rank.lean`, with `OneHot/FirstBlock.lean` and `OneHot/Tail.lean` | proved |
+
+Two remarks of the appendix are not stated here: that the reductions of the extended abstract stay optimal on
+one-hot inputs, and that MLP blocks before the first attention block are redundant on them. A reader who did
+not write the statements compared them with the paper and found no error
+(`ai_notes/lean-statement-audit-one-hot-2026-12-24.md`). `ai_notes/one_hot_inputs_check_2026-12-24.py`
+computes the ranks on small networks, also for small vocabularies.
+
 ### Appendix: o-minimal structures (24 December 2026)
 
 The folder `OMinimal/` follows the skips paper's own route to the closure of the set of outputs, after
