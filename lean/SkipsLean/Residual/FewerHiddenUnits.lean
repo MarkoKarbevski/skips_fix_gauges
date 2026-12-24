@@ -1,3 +1,4 @@
+import SkipsLean.Tame.Networks
 import SkipsLean.Residual.SkiplessAll
 import SkipsLean.Residual.DifferentClassesCriterion
 import SkipsLean.Residual.PointwiseLimitUnion
@@ -25,10 +26,11 @@ every `d'_hidden,ℓ ≥ d_model`, on the same batch, and the smallest of their 
 Here: the residual network has the hidden units `hid ℓ` (any widths), the skipless network the
 hidden units `hid' ℓ` with `d ≤ |hid' ℓ|`, and "fewer than `L d / 2` more hidden units in total" is
 `2 ∑_ℓ |hid' ℓ| < 2 ∑_ℓ |hid ℓ| + L d`. In the statements for all widths at once the skipless
-network of widths `m : Fin L → ℕ` has the hidden units `Fin (m ℓ)`. Sard's theorem and the property
-of definable sets are hypotheses from the literature (`Literature/Sard.lean`,
-`Literature/OMinimal.lean`). Skipless blocks with fewer than `d` hidden units (Theorem A.28 (iii),
-outside the setting of the main text): `Residual/FewerHiddenUnitsNarrow.lean`.
+network of widths `m : Fin L → ℕ` has the hidden units `Fin (m ℓ)`. Sard's theorem is
+`Tame/Sard.lean`. The property of definable sets, `ClosureNullOfNull`, is proved for the named
+blocks in `Tame/Networks.lean`; the theorems on a general activation take it as a hypothesis.
+Skipless blocks with fewer than `d` hidden units (Theorem A.28 (iii), outside the setting of the
+main text): `Residual/FewerHiddenUnitsNarrow.lean`.
 -/
 
 namespace Skips
@@ -86,14 +88,11 @@ private theorem exists_rank_gap_mlp_fh
   omega
 
 /-- **Theorem A.28 (iii) of the skips paper for one choice of widths, for MLP blocks whose hidden
-units have no symmetry, without normalization, given Sard's theorem:** with `d_in, d_out ≥ d ≥ 2`,
-if every block of the skipless network has at least `d` hidden units and the skipless network has,
-in total, fewer than `L d / 2` more hidden units than the residual network, then at generic
-parameters the residual network computes a function that no skipless network of these widths
-computes. -/
+units have no symmetry, without normalization:** with `d_in, d_out ≥ d ≥ 2`, if every block of the
+skipless network has at least `d` hidden units and the skipless network has, in total, fewer than
+`L d / 2` more hidden units than the residual network, then at generic parameters the residual
+network computes a function that no skipless network of these widths computes. -/
 theorem ae_forall_eval_residual_ne_skipless_mlp_of_card_lt
-    (hSard : ∀ r : ℕ, SardCriticalValues
-      (Params (Arch.mlp (T := T) (d := d) σ id hid') dIn dOut) (Fin r → ℝ))
     (hσ : ∀ z, HasDerivAt σ (σ' z) z) (hσa : AnalyticOnNhd ℝ σ Set.univ)
     (hU : UnitsRigid σ σ' dIn dOut (Σ ℓ, hid ℓ))
     (μ : Measure (Params (Arch.mlp (T := T) (d := d) σ id hid) dIn dOut))
@@ -106,16 +105,14 @@ theorem ae_forall_eval_residual_ne_skipless_mlp_of_card_lt
   -- Lemma A.26 (i) with `F` the residual and `G` the skipless networks of widths `hid'`
   obtain ⟨r₀, hr₀, θ₀, hθ₀⟩ := exists_rank_gap_mlp_fh hσ hσa hU μ hd hdIn hdOut hhid' hk
   exact ae_forall_eval_ne_of_jacobianRank_lt (Arch.mlp (T := T) (d := d) σ id hid) 1
-    (Arch.mlp (T := T) (d := d) σ id hid') 0 hSard (fun ℓ => analyticOnNhd_f_mlp hσa ℓ)
+    (Arch.mlp (T := T) (d := d) σ id hid') 0 (fun ℓ => analyticOnNhd_f_mlp hσa ℓ)
     analyticOnNhd_id (fun ℓ => analyticOnNhd_f_mlp hσa ℓ) analyticOnNhd_id r₀ hr₀ θ₀ hθ₀ μ
 
 /-- **Theorem A.28 (iv) of the skips paper for one choice of widths, for MLP blocks whose hidden
-units have no symmetry, without normalization, given Sard's theorem and the property of definable
-sets:** under the same hypotheses, at generic parameters the residual network is not a pointwise
-limit of the skipless networks of these widths. -/
+units have no symmetry, without normalization, given the property of definable sets:** under the
+same hypotheses, at generic parameters the residual network is not a pointwise limit of the
+skipless networks of these widths. -/
 theorem ae_not_isPointwiseLimit_skipless_mlp_of_card_lt
-    (hSard : ∀ r : ℕ, SardCriticalValues
-      (Params (Arch.mlp (T := T) (d := d) σ id hid') dIn dOut) (Fin r → ℝ))
     (hOmin : ∀ (n : ℕ) (X : Fin n → Matrix T dIn ℝ),
       ClosureNullOfNull
         (Set.range (evalBatch (dOut := dOut) (Arch.mlp (T := T) (d := d) σ id hid') 0 X)))
@@ -134,7 +131,7 @@ theorem ae_not_isPointwiseLimit_skipless_mlp_of_card_lt
   -- Theorem A.28 (iv) with `F` the residual and `G` the skipless networks of widths `hid'`
   obtain ⟨r₀, hr₀, θ₀, hθ₀⟩ := exists_rank_gap_mlp_fh hσ hσa hU μ hd hdIn hdOut hhid' hk
   exact ae_not_isPointwiseLimit_of_jacobianRank_lt (Arch.mlp (T := T) (d := d) σ id hid) 1
-    (Arch.mlp (T := T) (d := d) σ id hid') 0 hSard hOmin (fun ℓ => analyticOnNhd_f_mlp hσa ℓ)
+    (Arch.mlp (T := T) (d := d) σ id hid') 0 hOmin (fun ℓ => analyticOnNhd_f_mlp hσa ℓ)
     analyticOnNhd_id (fun ℓ => analyticOnNhd_f_mlp hσa ℓ) analyticOnNhd_id r₀ hr₀ θ₀ hθ₀ μ
 
 end OneChoiceOfWidths
@@ -142,14 +139,12 @@ end OneChoiceOfWidths
 /-! ### GELU blocks, all widths at once -/
 
 /-- **Theorem 4.11 (ii) of the skips paper, "equals no skipless network of `L` blocks with, in
-total, fewer than `L d_model / 2` more hidden units", for GELU blocks without normalization, given
-Sard's theorem** (Theorem A.28 (iii) for skipless blocks of at least `d` hidden units): with
-`d_in, d_out ≥ d ≥ 2`, at generic parameters of the residual network, for all widths
-`m_1, …, m_L ≥ d` with `2 ∑_ℓ m_ℓ < 2 ∑_ℓ d_hidden,ℓ + L d`, no skipless network of GELU blocks of
-the widths `m` computes the function of the residual network. -/
+total, fewer than `L d_model / 2` more hidden units", for GELU blocks without normalization**
+(Theorem A.28 (iii) for skipless blocks of at least `d` hidden units): with `d_in, d_out ≥ d ≥ 2`,
+at generic parameters of the residual network, for all widths `m_1, …, m_L ≥ d` with
+`2 ∑_ℓ m_ℓ < 2 ∑_ℓ d_hidden,ℓ + L d`, no skipless network of GELU blocks of the widths `m`
+computes the function of the residual network. -/
 theorem ae_forall_widths_eval_residual_ne_skipless_gelu
-    (hSard : ∀ (m : Fin L → ℕ) (r : ℕ), SardCriticalValues
-      (Params (Arch.mlp (T := T) (d := d) gelu id (fun ℓ => Fin (m ℓ))) dIn dOut) (Fin r → ℝ))
     (μ : Measure (Params (Arch.mlp (T := T) (d := d) gelu id hid) dIn dOut))
     [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
     (hdOut : Fintype.card d ≤ Fintype.card dOut) :
@@ -164,24 +159,18 @@ theorem ae_forall_widths_eval_residual_ne_skipless_gelu
   · by_cases h2 : 2 * ∑ ℓ, m ℓ < 2 * ∑ ℓ, Fintype.card (hid ℓ) + L * Fintype.card d
     · -- Theorem A.28 (iii) for GELU blocks and the hidden units `Fin (m ℓ)`
       have h := ae_forall_eval_residual_ne_skipless_mlp_of_card_lt
-        (hid' := fun ℓ => Fin (m ℓ)) (hSard m) hasDerivAt_gelu analyticOnNhd_gelu
+        (hid' := fun ℓ => Fin (m ℓ)) hasDerivAt_gelu analyticOnNhd_gelu
         (gelu_unitsRigid _ _ _) μ hd hdIn hdOut (fun ℓ => by simpa using h1 ℓ) (by simpa using h2)
       filter_upwards [h] with θ hθ _ _ using hθ
     · exact Filter.Eventually.of_forall fun _ _ h => absurd h h2
   · exact Filter.Eventually.of_forall fun _ h => absurd h h1
 
 /-- **Theorem 4.11 (ii) of the skips paper, "and is not a pointwise limit of such networks", for
-GELU blocks without normalization, given Sard's theorem and the property of definable sets**
-(Theorem A.28 (iv)): with `d_in, d_out ≥ d ≥ 2`, at generic parameters the residual network is not
-a pointwise limit (Definition A.29) of the set of all skipless networks of GELU blocks of widths
-`m_1, …, m_L ≥ d` with `2 ∑_ℓ m_ℓ < 2 ∑_ℓ d_hidden,ℓ + L d`. -/
+GELU blocks without normalization** (Theorem A.28 (iv)): with `d_in, d_out ≥ d ≥ 2`, at generic
+parameters the residual network is not a pointwise limit (Definition A.29) of the set of all
+skipless networks of GELU blocks of widths `m_1, …, m_L ≥ d` with
+`2 ∑_ℓ m_ℓ < 2 ∑_ℓ d_hidden,ℓ + L d`. -/
 theorem ae_not_isPointwiseLimit_skipless_gelu_widths
-    (hSard : ∀ (m : Fin L → ℕ) (r : ℕ), SardCriticalValues
-      (Params (Arch.mlp (T := T) (d := d) gelu id (fun ℓ => Fin (m ℓ))) dIn dOut) (Fin r → ℝ))
-    (hOmin : ∀ (m : Fin L → ℕ) (n : ℕ) (X : Fin n → Matrix T dIn ℝ),
-      ClosureNullOfNull
-        (Set.range (evalBatch (dOut := dOut)
-          (Arch.mlp (T := T) (d := d) gelu id (fun ℓ => Fin (m ℓ))) 0 X)))
     (μ : Measure (Params (Arch.mlp (T := T) (d := d) gelu id hid) dIn dOut))
     [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
     (hdOut : Fintype.card d ≤ Fintype.card dOut) :
@@ -213,7 +202,9 @@ theorem ae_not_isPointwiseLimit_skipless_gelu_widths
     by_cases hm : m ∈ s
     · -- Theorem A.28 (iv) for GELU blocks and the hidden units `Fin (m ℓ)`
       have h := ae_not_isPointwiseLimit_skipless_mlp_of_card_lt
-        (hid' := fun ℓ => Fin (m ℓ)) (hSard m) (hOmin m) hasDerivAt_gelu analyticOnNhd_gelu
+        (hid' := fun ℓ => Fin (m ℓ)) (fun _ X => closureNullOfNull_range_evalBatch _ _
+      (fun ℓ => preservesPfaffian_f_mlp isPfaffianOne_gelu ℓ) preservesPfaffian_id X)
+        hasDerivAt_gelu analyticOnNhd_gelu
         (gelu_unitsRigid _ _ _) μ hd hdIn hdOut (fun ℓ => by simpa using hm.1 ℓ)
         (by simpa using hm.2)
       filter_upwards [h] with θ hθ _ using hθ

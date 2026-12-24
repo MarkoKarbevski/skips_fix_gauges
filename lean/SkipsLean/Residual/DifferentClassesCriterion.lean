@@ -21,8 +21,9 @@ on some finite batch `X`"). Conclusions:
 some `x ∈ X`", given the property of definable sets for the outputs of `G` on a batch; and then
 `F_θ` is not a pointwise limit of the family `G` (Definition A.29).
 
-Sard's theorem and the property of definable sets are hypotheses from the literature
-(`Literature/Sard.lean`, `Literature/OMinimal.lean`).
+Sard's theorem is `Tame/Sard.lean`. The property of definable sets, `ClosureNullOfNull`
+(`Literature/OMinimal.lean`), is a hypothesis here; `Tame/Networks.lean` proves it for the named
+blocks of the paper.
 -/
 
 namespace Skips
@@ -41,12 +42,11 @@ private theorem analyticOnNhd_evalBatch_dcc (A : Arch T d L) (S : Fin L → Matr
     AnalyticOnNhd ℝ (evalBatch A S X : Params A dIn dOut → Fin n → Matrix T dOut ℝ) Set.univ :=
   AnalyticOnNhd.pi fun i => analyticOnNhd_eval_params A S hf hχ (X i)
 
-/-- **Lemma A.26 (i) of the skips paper on one batch, for two families of networks, given
-Sard's theorem:** there is a finite batch `X` such that for almost every `θ` the outputs of `F_θ`
-on `X` are not the outputs on `X` of any network of the family `G`. -/
+/-- **Lemma A.26 (i) of the skips paper on one batch, for two families of networks:** there is a
+finite batch `X` such that for almost every `θ` the outputs of `F_θ` on `X` are not the outputs on
+`X` of any network of the family `G`. -/
 theorem exists_batch_ae_notMem_range_of_jacobianRank_lt
     (A : Arch T d L) (S : Fin L → Matrix d d ℝ) (A' : Arch T d' L') (S' : Fin L' → Matrix d' d' ℝ)
-    (hSard : ∀ r : ℕ, SardCriticalValues (Params A' dIn dOut) (Fin r → ℝ))
     (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f ℓ) Set.univ) (hχ : AnalyticOnNhd ℝ A.χ Set.univ)
     (hf' : ∀ ℓ, AnalyticOnNhd ℝ (A'.f ℓ) Set.univ) (hχ' : AnalyticOnNhd ℝ A'.χ Set.univ)
     (r₀ : ℕ)
@@ -60,15 +60,14 @@ theorem exists_batch_ae_notMem_range_of_jacobianRank_lt
   obtain ⟨n, X, hX⟩ := exists_jacobianRank_eq_funDim (S := S) θ₀
   refine ⟨n, X, ?_⟩
   -- the rank criterion for `F = evalBatch A S X` and `G = evalBatch A' S' X`
-  exact ae_notMem_range_of_rank_lt hSard (evalBatch A S X) (evalBatch A' S' X)
+  exact ae_notMem_range_of_rank_lt (evalBatch A S X) (evalBatch A' S' X)
     (analyticOnNhd_evalBatch_dcc A S hf hχ X) (analyticOnNhd_evalBatch_dcc A' S' hf' hχ' X) r₀
     (fun η => hr₀ n X η) θ₀ (lt_of_lt_of_eq hθ₀ hX.symm) μ
 
-/-- **Lemma A.26 (i) of the skips paper for two families of networks, given Sard's theorem:** "For
-almost every `θ`, no `η` satisfies `F_θ = G_η`." -/
+/-- **Lemma A.26 (i) of the skips paper for two families of networks:** "For almost every `θ`, no
+`η` satisfies `F_θ = G_η`." -/
 theorem ae_forall_eval_ne_of_jacobianRank_lt
     (A : Arch T d L) (S : Fin L → Matrix d d ℝ) (A' : Arch T d' L') (S' : Fin L' → Matrix d' d' ℝ)
-    (hSard : ∀ r : ℕ, SardCriticalValues (Params A' dIn dOut) (Fin r → ℝ))
     (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f ℓ) Set.univ) (hχ : AnalyticOnNhd ℝ A.χ Set.univ)
     (hf' : ∀ ℓ, AnalyticOnNhd ℝ (A'.f ℓ) Set.univ) (hχ' : AnalyticOnNhd ℝ A'.χ Set.univ)
     (r₀ : ℕ)
@@ -77,7 +76,7 @@ theorem ae_forall_eval_ne_of_jacobianRank_lt
     (θ₀ : Params A dIn dOut) (hθ₀ : r₀ < funDim A S θ₀)
     (μ : Measure (Params A dIn dOut)) [μ.IsAddHaarMeasure] :
     ∀ᵐ θ ∂μ, ∀ η : Params A' dIn dOut, eval A S θ ≠ eval A' S' η := by
-  obtain ⟨n, X, h⟩ := exists_batch_ae_notMem_range_of_jacobianRank_lt A S A' S' hSard hf hχ hf'
+  obtain ⟨n, X, h⟩ := exists_batch_ae_notMem_range_of_jacobianRank_lt A S A' S' hf hχ hf'
     hχ' r₀ hr₀ θ₀ hθ₀ μ
   filter_upwards [h] with θ hθ η heq
   -- if `F_θ = G_η`, the outputs on the batch agree, so they are in the range of `G` on `X`
@@ -94,12 +93,11 @@ private theorem exists_le_norm_apply_dcc {ι : Type*} [Fintype ι] {E : ι → T
   push Not at hne
   exact absurd ((pi_norm_lt_iff hδ).2 hne) (not_lt.2 h)
 
-/-- **Lemma A.26 (ii) of the skips paper for two families of networks, given Sard's theorem and
-the property of definable sets:** there is a finite batch `X` such that "for almost every `θ`
-there is a `δ > 0` such that every `η` has `‖F_θ(x) - G_η(x)‖ ≥ δ` at some `x ∈ X`". -/
+/-- **Lemma A.26 (ii) of the skips paper for two families of networks, given the property of
+definable sets:** there is a finite batch `X` such that "for almost every `θ` there is a `δ > 0`
+such that every `η` has `‖F_θ(x) - G_η(x)‖ ≥ δ` at some `x ∈ X`". -/
 theorem exists_batch_ae_exists_pos_le_norm_sub_of_jacobianRank_lt
     (A : Arch T d L) (S : Fin L → Matrix d d ℝ) (A' : Arch T d' L') (S' : Fin L' → Matrix d' d' ℝ)
-    (hSard : ∀ r : ℕ, SardCriticalValues (Params A' dIn dOut) (Fin r → ℝ))
     (hOmin : ∀ (n : ℕ) (X : Fin n → Matrix T dIn ℝ),
       ClosureNullOfNull (Set.range (evalBatch (dOut := dOut) A' S' X)))
     (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f ℓ) Set.univ) (hχ : AnalyticOnNhd ℝ A.χ Set.univ)
@@ -115,7 +113,7 @@ theorem exists_batch_ae_exists_pos_le_norm_sub_of_jacobianRank_lt
   obtain ⟨n, X, hX⟩ := exists_jacobianRank_eq_funDim (S := S) θ₀
   refine ⟨n, X, ?_⟩
   -- the rank criterion: for almost every `θ`, `F_θ` on `X` is outside the closure of the range
-  have h := ae_notMem_closure_range_of_rank_lt hSard (evalBatch A S X) (evalBatch A' S' X)
+  have h := ae_notMem_closure_range_of_rank_lt (evalBatch A S X) (evalBatch A' S' X)
     (analyticOnNhd_evalBatch_dcc A S hf hχ X) (analyticOnNhd_evalBatch_dcc A' S' hf' hχ' X)
     (hOmin n X) r₀ (fun η => hr₀ n X η) θ₀ (lt_of_lt_of_eq hθ₀ hX.symm) μ
   filter_upwards [h] with θ hθ
@@ -125,12 +123,11 @@ theorem exists_batch_ae_exists_pos_le_norm_sub_of_jacobianRank_lt
   -- the norm on the batch is the largest norm of an output: some input `X i` attains `δ`
   exact exists_le_norm_apply_dcc hδ (hS _ ⟨η, rfl⟩)
 
-/-- **Theorem A.28 (iv) of the skips paper for two families of networks, given Sard's theorem and
-the property of definable sets:** for almost every `θ`, the network `F_θ` is not a pointwise limit
-(Definition A.29) of the family `G`. -/
+/-- **Theorem A.28 (iv) of the skips paper for two families of networks, given the property of
+definable sets:** for almost every `θ`, the network `F_θ` is not a pointwise limit (Definition
+A.29) of the family `G`. -/
 theorem ae_not_isPointwiseLimit_of_jacobianRank_lt
     (A : Arch T d L) (S : Fin L → Matrix d d ℝ) (A' : Arch T d' L') (S' : Fin L' → Matrix d' d' ℝ)
-    (hSard : ∀ r : ℕ, SardCriticalValues (Params A' dIn dOut) (Fin r → ℝ))
     (hOmin : ∀ (n : ℕ) (X : Fin n → Matrix T dIn ℝ),
       ClosureNullOfNull (Set.range (evalBatch (dOut := dOut) A' S' X)))
     (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f ℓ) Set.univ) (hχ : AnalyticOnNhd ℝ A.χ Set.univ)
@@ -143,7 +140,7 @@ theorem ae_not_isPointwiseLimit_of_jacobianRank_lt
     ∀ᵐ θ ∂μ, ¬ IsPointwiseLimit
       (Set.range (eval A' S' : Params A' dIn dOut → Matrix T dIn ℝ → Matrix T dOut ℝ))
       (eval A S θ) := by
-  obtain ⟨n, X, h⟩ := exists_batch_ae_exists_pos_le_norm_sub_of_jacobianRank_lt A S A' S' hSard
+  obtain ⟨n, X, h⟩ := exists_batch_ae_exists_pos_le_norm_sub_of_jacobianRank_lt A S A' S'
     hOmin hf hχ hf' hχ' r₀ hr₀ θ₀ hθ₀ μ
   filter_upwards [h] with θ hθ
   obtain ⟨δ, hδ, hη⟩ := hθ

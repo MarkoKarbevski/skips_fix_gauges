@@ -39,8 +39,8 @@ Here the two sentences that give this bound, and the lemma in the paper's form:
 * `ae_forall_ne_of_lieGroup_action`, `ae_exists_pos_le_norm_sub_of_lieGroup_action`: parts (i)
   and (ii) for two families of maps on any set of inputs with values in a finite-dimensional
   space. "Generic" is "for almost every `η`", for a Haar measure of `P'`; "rank greater than
-  `P' − k`" is written `P' < rank + k`. Sard's theorem and, in (ii), the property of definable
-  sets are the hypotheses from the literature of `Dimension/RankCriterion.lean`.
+  `P' − k`" is written `P' < rank + k`. In (ii) the set of the outputs of `G` has the property
+  `ClosureNullOfNull` of definable sets, as in `Dimension/RankCriterion.lean`.
 -/
 
 namespace Skips
@@ -177,8 +177,8 @@ omit [BorelSpace P'] [LieGroup I ∞ H] in
 input `x`, let a Lie group act smoothly on the parameters `η` with `G_{a·η} = G_η`, and let the
 orbits have dimension at least `k` at almost every `η`. If at some `θ_0` the Jacobian of
 `θ ↦ (F_θ(x))_{x ∈ X}` has rank greater than `P' − k` on a finite batch `X`, then for almost
-every `θ` no `η` satisfies `F_θ = G_η`. Sard's theorem is a hypothesis from the literature. -/
-theorem ae_forall_ne_of_lieGroup_action (hSard : ∀ r : ℕ, SardCriticalValues P' (Fin r → ℝ))
+every `θ` no `η` satisfies `F_θ = G_η`. -/
+theorem ae_forall_ne_of_lieGroup_action
     (F : P → In → Out) (G : P' → In → Out)
     (hF : ∀ x, AnalyticOnNhd ℝ (fun θ => F θ x) Set.univ)
     (hG : ∀ x, AnalyticOnNhd ℝ (fun η => G η x) Set.univ)
@@ -198,7 +198,7 @@ theorem ae_forall_ne_of_lieGroup_action (hSard : ∀ r : ℕ, SardCriticalValues
   -- the rank of the Jacobian of `G_X` is at most `P' − k` at every `η`
   have hr := finrank_range_fderiv_add_le_of_ae_orbitDim I (fun η => fun i => G η (X i))
     hGX.contDiff hact (fun a η => by simp only [hinv a η]) k ν horbit
-  have h := ae_notMem_range_of_rank_lt hSard (fun θ => fun i => F θ (X i))
+  have h := ae_notMem_range_of_rank_lt (fun θ => fun i => F θ (X i))
     (fun η => fun i => G η (X i)) hFX hGX (Module.finrank ℝ P' - k)
     (fun η => by have := hr η; omega) θ₀ (by have := hr 0; omega) μ
   filter_upwards [h] with θ hθ η heq
@@ -210,7 +210,6 @@ omit [BorelSpace P'] [LieGroup I ∞ H] in
 (`ClosureNullOfNull`), then for almost every `θ` there is a `δ > 0` such that every `η` has
 `‖F_θ(x) − G_η(x)‖ ≥ δ` at some `x ∈ X`. -/
 theorem ae_exists_pos_le_norm_sub_of_lieGroup_action
-    (hSard : ∀ r : ℕ, SardCriticalValues P' (Fin r → ℝ))
     (F : P → In → Out) (G : P' → In → Out)
     (hF : ∀ x, AnalyticOnNhd ℝ (fun θ => F θ x) Set.univ)
     (hG : ∀ x, AnalyticOnNhd ℝ (fun η => G η x) Set.univ)
@@ -229,7 +228,7 @@ theorem ae_exists_pos_le_norm_sub_of_lieGroup_action
     AnalyticOnNhd.pi fun i => hG (X i)
   have hr := finrank_range_fderiv_add_le_of_ae_orbitDim I (fun η => fun i => G η (X i))
     hGX.contDiff hact (fun a η => by simp only [hinv a η]) k ν horbit
-  have h := ae_notMem_closure_range_of_rank_lt hSard (fun θ => fun i => F θ (X i))
+  have h := ae_notMem_closure_range_of_rank_lt (fun θ => fun i => F θ (X i))
     (fun η => fun i => G η (X i)) hFX hGX hcl (Module.finrank ℝ P' - k)
     (fun η => by have := hr η; omega) θ₀ (by have := hr 0; omega) μ
   filter_upwards [h] with θ hθ

@@ -1,3 +1,4 @@
+import SkipsLean.Tame.Networks
 import SkipsLean.Residual.SkiplessEndsAttention
 import SkipsLean.Residual.DifferentClassesCriterion
 import SkipsLean.Residual.DepthAttentionDim
@@ -24,8 +25,8 @@ The proof of Theorem A.28 (ii): the residual network has functional dimension `P
 some parameters (`Residual/DepthAttentionDim.lean`), resp. `P − d(d−1)/2 − s` under pre-RMSNorm
 (`Residual/DepthAttentionRMSDim.lean`); the skipless network has rank at most `P − 2 d² − s`,
 resp. `P − d(d−1) − s`, at every parameter (`Residual/SkiplessEndsAttention.lean`); Lemma A.26
-(`Residual/DifferentClassesCriterion.lean`). Sard's theorem and the property of definable sets
-are hypotheses from the literature (`Literature/Sard.lean`, `Literature/OMinimal.lean`).
+(`Residual/DifferentClassesCriterion.lean`). Sard's theorem is `Tame/Sard.lean`, and the property of
+definable sets is proved in `Tame/Networks.lean`.
 -/
 
 namespace Skips
@@ -75,13 +76,11 @@ private theorem exists_rank_gap_attention_dca
     omega
 
 /-- **Theorem 4.11 (i) of the skips paper, "equals no skipless network of the same widths", for
-attention blocks without normalization, given Sard's theorem** (Theorem A.28 (ii)): with
-`d_in, d_out ≥ d ≥ 2`, `L ≥ 1` attention blocks with heads of width `1 ≤ d_h ≤ d` and a token
-that sees itself and another token, at generic parameters the residual network computes a
-function that no skipless network of the same widths computes. -/
+attention blocks without normalization** (Theorem A.28 (ii)): with `d_in, d_out ≥ d ≥ 2`, `L ≥ 1`
+attention blocks with heads of width `1 ≤ d_h ≤ d` and a token that sees itself and another token,
+at generic parameters the residual network computes a function that no skipless network of the
+same widths computes. -/
 theorem ae_forall_eval_residual_ne_skipless_attention
-    (hSard : ∀ r : ℕ, SardCriticalValues
-      (Params (Arch.attention (T := T) (d := d) sees id H dh) dIn dOut) (Fin r → ℝ))
     (μ : Measure (Params (Arch.attention (T := T) (d := d) sees id H dh) dIn dOut))
     [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
     (hdOut : Fintype.card d ≤ Fintype.card dOut)
@@ -93,20 +92,14 @@ theorem ae_forall_eval_residual_ne_skipless_attention
   obtain ⟨r₀, hr₀, θ₀, hθ₀⟩ :=
     exists_rank_gap_attention_dca μ hd hdIn hdOut hdh hdh0 hL t₁ t₂ h12 hs2 hs1
   exact ae_forall_eval_ne_of_jacobianRank_lt
-    (Arch.attention sees id H dh) 1 (Arch.attention sees id H dh) 0 hSard
+    (Arch.attention sees id H dh) 1 (Arch.attention sees id H dh) 0
     (fun ℓ => analyticOnNhd_f_attention sees id H dh ℓ) analyticOnNhd_id
     (fun ℓ => analyticOnNhd_f_attention sees id H dh ℓ) analyticOnNhd_id r₀ hr₀ θ₀ hθ₀ μ
 
-/-- **Theorem A.28 (iv) of the skips paper for attention blocks without normalization, given
-Sard's theorem and the property of definable sets:** there is a finite batch `X` such that for
-almost every `θ` some `δ > 0` has, for every skipless network `η` of the same widths,
-`‖F_θ(x) − G_η(x)‖ ≥ δ` at some `x ∈ X`. -/
+/-- **Theorem A.28 (iv) of the skips paper for attention blocks without normalization:** there is
+a finite batch `X` such that for almost every `θ` some `δ > 0` has, for every skipless network `η`
+of the same widths, `‖F_θ(x) − G_η(x)‖ ≥ δ` at some `x ∈ X`. -/
 theorem exists_batch_ae_exists_pos_le_norm_sub_skipless_attention
-    (hSard : ∀ r : ℕ, SardCriticalValues
-      (Params (Arch.attention (T := T) (d := d) sees id H dh) dIn dOut) (Fin r → ℝ))
-    (hOmin : ∀ (n : ℕ) (X : Fin n → Matrix T dIn ℝ),
-      ClosureNullOfNull (Set.range
-        (evalBatch (dOut := dOut) (Arch.attention (T := T) (d := d) sees id H dh) 0 X)))
     (μ : Measure (Params (Arch.attention (T := T) (d := d) sees id H dh) dIn dOut))
     [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
     (hdOut : Fintype.card d ≤ Fintype.card dOut)
@@ -120,20 +113,17 @@ theorem exists_batch_ae_exists_pos_le_norm_sub_skipless_attention
   obtain ⟨r₀, hr₀, θ₀, hθ₀⟩ :=
     exists_rank_gap_attention_dca μ hd hdIn hdOut hdh hdh0 hL t₁ t₂ h12 hs2 hs1
   exact exists_batch_ae_exists_pos_le_norm_sub_of_jacobianRank_lt
-    (Arch.attention sees id H dh) 1 (Arch.attention sees id H dh) 0 hSard hOmin
+    (Arch.attention sees id H dh) 1 (Arch.attention sees id H dh) 0 (fun _ X =>
+      closureNullOfNull_range_evalBatch _ _
+      (fun ℓ => preservesPfaffian_f_attention sees ℓ) preservesPfaffian_id X)
     (fun ℓ => analyticOnNhd_f_attention sees id H dh ℓ) analyticOnNhd_id
     (fun ℓ => analyticOnNhd_f_attention sees id H dh ℓ) analyticOnNhd_id r₀ hr₀ θ₀ hθ₀ μ
 
 /-- **Theorem 4.11 (i) of the skips paper, "is not a pointwise limit of such networks", for
-attention blocks without normalization, given Sard's theorem and the property of definable sets**
-(Theorem A.28 (iv), Definition A.29): at generic parameters the residual network is not a
-pointwise limit of the skipless networks of the same widths. -/
+attention blocks without normalization** (Theorem A.28 (iv), Definition A.29): at generic
+parameters the residual network is not a pointwise limit of the skipless networks of the same
+widths. -/
 theorem ae_not_isPointwiseLimit_skipless_attention
-    (hSard : ∀ r : ℕ, SardCriticalValues
-      (Params (Arch.attention (T := T) (d := d) sees id H dh) dIn dOut) (Fin r → ℝ))
-    (hOmin : ∀ (n : ℕ) (X : Fin n → Matrix T dIn ℝ),
-      ClosureNullOfNull (Set.range
-        (evalBatch (dOut := dOut) (Arch.attention (T := T) (d := d) sees id H dh) 0 X)))
     (μ : Measure (Params (Arch.attention (T := T) (d := d) sees id H dh) dIn dOut))
     [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
     (hdOut : Fintype.card d ≤ Fintype.card dOut)
@@ -148,7 +138,9 @@ theorem ae_not_isPointwiseLimit_skipless_attention
   obtain ⟨r₀, hr₀, θ₀, hθ₀⟩ :=
     exists_rank_gap_attention_dca μ hd hdIn hdOut hdh hdh0 hL t₁ t₂ h12 hs2 hs1
   exact ae_not_isPointwiseLimit_of_jacobianRank_lt
-    (Arch.attention sees id H dh) 1 (Arch.attention sees id H dh) 0 hSard hOmin
+    (Arch.attention sees id H dh) 1 (Arch.attention sees id H dh) 0 (fun _ X =>
+      closureNullOfNull_range_evalBatch _ _
+      (fun ℓ => preservesPfaffian_f_attention sees ℓ) preservesPfaffian_id X)
     (fun ℓ => analyticOnNhd_f_attention sees id H dh ℓ) analyticOnNhd_id
     (fun ℓ => analyticOnNhd_f_attention sees id H dh ℓ) analyticOnNhd_id r₀ hr₀ θ₀ hθ₀ μ
 
@@ -191,10 +183,8 @@ private theorem exists_rank_gap_attention_rmsNorm_dca (hε : 0 < ε)
     omega
 
 /-- **Theorem 4.11 (i) of the skips paper, "equals no skipless network of the same widths", for
-attention blocks under pre-RMSNorm with `ε > 0`, given Sard's theorem** (Theorem A.28 (ii)). -/
+attention blocks under pre-RMSNorm with `ε > 0`** (Theorem A.28 (ii)). -/
 theorem ae_forall_eval_residual_ne_skipless_attention_rmsNorm (hε : 0 < ε)
-    (hSard : ∀ r : ℕ, SardCriticalValues
-      (Params (Arch.attention (T := T) (d := d) sees (rmsNorm ε) H dh) dIn dOut) (Fin r → ℝ))
     (μ : Measure (Params (Arch.attention (T := T) (d := d) sees (rmsNorm ε) H dh) dIn dOut))
     [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
     (hdOut : Fintype.card d ≤ Fintype.card dOut)
@@ -207,19 +197,14 @@ theorem ae_forall_eval_residual_ne_skipless_attention_rmsNorm (hε : 0 < ε)
   obtain ⟨r₀, hr₀, θ₀, hθ₀⟩ :=
     exists_rank_gap_attention_rmsNorm_dca hε μ hd hdIn hdOut hdh hdh0 hL t₁ t₂ h12 hs2 hs1
   exact ae_forall_eval_ne_of_jacobianRank_lt
-    (Arch.attention sees (rmsNorm ε) H dh) 1 (Arch.attention sees (rmsNorm ε) H dh) 0 hSard
+    (Arch.attention sees (rmsNorm ε) H dh) 1 (Arch.attention sees (rmsNorm ε) H dh) 0
     (fun ℓ => analyticOnNhd_f_attention sees (rmsNorm ε) H dh ℓ) (analyticOnNhd_rmsNorm hε)
     (fun ℓ => analyticOnNhd_f_attention sees (rmsNorm ε) H dh ℓ) (analyticOnNhd_rmsNorm hε)
     r₀ hr₀ θ₀ hθ₀ μ
 
-/-- **Theorem A.28 (iv) of the skips paper for attention blocks under pre-RMSNorm with `ε > 0`,
-given Sard's theorem and the property of definable sets.** -/
+/-- **Theorem A.28 (iv) of the skips paper for attention blocks under pre-RMSNorm with `ε > 0`.**
+-/
 theorem exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_rmsNorm (hε : 0 < ε)
-    (hSard : ∀ r : ℕ, SardCriticalValues
-      (Params (Arch.attention (T := T) (d := d) sees (rmsNorm ε) H dh) dIn dOut) (Fin r → ℝ))
-    (hOmin : ∀ (n : ℕ) (X : Fin n → Matrix T dIn ℝ),
-      ClosureNullOfNull (Set.range
-        (evalBatch (dOut := dOut) (Arch.attention (T := T) (d := d) sees (rmsNorm ε) H dh) 0 X)))
     (μ : Measure (Params (Arch.attention (T := T) (d := d) sees (rmsNorm ε) H dh) dIn dOut))
     [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
     (hdOut : Fintype.card d ≤ Fintype.card dOut)
@@ -233,20 +218,16 @@ theorem exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_rmsNorm (hε :
   obtain ⟨r₀, hr₀, θ₀, hθ₀⟩ :=
     exists_rank_gap_attention_rmsNorm_dca hε μ hd hdIn hdOut hdh hdh0 hL t₁ t₂ h12 hs2 hs1
   exact exists_batch_ae_exists_pos_le_norm_sub_of_jacobianRank_lt
-    (Arch.attention sees (rmsNorm ε) H dh) 1 (Arch.attention sees (rmsNorm ε) H dh) 0 hSard hOmin
+    (Arch.attention sees (rmsNorm ε) H dh) 1 (Arch.attention sees (rmsNorm ε) H dh) 0 (fun _ X =>
+      closureNullOfNull_range_evalBatch _ _
+      (fun ℓ => preservesPfaffian_f_attention sees ℓ) (preservesPfaffian_rmsNorm hε) X)
     (fun ℓ => analyticOnNhd_f_attention sees (rmsNorm ε) H dh ℓ) (analyticOnNhd_rmsNorm hε)
     (fun ℓ => analyticOnNhd_f_attention sees (rmsNorm ε) H dh ℓ) (analyticOnNhd_rmsNorm hε)
     r₀ hr₀ θ₀ hθ₀ μ
 
 /-- **Theorem 4.11 (i) of the skips paper, "is not a pointwise limit of such networks", for
-attention blocks under pre-RMSNorm with `ε > 0`, given Sard's theorem and the property of
-definable sets** (Theorem A.28 (iv), Definition A.29). -/
+attention blocks under pre-RMSNorm with `ε > 0`** (Theorem A.28 (iv), Definition A.29). -/
 theorem ae_not_isPointwiseLimit_skipless_attention_rmsNorm (hε : 0 < ε)
-    (hSard : ∀ r : ℕ, SardCriticalValues
-      (Params (Arch.attention (T := T) (d := d) sees (rmsNorm ε) H dh) dIn dOut) (Fin r → ℝ))
-    (hOmin : ∀ (n : ℕ) (X : Fin n → Matrix T dIn ℝ),
-      ClosureNullOfNull (Set.range
-        (evalBatch (dOut := dOut) (Arch.attention (T := T) (d := d) sees (rmsNorm ε) H dh) 0 X)))
     (μ : Measure (Params (Arch.attention (T := T) (d := d) sees (rmsNorm ε) H dh) dIn dOut))
     [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
     (hdOut : Fintype.card d ≤ Fintype.card dOut)
@@ -261,7 +242,9 @@ theorem ae_not_isPointwiseLimit_skipless_attention_rmsNorm (hε : 0 < ε)
   obtain ⟨r₀, hr₀, θ₀, hθ₀⟩ :=
     exists_rank_gap_attention_rmsNorm_dca hε μ hd hdIn hdOut hdh hdh0 hL t₁ t₂ h12 hs2 hs1
   exact ae_not_isPointwiseLimit_of_jacobianRank_lt
-    (Arch.attention sees (rmsNorm ε) H dh) 1 (Arch.attention sees (rmsNorm ε) H dh) 0 hSard hOmin
+    (Arch.attention sees (rmsNorm ε) H dh) 1 (Arch.attention sees (rmsNorm ε) H dh) 0 (fun _ X =>
+      closureNullOfNull_range_evalBatch _ _
+      (fun ℓ => preservesPfaffian_f_attention sees ℓ) (preservesPfaffian_rmsNorm hε) X)
     (fun ℓ => analyticOnNhd_f_attention sees (rmsNorm ε) H dh ℓ) (analyticOnNhd_rmsNorm hε)
     (fun ℓ => analyticOnNhd_f_attention sees (rmsNorm ε) H dh ℓ) (analyticOnNhd_rmsNorm hε)
     r₀ hr₀ θ₀ hθ₀ μ

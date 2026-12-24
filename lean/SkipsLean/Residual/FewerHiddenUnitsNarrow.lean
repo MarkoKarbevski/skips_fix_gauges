@@ -36,8 +36,8 @@ widths.
   computes the function of no network without skips that has a block with fewer than `d` rows in
   its write, of any depth and with any differentiable blocks.
 * `ae_forall_all_widths_eval_residual_ne_skipless_gelu`: Theorem A.28 (iii) as the paper states
-  it, for all widths of the skipless network, under Sard's theorem (which the case of widths at
-  least `d` uses, `Literature/Sard.lean`).
+  it, for all widths of the skipless network (the case of widths at least `d` uses Sard's theorem,
+  `Tame/Sard.lean`).
 
 Theorem A.28 (iv) is stated in the paper only for skipless networks whose blocks all have at least
 `d_model` hidden units (`ae_not_isPointwiseLimit_skipless_gelu_widths`).
@@ -378,16 +378,14 @@ theorem ae_forall_eval_residual_ne_skipless_of_card_lt [Nonempty T] (hσ0 : σ 0
     Nat.mul_lt_mul_of_pos_left hℓ Fintype.card_pos
   exact lt_irrefl _ ((hθ.trans (hrank.le.trans h1)).trans_lt h2)
 
-/-- **Theorem A.28 (iii) of the skips paper, given Sard's theorem:** for GELU blocks without
-normalization and `d_in, d_out ≥ d ≥ 2`, with at least one token, at generic parameters of the
-residual network with the hidden units `hid ℓ`, for all widths `m_1, …, m_L` with
-`2 ∑_ℓ m_ℓ < 2 ∑_ℓ d_hidden,ℓ + L d` ("in total, fewer than `L d_model / 2` more hidden units"),
-no skipless network of GELU blocks of the widths `m` computes the function of the residual
-network. (For widths `m_ℓ ≥ d` this is `ae_forall_widths_eval_residual_ne_skipless_gelu`; a
-skipless network with some `m_ℓ < d` differs whatever its number of hidden units is.) -/
+/-- **Theorem A.28 (iii) of the skips paper:** for GELU blocks without normalization and
+`d_in, d_out ≥ d ≥ 2`, with at least one token, at generic parameters of the residual network with
+the hidden units `hid ℓ`, for all widths `m_1, …, m_L` with `2 ∑_ℓ m_ℓ < 2 ∑_ℓ d_hidden,ℓ + L d`
+("in total, fewer than `L d_model / 2` more hidden units"), no skipless network of GELU blocks of
+the widths `m` computes the function of the residual network. (For widths `m_ℓ ≥ d` this is
+`ae_forall_widths_eval_residual_ne_skipless_gelu`; a skipless network with some `m_ℓ < d` differs
+whatever its number of hidden units is.) -/
 theorem ae_forall_all_widths_eval_residual_ne_skipless_gelu [Nonempty T]
-    (hSard : ∀ (m : Fin L → ℕ) (r : ℕ), SardCriticalValues
-      (Params (Arch.mlp (T := T) (d := d) gelu id (fun ℓ => Fin (m ℓ))) dIn dOut) (Fin r → ℝ))
     (μ : Measure (Params (Arch.mlp (T := T) (d := d) gelu id hid) dIn dOut))
     [μ.IsAddHaarMeasure] (hd : 2 ≤ Fintype.card d) (hdIn : Fintype.card d ≤ Fintype.card dIn)
     (hdOut : Fintype.card d ≤ Fintype.card dOut) :
@@ -396,7 +394,7 @@ theorem ae_forall_all_widths_eval_residual_ne_skipless_gelu [Nonempty T]
       ∀ η : Params (Arch.mlp (T := T) (d := d) gelu id (fun ℓ => Fin (m ℓ))) dIn dOut,
         eval (Arch.mlp gelu id hid) 1 θ ≠ eval (Arch.mlp gelu id (fun ℓ => Fin (m ℓ))) 0 η := by
   -- the two cases of the paper's proof: every width at least `d`, or some width below `d`
-  have h1 := ae_forall_widths_eval_residual_ne_skipless_gelu (hid := hid) hSard μ hd hdIn hdOut
+  have h1 := ae_forall_widths_eval_residual_ne_skipless_gelu (hid := hid) μ hd hdIn hdOut
   have h2 := ae_forall_eval_residual_ne_skipless_of_card_lt (hid := hid)
     (show gelu 0 = 0 by rw [gelu, zero_mul]) (hasDerivAt_gelu 0).differentiableAt μ hdIn hdOut
   filter_upwards [h1, h2] with θ hθ1 hθ2 m hm η

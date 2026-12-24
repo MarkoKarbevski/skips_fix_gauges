@@ -29,8 +29,8 @@ Stated here for the residual network with the hidden units `hid ℓ` (any widths
   least `d` hidden units, Section 2): for almost every `θ`, if `θ` is full then no skipless ReLU
   network of `L` blocks with the widths `m ℓ ≥ d` equals it when
   `(2d − 1) ∑_ℓ m ℓ < (2d − 1) ∑_ℓ d_hidden^ℓ + L d²`, that is, with fewer than
-  `L d² / (2d − 1)` more hidden units in total. Sard's theorem is a hypothesis from the
-  literature (`Literature/Sard.lean`), as in the proof of the paper.
+  `L d² / (2d − 1)` more hidden units in total. The proof uses Sard's theorem
+  (`Tame/Sard.lean`), as in the paper.
 * Full networks exist (Lemma A.30 of the skips paper, `Residual/DepthRescale.lean`): for generic
   `θ` and all small `τ ≠ 0`, `θ_τ` is full.
 -/
@@ -259,13 +259,11 @@ private theorem rank_lt_full {D s a L P P' Din Dout k r : ℕ} (hD : 1 ≤ D)
   omega
 
 omit [Nonempty T] in
-/-- **Proposition 4.7, second sentence, given Sard's theorem:** for `d_in ≥ d ≥ 1`, for almost
-every residual ReLU network `θ` of `L` blocks: if `θ` is full, no skipless ReLU network of `L`
-blocks with the same `d` and at least `d` hidden units in every block equals it unless it has, in
-total, at least `L d² / (2d − 1)` more hidden units. -/
+/-- **Proposition 4.7, second sentence:** for `d_in ≥ d ≥ 1`, for almost every residual ReLU
+network `θ` of `L` blocks: if `θ` is full, no skipless ReLU network of `L` blocks with the same
+`d` and at least `d` hidden units in every block equals it unless it has, in total, at least
+`L d² / (2d − 1)` more hidden units. -/
 theorem ae_isFull_imp_eval_ne_skipless_relu [Nonempty d]
-    (hSard : ∀ (m : Fin L → ℕ) (r : ℕ), SardCriticalValues
-      (Params (Arch.mlp (T := T) (d := d) relu id (fun ℓ => Fin (m ℓ))) dIn dOut) (Fin r → ℝ))
     (μ : Measure (Params (Arch.mlp (T := T) (d := d) relu id hid) dIn dOut))
     [μ.IsAddHaarMeasure] (hdIn : Fintype.card d ≤ Fintype.card dIn) :
     ∀ᵐ θ ∂μ, IsFull θ → ∀ m : Fin L → ℕ, (∀ ℓ, Fintype.card d ≤ m ℓ) →
@@ -321,7 +319,7 @@ theorem ae_isFull_imp_eval_ne_skipless_relu [Nonempty d]
     have hcrit := ae_notMem_iUnion_range_of_rank_lt_on (ι := ι)
       (P' := fun i => Params (Arch.mlp (T := T) (d := d) relu id (fun ℓ => Fin (i.1.1 ℓ)))
         dIn dOut)
-      (fun i r => hSard i.1.1 r) (evalBatch (Arch.mlp relu id hid) 1 X) U hUo hF
+      (evalBatch (Arch.mlp relu id hid) 1 X) U hUo hF
       (fun i => maskedBatch (d := d) (dOut := dOut) 0 X i.2)
       (fun i => analyticOnNhd_maskedBatch 0 X i.2) (r - 1)
       (fun i η => by

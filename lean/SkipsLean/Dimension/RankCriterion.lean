@@ -1,4 +1,4 @@
-import SkipsLean.Literature.Sard
+import SkipsLean.Tame.Sard
 import SkipsLean.Literature.OMinimal
 import SkipsLean.Dimension.SubmersionNull
 import SkipsLean.Generic.AnalyticZeroSet
@@ -26,8 +26,7 @@ chosen with `π ∘ DF(θ₀)` onto; `π ∘ DF(θ)` is onto on an open set `U` 
 zero (the zero set of an analytic determinant that equals `1` at `θ₀`); `π ∘ G` has rank less than
 `r` everywhere, "so all its values are critical, and by Sard's theorem its image has measure zero";
 the preimage of this image under the submersion `π ∘ F` on `U` has measure zero
-(`Dimension/SubmersionNull.lean`). Sard's theorem is a hypothesis from the literature
-(`Literature/Sard.lean`).
+(`Dimension/SubmersionNull.lean`). Sard's theorem is `Tame/Sard.lean`.
 -/
 
 namespace Skips
@@ -149,7 +148,7 @@ private theorem ae_notMem_of_null_rc {r : ℕ} {F : P → Y} (hF : AnalyticOnNhd
 omit [FiniteDimensional ℝ Y] in
 /-- Helper (Sard's step): if `DG` has rank at most `r₀ < r` everywhere, the image of `π ∘ G` in
 `ℝ^r` is null, for every linear `π : Y → ℝ^r`: every point is critical. -/
-private theorem volume_range_eq_zero_rc {r : ℕ} (hSard : SardCriticalValues P' (Fin r → ℝ))
+private theorem volume_range_eq_zero_rc {r : ℕ}
     {G : P' → Y} (hG : AnalyticOnNhd ℝ G Set.univ) {r₀ : ℕ}
     (hGr : ∀ η, Module.finrank ℝ (LinearMap.range (fderiv ℝ G η).toLinearMap) ≤ r₀)
     (hr : r₀ < r) (π : Y →L[ℝ] (Fin r → ℝ)) :
@@ -176,14 +175,14 @@ private theorem volume_range_eq_zero_rc {r : ℕ} (hSard : SardCriticalValues P'
       exact Submodule.finrank_map_le _ _
     have := hGr η
     omega
-  have h := hSard volume (fun η => π (G η)) hg
+  have h := sardCriticalValues P' (Fin r → ℝ) volume (fun η => π (G η)) hg
   rw [hcrit, Set.image_univ] at h
   exact h
 
-/-- **Lemma A.26 (i) of the skips paper, without networks, given Sard's theorem:** if the
-Jacobian of `G` has rank at most `r₀` at every parameter and the Jacobian of `F` has rank greater
-than `r₀` at one parameter, then for almost every `θ` the output `F θ` is not an output of `G`. -/
-theorem ae_notMem_range_of_rank_lt (hSard : ∀ r : ℕ, SardCriticalValues P' (Fin r → ℝ))
+/-- **Lemma A.26 (i) of the skips paper, without networks:** if the Jacobian of `G` has rank at
+most `r₀` at every parameter and the Jacobian of `F` has rank greater than `r₀` at one parameter,
+then for almost every `θ` the output `F θ` is not an output of `G`. -/
+theorem ae_notMem_range_of_rank_lt
     (F : P → Y) (G : P' → Y) (hF : AnalyticOnNhd ℝ F Set.univ) (hG : AnalyticOnNhd ℝ G Set.univ)
     (r₀ : ℕ)
     (hGr : ∀ η, Module.finrank ℝ (LinearMap.range (fderiv ℝ G η).toLinearMap) ≤ r₀)
@@ -194,16 +193,15 @@ theorem ae_notMem_range_of_rank_lt (hSard : ∀ r : ℕ, SardCriticalValues P' (
   obtain ⟨π, hπ⟩ := exists_surjective_comp_rc (fderiv ℝ F θ₀)
   obtain ⟨U, hU, hUc, hsurj⟩ := exists_isOpen_surjective_rc hF π hπ μ
   -- the image of `π ∘ G` is null (Sard), and so is its preimage under `π ∘ F`
-  have hC := volume_range_eq_zero_rc (hSard _) hG hGr hθ₀ π
+  have hC := volume_range_eq_zero_rc hG hGr hθ₀ π
   filter_upwards [ae_notMem_of_null_rc hF π μ hU hUc hsurj hC] with θ hθ hmem
   obtain ⟨η, hη⟩ := hmem
   exact hθ ⟨η, congrArg π hη⟩
 
-/-- **Lemma A.26 (ii) of the skips paper, without networks, given Sard's theorem and the
-property of definable sets:** under the same hypotheses, if the set of outputs of `G` satisfies
-`ClosureNullOfNull`, then for almost every `θ` the output `F θ` is not in the closure of the set of
-outputs of `G`. -/
-theorem ae_notMem_closure_range_of_rank_lt (hSard : ∀ r : ℕ, SardCriticalValues P' (Fin r → ℝ))
+/-- **Lemma A.26 (ii) of the skips paper, without networks, given the property of definable
+sets:** under the same hypotheses, if the set of outputs of `G` satisfies `ClosureNullOfNull`,
+then for almost every `θ` the output `F θ` is not in the closure of the set of outputs of `G`. -/
+theorem ae_notMem_closure_range_of_rank_lt
     (F : P → Y) (G : P' → Y) (hF : AnalyticOnNhd ℝ F Set.univ) (hG : AnalyticOnNhd ℝ G Set.univ)
     (hcl : ClosureNullOfNull (Set.range G)) (r₀ : ℕ)
     (hGr : ∀ η, Module.finrank ℝ (LinearMap.range (fderiv ℝ G η).toLinearMap) ≤ r₀)
@@ -213,7 +211,7 @@ theorem ae_notMem_closure_range_of_rank_lt (hSard : ∀ r : ℕ, SardCriticalVal
   obtain ⟨π, hπ⟩ := exists_surjective_comp_rc (fderiv ℝ F θ₀)
   obtain ⟨U, hU, hUc, hsurj⟩ := exists_isOpen_surjective_rc hF π hπ μ
   -- `π(range G)` is null (Sard), so its closure `C` is null
-  have h0 := volume_range_eq_zero_rc (hSard _) hG hGr hθ₀ π
+  have h0 := volume_range_eq_zero_rc hG hGr hθ₀ π
   have hC : volume (closure (π '' Set.range G)) = 0 := by
     refine hcl _ π ?_
     rw [← Set.range_comp]
