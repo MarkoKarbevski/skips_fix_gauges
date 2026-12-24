@@ -3480,7 +3480,6 @@ import SkipsLean
 #print axioms Skips.ae_funDimAdm_attentionPosGated_skipless_rmsNorm_zero
 -- Residual/GlobalTanh.lean
 #print axioms Skips.ae_global_tanh_residual
-#print axioms Skips.ae_global_tanh_skipless
 -- EqualRows/MixedKinds.lean
 #print axioms Skips.ae_funDim_add_le_ofBlocks
 #print axioms Skips.ae_funDim_add_le_ofBlocks_rmsNorm
@@ -3507,3 +3506,26 @@ import SkipsLean
 #print axioms Skips.freeFamily_tanh_rmsNorm
 #print axioms Skips.freeFamily_sigmoid_rmsNorm
 #print axioms Skips.freeFamily_gauss_rmsNorm
+-- Generic/TanhUnits.lean
+#print axioms Skips.exists_equiv_of_tanh_comp_eq
+-- Residual/TanhNetworks.lean
+#print axioms Skips.TanhNet.isoUpToSigns_of_linearIndependent
+-- Residual/GlobalTanhSkipless.lean
+#print axioms Skips.ae_global_tanh_skipless
+-- Lossless/ExplicitBias.lean
+#print axioms Skips.reachesBound_skiplessBiasGated
+#print axioms Skips.reachesBound_residualBiasGated
+#print axioms Skips.reachesBound_skiplessBiasMlp
+#print axioms Skips.reachesBound_residualBiasMlp
+#print axioms Skips.reachesBound_skiplessBiasGated_rmsNorm
+#print axioms Skips.reachesBound_residualBiasGated_rmsNorm
+#print axioms Skips.reachesBound_skiplessBiasMlp_rmsNorm
+#print axioms Skips.reachesBound_residualBiasMlp_rmsNorm
+#print axioms Skips.reachesBoundZero_skiplessBiasGated
+#print axioms Skips.reachesBoundZero_residualBiasGated
+#print axioms Skips.reachesBoundZero_skiplessBiasMlp
+#print axioms Skips.reachesBoundZero_residualBiasMlp
+#print axioms Skips.reachesBoundZero_skiplessRotaryGated
+#print axioms Skips.reachesBoundZero_residualRotaryGated
+#print axioms Skips.reachesBoundZero_skiplessRotaryMlp
+#print axioms Skips.reachesBoundZero_residualRotaryMlp

@@ -593,8 +593,11 @@ import SkipsLean.Dimension.DefinitionForms
 import SkipsLean.Dimension.AdmissibleInputs
 import SkipsLean.Dimension.AdmissibleInputsZero
 import SkipsLean.ResidualZero.DefinedInputs
-import SkipsLean.Literature.TanhNetworks
 import SkipsLean.Residual.GlobalTanh
 import SkipsLean.EqualRows.MixedKinds
 import SkipsLean.OMinimal.Images
 import SkipsLean.PositionDepth.FreeFamiliesRMS
+import SkipsLean.Generic.TanhUnits
+import SkipsLean.Residual.TanhNetworks
+import SkipsLean.Residual.GlobalTanhSkipless
+import SkipsLean.Lossless.ExplicitBias

@@ -14,8 +14,9 @@ for networks with real-analytic blocks, without normalization or with a real-ana
   (`Params.Entry`): `fisherMatrix`. It is defined when the integrals are finite (`FisherFinite`).
 * "The following are equivalent: (i) `fd(θ) = r`; (ii) `dim 𝒦(θ) = P - r`; (iii) `rank I_p(θ) = r`",
   for "a continuous probability density that is positive on a nonempty open set": `funDim_eq_iff`,
-  `rank_fisherMatrix`. "Moreover, some batch of at most `fd(θ)` inputs attains the maximum in the
-  definition of `fd(θ)`": `exists_batch_card_le_funDim`.
+  `rank_fisherMatrix`. "Moreover, some batch of at most `max(fd(θ), 1)` inputs attains the maximum
+  in the definition of `fd(θ)`": `exists_batch_card_le_funDim`, with at most `fd(θ)` inputs, since a
+  batch may be empty here.
 * "(a) Every `θ'` close enough to `θ` has `fd(θ') ≥ fd(θ)`": `eventually_funDim_ge`. "(b) The set
   `Z` is closed and has measure zero", with `Z = {θ' : fd(θ') < fd_max}`: `isClosed_funDim_lt`,
   `measure_funDim_lt_eq_zero`. "(c) `fd(θ) = fd_max` if and only if `fd` is constant near `θ`":

@@ -23,10 +23,11 @@ Paper (extended abstract): Appendix F.2, "Networks with ReLU, ReLU² or ReGLU la
 * Lemma "ReLU, ReLU² and ReGLU layers": "[…] let `p` be a continuous probability density that is
   positive everywhere and for which `I_p(θ)` is finite. The following are equivalent: (i) `fd(θ) =
   r`; (ii) `dim 𝒦(θ) = P - r`; (iii) `rank I_p(θ) = r`. Moreover, some batch admissible at `θ`, of
-  at most `fd(θ)` inputs, attains the maximum in the definition of `fd(θ)`, and every `θ'` close
-  enough to `θ` lies in `Θ` and has `fd(θ') ≥ fd(θ)`." `funDimAdm_eq_iff`, `rank_fisherMatrixAdm`,
-  `exists_admissible_batch_card_le_funDimAdm`, `eventually_funDimAdm_ge`. Here `Θ` is the set of
-  the `θ` with an admissible input.
+  at most `max(fd(θ), 1)` inputs, attains the maximum in the definition of `fd(θ)`, and every `θ'`
+  close enough to `θ` lies in `Θ` and has `fd(θ') ≥ fd(θ)`." `funDimAdm_eq_iff`,
+  `rank_fisherMatrixAdm`, `exists_admissible_batch_card_le_funDimAdm`, `eventually_funDimAdm_ge`.
+  Here `Θ` is the set of the `θ` with an admissible input, and a batch may be empty, so `fd(θ)`
+  inputs are enough.
 -/
 
 namespace Skips
