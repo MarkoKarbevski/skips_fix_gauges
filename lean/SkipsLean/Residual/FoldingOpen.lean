@@ -21,7 +21,7 @@ Stated here, for a residual network of ReLU blocks `Fin (L + 1)` without normali
 `ℓ.succ`): if block `ℓ.castSucc` has at least `d` units, there is a nonempty open set of weights on
 which block `ℓ.castSucc` folds and unit `j` of block `ℓ.succ` is dead.
 
-The statement does not take invariance of domain as a hypothesis: that the block folds at every
+The proof does not use invariance of domain: that the block folds at every
 parameter of the open set can be shown directly (near the example, `Φ` is close to the identity
 around a row with positive entries and close to a reflection around its mirror image, and both
 images contain a common ball).

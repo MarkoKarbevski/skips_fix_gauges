@@ -22,11 +22,11 @@ at `u` and `−u` are disjoint".
 
 Stated here with the block maps on one row: `blockMapRes θ ℓ` (`Residual/Folding.lean`,
 `h ↦ h + σ(h W_read^ℓ) W_write^ℓ`) for the residual network, and `vanillaBlock`
-(`Absorb/Block.lean`) for one skipless block. Invariance of domain is the hypothesis from the
-literature `InvarianceOfDomain d` (`Literature/InvarianceOfDomain.lean`). The skipless network
+(`Absorb/Block.lean`) for one skipless block. Invariance of domain is proved in
+`Brouwer/InvarianceOfDomain.lean`. The skipless network
 has any number `L'` of blocks and any widths `hid'`, the same `d`, `d_in`, `d_out` and tokens.
 
-* Step 2, the topological fact: under invariance of domain, a continuous, positively homogeneous,
+* Step 2, the topological fact, by invariance of domain: a continuous, positively homogeneous,
   injective map of `ℝ^d` to itself is onto.
 * Step 3: an injective ReLU block of `ℝ^d` to itself has at least `2 d` hidden units.
 * The proposition for ReLU and for GELU, and with the condition `‖W_read‖ ‖W_write‖ < 1` (the
@@ -44,9 +44,9 @@ variable {T dIn dOut : Type*} {d : Type} {L : ℕ} [Fintype T] [Fintype d] [Deci
 variable {hid : Fin L → Type} [∀ ℓ, Fintype (hid ℓ)]
 
 omit [DecidableEq d] in
-/-- **Proof of Proposition 4.6, Step 2, the topological fact, under invariance of domain:** a
+/-- **Proof of Proposition 4.6, Step 2, the topological fact:** a
 continuous, positively homogeneous, injective map of `ℝ^d` to itself is onto. -/
-theorem surjective_of_injective_of_posHomogeneous (hinv : InvarianceOfDomain d)
+theorem surjective_of_injective_of_posHomogeneous
     (ψ : (d → ℝ) → (d → ℝ)) (hc : Continuous ψ)
     (hh : ∀ (c : ℝ) (u : d → ℝ), 0 < c → ψ (c • u) = c • ψ u) (hi : Function.Injective ψ) :
     Function.Surjective ψ := by
@@ -56,7 +56,7 @@ theorem surjective_of_injective_of_posHomogeneous (hinv : InvarianceOfDomain d)
     rw [smul_zero, two_smul] at h2
     simpa using h2
   -- by invariance of domain the range of `ψ` is open; it contains `ψ 0 = 0`, so a ball around `0`
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (hinv ψ hc hi).isOpen_range 0 ⟨0, h0⟩
+  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 (invarianceOfDomain d ψ hc hi).isOpen_range 0 ⟨0, h0⟩
   -- the range is a cone, so it is everything: `c y` is in the ball for a small `c > 0`
   intro y
   have hy : 0 < ‖y‖ + 1 := by positivity
@@ -334,7 +334,7 @@ omit [Fintype dOut] [DecidableEq d] in
 /-- **Step 2, the induction:** if `H_0` is injective and every block is continuous and
 positively homogeneous, then every block is injective: `H_k = H_{k+1} ∘ B_k` injective makes `B_k`
 injective, hence onto (invariance of domain), hence `H_{k+1}` injective. -/
-private theorem injective_blocks_inj (hinv : InvarianceOfDomain d) {n : ℕ}
+private theorem injective_blocks_inj {n : ℕ}
     (B : Fin n → (d → ℝ) → (d → ℝ)) (D : Matrix d dOut ℝ) (hc : ∀ k, Continuous (B k))
     (hh : ∀ k (c : ℝ) (u : d → ℝ), 0 < c → B k (c • u) = c • B k u)
     (h0 : Function.Injective (suffixMap_inj B D 0)) : ∀ k, Function.Injective (B k) := by
@@ -344,7 +344,7 @@ private theorem injective_blocks_inj (hinv : InvarianceOfDomain d) {n : ℕ}
     | zero => exact h0
     | succ k ih =>
       rw [suffixMap_castSucc_inj] at ih
-      have hs := surjective_of_injective_of_posHomogeneous hinv (B k) (hc k) (hh k) ih.of_comp
+      have hs := surjective_of_injective_of_posHomogeneous (B k) (hc k) (hh k) ih.of_comp
       exact ih.of_comp_right hs
   intro k
   have h := hall k.castSucc
@@ -373,11 +373,11 @@ private theorem vanillaBlock_relu_smul_inj {m : Type*} [Fintype m] (Wr : Matrix 
   rw [e, Matrix.smul_vecMul]
 
 omit [Fintype T] in
-/-- **Proposition 4.6 for ReLU, under invariance of domain:** let `E` and `D` have rank `d` and
+/-- **Proposition 4.6 for ReLU:** let `E` and `D` have rank `d` and
 let every block of the residual ReLU network be injective on rows. Then every skipless ReLU
 network with the same `d`, of any depth and any widths, that equals the residual network has at
 least `2 d` hidden units in every block. -/
-theorem two_mul_card_le_of_eval_eq_skipless_relu [Nonempty T] (hinv : InvarianceOfDomain d)
+theorem two_mul_card_le_of_eval_eq_skipless_relu [Nonempty T]
     (θ : Params (Arch.mlp (T := T) (d := d) relu id hid) dIn dOut)
     (hE : θ.E.rank = Fintype.card d) (hD : θ.D.rank = Fintype.card d)
     (hinj : ∀ ℓ, Function.Injective (blockMapRes θ ℓ))
@@ -418,17 +418,17 @@ theorem two_mul_card_le_of_eval_eq_skipless_relu [Nonempty T] (hinv : Invariance
     rw [Matrix.sub_vecMul, sub_eq_zero] at h2
     exact h2
   -- and every skipless block is injective
-  have hB := injective_blocks_inj hinv _ θ'.D
+  have hB := injective_blocks_inj _ θ'.D
     (fun k => continuous_vanillaBlock_relu_inj (θ'.read k) (θ'.write k))
     (fun k c u hc => vanillaBlock_relu_smul_inj (θ'.read k) (θ'.write k) hc u) hH
   -- Step 3: an injective ReLU block has at least `2 d` units
   exact fun ℓ => two_mul_card_le_of_injective_vanillaBlock_relu _ _ (hB ℓ)
 
-/-- **Proposition 4.6 for GELU, under invariance of domain:** let `E` and `D` have rank `d` and
+/-- **Proposition 4.6 for GELU:** let `E` and `D` have rank `d` and
 let every block of the residual network be injective on rows when GELU is replaced by ReLU. Then
 every skipless GELU network with the same `d`, of any depth and any widths, that equals the
 residual GELU network has at least `2 d` hidden units in every block. -/
-theorem two_mul_card_le_of_eval_eq_skipless_gelu [Nonempty T] (hinv : InvarianceOfDomain d)
+theorem two_mul_card_le_of_eval_eq_skipless_gelu [Nonempty T]
     (θ : Params (Arch.mlp (T := T) (d := d) gelu id hid) dIn dOut)
     (hE : θ.E.rank = Fintype.card d) (hD : θ.D.rank = Fintype.card d)
     (hinj : ∀ ℓ, Function.Injective (blockMapRes (θ.withActivation relu) ℓ))
@@ -446,17 +446,15 @@ theorem two_mul_card_le_of_eval_eq_skipless_gelu [Nonempty T] (hinv : Invariance
     refine tendsto_nhds_unique (tendsto_eval_gelu_ray 0 θ' X) ?_
     exact (tendsto_eval_gelu_ray 1 θ X).congr fun t =>
       (congrArg (fun M => t⁻¹ • M) (heq (t • X))).symm
-  exact two_mul_card_le_of_eval_eq_skipless_relu hinv (θ.withActivation relu) hE hD hinj hid'
+  exact two_mul_card_le_of_eval_eq_skipless_relu (θ.withActivation relu) hE hD hinj hid'
     (θ'.withActivation relu) heq'
 
 omit [Fintype T] in
-/-- **Proposition 4.6 for ReLU with the condition `‖W_read‖ ‖W_write‖ < 1`, under invariance of
-domain:** if `E` and `D` have rank `d` and every block of the residual ReLU network has Lipschitz
-constants `a ℓ` of its read and `b ℓ` of its write, in the Euclidean norm, with
-`a ℓ * b ℓ < 1`, every skipless ReLU network with the same `d` that equals it has at least `2 d`
-hidden units in every block. -/
+/-- **Proposition 4.6 for ReLU with the condition `‖W_read‖ ‖W_write‖ < 1`:** if `E` and `D` have
+rank `d` and every block of the residual ReLU network has Lipschitz constants `a ℓ` of its read and
+`b ℓ` of its write, in the Euclidean norm, with `a ℓ * b ℓ < 1`, every skipless ReLU network with
+the same `d` that equals it has at least `2 d` hidden units in every block. -/
 theorem two_mul_card_le_of_eval_eq_skipless_relu_of_norm_lt_one [Nonempty T]
-    (hinv : InvarianceOfDomain d)
     (θ : Params (Arch.mlp (T := T) (d := d) relu id hid) dIn dOut)
     (hE : θ.E.rank = Fintype.card d) (hD : θ.D.rank = Fintype.card d) (a b : Fin L → ℝ)
     (ha : ∀ ℓ (v : d → ℝ),
@@ -470,13 +468,11 @@ theorem two_mul_card_le_of_eval_eq_skipless_relu_of_norm_lt_one [Nonempty T]
       eval (Arch.mlp relu id hid') 0 θ' X = eval (Arch.mlp relu id hid) 1 θ X) :
     ∀ ℓ : Fin L', 2 * Fintype.card d ≤ Fintype.card (hid' ℓ) := by
   -- no block folds (Proposition A.32 (iii))
-  exact two_mul_card_le_of_eval_eq_skipless_relu hinv θ hE hD
+  exact two_mul_card_le_of_eval_eq_skipless_relu θ hE hD
     (fun ℓ => not_not.1 (not_folds_of_norm_mul_norm_lt_one θ ℓ (ha ℓ) (hb ℓ) (hab ℓ))) hid' θ' heq
 
-/-- **Proposition 4.6 for GELU with the condition `‖W_read‖ ‖W_write‖ < 1`, under invariance of
-domain.** -/
+/-- **Proposition 4.6 for GELU with the condition `‖W_read‖ ‖W_write‖ < 1`.** -/
 theorem two_mul_card_le_of_eval_eq_skipless_gelu_of_norm_lt_one [Nonempty T]
-    (hinv : InvarianceOfDomain d)
     (θ : Params (Arch.mlp (T := T) (d := d) gelu id hid) dIn dOut)
     (hE : θ.E.rank = Fintype.card d) (hD : θ.D.rank = Fintype.card d) (a b : Fin L → ℝ)
     (ha : ∀ ℓ (v : d → ℝ),
@@ -490,7 +486,7 @@ theorem two_mul_card_le_of_eval_eq_skipless_gelu_of_norm_lt_one [Nonempty T]
       eval (Arch.mlp gelu id hid') 0 θ' X = eval (Arch.mlp gelu id hid) 1 θ X) :
     ∀ ℓ : Fin L', 2 * Fintype.card d ≤ Fintype.card (hid' ℓ) := by
   -- no block of the ReLU network with the same weights folds (Proposition A.32 (iii))
-  exact two_mul_card_le_of_eval_eq_skipless_gelu hinv θ hE hD
+  exact two_mul_card_le_of_eval_eq_skipless_gelu θ hE hD
     (fun ℓ => not_not.1 (not_folds_of_norm_mul_norm_lt_one (θ.withActivation relu) ℓ (ha ℓ)
       (hb ℓ) (hab ℓ))) hid' θ' heq
 

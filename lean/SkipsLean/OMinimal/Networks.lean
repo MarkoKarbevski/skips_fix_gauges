@@ -347,7 +347,7 @@ theorem def_range_evalBatch_attentionMlp (hexp : M.DefFunOne Real.exp)
 
 /-- **Lemma A.21 of the skips paper for attention blocks and SwiGLU or GeGLU blocks,** without
 normalization or under pre-RMSNorm: in a structure in which the exponential is definable, and for
-GELU the normal distribution function too, the set of the outputs on a batch is definable. -/
+GeGLU the normal distribution function too, the set of the outputs on a batch is definable. -/
 theorem def_range_evalBatch_attentionGated (hexp : M.DefFunOne Real.exp)
     (hσ : σ = silu ∨ σ = gelu ∧ M.DefFunOne gaussCdf) (hχ : χ = id ∨ ∃ ε, χ = rmsNorm ε)
     (sees : T → T → Prop) [DecidableRel sees] (S : Fin L → Matrix d d ℝ)
@@ -391,7 +391,7 @@ theorem def_range_evalBatch_attentionPosMlp (hexp : M.DefFunOne Real.exp)
 
 /-- **Lemma A.21 of the skips paper for attention blocks with a position kernel and a bias and
 SwiGLU or GeGLU blocks,** without normalization or under pre-RMSNorm: in a structure in which the
-exponential is definable, and for GELU the normal distribution function too, the set of the outputs
+exponential is definable, and for GeGLU the normal distribution function too, the set of the outputs
 on a batch is definable. -/
 theorem def_range_evalBatch_attentionPosGated (hexp : M.DefFunOne Real.exp)
     (hσ : σ = silu ∨ σ = gelu ∧ M.DefFunOne gaussCdf) (hχ : χ = id ∨ ∃ ε, χ = rmsNorm ε)

@@ -1,4 +1,4 @@
-import SkipsLean.Literature.InvarianceOfDomain
+import SkipsLean.Brouwer.InvarianceOfDomain
 import SkipsLean.Activations.ReLU
 import SkipsLean.Network.Blocks
 import SkipsLean.Dimension.Space
@@ -31,8 +31,8 @@ Stated here:
 * `blockMapRes θ ℓ` is `Φ_ℓ` on a row; `Folds θ ℓ` is Definition A.31; `UnitInactiveRes θ m j`
   says that unit `j` of block `m` reads a number `≤ 0` at every token of every input (a dead
   unit); `hidden_succ_eq_blockMapRes` says that a row of the next hidden state is `Φ_ℓ` of the row.
-* (i) under invariance of domain (`Literature/InvarianceOfDomain.lean`; a hypothesis).
-* (ii) under invariance of domain, for `E` of rank `d`: for a unit with a nonzero read and a
+* (i), by invariance of domain (`Brouwer/InvarianceOfDomain.lean`).
+* (ii), by invariance of domain, for `E` of rank `d`: for a unit with a nonzero read and a
   token `t`, the inputs at which it is active at `t` contain a nonempty open set, and so do those
   at which its pre-activation is negative; so it is not dead (if there is a token).
 * (iii) with the spectral norms as Lipschitz constants in the Euclidean norm: if
@@ -106,16 +106,16 @@ private theorem blockMapRes_smul_fold
   rw [e, Matrix.smul_vecMul, smul_add]
 
 omit [Fintype T] [DecidableEq d] [Fintype dIn] [Fintype dOut] in
-/-- **Proposition A.32 (i), under invariance of domain:** if residual ReLU block `ℓ` does not
+/-- **Proposition A.32 (i):** if residual ReLU block `ℓ` does not
 fold, `Φ_ℓ` is a homeomorphism of `ℝ^{1×d}`. -/
-theorem exists_homeomorph_blockMapRes_of_not_folds (hinv : InvarianceOfDomain d)
+theorem exists_homeomorph_blockMapRes_of_not_folds
     (θ : Params (Arch.mlp (T := T) (d := d) relu id hid) dIn dOut) (ℓ : Fin L)
     (hℓ : ¬ Folds θ ℓ) :
     ∃ e : (d → ℝ) ≃ₜ (d → ℝ), ∀ h, e h = blockMapRes θ ℓ h := by
   -- `Φ` is continuous and injective, hence open (invariance of domain)
   have hinj : Function.Injective (blockMapRes θ ℓ) := not_not.1 hℓ
   have hc := continuous_blockMapRes_fold θ ℓ
-  have hopen : IsOpenMap (blockMapRes θ ℓ) := hinv _ hc hinj
+  have hopen : IsOpenMap (blockMapRes θ ℓ) := invarianceOfDomain d _ hc hinj
   -- its range is open and contains `Φ 0 = 0`, so it contains a ball around `0`
   have h0 : blockMapRes θ ℓ 0 = 0 := by
     have := blockMapRes_smul_fold θ ℓ le_rfl (0 : d → ℝ)
@@ -141,7 +141,7 @@ theorem exists_homeomorph_blockMapRes_of_not_folds (hinv : InvarianceOfDomain d)
 omit [Fintype T] [Fintype dOut] in
 /-- Row `t` of the hidden state `k` is a continuous map of the input onto `ℝ^d`, when `E` has
 rank `d` and no block folds: by induction on `k`, with `Φ_ℓ` onto by part (i). -/
-private theorem continuous_surjective_row_fold (hinv : InvarianceOfDomain d)
+private theorem continuous_surjective_row_fold
     (θ : Params (Arch.mlp (T := T) (d := d) relu id hid) dIn dOut)
     (hE : θ.E.rank = Fintype.card d) (hfold : ∀ ℓ, ¬ Folds θ ℓ) (t : T) (k : Fin (L + 1)) :
     Continuous (fun x : Matrix T dIn ℝ => hidden (Arch.mlp relu id hid) 1 θ x k t) ∧
@@ -164,18 +164,18 @@ private theorem continuous_surjective_row_fold (hinv : InvarianceOfDomain d)
         = blockMapRes θ k ∘ fun x => hidden (Arch.mlp relu id hid) 1 θ x k.castSucc t := by
       funext x
       exact hidden_succ_eq_blockMapRes θ x k t
-    obtain ⟨φ, hφ⟩ := exists_homeomorph_blockMapRes_of_not_folds hinv θ k (hfold k)
+    obtain ⟨φ, hφ⟩ := exists_homeomorph_blockMapRes_of_not_folds θ k (hfold k)
     have hs : Function.Surjective (blockMapRes θ k) := fun y => ⟨φ.symm y, by
       rw [← hφ, Homeomorph.apply_symm_apply]⟩
     rw [e]
     exact ⟨(continuous_blockMapRes_fold θ k).comp ih.1, hs.comp ih.2⟩
 
 omit [Fintype T] [Fintype dOut] in
-/-- **Proposition A.32 (ii), under invariance of domain:** let `E` have rank `d` and let no block
+/-- **Proposition A.32 (ii):** let `E` have rank `d` and let no block
 of a residual ReLU network fold. For a unit `j` of block `m` with a nonzero read and a token `t`,
 there is a nonempty open set of inputs at which the unit is active at `t`, and one at which its
 pre-activation at `t` is negative. -/
-theorem exists_isOpen_active_of_not_folds (hinv : InvarianceOfDomain d)
+theorem exists_isOpen_active_of_not_folds
     (θ : Params (Arch.mlp (T := T) (d := d) relu id hid) dIn dOut)
     (hE : θ.E.rank = Fintype.card d) (hfold : ∀ ℓ, ¬ Folds θ ℓ) (m : Fin L) (j : hid m)
     (hr : (fun a => θ.read m a j) ≠ 0) (t : T) :
@@ -184,7 +184,7 @@ theorem exists_isOpen_active_of_not_folds (hinv : InvarianceOfDomain d)
       ∃ U : Set (Matrix T dIn ℝ), IsOpen U ∧ U.Nonempty ∧
         ∀ x ∈ U, (hidden (Arch.mlp relu id hid) 1 θ x m.castSucc * θ.read m) t j < 0 := by
   set r : d → ℝ := fun a => θ.read m a j with hr_def
-  obtain ⟨hcont, hsurj⟩ := continuous_surjective_row_fold hinv θ hE hfold t m.castSucc
+  obtain ⟨hcont, hsurj⟩ := continuous_surjective_row_fold θ hE hfold t m.castSucc
   set g := fun x : Matrix T dIn ℝ => hidden (Arch.mlp relu id hid) 1 θ x m.castSucc t
   -- the pre-activation at `t` is `g x ⬝ᵥ r`, continuous in `x`
   have hz : ∀ x, (hidden (Arch.mlp relu id hid) 1 θ x m.castSucc * θ.read m) t j = g x ⬝ᵥ r :=
@@ -212,13 +212,13 @@ theorem exists_isOpen_active_of_not_folds (hinv : InvarianceOfDomain d)
 omit [Fintype T] [Fintype dOut] in
 /-- **Proposition A.32 (ii), "In particular, no unit with a nonzero read is dead"** (with at
 least one token). -/
-theorem not_unitInactiveRes_of_not_folds [Nonempty T] (hinv : InvarianceOfDomain d)
+theorem not_unitInactiveRes_of_not_folds [Nonempty T]
     (θ : Params (Arch.mlp (T := T) (d := d) relu id hid) dIn dOut)
     (hE : θ.E.rank = Fintype.card d) (hfold : ∀ ℓ, ¬ Folds θ ℓ) (m : Fin L) (j : hid m)
     (hr : (fun a => θ.read m a j) ≠ 0) : ¬ UnitInactiveRes θ m j := by
   intro hdead
   obtain ⟨⟨U, -, ⟨x, hx⟩, hU⟩, -⟩ :=
-    exists_isOpen_active_of_not_folds hinv θ hE hfold m j hr (Classical.arbitrary T)
+    exists_isOpen_active_of_not_folds θ hE hfold m j hr (Classical.arbitrary T)
   exact absurd (hdead x _) (not_le.2 (hU x hx))
 
 /-- `|ReLU x - ReLU y| ≤ |x - y|`, squared. -/
