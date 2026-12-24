@@ -106,7 +106,7 @@ The natural question then becomes: do there exist any remaining symmetries in bo
 
 For the sake of clarity, and aligned with most modern academic and deployed models \citet{radford2019language, brown2020language, karpathy2023nanogpt, mistral2026small4, liu2026ministral3, touvron2023llama, grattafiori2024llama3} we focus only on models without biases.
 
-We treat networks under pre-RMSNorm and networks without normalization. The latter occur in practice: \citet{he2023shortcuts} train transformers with neither skips nor normalization, and fine-tuning can remove LayerNorm, a variant of RMSNorm, from trained residual transformers at a small cost in the loss \citep{heimersheim2024layernorm,baroni2026lnfree,kanavalau2026taper}; for skipless ones we do not know of an attempt. BatchNorm \citep{ioffe2015batch} is a fixed affine map at inference and folds into the weights. Without normalization, and with a readout that is not tied to the embedding, more parameters can be removed (\cref{prop:reduce,prop:count}).
+We treat networks under pre-RMSNorm and networks without normalization. The latter occur in practice: \citet{he2023shortcuts} train transformers with neither skips nor normalization, and fine-tuning can remove an RMSNorm variant (LayerNorm) from trained residual transformers at a small cost in the loss \citep{heimersheim2024layernorm,baroni2026lnfree,kanavalau2026taper}. We do not know of an attempt on skipless ones, which has potential for future work, since more parameters can be removed without normalization (\cref{prop:reduce}). BatchNorm \citep{ioffe2015batch} is a fixed affine map at inference and folds into the weights, so more can be removed there as well (\cref{app:further}).
 
 \subsection{Contributions}\label{sec:contrib}
 
