@@ -3529,3 +3529,9 @@ import SkipsLean
 #print axioms Skips.reachesBoundZero_residualRotaryGated
 #print axioms Skips.reachesBoundZero_skiplessRotaryMlp
 #print axioms Skips.reachesBoundZero_residualRotaryMlp
+-- PositionDepth/FreeFamiliesMask.lean
+#print axioms Skips.freeFamily_pairWeights_ref
+#print axioms Skips.freeFamily_pairWeights_ref_rmsNorm
+-- EqualRows/GenericUnits.lean
+#print axioms Skips.ae_linearIndependent_columns
+#print axioms Skips.ae_no_combination_vecMulVec

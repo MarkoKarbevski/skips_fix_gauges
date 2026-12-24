@@ -1730,7 +1730,7 @@ there is Remark D.5 now. The table below has the numbers of the current version.
 | **D Theorem 5.2** and **D Theorem D.1**, MLP blocks of one kind | `Depth/`, and `EqualRows/Theorem.lean` for SwiGLU and GeGLU blocks with `ε = 0` | the statement: nothing; the proof in `Depth/` is that of the earlier version |
 | **D Theorem 5.2** and **D Theorem D.1**, attention blocks, alone or with MLP blocks of one kind, in any order | `DepthMixed/Theorem.lean` (`ε > 0`), `EqualRows/Theorem.lean` (without normalization, and `ε = 0`), `PositionDepth/Theorem.lean`, `PositionDepth/Rotary.lean`, `PositionDepth/Bias.lean` | for `ε > 0` the Lean proof goes along rays; the paper has one argument, near equal rows, for the three cases |
 | **D Theorem 5.2** and **D Theorem D.1**, MLP blocks of different kinds in one network | `EqualRows/MixedKinds.lean`, for a fixed mask, without a position bias and without rotary embeddings | nothing |
-| **D Lemma D.4 (Free variables)** in the three cases | `EqualRows/FreeFamily.lean`, `EqualRows/FreeWeights.lean`, `EqualRows/FreeUnits.lean`, `PositionDepth/FreeWeights.lean`, and for `ε > 0` `PositionDepth/FreeFamiliesRMS.lean` | nothing |
+| **D Lemma D.4 (Free variables)** in the three cases | `EqualRows/FreeFamily.lean`, `EqualRows/FreeWeights.lean`, `EqualRows/FreeUnits.lean`, `PositionDepth/FreeWeights.lean`, for `ε > 0` `PositionDepth/FreeFamiliesRMS.lean`, for every mask `PositionDepth/FreeFamiliesMask.lean`; the reads outside a set of measure zero in `PositionDepth/GenericWeights.lean` and `EqualRows/GenericUnits.lean` | nothing |
 | **D Lemma D.2 (The two ends)**, **D Proposition D.3 (The step)** without normalization and for `ε = 0` | `EqualRows/Rank.lean`, `EqualRows/Step.lean` | the case `ε > 0` is not stated in this form; there Theorem 5.2 is proved along rays (`DepthMixed/`) |
 | **S Corollary 4.8** (exact gain) for attention blocks, alone or with MLP blocks | `DepthMixed/Theorem.lean`, `EqualRows/Theorem.lean`, `PositionDepth/Theorem.lean` | nothing |
 | **S Theorem J.1** and **S Corollary J.2** (`ε = 0`) | `ResidualZero/Theorem.lean`, `ResidualZero/Mlp.lean`, `ResidualZero/Attention.lean`, `ResidualZero/Rotary.lean`, `ResidualZero/Bias.lean` | nothing |
@@ -1766,6 +1766,7 @@ restate Lemma H.1 of the dimension paper and Proposition 4.12 and Lemma G.1 of t
 | Its two steps: the `tanh` units that read the input are determined by the function up to order and signs, and their outputs are then free variables; `tanh` networks on acyclic graphs whose hidden units all read the input | `exists_equiv_of_tanh_comp_eq`; `TanhNet`, `TanhNet.isoUpToSigns_of_linearIndependent` | `Generic/TanhUnits.lean`, `Residual/TanhNetworks.lean` | proved |
 | **D Theorem 5.2 for networks that mix all kinds of block,** in the three cases, with the upper bounds | `BlockSpec`, `Arch.ofBlocks`, `ae_funDim_ofBlocks`, `ae_funDim_ofBlocks_rmsNorm`, `ae_funDim_ofBlocks_rmsNorm_zero`, `ae_funDimAdm_ofBlocks_rmsNorm_zero`, and the three `ae_funDim_add_le_ofBlocks…` | `EqualRows/MixedKinds.lean` | proved |
 | **E Appendix C.3 and D Lemma D.4, "Free variables", for `ε > 0`:** the attention weights, with one matrix for every pair of tokens and a bias, and the hidden units of `tanh`, SwiGLU, GELU and GeGLU layers | `FreeFamily.comp_of_leftInverse`, `freeFamily_pairWeights_rmsNorm`, `freeFamily_tanh_rmsNorm`, `freeFamily_sigmoid_rmsNorm`, `freeFamily_gauss_rmsNorm` | `PositionDepth/FreeFamiliesRMS.lean` | proved |
+| The same lemma for every mask, in the three cases, with a token that `t` attends to in the place of `t` itself; its conditions on the reads of MLP layers hold for almost all reads | `RefPairs`, `freeFamily_pairWeights_ref`, `freeFamily_pairWeights_ref_rmsNorm`; `ae_linearIndependent_columns`, `ae_no_combination_vecMulVec` | `PositionDepth/FreeFamiliesMask.lean`, `EqualRows/GenericUnits.lean` | proved |
 | **S Lemma A.24 (Images of definable analytic maps)** and **S Remark A.25 (Without definability the closure can gain dimension)** | `OMinimalStructure.ae_rank_eq_of_analytic`, `OMinimalStructure.dim_range_eq_of_analytic`, `OMinimalStructure.ae_notMem_of_dim_lt`; `closure_range_sin_sqrt_two`, `volume_range_sin_sqrt_two`, `closure_range_tanh_sqrt_two` | `OMinimal/Images.lean` | proved |
 
 No theorem on the networks of the papers takes a result from the literature as a hypothesis. For almost all
@@ -1777,7 +1778,8 @@ rates at which they do so determine the weights that they read.
 
 Two readers who did not write the statements compared them with the papers, and found none that is false,
 vacuous or about another object (`ai_notes/lean-statement-audit-explicit-reductions-2026-12-24.md`,
-`ai_notes/lean-statement-audit-definitions-one-hot-2026-12-24.md`). Where they found a statement weaker than
+`ai_notes/lean-statement-audit-definitions-one-hot-2026-12-24.md`,
+`ai_notes/lean-statement-audit-global-tanh-score-biases-2026-12-24.md`). Where they found a statement weaker than
 the paper it was strengthened: the kernel of the Jacobian in the free entries is in `ReachesBound`; for
 `ε = 0` the reduced network is defined at the same inputs; with rotary embeddings and identity skips one
 token that sees itself and the two tokens before it is enough. What the text has and Lean does not: the

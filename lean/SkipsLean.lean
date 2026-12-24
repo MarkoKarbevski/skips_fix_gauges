@@ -601,3 +601,5 @@ import SkipsLean.Generic.TanhUnits
 import SkipsLean.Residual.TanhNetworks
 import SkipsLean.Residual.GlobalTanhSkipless
 import SkipsLean.Lossless.ExplicitBias
+import SkipsLean.PositionDepth.FreeFamiliesMask
+import SkipsLean.EqualRows.GenericUnits

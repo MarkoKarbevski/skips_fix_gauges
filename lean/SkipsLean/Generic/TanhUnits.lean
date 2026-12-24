@@ -665,7 +665,7 @@ private lemma exists_vec_eq_tun {I U U' E : Type*} [Fintype I] [Fintype U] [Deci
 
 /-- **The units that read the input, and free variables for their outputs.** Let the vectors `a_j`
 be linearly independent over `ℚ`, and the vectors `a'_k` too. Let `K` and `K'` be analytic around
-the closed cube `[-1, 1]^U`, with nonzero partial derivatives at every corner of the cube. If
+the closed cubes `[-1, 1]^U` and `[-1, 1]^U'`, with nonzero partial derivatives at every corner. If
 `K (tanh (a_j · x))_j = K' (tanh (a'_k · x))_k` for all `x`, then there are a bijection `π` of the
 units and signs `σ` with `a'_{π j} = σ_j a_j`, and `K τ = K' τ'` for all `τ` in the cube, where
 `τ'_{π j} = σ_j τ_j`. -/

@@ -10,9 +10,8 @@ Parameters per Layer" (the skips paper).
 The numbered theorems, propositions, lemmas and corollaries of the three papers are stated and proved
 here, the main theorems included, with these exceptions:
 
-- For `ε > 0` the proof of Theorem 5.2 here is another one than the proof in the paper. Lemma D.2,
-  Proposition D.3 and Lemma D.4 of the dimension paper are stated here without normalization and for
-  `ε = 0`.
+- For `ε > 0` the proof of Theorem 5.2 here is another one than the proof in the paper. Lemma D.2 and
+  Proposition D.3 of the dimension paper are stated here without normalization and for `ε = 0`.
 - Lemmas A.21, A.23 and A.24 of the skips paper are on definable sets. The one consequence of these
   lemmas that the theorems use is proved in `Tame/` by another route, for the same networks. The
   folder `OMinimal/`, an appendix that no other file imports, has the paper's route: Lemmas A.23 and
@@ -55,11 +54,11 @@ statement of the papers beside its Lean statement and lists where the two differ
 
 - [`STATEMENTS.md`](STATEMENTS.md): the index. Each statement of the papers beside its Lean
   statement, with its file; the definitions; the results from the literature.
-- `SkipsLean/`: the library, 604 files. Tokens are rows and weights multiply on the right, as in
+- `SkipsLean/`: the library, 606 files. Tokens are rows and weights multiply on the right, as in
   the papers. One definition of a network serves the three papers: the hidden states are
   `h_ℓ = h_{ℓ-1} M_ℓ + f_ℓ(χ(h_{ℓ-1}) W_read^ℓ) W_write^ℓ`, with `M = 0` without skip connections,
   `M = 1` with identity skips, and a general `M` for learned skips.
-- `checks/Axioms.lean`: prints the axioms behind 3432 declarations of the library.
+- `checks/Axioms.lean`: prints the axioms behind 3436 declarations of the library.
 - `ai_notes/`: technical notes of the formalization, with their own README: the status of every
   numbered statement, the reports of the readers, and numeric checks of statements.
 
@@ -74,8 +73,8 @@ statement of the papers beside its Lean statement and lists where the two differ
 | `OneBlock/` | 108 | the one-block theorems: tanh, GELU, ReLU, ReLU², gated and attention blocks, without skip connections, with identity skips and with full or upper triangular learned skips, without normalization and under pre-RMSNorm |
 | `Depth/` | 77 | networks without skip connections at any depth (Theorem 5.2 of the dimension paper): tanh, GELU and gated blocks; inactive hidden units, where the count fails |
 | `DepthMixed/` | 11 | networks of attention blocks and MLP blocks without skip connections at any depth, under pre-RMSNorm: one step for each kind of block, whatever the later blocks are |
-| `EqualRows/` | 14 | the same networks without normalization and under pre-RMSNorm with `ε = 0`: inputs with almost equal tokens, and read weights that grow; networks that mix all kinds of block |
-| `PositionDepth/` | 14 | the networks of the two folders above, without normalization and under pre-RMSNorm, with rotary position embeddings and with a fixed bias on the scores: one score matrix for every pair of tokens |
+| `EqualRows/` | 15 | the same networks without normalization and under pre-RMSNorm with `ε = 0`: inputs with almost equal tokens, and read weights that grow; networks that mix all kinds of block |
+| `PositionDepth/` | 15 | the networks of the two folders above, without normalization and under pre-RMSNorm, with rotary position embeddings and with a fixed bias on the scores: one score matrix for every pair of tokens |
 | `Residual/` | 108 | learned skips reduce to identity skips; the one change of basis of a residual network; residual networks at any depth, with small writes; the gain of the skip connections; residual and skipless networks compute different functions; folding and dead units of ReLU blocks |
 | `ResidualZero/` | 14 | residual networks of attention blocks and MLP blocks at any depth under pre-RMSNorm with `ε = 0`: they attain the bound, the gain of the skip connections is exact, and they are locally identifiable |
 | `OrthogonalSkips/` | 3 | learned skips that range over the orthogonal group, under pre-RMSNorm with `ε ≥ 0`: the functional dimension of the family is that of the residual networks, and it is locally identifiable |
@@ -97,6 +96,6 @@ lake build            # must finish with no `sorry` warning
 lake env lean checks/Axioms.lean
 ```
 
-The last command prints the axioms behind 3432 declarations. Each line must show only `propext`,
+The last command prints the axioms behind 3436 declarations. Each line must show only `propext`,
 `Classical.choice` and `Quot.sound`; a `sorryAx` would mean a proof that is not finished. Lean and
 Mathlib are pinned to `v4.36.0` (`lean-toolchain`, `lakefile.toml`).

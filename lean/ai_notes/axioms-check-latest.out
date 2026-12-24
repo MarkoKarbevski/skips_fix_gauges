@@ -4254,3 +4254,7 @@
 'Skips.reachesBoundZero_residualRotaryGated' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Skips.reachesBoundZero_skiplessRotaryMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Skips.reachesBoundZero_residualRotaryMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.freeFamily_pairWeights_ref' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.freeFamily_pairWeights_ref_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_linearIndependent_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_no_combination_vecMulVec' depends on axioms: [propext, Classical.choice, Quot.sound]

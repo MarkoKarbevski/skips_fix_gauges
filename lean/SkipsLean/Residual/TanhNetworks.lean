@@ -7,9 +7,11 @@ import Mathlib.Analysis.Calculus.TangentCone.Pi
 
 `TanhNet I D U` is a `tanh` network with the inputs `I`, the hidden nodes `U` and `D` outputs on a
 directed acyclic graph, as in V. Vlačić and H. Bölcskei, *Affine Symmetries and Neural Network
-Identifiability*, Advances in Mathematics 376 (2021), 107485 (Definitions 3 and 4 there). The weight
-of the edge from a node to `u` is an entry of `ωIn u` or `ω u`, and there is no edge where the entry
-is `0`; `lvl` shows that the graph is acyclic. `IsNodeMap` says that `φ` are the functions of the
+Identifiability*, Advances in Mathematics 376 (2021), 107485, read in the arXiv version 2006.11727v2
+(Definitions 3 and 4 there). The weight of the edge from a node to `u` is an entry of `ωIn u` or
+`ω u`, and there is no edge where the entry is `0`; `lvl` shows that the graph is acyclic, and
+`parent` that only the input nodes have no parent. The output nodes are the nodes with a nonzero
+output scalar. `IsNodeMap` says that `φ` are the functions of the
 nodes, and `TanhNet.output` is the function of the network. `TanhNet.IsoUpToSigns` is their relation
 `∼_±`: a bijection of the nodes that keeps the inputs, and signs `s_v`, such that the weights of the
 second network are `s_u ω_{uv} s_v`, the biases `s_v θ_v` and the output scalars `s_w λ_w`.
