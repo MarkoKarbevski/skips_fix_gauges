@@ -149,7 +149,7 @@ We treat networks under pre-RMSNorm and networks without normalization. The latt
 
 \section{Exact redundancy pruning}\label{sec:pruning}
 
-We remove redundant parameters without changing the function of the network: first those between the layers, in skipless networks, with learned skips and with identity skips, and then those inside the layers.
+We remove redundant parameters without changing the function of the network: first those between the layers, in skipless networks, with learned skips and with identity skips, and then those inside the attention heads.
 
 \subsection{Skipless networks: one change of basis per hidden state}\label{sec:skipless}
 
@@ -206,15 +206,15 @@ preserve the function of every residual network if and only if $G_0 = G_1 = \dot
 
 This matrix can turn $\dm$ columns of one read into the identity, which removes $\dm^2$ parameters from the whole network, or into a triangular matrix under pre-RMSNorm, which removes $\dm(\dm-1)/2$ (\cref{prop:count}(ii)). Earlier work uses this one change of basis to compress and to merge residual transformers \citep{elhage2021circuits,ashkboos2024slicegpt,theus2025glmc}. \Citet{vannierop2024gauge} finds that the skip connections of a LayerNorm transformer force one rotation of the stream for the whole model, counts it among the symmetries of the model, and notes that rotations on the skips are a choice of gauge, the orthogonal case of \cref{thm:learned}(ii). \Cref{thm:tie} proves this for every invertible change of basis and layers of any kind.
 
-\subsection{Inside the layers of a transformer}\label{sec:inside}
+\subsection{Attention heads: two changes of basis per head}\label{sec:heads}
 
-A layer also has symmetries of its own, which change its read and its write and leave its map unchanged. For each kind of layer that we consider, these symmetries are recalled or deduced from the literature (\cref{tab:layersym} in \cref{app:setup}). After the changes of basis above, every attention head of width $d_h$ still has $2\,d_h^2$ redundant parameters (fewer with rotary embeddings), and every hidden unit of a SwiGLU or GeGLU layer has one. We remove them as well, by fixing zeros and ones (\cref{app:further}, \cref{fig:heads}). Only then is nothing left to remove at generic weights (\cref{sec:optimal}).
+Every attention head has two changes of basis of its own, one between its queries and keys and one between its values and outputs (\cref{tab:layersym} in \cref{app:setup}). After the reductions above, a head of width $d_h$ therefore still has $2\,d_h^2$ redundant parameters (fewer with rotary embeddings). We remove them as well, by fixing rows of its query and value matrices to zeros and ones (\cref{app:further}, \cref{fig:heads}). The reduction of a transformer is complete only with this step (\cref{sec:optimal}).
 
 \section{The functional dimension of residual networks}\label{sec:fd}
 
 Are these symmetries all that is redundant in a residual network? The \emph{functional dimension} of a network is the number of independent directions in which its parameters move its function \citep{grigsby2022functional}: the rank of the Jacobian of the map from the parameters to the outputs, on a large enough set of inputs. Every continuous symmetry lowers it, so the symmetries bound it from above. The bound need not be attained: ReLU networks lose more dimensions than their symmetries account for \citetext{\citealp[Theorem~7.3]{grigsby2022functional}; \citealp{grigsby2023hidden}}.
 
-We write $\Par$ for the number of parameters of the network, and \emph{layer symmetries} for the total dimension of the symmetries inside its layers (\cref{sec:inside}), which is zero for $\tanh$ and GELU layers.
+Besides the changes of basis at the hidden states, a network has symmetries inside its layers, which change the read and the write of one layer and leave its map unchanged: those of the attention heads (\cref{sec:heads}) and, in SwiGLU and GeGLU layers, a rescaling of each hidden unit. They are recalled or deduced from the literature (\cref{tab:layersym}). We write $\Par$ for the number of parameters of the network, and \emph{layer symmetries} for the total dimension of the symmetries inside its layers, which is zero for $\tanh$ and GELU layers.
 
 \begin{theorem}[Functional dimension of residual networks]\label{thm:resdepth}
 Let the layers be attention, $\tanh$, GELU, SwiGLU or GeGLU layers, in any number $L$ and in any order, wide enough and without biases (\cref{app:setup}). For almost all weights, the functional dimension of the residual network is
