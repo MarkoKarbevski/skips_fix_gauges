@@ -65,7 +65,7 @@ The results from the literature that the proofs of these theorems use without a 
     lake build            # must finish with no `sorry` warning
     lake env lean checks/Axioms.lean
 
-This needs [elan](https://github.com/leanprover/elan). The last command prints the axioms behind 3511 declarations of the library; every line must show only `propext`, `Classical.choice` and `Quot.sound`. `lean/STATEMENTS.md` puts each statement of the papers beside its Lean statement and lists where the two differ. `lean/README.md` describes the library folder by folder.
+This needs [elan](https://github.com/leanprover/elan). The last command prints the axioms behind 3521 declarations of the library; every line must show only `propext`, `Classical.choice` and `Quot.sound`. `lean/STATEMENTS.md` puts each statement of the papers beside its Lean statement and lists where the two differ. `lean/README.md` describes the library folder by folder.
 
 ## Scripts of the second paper
 

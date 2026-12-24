@@ -623,3 +623,7 @@ import SkipsLean.TanhIdent.Clusters
 import SkipsLean.TanhIdent.Independent
 import SkipsLean.TanhIdent.AffineSymmetries
 import SkipsLean.TanhIdent.Main
+import SkipsLean.PositionDepth.AnyKinds
+import SkipsLean.PositionDepth.AnyKindsUpper
+import SkipsLean.PositionDepth.AnyKindsAction
+import SkipsLean.PositionDepth.AnyKindsFree

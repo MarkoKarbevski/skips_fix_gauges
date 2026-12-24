@@ -3632,3 +3632,16 @@ import SkipsLean
 #print axioms Skips.TanhNet.output_eq_iff_isoUpToSigns
 -- TanhIdent/Main.lean
 #print axioms Skips.TanhNet.exists_regular
+-- PositionDepth/AnyKindsUpper.lean
+#print axioms Skips.ae_funDim_add_le_ofAnyBlocks
+#print axioms Skips.ae_funDim_add_le_ofAnyBlocks_rmsNorm
+#print axioms Skips.ae_funDim_add_le_ofAnyBlocks_rmsNorm_zero
+#print axioms Skips.ae_funDim_add_le_residual_ofAnyBlocks
+#print axioms Skips.ae_funDim_add_le_residual_ofAnyBlocks_rmsNorm
+#print axioms Skips.ae_funDim_add_le_residual_ofAnyBlocks_rmsNorm_zero
+-- PositionDepth/AnyKindsAction.lean
+#print axioms Skips.AnyBlockSpec.Inside.f_mul_write
+#print axioms Skips.eval_act
+-- PositionDepth/AnyKindsFree.lean
+#print axioms Skips.ae_act_eq_self
+#print axioms Skips.ae_act_eq_self_rmsNorm_zero
