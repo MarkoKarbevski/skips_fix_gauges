@@ -15,13 +15,15 @@ Lipschitz in `β` for every input `x`. Then for almost every `θ` no `β` has `G
 
 The functions may be defined on a part of the inputs only, as a network under RMSNorm with `ε = 0`
 is: `D θ` is the set of the inputs at which `F θ` is defined, and `V x` the set of the `β` for which
-`G β` is defined at `x`. The first theorem is for such functions, the second one for functions that
-are defined everywhere.
+`G β` is defined at `x`. `ae_forall_exists_ne_of_locallyLipschitzOn` is for such functions,
+`ae_forall_ne_of_locallyLipschitzOn` for functions that are defined everywhere.
 
 The proof: near `θ₀`, a linear map `π` of the outputs on a batch to `ℝ^m`, `m ≥ r`, gives a map
 `π ∘ F_X` whose derivative is onto. The values of `π ∘ G_X` have Hausdorff dimension at most
 `dim B < m`, so they form a set of measure zero, and so does its preimage under `π ∘ F_X`
-(`Dimension/SubmersionNull.lean`). Sard's theorem is not used.
+(`Dimension/SubmersionNull.lean`). Sard's theorem is not used. The step that needs only that the
+values of `π ∘ G_X` form a null set is a theorem of its own, `ae_forall_exists_ne_of_null_images`;
+`Lossless/Pieces.lean` applies it to families that jump, and to families with no condition.
 -/
 
 namespace Skips
@@ -107,27 +109,29 @@ private theorem locallyLipschitzOn_comp_pi_ll {B 𝒴 Z : Type*} [NormedAddCommG
   exact mul_le_mul_of_nonneg_right
     (NNReal.coe_le_coe.2 (Finset.le_sup (f := K) (Finset.mem_univ i))) dist_nonneg
 
-/-- **The proposition, part (ii), for functions that may be defined on a part of the inputs.** `D θ`
-is the set of the inputs at which `F θ` is defined and `V x` the set of the `β` for which `G β` is
-defined at `x`. If at almost every `θ` there is a finite batch of inputs at which `F θ'` is defined
-for all `θ'` near `θ`, and on which the outputs are `C¹` near `θ` with a Jacobian of rank more than
-`dim B`, then for almost every `θ` every `G β` differs from `F θ`: at some input at which `F θ` is
-defined, `G β` is not defined or has another value. -/
-theorem ae_forall_exists_ne_of_locallyLipschitzOn {P B 𝒳 𝒴 : Type*} [NormedAddCommGroup P]
+/-- **The core of the proposition, part (ii):** no condition on how `G β` depends on `β`, only that
+the values of `G` on every finite batch, seen through any linear map to `ℝ^m` with `m ≥ r`, form a
+null set. `D θ` is the set of the inputs at which `F θ` is defined and `V x` the set of the `β` for
+which `G β` is defined at `x`. If at almost every `θ` there is a finite batch of inputs at which
+`F θ'` is defined for all `θ'` near `θ`, and on which the outputs are `C¹` near `θ` with a Jacobian
+of rank at least `r`, then for almost every `θ` every `G β` differs from `F θ`: at some input at
+which `F θ` is defined, `G β` is not defined or has another value. -/
+theorem ae_forall_exists_ne_of_null_images {P B 𝒳 𝒴 : Type*} [NormedAddCommGroup P]
     [NormedSpace ℝ P] [FiniteDimensional ℝ P] [MeasurableSpace P] [BorelSpace P]
-    [NormedAddCommGroup B] [NormedSpace ℝ B] [FiniteDimensional ℝ B] [NormedAddCommGroup 𝒴]
+    [NormedAddCommGroup 𝒴]
     [NormedSpace ℝ 𝒴] [FiniteDimensional ℝ 𝒴] (μ : Measure P) [μ.IsAddHaarMeasure]
-    (F : P → 𝒳 → 𝒴) (D : P → Set 𝒳) (G : B → 𝒳 → 𝒴) (V : 𝒳 → Set B)
-    (hG : ∀ x, LocallyLipschitzOn (V x) fun β => G β x)
+    (F : P → 𝒳 → 𝒴) (D : P → Set 𝒳) (G : B → 𝒳 → 𝒴) (V : 𝒳 → Set B) (r : ℕ)
+    (hG : ∀ (n : ℕ) (X : Fin n → 𝒳) (m : ℕ) (π : (Fin n → 𝒴) →L[ℝ] (Fin m → ℝ)), r ≤ m →
+      volume ((fun β => π fun i => G β (X i)) '' ⋂ i, V (X i)) = 0)
     (hF : ∀ᵐ θ ∂μ, ∃ (n : ℕ) (X : Fin n → 𝒳), (∀ᶠ θ' in 𝓝 θ, ∀ i, X i ∈ D θ') ∧
       ContDiffAt ℝ 1 (fun θ' => fun i => F θ' (X i)) θ ∧
-      Module.finrank ℝ B < Module.finrank ℝ
+      r ≤ Module.finrank ℝ
         (LinearMap.range (fderiv ℝ (fun θ' => fun i => F θ' (X i)) θ).toLinearMap)) :
     ∀ᵐ θ ∂μ, ∀ β, ∃ x ∈ D θ, β ∈ V x → G β x ≠ F θ x := by
   -- it suffices that the bad `θ` near a `θ₀` as in `hF` form a null set
   set S := {θ | ∃ (n : ℕ) (X : Fin n → 𝒳), (∀ᶠ θ' in 𝓝 θ, ∀ i, X i ∈ D θ') ∧
       ContDiffAt ℝ 1 (fun θ' => fun i => F θ' (X i)) θ ∧
-      Module.finrank ℝ B < Module.finrank ℝ
+      r ≤ Module.finrank ℝ
         (LinearMap.range (fderiv ℝ (fun θ' => fun i => F θ' (X i)) θ).toLinearMap)} with hS
   set N := {θ | ¬ ∀ β, ∃ x ∈ D θ, β ∈ V x → G β x ≠ F θ x} with hN
   have hloc : μ (S ∩ N) = 0 := by
@@ -154,9 +158,7 @@ theorem ae_forall_exists_ne_of_locallyLipschitzOn {P B 𝒳 𝒴 : Type*} [Norme
       rw [h2]
       exact (hU hθ).2
     -- the values of `π ∘ G_X` form a null set `C`
-    have hC0 : volume ((fun β => π fun i => G β (X i)) '' ⋂ i, V (X i)) = 0 := by
-      refine volume_image_eq_zero_of_locallyLipschitzOn hr ?_
-      exact locallyLipschitzOn_comp_pi_ll π fun i => (hG (X i)).mono (Set.iInter_subset _ i)
+    have hC0 : volume ((fun β => π fun i => G β (X i)) '' ⋂ i, V (X i)) = 0 := hG n X _ π hr
     have hnull := measure_inter_preimage_eq_zero_of_surjective_fderiv μ volume
       (fun θ => π (f θ)) U hUo hfU hsU _ hC0
     -- the bad `θ` in `U` lie in the preimage of `C`
@@ -177,6 +179,28 @@ theorem ae_forall_exists_ne_of_locallyLipschitzOn {P B 𝒳 𝒴 : Type*} [Norme
   by_cases hθS : θ ∈ S
   · exact Or.inr ⟨hθS, hθ⟩
   · exact Or.inl hθS
+
+/-- **The proposition, part (ii), for functions that may be defined on a part of the inputs.** `D θ`
+is the set of the inputs at which `F θ` is defined and `V x` the set of the `β` for which `G β` is
+defined at `x`. If at almost every `θ` there is a finite batch of inputs at which `F θ'` is defined
+for all `θ'` near `θ`, and on which the outputs are `C¹` near `θ` with a Jacobian of rank more than
+`dim B`, then for almost every `θ` every `G β` differs from `F θ`: at some input at which `F θ` is
+defined, `G β` is not defined or has another value. -/
+theorem ae_forall_exists_ne_of_locallyLipschitzOn {P B 𝒳 𝒴 : Type*} [NormedAddCommGroup P]
+    [NormedSpace ℝ P] [FiniteDimensional ℝ P] [MeasurableSpace P] [BorelSpace P]
+    [NormedAddCommGroup B] [NormedSpace ℝ B] [FiniteDimensional ℝ B] [NormedAddCommGroup 𝒴]
+    [NormedSpace ℝ 𝒴] [FiniteDimensional ℝ 𝒴] (μ : Measure P) [μ.IsAddHaarMeasure]
+    (F : P → 𝒳 → 𝒴) (D : P → Set 𝒳) (G : B → 𝒳 → 𝒴) (V : 𝒳 → Set B)
+    (hG : ∀ x, LocallyLipschitzOn (V x) fun β => G β x)
+    (hF : ∀ᵐ θ ∂μ, ∃ (n : ℕ) (X : Fin n → 𝒳), (∀ᶠ θ' in 𝓝 θ, ∀ i, X i ∈ D θ') ∧
+      ContDiffAt ℝ 1 (fun θ' => fun i => F θ' (X i)) θ ∧
+      Module.finrank ℝ B < Module.finrank ℝ
+        (LinearMap.range (fderiv ℝ (fun θ' => fun i => F θ' (X i)) θ).toLinearMap)) :
+    ∀ᵐ θ ∂μ, ∀ β, ∃ x ∈ D θ, β ∈ V x → G β x ≠ F θ x := by
+  refine ae_forall_exists_ne_of_null_images μ F D G V (Module.finrank ℝ B + 1)
+    (fun n X m π hm => ?_) hF
+  refine volume_image_eq_zero_of_locallyLipschitzOn hm ?_
+  exact locallyLipschitzOn_comp_pi_ll π fun i => (hG (X i)).mono (Set.iInter_subset _ i)
 
 /-- **The proposition, part (ii):** let `G β`, `β ∈ V`, be functions that depend on `β` in a locally
 Lipschitz way at every input, with `V` in a space of dimension less than the rank of the Jacobian of
