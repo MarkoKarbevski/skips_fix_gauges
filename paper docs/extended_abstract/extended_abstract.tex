@@ -228,9 +228,13 @@ So the answer is yes: one change of basis for the whole network, the layer symme
 
 The functional dimension of MLPs \citep{grigsby2022functional,grigsby2023hidden,grigsby2024persistent,bonapellissier2022local,bonapellissier2024geometry,grillo2026most,gegenfurtner2026symmetries,kileel2019expressive,finkel2025activation,shahverdi2026razor,marchetti2025invitation} and of attention (and in particular of multi-head attention) \citep{henry2025lightning,henry2026generic,konda2026identifiability,amarel2026identifiability,dasilva2025hide} has been of interest to the community. \Cref{thm:resdepth} closes this question for residual networks of attention layers and of MLP layers with GELU, SwiGLU or GeGLU, activations used in contemporary deployed models, at any depth. For attention-only transformers this answers Conjecture~2.4 of \citet{henry2026generic} (\cref{cor:henry}). For skipless attention networks and for polynomial networks see \cref{app:further}. The attention may have any mask in which some token attends to itself and to another token (none or causal, \citealp{vaswani2017attention}; a sliding window, \citealp{beltagy2020longformer}), a fixed bias on its scores as in ALiBi \citep{press2022alibi}, or rotary position embeddings \citep{su2021roformer}, where a head has fewer symmetries (\cref{app:further}). \Cref{app:lm} extends the count to language models, which read one-hot inputs and end with a softmax. Independently, \citet{konda2026llama}\footnote{Posted on 1 December 2026 by Konda. Our public repository has \cref{thm:resdepth} (the functional dimension of residual networks) for these layers since 5 November 2026\ifanon\else\ (\href{https://github.com/MarkoKarbevski/skips_fix_gauges/commit/032e15b}{\nolinkurl{github.com/MarkoKarbevski/skips_fix_gauges/commit/032e15b}})\fi, and rotary embeddings since 12 December 2026. Konda does not treat attention without rotary embeddings, or masks other than the causal one.} proves the global statement for residual pre-RMSNorm decoders with SwiGLU layers and attention with rotary embeddings: for almost all weights, every network of the same architecture with the same function differs by the symmetries alone. That paper treats rotary embeddings before ours, and for global identifiability we refer to it.
 
-\section{What the skips add}\label{sec:gain}
+\section{Architectural consequences}\label{sec:consequences}
 
-The same count without skips shows what the skips add. A skipless network has the same parameters as the residual one, and it keeps all $L+1$ changes of basis.
+The functional dimension answers two questions: what the skips add, and whether more parameters can be removed without changing the function.
+
+\subsection{What the skips add}\label{sec:gain}
+
+We repeat the count without skips. A skipless network has the same parameters as the residual one, and it keeps all $L+1$ changes of basis.
 
 \begin{theorem}[Functional dimension of skipless networks]\label{thm:skipless}
 Within the scope of \cref{app:setup} and for almost all weights, the functional dimension of a skipless network of $L$ layers is at most
@@ -245,9 +249,9 @@ Equality holds when the layers are attention, $\tanh$, GELU, SwiGLU or GeGLU lay
 For the layers of \cref{thm:resdepth} and almost all weights, the skips raise the functional dimension by at least $L\,\dm^2$ without normalization, and by at least \mbox{$L\,\dm(\dm-1)/2$} under pre-RMSNorm. They raise it by exactly these numbers in the cases of equality of \cref{thm:skipless}.
 \end{corollary}
 
-\section{No lossless reduction goes further}\label{sec:optimal}
+\subsection{No lossless reduction goes further}\label{sec:optimal}
 
-The reductions of \cref{sec:pruning} come from symmetries. Can a method that does not come from a symmetry go further? We write $F_\theta$ for the function that a network computes with the weights $\theta$. A \emph{lossless parameter reduction} fixes a set of entries of the weights to values chosen in advance, such that for almost all weights $\theta$ some weights with these values compute the function $F_\theta$. Ours fix only zeros and ones, mainly in triangular and identity matrices. This is structured sparsity: the places of the zeros do not depend on the weights.
+The reductions of \cref{sec:pruning} come from symmetries. Can a method that does not come from a symmetry go further? We write $F_\theta$ for the function that a network computes with the weights $\theta$. A \emph{lossless parameter reduction} fixes a set of entries of the weights to values chosen in advance, such that for almost all weights $\theta$ some weights with these values compute the function $F_\theta$. Ours give structured sparsity: they fix only zeros and ones, mainly in triangular and identity matrices.
 
 \begin{proposition}[No lossless reduction goes further]\label{prop:optimal}
 Consider a network of attention, $\tanh$, GELU, SwiGLU or GeGLU layers, with or without skips, without normalization or under pre-RMSNorm, and let $\operatorname{fd}$ be its functional dimension at almost all weights.\\
@@ -258,7 +262,7 @@ Consider a network of attention, $\tanh$, GELU, SwiGLU or GeGLU layers, with or 
 
 \para{Remark.} The proposition makes no assumption on the algorithm that finds the reduced weights. It may be discontinuous or random, since for almost all $\theta$ no choice of $\beta$ works. The condition in part (ii) is on the other map, $\beta \mapsto \tilde F_\beta(x)$, from the parameters of the reduced model to its outputs.
 
-The reductions of \cref{app:further} fix exactly $\Par - \operatorname{fd}$ entries of the residual networks of \cref{thm:resdepth}, and of the skipless networks in the cases of equality of \cref{thm:skipless}, so they reach the bound of part (i). Part (ii) covers networks of any other architecture, shared weights, low-rank factors, and weights that a smaller network generates: $\beta$ holds the numbers that are stored. In part (iii) the zeros may stand in other places for every $\theta$. The proof compares dimensions, in the spirit of \citet[Theorem~5]{wu2012optimal}. As the weights vary, $\operatorname{fd}$ of the outputs at finitely many inputs fill an open set of $\R^{\operatorname{fd}}$, and the functions $\tilde F_\beta$ reach only a set of measure zero in it (\cref{app:prf-optimal}). \Cref{app:further} gives examples and says what the conditions of the proposition exclude.
+The reductions of \cref{app:further} fix exactly $\Par - \operatorname{fd}$ entries of the residual networks of \cref{thm:resdepth}, and of the skipless networks in the cases of equality of \cref{thm:skipless}, so they reach the bound of part (i). Part (ii) covers networks of any other architecture, shared weights, low-rank factors, and weights that a smaller network generates: $\beta$ holds the numbers that are stored. In part (iii) the zeros may stand in other places for every $\theta$. The proof compares dimensions, in the spirit of \citet[Theorem~5]{wu2012optimal}. As the weights vary, $\operatorname{fd}$ of the outputs at finitely many inputs fill an open set of $\R^{\operatorname{fd}}$, and the functions $\tilde F_\beta$ reach only a set of measure zero in it (\cref{app:prf-optimal}; for examples and for what the conditions exclude see \cref{app:further}).
 
 \section{Discussion}\label{sec:discussion}
 
@@ -267,8 +271,6 @@ These counts come with explicit parameters. Without skips, the redundant paramet
 We are able to exhaust all the symmetries that we identify in order to remove parameters: those inside the layers fix entries of the weights as well (\cref{app:further}, \cref{fig:heads,fig:fixed}). With skips the reduction is modest, $1.7$ percent of the parameters of a ViT-B, which indicates that residual transformers were already close to optimal, whereas without skips it is a meaningful $9.8$ percent, $8.5$ of it from the changes of basis (\cref{sec:skipless}). After these reductions, the residual networks of \cref{thm:resdepth} are provably optimal at generic weights (\cref{prop:optimal}): they have as many parameters as degrees of freedom, and none is redundant. So are the skipless networks in the cases of equality of \cref{thm:skipless}, among them skipless transformers in which every token attends to itself.
 
 For skipless networks with attention layers at depth, we do not prove that the bound of \cref{thm:skipless} is attained when some token does not attend to itself. For unmasked attention layers with one head and one square value matrix, without normalization and without an embedding or a readout, \citet[Proposition~4.2]{konda2026identifiability} proves the corresponding equality before us, with the $L-1$ changes of basis between the layers. ReLU, ReLU$^2$ and ReGLU layers are covered in networks of one layer (\cref{thm:oneblock}), and at depth the counts can fail.
-
-As families of functions, skipless networks are limits of residual networks of the same widths.
 
 \begin{proposition*}[Skipless networks are limits of residual networks]
 Let $F$ be a skipless network whose layers are locally Lipschitz, as all layers of \cref{app:setup} are.\\
@@ -280,7 +282,7 @@ For the proof, let $s_0, \dots, s_L$ be the hidden states of $F$, and let the re
 
 \section{Conclusion}\label{sec:conclusion}
 
-A trained skipless network carries parameters that can be removed without changing its function: $\dm^2$ per hidden state without normalization, and $\dm(\dm-1)/2$, about half as many, under pre-RMSNorm (\cref{prop:reduce}). A residual network can be thought of as one whose skips are learned matrices, invertible without normalization and orthogonal under pre-RMSNorm: the identity in their place gives exactly the same functions (\cref{thm:learned}). In transformers with GELU, SwiGLU or GeGLU layers, with or without skips, the changes of basis and the symmetries inside the layers remove as many parameters as any lossless reduction can at generic weights (\cref{prop:optimal}), and they do so with structured sparsity, in triangular and identity matrices.
+A trained skipless network carries parameters that can be removed without changing its function: $\dm^2$ per hidden state without normalization, and $\dm(\dm-1)/2$, about half as many, under pre-RMSNorm (\cref{prop:reduce}). A residual network can be thought of as one whose skips are learned matrices, invertible without normalization and orthogonal under pre-RMSNorm: the identity in their place gives exactly the same functions (\cref{thm:learned}). In transformers with GELU, SwiGLU or GeGLU layers, with or without skips, our reductions remove as many parameters as any lossless one can at generic weights (\cref{prop:optimal}), with structured sparsity: triangular and identity matrices.
 
 \needspace{5\baselineskip}\para{Future work.}\nopagebreak
 \begin{itemize}
@@ -881,7 +883,7 @@ Let $k$ be the dimension of the symmetries that the corollary names: $k = \dm^2 
 \leanfiles{\lf{Residual/LocalIdentifiability.lean} for $\tanh$ and GELU layers, \lf{Residual/LocalIdentifiabilityGated.lean} for SwiGLU and GeGLU layers, \lf{Dimension/LocalIdentifiabilityAttention.lean} and \lf{Residual/LocalIdentifiabilityAttentionRMS.lean} for attention layers, \lf{Residual/LocalIdentifiabilityTransformer.lean} for attention layers with MLP layers, \lf{Residual/LocalIdentifiabilityAttentionPos.lean} for attention layers with a position bias or rotary embeddings.}
 \end{proof}
 
-\subsection{Skipless networks as limits of residual networks (the proposition of \texorpdfstring{\cref{sec:discussion}}{Section 6})}\label{app:prf-limits}
+\subsection{Skipless networks as limits of residual networks (the proposition of \texorpdfstring{\cref{sec:discussion}}{Section 5})}\label{app:prf-limits}
 
 Let $F$ have the embedding $E$, the layers $\mathcal L_\ell$, with reads $\Wread^{\ell}$ and writes $\Wwrite^{\ell}$, and the readout $D$. Its hidden states are $s_0 = xE$ and $s_\ell = \mathcal L_\ell\big(\chi(s_{\ell-1})\big)$, and $F(x) = \chi(s_L)\,D$, with $\chi$ the identity in part (i) and $N_\varepsilon$ in part (ii). For $t \ge 1$, let $r_0 = 0$ and
 \[
