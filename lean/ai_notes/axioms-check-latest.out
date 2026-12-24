@@ -3505,3 +3505,219 @@
 'Skips.noFurtherReductionZero_attentionBiasGated_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Skips.noFurtherReductionZero_attentionRotaryMlp_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Skips.noFurtherReductionZero_attentionRotaryGated_skipless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.volume_image_eq_zero_of_isLittleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.volume_image_iUnion_eq_zero_of_isLittleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_forall_exists_ne_of_pieces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_forall_ne_of_locallyLipschitz_pieces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_forall_eq_imp_not_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.misses_models' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.misses_models_attentionMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.misses_models_attentionGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.misses_models_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.misses_models_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_forall_exists_ne_of_null_images' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.volume_image_critical_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.sardCriticalValues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.volume_closure_eq_zero_of_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_isUnionOfConnected_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.volume_closure_range_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.card_le_encard_abs_eq_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.encard_nondegZeros_le_of_rolle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_bound_nondegZeros_mvPolynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.PfaffianChain.analyticOnNhd_fn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.PfaffianChain.fderiv_fn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.PfaffianChain.exists_totalDegree_pd_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.exists_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.analyticOnNhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.coord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.comp_reindex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.comp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.inv_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffian.exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.khovanskiiBound_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.khovanskiiBound_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.khovanskiiBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.closureNullOfNull_range_of_isPfaffian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsPfaffianOne.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.isPfaffianOne_tanh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.isPfaffianOne_silu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.isPfaffianOne_gaussCdf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.isPfaffianOne_gelu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.preservesPfaffian_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.preservesPfaffian_f_mlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.preservesPfaffian_f_gated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.preservesPfaffian_f_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.preservesPfaffian_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.isPfaffian_attnWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.preservesPfaffian_f_attention' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.preservesPfaffian_f_attentionPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.isPfaffian_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.closureNullOfNull_range_evalBatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_tanh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_gelu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_swiglu' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_geglu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_tanh_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_gelu_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_swiglu_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_geglu_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_tanh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_tanh_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_gelu' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_gelu_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_swiglu' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_swiglu_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_geglu' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.exists_batch_ae_exists_pos_le_norm_sub_skipless_attention_geglu_rmsNorm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionMlp_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionGated_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPosMlp_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_heads_of_eval_eq_attentionPosGated_residual_rmsNorm_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.orthSkips_mem_orthogonalGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_orthSkips_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.hasFDerivAt_orthSkips' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.setOf_eval_orthSkips_eq_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.funDimOrthSkips_eq_funDim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOrthSkips' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOrthSkips_attentionMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOrthSkips_attentionGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOrthSkips_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_funDimOrthSkips_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_cob_of_eval_eq_orthSkips' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.exists_cob_of_eval_eq_orthSkips_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_exists_cob_of_eval_eq_orthSkips_attentionMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_exists_cob_of_eval_eq_orthSkips_attentionGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_exists_cob_of_eval_eq_orthSkips_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_exists_cob_of_eval_eq_orthSkips_attentionPosGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_exists_cob_of_eval_eq_orthSkips_attentionMlp_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.ae_exists_cob_of_eval_eq_orthSkips_attentionGated_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_of_eval_eq_orthSkips_attentionPosMlp_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.ae_exists_cob_of_eval_eq_orthSkips_attentionPosGated_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.OMinimalStructure.univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.biUnion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.biInter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.comap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.image_comap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.exists_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.forall_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.tame_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.def_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.coord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.setOf_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOn.setOf_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.monotonicity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.exists_tendsto_nhdsGT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.IsCell.definable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.IsCell.nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.IsCell.isPreconnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.IsCell.isOpen_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.exists_bound_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.exists_isDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.exists_isDecomposition_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.exists_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.dim_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.dim_eq_bot_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.IsCell.dim_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.dim_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.dim_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.dim_eq_iff_interior_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.dim_eq_max_fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.volume_eq_zero_iff_dim_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.dim_closure_diff_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.dim_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.volume_closure_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.closureNullOfNull_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFun.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFun.coord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFun.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFun.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFun.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFun.sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFun.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.DefFunOne.comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.defFunOne_tanh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.defFunOne_silu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.defFunOne_gelu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.preservesDefinable_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.preservesDefinable_f_mlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.preservesDefinable_f_gated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.preservesDefinable_f_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.preservesDefinable_rmsNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.defFun_attnWeights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.preservesDefinable_f_attention' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.preservesDefinable_f_attentionPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.defFun_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.def_range_evalBatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.closureNullOfNull_range_evalBatch_of_definable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.OMinimalStructure.def_range_evalBatch_attentionMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.def_range_evalBatch_attentionGated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.def_range_evalBatch_attentionPosMlp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.OMinimalStructure.def_range_evalBatch_attentionPosGated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Skips.IsSemialgebraic.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.IsSemialgebraic.proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.isSemialgebraic_iff_isFiniteUnionOfIntervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Skips.semialgebraicStructure' depends on axioms: [propext, Classical.choice, Quot.sound]

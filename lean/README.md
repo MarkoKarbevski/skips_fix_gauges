@@ -17,9 +17,11 @@ here, the main theorems included, with these exceptions:
   `ε = 0`.
 - Lemma H.1 of the dimension paper and Proposition 4.12 and Lemma G.1 of the skips paper have no
   statement of their own here.
-- Lemmas A.21, A.23 and A.24 of the skips paper are on definable sets. No o-minimal structure is
-  defined in Lean, and the one consequence of these lemmas that the theorems use is taken as a
-  hypothesis.
+- Lemmas A.21, A.23 and A.24 of the skips paper are on definable sets. The one consequence of these
+  lemmas that the theorems use is proved in `Tame/` by another route, for the same networks. The
+  folder `OMinimal/`, an appendix that no other file imports, has the paper's route: Lemma A.23, and
+  the second sentence of Lemma A.21. The existence of an o-minimal structure with the exponential and
+  the error function is not proved, and Lemma A.24 is not stated.
 
 The headers of the files, and most rows of `STATEMENTS.md`, cite Appendix D of the dimension paper by
 the numbers of an earlier version (commit `146cf38`), whose proof `Depth/` follows.
@@ -35,16 +37,13 @@ exact for these networks in the three cases. The proposition "No lossless reduct
 extended abstract is proved for the same networks, with and without skip connections.
 Their files are listed in the last sections of `STATEMENTS.md`.
 
-Three results from the literature are taken as hypotheses and are not proved here:
+One result from the literature is taken as a hypothesis and is not proved here: invariance of domain
+(`Literature/InvarianceOfDomain.lean`), for Proposition A.32 of the skips paper and Proposition 4.6 of
+the absorb paper. It is a named proposition, and the theorems that use it take it as a hypothesis. It is
+not declared as an axiom, so the axiom check below stays at the three standard axioms.
 
-| Result | File | Used for |
-|---|---|---|
-| Sard's theorem | `Literature/Sard.lean` | skips paper: Lemma A.26, Theorem A.28 (ii) to (iv) and Theorem 4.11; absorb paper: Proposition 4.7 |
-| The closure of a definable set of measure zero has measure zero | `Literature/OMinimal.lean` | skips paper: "not a pointwise limit" in Theorem A.28 (iv) and Theorem 4.11 |
-| Invariance of domain | `Literature/InvarianceOfDomain.lean` | skips paper: Proposition A.32; absorb paper: Proposition 4.6 |
-
-Each is a named proposition, and the theorems that use it take it as a hypothesis. None is declared
-as an axiom, so the axiom check below stays at the three standard axioms.
+Two more results that the papers take from the literature are proved in `Tame/`: Sard's theorem, and
+that the closure of the outputs of a skipless network on a batch has measure zero when the outputs do.
 
 A statement counts as proved when `lake build` passes with no `sorry` in its file and the axiom
 check shows the three standard axioms for it. The Lean statements were compared with the papers,
@@ -55,12 +54,12 @@ statement of the papers beside its Lean statement and lists where the two differ
 ## Layout
 
 - [`STATEMENTS.md`](STATEMENTS.md): the index. Each statement of the papers beside its Lean
-  statement, with its file; the definitions; the three results assumed from the literature.
-- `SkipsLean/`: the library, 527 files. Tokens are rows and weights multiply on the right, as in
+  statement, with its file; the definitions; what is assumed from the literature.
+- `SkipsLean/`: the library, 550 files. Tokens are rows and weights multiply on the right, as in
   the papers. One definition of a network serves the three papers: the hidden states are
   `h_ℓ = h_{ℓ-1} M_ℓ + f_ℓ(χ(h_{ℓ-1}) W_read^ℓ) W_write^ℓ`, with `M = 0` without skip connections,
   `M = 1` with identity skips, and a general `M` for learned skips.
-- `checks/Axioms.lean`: prints the axioms behind 2853 declarations of the library.
+- `checks/Axioms.lean`: prints the axioms behind 3025 declarations of the library.
 - `ai_notes/`: technical notes of the formalization, with their own README: the status of every
   numbered statement, the reports of the readers, and numeric checks of statements.
 
@@ -77,11 +76,14 @@ statement of the papers beside its Lean statement and lists where the two differ
 | `DepthMixed/` | 11 | networks of attention blocks and MLP blocks without skip connections at any depth, under pre-RMSNorm: one step for each kind of block, whatever the later blocks are |
 | `EqualRows/` | 13 | the same networks without normalization and under pre-RMSNorm with `ε = 0`: inputs with almost equal tokens, and read weights that grow |
 | `PositionDepth/` | 13 | the networks of the two folders above, without normalization and under pre-RMSNorm, with rotary position embeddings and with a fixed bias on the scores: one score matrix for every pair of tokens |
-| `Residual/` | 104 | learned skips reduce to identity skips; the one change of basis of a residual network; residual networks at any depth, with small writes; the gain of the skip connections; residual and skipless networks compute different functions; folding and dead units of ReLU blocks |
-| `ResidualZero/` | 12 | residual networks of attention blocks and MLP blocks at any depth under pre-RMSNorm with `ε = 0`: they attain the bound, and the gain of the skip connections is exact |
-| `Lossless/` | 6 | no lossless reduction goes further: a reduction that fixes entries of the weights, any family of functions that depends on fewer numbers than the functional dimension in a locally Lipschitz way, and pruning |
+| `Residual/` | 105 | learned skips reduce to identity skips; the one change of basis of a residual network; residual networks at any depth, with small writes; the gain of the skip connections; residual and skipless networks compute different functions; folding and dead units of ReLU blocks |
+| `ResidualZero/` | 13 | residual networks of attention blocks and MLP blocks at any depth under pre-RMSNorm with `ε = 0`: they attain the bound, the gain of the skip connections is exact, and they are locally identifiable |
+| `OrthogonalSkips/` | 3 | learned skips that range over the orthogonal group, under pre-RMSNorm with `ε ≥ 0`: the functional dimension of the family is that of the residual networks, and it is locally identifiable |
+| `Lossless/` | 7 | no lossless reduction goes further: a reduction that fixes entries of the weights, any family of functions that depends on fewer numbers than the functional dimension in a locally Lipschitz way, also with jumps, and pruning |
+| `Tame/` | 10 | Sard's theorem for real-analytic maps; Khovanskii's bound on the zeros of Pfaffian systems; the outputs of the networks are Pfaffian functions of the weights, and the closure of a null set of outputs is null |
 | `Absorb/` | 32 | the absorb paper: blocks that absorb their skip connection and blocks that never do, networks, RMSNorm, attention, limits, biases |
-| `Literature/` | 3 | the three results assumed from the literature |
+| `OMinimal/` | 7 | an appendix: o-minimal structures on the real field, monotonicity, cell decomposition, dimension, the closure of a definable set, the semialgebraic sets, and the definability of the outputs of the networks |
+| `Literature/` | 3 | the statements of three results that the papers take from the literature: invariance of domain, which is a hypothesis, and the two that `Tame/` proves |
 
 ## Building
 
@@ -93,6 +95,6 @@ lake build            # must finish with no `sorry` warning
 lake env lean checks/Axioms.lean
 ```
 
-The last command prints the axioms behind 2853 declarations. Each line must show only `propext`,
+The last command prints the axioms behind 3025 declarations. Each line must show only `propext`,
 `Classical.choice` and `Quot.sound`; a `sorryAx` would mean a proof that is not finished. Lean and
 Mathlib are pinned to `v4.36.0` (`lean-toolchain`, `lakefile.toml`).
