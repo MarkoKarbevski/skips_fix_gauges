@@ -24,7 +24,7 @@ product `ρ ⊙ s` of two rows is their product as functions, `ρ * s`.
   part (ii) in Section 3 of the paper).
 * `signRows`, `card_not_told_apart_le`: part (iii), as a count over all `k × d` matrices of signs.
 
-Part (iv) of the lemma and the remark after its proof are not stated here.
+Part (iv) of the lemma is `Lemmas/SignsTwoRows.lean`. The remark after its proof is not stated.
 -/
 
 namespace NanoRecord

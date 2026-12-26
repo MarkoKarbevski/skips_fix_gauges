@@ -1,4 +1,5 @@
 import NanoRecord.Lemmas.Signs
+import NanoRecord.Lemmas.SignsTwoRows
 import NanoRecord.Lemmas.Groups
 import NanoRecord.Lemmas.Slices
 import NanoRecord.Lemmas.Leading

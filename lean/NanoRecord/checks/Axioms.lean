@@ -190,3 +190,5 @@ run_cmd do
 #print axioms NanoRecord.isOpen_valuesAbove
 #print axioms NanoRecord.exists_valuesAbove
 #print axioms NanoRecord.measure_valuesAbove_pos
+#print axioms NanoRecord.signsTwoY₀_le
+#print axioms NanoRecord.ae_finrank_signsTwoY

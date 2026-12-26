@@ -19,8 +19,8 @@ proved, what is in work and what is not stated.
 ## Layout
 
 - `Lemmas/`: the nine lemmas of Appendix C, statements on matrices that make no reference to the
-  model. One file per lemma: `Signs`, `Groups`, `Slices`, `Leading`, `NormalizedScores`,
-  `Projection`, `Cap`, `Offsets`, `Tables`.
+  model. One file per lemma: `Signs` (with `SignsTwoRows` for its part (iv)), `Groups`, `Slices`,
+  `Leading`, `NormalizedScores`, `Projection`, `Cap`, `Offsets`, `Tables`.
 - `Model/Attention.lean`, `Model/Defs.lean`: the function `F_θ` of Appendix A (`forward`), for
   general sizes.
 - `Model/Maps.lean`: the maps (S1) to (S5) of Appendix B on the parameters.
