@@ -349,23 +349,17 @@ private theorem sym_gated (h : N.mlp = .swiglu ∨ N.mlp = .geglu) :
   refine Finset.sum_congr rfl fun ℓ _ => ?_
   rcases h with h | h <;> rw [h] <;> cases N.attn ℓ <;> simp
 
-/-- **Theorem 2 (Functional dimension of modulated transformers), at two or more timesteps.** "For
-almost all parameters the functional dimension at two or more timesteps is `Params - K - layer
-symmetries`, with and without skips." Here `Params = params + S K`. -/
-theorem theorem2 (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fintype G] (c : Sharing L I G)
-    (hc : c.Enough skips) {S : ℕ} (hS : 2 ≤ S)
-    (μ : Measure (ModParams N.arch I G S (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
-    ∀ᵐ p ∂μ, funDimOn (N.fam skips c) p + (N.K I G + N.sym) = N.params + S * N.K I G := by
+/-- **The networks in the scope are admissible** for the general theorems, with the layer symmetries
+of the paper. -/
+theorem exists_admissible (hN : N.InScope skips) :
+    ∃ D : Admissible N.arch (Fin N.dIn) (Fin N.dOut) skips, D.symCount = N.sym := by
   have hd : 2 ≤ Fintype.card (Fin N.d) := by rw [Fintype.card_fin]; exact hN.two_le
   have hIn : Fintype.card (Fin N.d) ≤ Fintype.card (Fin N.dIn) := by
     rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dIn
   have hOut : Fintype.card (Fin N.d) ≤ Fintype.card (Fin N.dOut) := by
     rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dOut
-  have hK : N.K I G = Fintype.card (Fin N.d) * (Fintype.card I + Fintype.card G) := by
-    rw [Fintype.card_fin]; rfl
   obtain ⟨t, ht, hb⟩ := hN.token
   obtain ⟨s₁, s₂, hker⟩ := N.heads.exists_kernelAt (L := L) hb
-  rw [← N.finrank_modParams S]
   have hk := hN.kinds
   have hw := hN.width_pos
   have he := hN.eps_pos
@@ -376,17 +370,41 @@ theorem theorem2 (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fintype G] (c
   obtain ⟨attn, heads, mlp, T, d, H, dhid, dIn, dOut, ε, sees⟩ := N
   cases mlp with
   | tanh =>
-    rw [← h1 (Or.inl rfl), hK]
-    exact ae_funDimOn_mlp he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker c hc hS μ
+    exact ⟨Admissible.mlp _ he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker,
+      (symCount_mlp _ he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker).trans
+        (h1 (Or.inl rfl))⟩
   | gelu =>
-    rw [← h1 (Or.inr rfl), hK]
-    exact ae_funDimOn_mlp he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker c hc hS μ
+    exact ⟨Admissible.mlp _ he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker,
+      (symCount_mlp _ he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker).trans
+        (h1 (Or.inr rfl))⟩
   | swiglu =>
-    rw [← h2 (Or.inl rfl), hK]
-    exact ae_funDimOn_gated he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker c hc hS μ
+    exact ⟨Admissible.gated _ he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker,
+      (symCount_gated _ he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker).trans
+        (h2 (Or.inl rfl))⟩
   | geglu =>
-    rw [← h2 (Or.inr rfl), hK]
-    exact ae_funDimOn_gated he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker c hc hS μ
+    exact ⟨Admissible.gated _ he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker,
+      (symCount_gated _ he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker).trans
+        (h2 (Or.inr rfl))⟩
+
+/-- `K` as in the general theorems. -/
+theorem K_eq (I G : Type*) [Fintype I] [Fintype G] :
+    Fintype.card (Fin N.d) * (Fintype.card I + Fintype.card G) = N.K I G := by
+  rw [Fintype.card_fin]; rfl
+
+/-! ### Theorem 2 -/
+
+/-- **Theorem 2 (Functional dimension of modulated transformers), at two or more timesteps.** "For
+almost all parameters the functional dimension at two or more timesteps is `Params - K - layer
+symmetries`, with and without skips." Here `Params = params + S K`. -/
+theorem theorem2 (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fintype G] (c : Sharing L I G)
+    (hc : c.Enough skips) {S : ℕ} (hS : 2 ≤ S)
+    (μ : Measure (ModParams N.arch I G S (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
+    ∀ᵐ p ∂μ, funDimOn (N.fam skips c) p + (N.K I G + N.sym) = N.params + S * N.K I G := by
+  obtain ⟨D, hD⟩ := N.exists_admissible hN
+  rw [← hD, ← N.K_eq I G]
+  have h := D.ae_funDimOn c hc hS μ
+  rw [N.finrank_modParams, ← N.K_eq I G] at h
+  exact h
 
 /-- **Theorem 2, at one timestep:** "At one timestep, `d (d - 1)/2` further parameters are redundant
 with skips, and `(L + 1) d (d - 1)/2` without." Any sharing of the scales and gates is allowed. -/
@@ -395,42 +413,14 @@ theorem theorem2_one (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fintype G
     (μ : Measure (ModParams N.arch I G 1 (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (N.fam skips c) p + (N.K I G + N.sym
         + (if skips then 1 else L + 1) * (N.d * (N.d - 1) / 2)) = N.params + N.K I G := by
-  have hd : 2 ≤ Fintype.card (Fin N.d) := by rw [Fintype.card_fin]; exact hN.two_le
-  have hIn : Fintype.card (Fin N.d) ≤ Fintype.card (Fin N.dIn) := by
-    rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dIn
-  have hOut : Fintype.card (Fin N.d) ≤ Fintype.card (Fin N.dOut) := by
-    rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dOut
-  have hK : N.K I G = Fintype.card (Fin N.d) * (Fintype.card I + Fintype.card G) := by
-    rw [Fintype.card_fin]; rfl
-  have hB : (if skips then 1 else L + 1) * (N.d * (N.d - 1) / 2)
-      = basisDim L (Fintype.card (Fin N.d)) skips := by
-    rw [Fintype.card_fin]; rfl
-  obtain ⟨t, ht, hb⟩ := hN.token
-  obtain ⟨s₁, s₂, hker⟩ := N.heads.exists_kernelAt (L := L) hb
-  have h0 := N.finrank_modParams (I := I) (G := G) 1
-  rw [one_mul] at h0
-  rw [← h0, hB, add_assoc, add_comm N.sym]
-  have hk := hN.kinds
-  have hw := hN.width_pos
-  have he := hN.eps_pos
-  have ha := hN.all_tokens
-  have h1 := N.sym_mlp
-  have h2 := N.sym_gated
-  clear hN h0 hB
-  obtain ⟨attn, heads, mlp, T, d, H, dhid, dIn, dOut, ε, sees⟩ := N
-  cases mlp with
-  | tanh =>
-    rw [← h1 (Or.inl rfl), hK]
-    exact ae_funDimOn_mlp_one he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker c μ
-  | gelu =>
-    rw [← h1 (Or.inr rfl), hK]
-    exact ae_funDimOn_mlp_one he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker c μ
-  | swiglu =>
-    rw [← h2 (Or.inl rfl), hK]
-    exact ae_funDimOn_gated_one he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker c μ
-  | geglu =>
-    rw [← h2 (Or.inr rfl), hK]
-    exact ae_funDimOn_gated_one he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker c μ
+  obtain ⟨D, hD⟩ := N.exists_admissible hN
+  have h := D.ae_funDimOn_one c μ
+  rw [N.finrank_modParams, N.K_eq I G, hD, one_mul] at h
+  filter_upwards [h] with p hp
+  rw [Fintype.card_fin, basisDim] at hp
+  rw [← hp]
+  show funDimOn (modFam N.arch (stream L (Fin N.d) skips) c) p + _ = _
+  ring
 
 /-! ### Corollary 3 -/
 

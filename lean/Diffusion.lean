@@ -5,6 +5,7 @@ import Diffusion.General.FunDim
 import Diffusion.General.Generic
 import Diffusion.Main
 import Diffusion.Modulated.Compare
+import Diffusion.Modulated.Computed
 import Diffusion.Modulated.Defs
 import Diffusion.Modulated.Fold
 import Diffusion.Modulated.Generic
@@ -13,6 +14,8 @@ import Diffusion.Modulated.Layers
 import Diffusion.Modulated.Theorem
 import Diffusion.Modulated.Transformer
 import Diffusion.Pathway.Defs
+import Diffusion.Pathway.Generic
+import Diffusion.Pathway.Special
 import Diffusion.Pathway.Timesteps
 
 /-!

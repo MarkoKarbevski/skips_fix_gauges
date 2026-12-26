@@ -21,7 +21,8 @@ stream:
 The two cases are `skipless` (`M = 0`, `𝒳` all families of antisymmetric matrices) and `residual`
 (`M = 1`, `𝒳` the constant families).
 
-* `ae_funDimOn_modFam_skipless`, `ae_funDimOn_modFam_residual`: two or more timesteps.
+* `ae_flatOn_modFam_skipless`, `ae_flatOn_modFam_residual`: at two or more timesteps the flat
+  directions are the rescalings and the layer symmetries; `finrank_range_symLin`: their number.
 * `ae_funDimOn_modFam_one`: one timestep, both cases.
 -/
 
@@ -226,10 +227,10 @@ theorem symLin_injective {c : Sharing L I G} {Y : LayerSyms A} {p : ModParams A 
   simp only [Pi.zero_apply, zero_mul, sub_zero] at h7 ⊢
   exact h7.symm
 
-/-- **The dimension of the flat directions** at good parameters, for two or more timesteps: `K`
-rescalings and the layer symmetries. Here `hzero` is the step of the proof that excludes the changes
-of basis. -/
-theorem finrank_flatOn_modFam (hf : ∀ ℓ, Differentiable ℝ (A.f ℓ)) (hχ : Differentiable ℝ A.χ)
+/-- **The flat directions** at good parameters, for two or more timesteps, are the sums of
+rescalings and layer symmetries. Here `hzero` is the step of the proof that excludes the changes of
+basis. -/
+theorem flatOn_modFam_eq (hf : ∀ ℓ, Differentiable ℝ (A.f ℓ)) (hχ : Differentiable ℝ A.χ)
     {M : Fin L → Matrix d d ℝ} {c : Sharing L I G} {Y : LayerSyms A}
     {p : ModParams A I G S dIn dOut} (hp : GoodAt c Y p)
     (𝒳 : Submodule ℝ (Fin (L + 1) → Matrix d d ℝ))
@@ -239,27 +240,42 @@ theorem finrank_flatOn_modFam (hf : ∀ ℓ, Differentiable ℝ (A.f ℓ)) (hχ 
       (X : Fin S → ∀ ℓ, Y.alg ℓ), (∀ j, Ξ j ∈ 𝒳) → (∀ j, foldDir c j p η
         = cobDir (foldAt c j p) (Ξ j) + inDir (foldAt c j p) fun ℓ => (X j ℓ).1) →
       ∀ ℓ j, Ξ j ℓ = 0) (j₀ : Fin S) :
-    Module.finrank ℝ (flatOn (modFam A M c) p)
+    flatOn (modFam A M c) p = LinearMap.range (symLin c Y p) := by
+  have hA := fun x : Matrix T dIn ℝ => differentiable_eval (S := M) (dOut := dOut) hf hχ x
+  refine le_antisymm (fun η hη => ?_) ?_
+  · -- a flat direction is a rescaling and a layer symmetry
+    have h1 := (mem_flatOn_modFam c hA).1 hη
+    choose Ξ hΞ X hX using fun j => hplain j _ (h1 j)
+    obtain ⟨l, X', h2⟩ := exists_symDir_of_zero hp hX (hzero η Ξ X hΞ hX) j₀
+    exact ⟨(l, X'), h2.symm⟩
+  · rintro _ ⟨q, rfl⟩
+    refine (mem_flatOn_modFam c hA).2 fun j => ?_
+    show foldDir c j p (symDir c Y p q.1 q.2) ∈ _
+    rw [foldDir_symDir]
+    exact inDir_mem_flat hf hχ Y M _ fun ℓ => (q.2 ℓ).2
+
+omit [Fintype T] [Fintype dIn] in
+/-- **Their dimension** is `K` plus that of the layer symmetries. -/
+theorem finrank_range_symLin {c : Sharing L I G} {Y : LayerSyms A} {p : ModParams A I G S dIn dOut}
+    (hp : GoodAt c Y p) (j₀ : Fin S) : Module.finrank ℝ (LinearMap.range (symLin c Y p))
       = Fintype.card d * (Fintype.card I + Fintype.card G)
         + ∑ ℓ, Module.finrank ℝ (Y.alg ℓ) := by
-  have hA := fun x : Matrix T dIn ℝ => differentiable_eval (S := M) (dOut := dOut) hf hχ x
-  have heq : flatOn (modFam A M c) p = LinearMap.range (symLin c Y p) := by
-    refine le_antisymm (fun η hη => ?_) ?_
-    · -- a flat direction is a rescaling and a layer symmetry
-      have h1 := (mem_flatOn_modFam c hA).1 hη
-      choose Ξ hΞ X hX using fun j => hplain j _ (h1 j)
-      obtain ⟨l, X', h2⟩ := exists_symDir_of_zero hp hX (hzero η Ξ X hΞ hX) j₀
-      exact ⟨(l, X'), h2.symm⟩
-    · rintro _ ⟨q, rfl⟩
-      refine (mem_flatOn_modFam c hA).2 fun j => ?_
-      show foldDir c j p (symDir c Y p q.1 q.2) ∈ _
-      rw [foldDir_symDir]
-      exact inDir_mem_flat hf hχ Y M _ fun ℓ => (q.2 ℓ).2
   have h1 : Module.finrank ℝ (∀ ℓ, Y.alg ℓ) = ∑ ℓ, Module.finrank ℝ (Y.alg ℓ) :=
     Module.finrank_pi_fintype ℝ
   have h2 : Module.finrank ℝ (Modulation I G d × ∀ ℓ, Y.alg ℓ)
       = Module.finrank ℝ (Modulation I G d) + Module.finrank ℝ (∀ ℓ, Y.alg ℓ) := Module.finrank_prod
-  rw [heq, LinearMap.finrank_range_of_inj (symLin_injective hp j₀), h2, finrank_modulation, h1]
+  rw [LinearMap.finrank_range_of_inj (symLin_injective hp j₀), h2, finrank_modulation, h1]
+
+/-- The outputs of the modulated network are differentiable in the parameters. -/
+theorem differentiableAt_modFam (hf : ∀ ℓ, Differentiable ℝ (A.f ℓ)) (hχ : Differentiable ℝ A.χ)
+    (M : Fin L → Matrix d d ℝ) (c : Sharing L I G) (p : ModParams A I G S dIn dOut)
+    (z : Fin S × Matrix T dIn ℝ) : DifferentiableAt ℝ (fun q => modFam A M c q z) p := by
+  have h4 : (fun q : ModParams A I G S dIn dOut => modFam A M c q z)
+      = (fun θ : Params A dIn dOut => eval A M θ z.2) ∘ foldAt c z.1 :=
+    funext fun q => modFam_eq A M c q z
+  rw [h4]
+  exact ((differentiable_eval (S := M) (dOut := dOut) hf hχ z.2) _).comp p
+    (((contDiff_foldAt (n := 1) c z.1).differentiable one_ne_zero) p)
 
 /-! ### Almost all parameters -/
 
@@ -370,10 +386,10 @@ theorem ae_plain (hf : ∀ ℓ, Differentiable ℝ (A.f ℓ)) (hχ : Differentia
   filter_upwards [ae_all_iff.2 h2] with p hp hne j
   exact hp j (hne j)
 
-/-- **Theorem 2 at two or more timesteps, with the step that excludes the changes of basis as a
-hypothesis:** `hzero` says that at good parameters the matrices `Ξ^j_ℓ` of equations (7) to (10)
-vanish. -/
-private theorem ae_funDimOn_modFam_of_zero (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f ℓ) Set.univ)
+/-- **The flat directions at two or more timesteps, with the step that excludes the changes of basis
+as a hypothesis:** `hzero` says that at good parameters the matrices `Ξ^j_ℓ` of equations (7) to
+(10) vanish. -/
+private theorem ae_flatOn_modFam_of_zero (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f ℓ) Set.univ)
     (hχ : Differentiable ℝ A.χ) (c : Sharing L I G) (Y : LayerSyms A) (M : Fin L → Matrix d d ℝ)
     (hdIn : Fintype.card d ≤ Fintype.card dIn) (hdOut : Fintype.card d ≤ Fintype.card dOut)
     (hw : ∀ ℓ, Fintype.card d ≤ Fintype.card (A.w ℓ))
@@ -389,22 +405,11 @@ private theorem ae_funDimOn_modFam_of_zero (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f
     (hF2 : ∀ᵐ θ ∂ν, funDim A M θ + (Module.finrank ℝ 𝒳 + ∑ ℓ, Module.finrank ℝ (Y.alg ℓ))
       = Module.finrank ℝ (Params A dIn dOut))
     (μ : Measure (ModParams A I G S dIn dOut)) [μ.IsAddHaarMeasure] :
-    ∀ᵐ p ∂μ, funDimOn (modFam A M c) p + (Fintype.card d * (Fintype.card I + Fintype.card G)
-        + ∑ ℓ, Module.finrank ℝ (Y.alg ℓ))
-      = Module.finrank ℝ (ModParams A I G S dIn dOut) := by
+    ∀ᵐ p ∂μ, GoodAt c Y p ∧ flatOn (modFam A M c) p = LinearMap.range (symLin c Y p) := by
   have hf' : ∀ ℓ, Differentiable ℝ (A.f ℓ) := fun ℓ x => (hf ℓ x trivial).differentiableAt
-  have hA := fun x : Matrix T dIn ℝ => differentiable_eval (S := M) (dOut := dOut) hf' hχ x
   filter_upwards [(generically_goodAt c Y hdIn hdOut hw hr).ae μ,
     ae_plain hf' hχ c Y M hdIn hw hr 𝒳 h𝒳 ν hF2 μ] with p hp h1
-  have h2 := finrank_flatOn_modFam hf' hχ hp 𝒳 (h1 hp.ne_zero) (hzero p hp) j₀
-  have h3 := funDimOn_add_finrank_flatOn (modFam A M c) p fun z => by
-    have h4 : (fun q : ModParams A I G S dIn dOut => modFam A M c q z)
-        = (fun θ : Params A dIn dOut => eval A M θ z.2) ∘ foldAt c z.1 :=
-      funext fun q => modFam_eq A M c q z
-    rw [h4]
-    exact ((hA z.2) _).comp p (((contDiff_foldAt (n := 1) c z.1).differentiable one_ne_zero) p)
-  rw [h2] at h3
-  exact h3
+  exact ⟨hp, flatOn_modFam_eq hf' hχ hp 𝒳 (h1 hp.ne_zero) (hzero p hp) j₀⟩
 
 /-! ### The two cases -/
 
@@ -436,9 +441,10 @@ theorem finrank_antiConst [DecidableEq d] : Module.finrank ℝ (antiConst d L)
     fun X X' h => Subtype.ext (congrFun h 0)
   rw [antiConst, LinearMap.finrank_range_of_inj h, finrank_antisymmetric]
 
-/-- **Theorem 2 without skips, at two or more timesteps, for abstract layers.** Every layer has a
-free scale and a free gate, and the readout a free scale; they may be shared. -/
-theorem ae_funDimOn_modFam_skipless {ε : ℝ} (hε : 0 < ε) (hA : A.χ = rmsNorm ε)
+/-- **Without skips, at two or more timesteps, for abstract layers,** the flat directions at almost
+all parameters are the rescalings and the layer symmetries. Every layer has a free scale and a free
+gate, and the readout a free scale; they may be shared. -/
+theorem ae_flatOn_modFam_skipless {ε : ℝ} (hε : 0 < ε) (hA : A.χ = rmsNorm ε)
     (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f ℓ) Set.univ) (c : Sharing L I G)
     (hs : ∀ ℓ, ∃ i, c.scale ℓ = some i) (hg : ∀ ℓ, ∃ i, c.gate ℓ = some i) (Y : LayerSyms A)
     (hdIn : Fintype.card d ≤ Fintype.card dIn) (hdOut : Fintype.card d ≤ Fintype.card dOut)
@@ -448,15 +454,13 @@ theorem ae_funDimOn_modFam_skipless {ε : ℝ} (hε : 0 < ε) (hA : A.χ = rmsNo
     (hF2 : ∀ᵐ θ ∂ν, funDim A 0 θ + ((L + 1) * (Fintype.card d * (Fintype.card d - 1) / 2)
         + ∑ ℓ, Module.finrank ℝ (Y.alg ℓ)) = Module.finrank ℝ (Params A dIn dOut))
     (μ : Measure (ModParams A I G S dIn dOut)) [μ.IsAddHaarMeasure] :
-    ∀ᵐ p ∂μ, funDimOn (modFam A 0 c) p + (Fintype.card d * (Fintype.card I + Fintype.card G)
-        + ∑ ℓ, Module.finrank ℝ (Y.alg ℓ))
-      = Module.finrank ℝ (ModParams A I G S dIn dOut) := by
+    ∀ᵐ p ∂μ, GoodAt c Y p ∧ flatOn (modFam A 0 c) p = LinearMap.range (symLin c Y p) := by
   have hχ : Differentiable ℝ A.χ := by rw [hA]; exact differentiable_rmsNorm hε
   have hj : ∀ j : Fin S, ∃ j', j ≠ j' := fun j => by
     have : Nontrivial (Fin S) := Fin.nontrivial_iff_two_le.2 hS
     obtain ⟨j', h⟩ := exists_ne j
     exact ⟨j', h.symm⟩
-  refine ae_funDimOn_modFam_of_zero hf hχ c Y 0 hdIn hdOut hw hr (antiFamilies d L) ?_ ?_
+  refine ae_flatOn_modFam_of_zero hf hχ c Y 0 hdIn hdOut hw hr (antiFamilies d L) ?_ ?_
     ⟨0, by omega⟩ ν (by simpa only [finrank_antiFamilies] using hF2) μ
   · rintro θ _ ⟨Ξ, rfl⟩
     exact cobDir_mem_flat_skipless_rmsNorm' θ ε hA _ fun ℓ => (Ξ ℓ).2
@@ -466,9 +470,10 @@ theorem ae_funDimOn_modFam_skipless {ε : ℝ} (hε : 0 < ε) (hA : A.χ = rmsNo
     rw [← hZ]
     exact (Z ℓ).2
 
-/-- **Theorem 2 with skips, at two or more timesteps, for abstract layers.** "It is enough that one
-scale or gate is free", which may be shared. -/
-theorem ae_funDimOn_modFam_residual {ε : ℝ} (hε : 0 < ε) (hA : A.χ = rmsNorm ε)
+/-- **With skips, at two or more timesteps, for abstract layers,** the flat directions at almost all
+parameters are the rescalings and the layer symmetries. "It is enough that one scale or gate is
+free", which may be shared. -/
+theorem ae_flatOn_modFam_residual {ε : ℝ} (hε : 0 < ε) (hA : A.χ = rmsNorm ε)
     (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f ℓ) Set.univ) (c : Sharing L I G)
     (hfree : Nonempty (I ⊕ G)) (Y : LayerSyms A)
     (hdIn : Fintype.card d ≤ Fintype.card dIn) (hdOut : Fintype.card d ≤ Fintype.card dOut)
@@ -478,15 +483,13 @@ theorem ae_funDimOn_modFam_residual {ε : ℝ} (hε : 0 < ε) (hA : A.χ = rmsNo
     (hF2 : ∀ᵐ θ ∂ν, funDim A 1 θ + (Fintype.card d * (Fintype.card d - 1) / 2
         + ∑ ℓ, Module.finrank ℝ (Y.alg ℓ)) = Module.finrank ℝ (Params A dIn dOut))
     (μ : Measure (ModParams A I G S dIn dOut)) [μ.IsAddHaarMeasure] :
-    ∀ᵐ p ∂μ, funDimOn (modFam A 1 c) p + (Fintype.card d * (Fintype.card I + Fintype.card G)
-        + ∑ ℓ, Module.finrank ℝ (Y.alg ℓ))
-      = Module.finrank ℝ (ModParams A I G S dIn dOut) := by
+    ∀ᵐ p ∂μ, GoodAt c Y p ∧ flatOn (modFam A 1 c) p = LinearMap.range (symLin c Y p) := by
   have hχ : Differentiable ℝ A.χ := by rw [hA]; exact differentiable_rmsNorm hε
   have hj : ∀ j : Fin S, ∃ j', j ≠ j' := fun j => by
     have : Nontrivial (Fin S) := Fin.nontrivial_iff_two_le.2 hS
     obtain ⟨j', h⟩ := exists_ne j
     exact ⟨j', h.symm⟩
-  refine ae_funDimOn_modFam_of_zero hf hχ c Y 1 hdIn hdOut hw hr (antiConst d L) ?_ ?_
+  refine ae_flatOn_modFam_of_zero hf hχ c Y 1 hdIn hdOut hw hr (antiConst d L) ?_ ?_
     ⟨0, by omega⟩ ν (by simpa only [finrank_antiConst] using hF2) μ
   · rintro θ _ ⟨Ξ, rfl⟩
     exact cobDir_const_mem_flat_residual_rmsNorm' θ ε hA (Ξ : Matrix d d ℝ) Ξ.2
