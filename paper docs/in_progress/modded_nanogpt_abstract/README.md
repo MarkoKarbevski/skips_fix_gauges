@@ -56,8 +56,8 @@ Formalized in Lean 4 (`lean/NanoRecord` of the repository, a library of its own 
 - the third sentence: the weights at which the values under the projection are above the threshold, on finitely
   many sequences, form an open set of positive measure; there the function is differentiable in the weights, and at
   almost all of them the rank of its Jacobian is at most the number of parameters minus 204,027;
-- the nine lemmas on matrices, except part (iv) of the lemma on rows with signs and the statements that a set of
-  matrices is a manifold (their dimensions are formalized as dimensions of linear spaces).
+- the nine lemmas on matrices, except the statements that a set of matrices is a manifold (their dimensions are
+  formalized as dimensions of linear spaces).
 
 A second reader has compared the Lean statements with the text of the draft.
 
