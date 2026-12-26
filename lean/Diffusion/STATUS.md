@@ -27,12 +27,19 @@ Files in this folder have no `sorry`. What is not proved is not stated in a file
 | **Lemma 10** | `diagonals` | `Basis/LayerNorm.lean` |
 | **Lemma 11** | `five_coordinates` | `Design/FiveCoordinates.lean` |
 | the network Qwen-Image-2.1 with all its weights, for any sequence of tokens | `Qwen21.Design`, `Qwen21.Design.Entry`, `Qwen21.Design.eval` | `Design/QwenImage21.lean` |
-| **Theorem 5**, the reduction behind the upper bound: for almost all weights of Qwen-Image-2.1 there are weights with the same function and with the listed entries fixed | `Qwen21.Design.ae_exists_reduced` | `Design/Qwen21Reduction.lean` |
-| its number of parameters, `7,115,124,736`, and of fixed entries, `17,180,736` | `Qwen21.Design.card_entry`, `card_fixed`, `Qwen21.params_released`, `redundant_released` | `Design/Qwen21Reduction.lean` |
+| **Theorem 5** | `Qwen21.Design.theorem5` | `Exact/Theorem.lean` |
+| the released sizes are in its scope; the sequences of the published code, a text and a target image, satisfy its hypothesis on the inputs | `Qwen21.inScope_released`; `Qwen21.nonempty_rich_textImage` | `Exact/Theorem.lean`; `Exact/Layouts.lean` |
+| Theorem 5, the upper bound: for almost all weights of Qwen-Image-2.1 there are weights with the same function and with the listed entries fixed; so at most `Params` minus their number count | `Qwen21.Design.ae_exists_reduced`; `Qwen21.Design.ae_funDimOn_add_redundant_le` | `Design/Qwen21Reduction.lean`; `Exact/Theorem.lean` |
+| its number of parameters, `7,115,124,736`, and of redundant ones, `17,180,736` | `Qwen21.Design.card_entry`, `card_fixed`, `Qwen21.params_released`, `redundant_released` | `Design/Qwen21Reduction.lean` |
 | the networks Qwen-Image and Wan 2.2 with all their weights | `QwenImage.eval`, `Wan.eval` | `Design/QwenImage.lean`, `Design/Wan.lean` |
-| **Theorem 5**, Steps 1 to 4 of the proof as statements on matrices, in a shorter form: the later layers | `unit_flat`, `units_two_timesteps`, `heads_flat`, `eq_zero_of_heads` | `Exact/LaterLayers.lean` |
+| Theorem 5, the derivative of the network, and its limit for small writes | `Qwen21.Design.hasDerivAt_eval`, `outDir_eq_zero_iff`; `tendsto_fderiv_eval` | `Exact/Directions.lean`; `Exact/Limit.lean` |
+| free attention weights and gate numbers; they are free for almost all weights | `Qwen21.Design.exists_finrank_flatOn_le`; `ae_freeAt` | `Exact/FreeNumbers.lean`; `Exact/GenericScores.lean` |
+| generic weights | `Qwen21.Design.GoodAt`, `generically_good` | `Exact/Good.lean`, `Exact/GenericWeights.lean` |
+| Steps 1 to 4 for the network | `Qwen21.Design.later_heads`, `later_units`; `first_rigid` | `Exact/Later.lean`; `Exact/First.lean` |
+| the same steps as statements on matrices: the later layers | `unit_flat`, `units_two_timesteps`, `heads_flat`, `eq_zero_of_heads` | `Exact/LaterLayers.lean` |
 | the first layer at one timestep, and at several | `score_eq_zero`, `exists_rotation`; `exists_common` | `Exact/OneTimestep.lean`, `Exact/Timesteps.lean` |
 | the scale, the heads, the scores, and the text projection | `exists_rescaling`, `exists_head_symmetry`, `scores_of_self`; `text_rigid` for `GeluLike` activations, `geluLike_tanhGelu`, `geluLike_gelu` | `Exact/Ends.lean`, `Exact/Text.lean` |
+| Step 5 and the count | `Qwen21.Design.eq_zero_of_freeFlat`, `finrank_le_of_freeFlat` | `Exact/Kernel.lean` |
 | **Proposition 6** for Qwen-Image: the reduction, and the numbers `20,430,401,088` and `167,389,122` | `QwenImage.ae_exists_reduced`; `QwenImage.card_entry`, `card_fixed`, `params_released`, `redundant_released` | `Design/QwenImageReduction.lean` |
 | **Proposition 6** for Wan 2.2: the reduction, and the numbers `14,288,491,584` and `80,650,345` (A14B), `4,999,787,712` and `33,942,751` (5B) | `Wan.ae_exists_reduced`; `Wan.card_entry`, `card_fixed`, `params_releasedA14B`, `redundant_releasedA14B`, `params_released5B`, `redundant_released5B` | `Design/WanReduction.lean` |
 
@@ -56,7 +63,12 @@ Every statement uses only the three axioms of Lean's standard library (`checks/A
   and `(k k̇^⊤) (q G k^⊤) = 0` for each pair of rows, so no argument on products of polynomials is needed.
 - **Theorem 5 has a shorter proof.** It uses the equation of every single head and pairs of text tokens. So
   one antisymmetric matrix for each timestep appears at once, and Lemma 11 is not needed. It needs
-  `d ≥ 9` and `d_in ≥ 2` in the place of `d ≥ 16` and `d_in ≥ 3`, and three hidden units.
+  `d ≥ 9` and `d_in ≥ 2` in the place of `d ≥ 16` and `d_in ≥ 3`, and three hidden units in the place of
+  `d_hidden ≥ d`.
+- Theorem 5 is about any set of sequences of tokens that contains a rich one (`Qwen21.Rich`): two text
+  tokens at consecutive positions, and three target tokens, two of them next to the first one in height and
+  in width, that attend to each other and to the text. The mask is arbitrary otherwise. The set of timesteps
+  is any set that contains an interval, and the output is read at the target tokens.
 - **Lemma 9 has a shorter proof.** Its conditions are analytic in the weights, so one choice of the weights
   is enough. With `z_j = 2^j cos(ω₁ t)` and `e_k = 2^k e` all poles are explicit, and Rouché's theorem is
   not needed. Part (iii), for almost all `w`, follows from (i) and a count of dimensions, without complex
@@ -64,12 +76,9 @@ Every statement uses only the three axioms of Lean's standard library (`checks/A
 
 ## Plan
 
-1. **Theorem 5.** The upper bound follows from the reduction. The lower bound needs the limit of small
-   writes, free attention weights, and Steps 1 to 5 of the proof. The algebra of Steps 1 to 4 is proved
-   (`Exact/`). To do: the derivative of the network and its limit, the free numbers of the layers, the
-   steps for the network itself, and that almost all weights are generic.
-2. **Theorem 2 with normalized queries and keys,** and Proposition 12.
-3. A second reader compares the statements with the paper.
+1. **Theorems 2 and 4 with normalized queries and keys,** and Proposition 12. In work.
+2. A second reader compares the statements with the paper.
+3. The paper gets the shorter proof of Theorem 5.
 
 ## What we believe
 
@@ -78,9 +87,6 @@ Every statement uses only the three axioms of Lean's standard library (`checks/A
 
 ## Concerns
 
-- Theorem 5 is the longest proof of the paper. It needs free attention weights for scores with
-  normalized queries and keys, which `SkipsLean` does not have. The library `HyperLatent` has a form for
-  any analytic scores that may serve.
 - For layers with normalized queries and keys, `HyperLatent` has (F2) for residual networks of any layers
   with two properties, one of them for any analytic scores, so with skips it should follow from there.
   Without skips the proof of Theorem 5 of the companion paper has to be redone.

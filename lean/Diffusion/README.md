@@ -6,8 +6,17 @@ proved, what we believe, and what is to do.
 
 This is a library of its own, beside the one of the extended abstract. Its files are `Diffusion.lean`
 and the folder `Diffusion/`, its namespace is `Diffusion`, and it has its own entry in
-`lakefile.toml`. It imports `SkipsLean`; nothing in `SkipsLean` imports it, and no file of
-`SkipsLean` was changed for it.
+`lakefile.toml`. It imports `SkipsLean` and a few general files of `HyperLatent`; neither of them
+imports it, and no file of theirs was changed for it.
+
+## Where to start
+
+- Theorem 1: `Basis/TwoTimesteps.lean`. Theorems 2 and 4 and Corollary 3 with all widths written out:
+  `Main.lean`.
+- Theorem 5: the network is `Design/QwenImage21.lean`, the scope and the inputs are `Exact/Good.lean`
+  (`InScope`, `Rich`), and the theorem is `Exact/Theorem.lean`.
+- Proposition 6: `Design/QwenImageReduction.lean` and `Design/WanReduction.lean`.
+- The functional dimension is `funDimOn` in `General/FunDim.lean`.
 
 ## Building
 
