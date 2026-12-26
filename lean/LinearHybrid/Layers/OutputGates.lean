@@ -3,10 +3,10 @@ import LinearHybrid.Layers.GateNumbers
 /-!
 # Layers with output gates can be isolated
 
-Paper, proof of Lemma 7, "The output gates", for the layers with `f_t = g_t ⊙ p_t`: Gated DeltaNet, Kimi
-Delta Attention, Mamba-3 and softmax attention with an output gate. The numbers of the output gates
-are free (Lemma 6). So the gates and the numbers `p` separate: the arguments of the gates do not move,
-and `ṗ_j = ϑ_j p_j`, equation (8).
+Paper, proof of Lemma 7, "The output gates", for the layers with `f_t = g_t ⊙ p_t`: Gated DeltaNet,
+Kimi Delta Attention, Mamba-3 and softmax attention with an output gate. The numbers of the output
+gates are free (Lemma 6). So the gates and the numbers `p` separate: the arguments of the gates do
+not move, and `ṗ_j = ϑ_j p_j`, equation (8).
 
 * `gated_hasSymmetries`: the symmetries of the core and of the gates are symmetries of the layer.
 * `gated_isolated`: **a layer with output gates can be isolated,** if its core and its gates have no
@@ -117,8 +117,8 @@ theorem hasDerivAt_out {s : LayerSpec T d}
   have h3 := h0.hasFDerivAt.comp_hasDerivAt_of_eq (0 : ℝ) h1 (by rw [zero_smul, add_zero])
   exact hasDerivAt_pi.1 (hasDerivAt_pi.1 h3 t) i
 
-/-- When the weights and the input of an analytic layer move together, the output moves by the sum of
-the two motions. -/
+/-- When the weights and the input of an analytic layer move together, the output moves by the sum
+of the two motions. -/
 theorem hasDerivAt_out_both {s : LayerSpec T d}
     (hs : AnalyticOnNhd ℝ (fun p : s.Wt × Matrix T d ℝ => s.out p.1 p.2) Set.univ)
     (q η : s.Wt) (v w : Matrix T d ℝ) (t : T) (i : d) :
@@ -156,8 +156,8 @@ def follow {w : Type*} (ω : Matrix w d ℝ) : Matrix d d ℝ →ₗ[ℝ] Matrix
   map_smul' _ _ := Matrix.mul_smul _ _ _
 
 omit [Fintype T] in
-/-- **A change of basis that is undone:** when the input moves by `v Y` and the columns by `-Y M`, the
-products `v M` do not move. -/
+/-- **A change of basis that is undone:** when the input moves by `v Y` and the columns by `-Y M`,
+the products `v M` do not move. -/
 theorem hasDerivAt_moved {C : Type*} (v : Matrix T d ℝ) (M : Matrix d C ℝ) (Y : Matrix d d ℝ) (t : T)
     (j : C) : HasDerivAt (fun r : ℝ => ((v + r • (v * Y)) * (M + r • -(Y * M))) t j) 0 0 := by
   have h1 : ∀ r : ℝ, ((v + r • (v * Y)) * (M + r • -(Y * M))) t j
@@ -241,8 +241,8 @@ theorem gated_analytic (hK : K.Analytic) (hG : AnalyticOnNhd ℝ G.up Set.univ) 
     (f := fun x : ((K.Wt d × G.Wt d) × Matrix J d ℝ) × Matrix T d ℝ => (x.1.1.1, x.2))
       (h1.prod analyticAt_snd) rfl
 
-/-- **The motion of a layer with output gates** at an input `v`, if the motions of the columns of the
-gates are `c'`. -/
+/-- **The motion of a layer with output gates** at an input `v`, if the motions of the columns of
+the gates are `c'`. -/
 theorem fderiv_gated (hK : K.Analytic) (hG : AnalyticOnNhd ℝ G.up Set.univ) (θ θ' : K.Wt d)
     {φ φ' : G.Wt d} {c' : Matrix d J ℝ}
     (hc : ∀ i j, HasDerivAt (fun r : ℝ => G.col (φ + r • φ') i j) (c' i j) 0)
@@ -270,8 +270,8 @@ theorem generically_ne_zero (i : d) : Generically fun ω : Matrix J d ℝ => ∀
   Generically.all fun j => ⟨fun ω => ω j i,
     fun _ _ => analyticAt_entry analyticAt_id j i, ⟨fun _ _ => 1, one_ne_zero⟩, fun _ h => h⟩
 
-/-- **The symmetries of a layer with output gates:** those of the core, with the rows of `W_O` moving
-against the numbers `p`, and those of the gates. -/
+/-- **The symmetries of a layer with output gates:** those of the core, with the rows of `W_O`
+moving against the numbers `p`, and those of the gates. -/
 theorem gated_hasSymmetries [Nonempty d] {s₁ s₂ : ℕ} (hK : K.Symmetric d s₁)
     (hG : G.Symmetric d s₂) : (gated (d := d) K G a).HasSymmetries (s₁ + s₂) := by
   have hKa := hK.analytic
@@ -353,8 +353,8 @@ theorem gated_hasSymmetries [Nonempty d] {s₁ s₂ : ℕ} (hK : K.Symmetric d s
 
 /-! ### The layer can be isolated -/
 
-/-- An analytic function of the input that vanishes at the inputs `χ(h)` of an open set of hidden states
-vanishes everywhere. -/
+/-- An analytic function of the input that vanishes at the inputs `χ(h)` of an open set of hidden
+states vanishes everywhere. -/
 theorem eq_zero_of_nhd {χ : Normalization} (hχ : χ.Pos) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : Matrix T d ℝ → E} (hf : AnalyticOnNhd ℝ f Set.univ)
     {𝒳 : Set (Matrix T d ℝ)} (h𝒳 : IsOpen 𝒳) (hne : 𝒳.Nonempty) (h : ∀ h ∈ 𝒳, f (χ.map h) = 0)
@@ -381,9 +381,9 @@ section Isolated
 variable {U : Type} [NormedAddCommGroup U] [NormedSpace ℝ U]
 
 /-- **The motion of a layer with output gates beside other terms** `R(h) u`, times `a.unit μ`, as a
-function of `p = (μ, h, ς)`: of `μ = 1/λ`, of the hidden state `h` and of the numbers `ς` of the output
-gates. The columns of the gates are `λ` times those at the weights `φ`, and all entries of `W_O` are
-`1`. -/
+function of `p = (μ, h, ς)`: of `μ = 1/λ`, of the hidden state `h` and of the numbers `ς` of the
+output gates. The columns of the gates are `λ` times those at the weights `φ`, and all entries of
+`W_O` are `1`. -/
 noncomputable def gatedMap (K : Core T J) (G : Gate J) (a : Act) (χ : Normalization) (θ : K.Wt d)
     (φ : G.Wt d) (R : Matrix T d ℝ → U →ₗ[ℝ] Matrix T d ℝ)
     (p : ℝ × Matrix T d ℝ × (T × J → ℝ)) :
@@ -479,8 +479,8 @@ theorem gatedMap_eq (hK : K.Analytic) (hG : AnalyticOnNhd ℝ G.up Set.univ) {la
   rw [hz]
   simp only [Matrix.of_apply, mul_one]
 
-/-- **With free numbers the gates and the memory separate:** the other terms vanish, the columns of the
-gates do not move, and the numbers `p_j` move by multiples of themselves, equation (8). -/
+/-- **With free numbers the gates and the memory separate:** the other terms vanish, the columns of
+the gates do not move, and the numbers `p_j` move by multiples of themselves, equation (8). -/
 theorem gatedMap_free [Nonempty T] (hχ : χ.Pos) (hK : K.Analytic)
     (hR : ∀ u, AnalyticOnNhd ℝ (fun h => R h u) Set.univ) {𝒳 : Set (Matrix T d ℝ)}
     (h𝒳 : IsOpen 𝒳) (hne : 𝒳.Nonempty) (hz : ∀ h ∈ 𝒳, ∀ t j, 0 < (χ.map h * G.col φ) t j)
@@ -540,8 +540,8 @@ theorem gatedMap_free [Nonempty T] (hχ : χ.Pos) (hK : K.Analytic)
 
 end Isolated
 
-/-- **A layer with output gates can be isolated,** if neither its core nor its output gates have other
-symmetries. -/
+/-- **A layer with output gates can be isolated,** if neither its core nor its output gates have
+other symmetries. -/
 theorem gated_isolated {K : Core T J} {G : Gate J} {a : Act} [Nonempty T] [Nonempty d] {s₁ s₂ : ℕ}
     (hKa : K.Analytic) (hGa : AnalyticOnNhd ℝ G.up Set.univ) (hK : K.Rigid d s₁)
     (hG : G.Rigid d s₂) : Isolated (gated (d := d) K G a) (s₁ + s₂) := by

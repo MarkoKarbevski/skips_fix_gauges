@@ -44,7 +44,7 @@ def turn (m : R) : Matrix (RotChan R U) (RotChan R U) ℝ :=
 
 /-- The matrix that multiplies the pair `m` by the complex number `a m + b m * i` and the other
 channels by the matrix `D`, linear in `(a, b, D)`. -/
-private def scaledTurn :
+def scaledTurn :
     ((R → ℝ) × (R → ℝ) × Matrix U U ℝ) →ₗ[ℝ] Matrix (RotChan R U) (RotChan R U) ℝ where
   toFun p := Matrix.fromBlocks (Matrix.of fun x y => if x.1 = y.1 then
     !![p.1 x.1, -p.2.1 x.1; p.2.1 x.1, p.1 x.1] x.2 y.2 else 0) 0 0 p.2.2
@@ -74,7 +74,7 @@ private theorem scaledTurn_injective : Function.Injective (scaledTurn (R := R) (
 
 omit [DecidableEq U] in
 /-- The product multiplies the complex numbers. -/
-private theorem scaledTurn_mul (p q : (R → ℝ) × (R → ℝ) × Matrix U U ℝ) :
+theorem scaledTurn_mul (p q : (R → ℝ) × (R → ℝ) × Matrix U U ℝ) :
     scaledTurn p * scaledTurn q = scaledTurn
       (p.1 * q.1 - p.2.1 * q.2.1, p.1 * q.2.1 + p.2.1 * q.1, p.2.2 * q.2.2) := by
   simp only [scaledTurn, LinearMap.coe_mk, AddHom.coe_mk]
@@ -93,7 +93,7 @@ private theorem scaledTurn_mul (p q : (R → ℝ) × (R → ℝ) × Matrix U U �
 
 omit [Fintype R] [Fintype U] in
 /-- A rotation multiplies the pair `m` by `cos (φ m) + sin (φ m) * i`. -/
-private theorem rot_eq_scaledTurn (φ : R → ℝ) : (rot φ : Matrix (RotChan R U) (RotChan R U) ℝ)
+theorem rot_eq_scaledTurn (φ : R → ℝ) : (rot φ : Matrix (RotChan R U) (RotChan R U) ℝ)
     = scaledTurn (fun m => Real.cos (φ m), fun m => Real.sin (φ m), 1) := rfl
 
 omit [Fintype R] [Fintype U] [DecidableEq U] in
@@ -114,7 +114,7 @@ private theorem turn_eq_scaledTurn (m : R) : (turn m : Matrix (RotChan R U) (Rot
 
 omit [Fintype R] [Fintype U] in
 /-- The identity multiplies every pair by `1`. -/
-private theorem one_eq_scaledTurn : (1 : Matrix (RotChan R U) (RotChan R U) ℝ)
+theorem one_eq_scaledTurn : (1 : Matrix (RotChan R U) (RotChan R U) ℝ)
     = scaledTurn (1, 0, 1) := by
   simp only [scaledTurn, LinearMap.coe_mk, AddHom.coe_mk]
   rw [← fromBlocks_one]

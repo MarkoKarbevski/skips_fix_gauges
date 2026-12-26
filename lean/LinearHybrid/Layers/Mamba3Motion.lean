@@ -3,8 +3,8 @@ import LinearHybrid.Layers.Mamba3Rows
 /-!
 # The motions of the outputs of Mamba-3
 
-The motions of the numbers of one token (`LinearHybrid/Layers/Mamba3Defs.lean`) along a line of weights,
-and those of the outputs at an input with one row that is not zero and at the second token.
+The motions of the numbers of one token (`LinearHybrid/Layers/Mamba3Defs.lean`) along a line of
+weights, and those of the outputs at an input with one row that is not zero and at the second token.
 
 * `dot_oneRow`: the motion of `o_t = (η Δ q kᵀ + δ) x W_V`.
 * `dot_second`: the motion of the second output, if the arguments of `η` and `Δ` do not move.
@@ -266,7 +266,8 @@ theorem hasDerivAt_firstWeight (hεq : 0 < εq) (hεk : 0 < εk)
 
 end Mamba3Head
 
-/-- **The motion of the outputs of the second token** if the arguments of `η` and `Δ` do not move. -/
+/-- **The motion of the outputs of the second token** if the arguments of `η` and `Δ` do not move.
+-/
 theorem dot_second (hK : (mamba3Core n H R U V εq εk).Analytic) (hεq : 0 < εq) (hεk : 0 < εk)
     (hn : 2 ≤ n) (W W' : Matrix d (Mamba3Col H R U V) ℝ) (e e' : Mamba3Params H R U)
     (v : Matrix (Fin n) d ℝ) (h : H) (j : V) (hm : ∀ x : d → ℝ, (x ᵥ* W') (.mix h) = 0)

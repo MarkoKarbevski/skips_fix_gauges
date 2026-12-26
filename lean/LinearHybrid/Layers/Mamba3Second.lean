@@ -9,11 +9,11 @@ The second part of the proof that the memory of Mamba-3 has no other symmetries
 `LinearHybrid/Layers/Mamba3Special.lean`.
 
 * `oneRowEq_of_dot`: an input with one row that is not zero gives the equation of one token.
-* `secondEq_free`: after step 1, equation (8) for the second token holds with free numbers in the places
-  of `Δ` and `softplus(x w^a)`.
+* `secondEq_free`: after step 1, equation (8) for the second token holds with free numbers in the
+  places of `Δ` and `softplus(x w^a)`.
 * `stepTwo`: so the column `w^a` does not move, and all scores `q(x) e^{D Θ(x)} k(x₀)ᵀ` move by `δ'`
-  times themselves. By `rotatingScores` the matrices, the columns `w^θ_m` and the biases do not move, and
-  the gains move by the maps (iv) of Proposition 2.
+  times themselves. By `rotatingScores` the matrices, the columns `w^θ_m` and the biases do not
+  move, and the gains move by the maps (iv) of Proposition 2.
 -/
 
 namespace LinearHybrid
@@ -73,8 +73,8 @@ theorem oneRowEq_of_dot (hK : (mamba3Core n H R U V εq εk).Analytic) (hεq : 0
 
 /-! ### The equation of the second token -/
 
-/-- **The equation of the second token at the special weights,** with the numbers `D = Δ` and
-`A = softplus(x w^a)` in the places of the gates, after the numbers that are not zero are divided out. -/
+/-- **The equation of the second token at the special weights,** with the numbers `D = Δ` and `A =
+softplus(x w^a)` in the places of the gates, after the numbers that are not zero are divided out. -/
 noncomputable def secondEq (εq εk : ℝ) (ι : RotChan R U → d) (κ : R → d) (ρ : V → d) (l₀ : RotChan R U)
     (r : Fin 3 → ℝ) (g : RotChan R U → ℝ) (W' : Matrix d (Mamba3Col H R U V) ℝ)
     (e' : Mamba3Params H R U) (h : H) (x x₀ : d → ℝ) (D A : ℝ) : ℝ :=
@@ -102,7 +102,8 @@ theorem analyticAt_secondEq (hεk : 0 < εk) (x : d → ℝ) (D A : ℝ) (x₀ :
   exact ((((h1 _).fun_add (h1 _)).fun_add (h2 _)).fun_sub (analyticAt_const.fun_mul (h1 _))).fun_sub
     (analyticAt_const.fun_mul (h1 _))
 
-/-- **The second token gives this equation** at the numbers that belong to its row, if step 1 holds. -/
+/-- **The second token gives this equation** at the numbers that belong to its row, if step 1 holds.
+-/
 theorem secondEq_of_dot (hK : (mamba3Core n H R U V εq εk).Analytic) (hεq : 0 < εq) (hεk : 0 < εk)
     (hn : 2 ≤ n) {ϑ : V → ℝ} (j : V) (hm : ∀ x : d → ℝ, (x ᵥ* W') (.mix h) = 0)
     (hs : ∀ x : d → ℝ, (x ᵥ* W') (.step h) + e'.2.2.2.2.1 h = 0)
@@ -171,7 +172,8 @@ theorem rayPole_form {K α : Type*} [Fintype K] [Fintype α] {q : (d → ℝ) �
     RayPole y fun x (ς : α → ℝ) => (q x ᵥ* M x ς) ⬝ᵥ k :=
   .sum _ fun l' => (RayPole.sum _ fun l => (hq l).mul (hM l l')).mul (.const (k l'))
 
-/-- Angles that stay the same along the rays: the rotation is an analytic function of the number `Δ`. -/
+/-- Angles that stay the same along the rays: the rotation is an analytic function of the number
+`Δ`. -/
 theorem rayPole_rot {w : Matrix d R ℝ} (hy : y ᵥ* w = 0) (b : ℝ) (l l' : RotChan R U) :
     RayPole y fun (x : d → ℝ) (ς : Fin 2 → ℝ) =>
       (rot (fun m => (ς 0 • (x ᵥ* w)) m + b) : Matrix (RotChan R U) (RotChan R U) ℝ) l l' :=
@@ -193,8 +195,8 @@ theorem rayPole_rotDot {w : Matrix d R ℝ} (hy : y ᵥ* w = 0) (w' : Matrix d R
 
 end Poles
 
-/-- **The equation of the second token holds for all numbers** `Δ` and `softplus(x w^a)`, if it holds at
-the numbers that belong to the input, for all inputs. -/
+/-- **The equation of the second token holds for all numbers** `Δ` and `softplus(x w^a)`, if it
+holds at the numbers that belong to the input, for all inputs. -/
 theorem secondEq_free (hεq : 0 < εq) (hκ : ∀ m, κ m ≠ ι l₀) (hr0 : ∀ i, 0 < r i)
     (hr : LinearIndependent ℚ r) (x₀ : d → ℝ)
     (h1 : ∀ x : d → ℝ, secondEq εq εk ι κ ρ l₀ r g W' e' h x x₀ (softplus (x (ι l₀) * -r 1))

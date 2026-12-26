@@ -5,8 +5,8 @@ import SkipsLean.Imports
 /-!
 # The forget gates
 
-Paper, Appendix A. The forget gates of a head are numbers `α_t` in `(0, 1)`, one for every channel of
-the keys, computed from the row `v_t`.
+Paper, Appendix A. The forget gates of a head are numbers `α_t` in `(0, 1)`, one for every channel
+of the keys, computed from the row `v_t`.
 
 * Gated DeltaNet: `α_t = exp(-a softplus(v_t w^α + b))`, one number for the head (`Forget.perHead`).
 * Kimi Delta Attention: `α_t = exp(-a softplus(v_t W↓ W↑ + b))` with a bias `b` for every channel, a
@@ -38,15 +38,15 @@ namespace Forget
 
 variable {H K : Type} [Fintype H] [Fintype K]
 
-/-- **Gated DeltaNet:** `α = exp(-a softplus(v w^α + b))`, with one column `w^α` and numbers `a`, `b`
-for every head. -/
+/-- **Gated DeltaNet:** `α = exp(-a softplus(v w^α + b))`, with one column `w^α` and numbers `a`,
+`b` for every head. -/
 noncomputable def perHead (H K : Type) [Fintype H] : Forget H K where
   C := H
   E := (H → ℝ) × (H → ℝ)
   α z e h _ := Real.exp (-(e.1 h * softplus (z h + e.2 h)))
 
-/-- **Kimi Delta Attention:** `α = exp(-a softplus(v W↓ W↑ + b))`, with a number `a` for every head and
-a bias for every channel. The parameters `e` are `(a, b, W↑)`. -/
+/-- **Kimi Delta Attention:** `α = exp(-a softplus(v W↓ W↑ + b))`, with a number `a` for every head
+and a bias for every channel. The parameters `e` are `(a, b, W↑)`. -/
 noncomputable def perChannel (r : ℕ) (H K : Type) [Fintype H] [Fintype K] : Forget H K where
   C := Fin r
   E := (H → ℝ) × (H × K → ℝ) × Matrix (Fin r) (H × K) ℝ

@@ -7,11 +7,11 @@ import LinearHybrid.Layers.Mamba3Defs
 Facts for the proof that the memory of Mamba-3 has no other symmetries
 (`LinearHybrid/Layers/Mamba3.lean`).
 
-* `gainDot_eq`: the motion of a row `γ ⊙ N(x W)`, written out. So this row and its motion are analytic
-  in `x`, and they have at most a pole along rays (`rayPole_gainRow`, `rayPole_gainDot`).
+* `gainDot_eq`: the motion of a row `γ ⊙ N(x W)`, written out. So this row and its motion are
+  analytic in `x`, and they have at most a pole along rays (`rayPole_gainRow`, `rayPole_gainDot`).
 * `hasDerivAt_rot`: the motion of a rotation when its angles move.
-* `oneRow_cubic`, `oneRow_algebra`: what the equations (8) and (9) of the paper say about one token whose
-  numbers are free.
+* `oneRow_cubic`, `oneRow_algebra`: what the equations (8) and (9) of the paper say about one token
+  whose numbers are free.
 -/
 
 namespace LinearHybrid
@@ -143,17 +143,17 @@ end Rows
 
 /-! ### The equations of one token with free numbers -/
 
-/-- **The terms of degree three** in the number `s` of the write gate, in equation (9) of the paper for
-one token: `κ = q kᵀ`, `u` and `u'` are the products of the row with a column of `W_V` and its motion,
-`T = ∑_l ϑ_l u_l²`. -/
+/-- **The terms of degree three** in the number `s` of the write gate, in equation (9) of the paper
+for one token: `κ = q kᵀ`, `u` and `u'` are the products of the row with a column of `W_V` and its
+motion, `T = ∑_l ϑ_l u_l²`. -/
 theorem oneRow_cubic {κ κ' a g δ' u u' ϑ c T : ℝ}
     (h : ∀ s D : ℝ, (s * (1 - s) * a * D * κ + s * ((1 - Real.exp (-D)) * g) * κ + s * D * κ' + δ')
         * u + (s * D * κ + 1) * u'
       = (ϑ + c * (T * (s * D * κ + 1) ^ 2)) * ((s * D * κ + 1) * u)) : c * T * κ ^ 3 * u = 0 := by
   linear_combination (-1 / 6) * h 2 1 + (1 / 2) * h 1 1 - (1 / 2) * h 0 1 + (1 / 6) * h (-1) 1
 
-/-- **The other terms** if there is no term of degree three: the value moves by a multiple of itself,
-the arguments of the two gates do not move, and `κ` moves by `δ'` times itself. -/
+/-- **The other terms** if there is no term of degree three: the value moves by a multiple of
+itself, the arguments of the two gates do not move, and `κ` moves by `δ'` times itself. -/
 theorem oneRow_algebra {κ κ' a g δ' u u' ϑ : ℝ}
     (h : ∀ s D : ℝ, (s * (1 - s) * a * D * κ + s * ((1 - Real.exp (-D)) * g) * κ + s * D * κ' + δ')
         * u + (s * D * κ + 1) * u' = ϑ * ((s * D * κ + 1) * u)) :

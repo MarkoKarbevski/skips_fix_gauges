@@ -107,6 +107,7 @@ private theorem analyticAt_part₂ {X E E' : Type*} [NormedAddCommGroup X] [Norm
     {f : X → E × E'} {x : X} (hf : AnalyticAt ℝ f x) : AnalyticAt ℝ (fun x => (f x).2) x :=
   analyticAt_snd.comp hf
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- The memory is analytic in the products `v W` and in the other parameters. -/
 theorem mamba2Core_analytic : (mamba2Core n c K V grp).Analytic := by
   refine fun x _ => analyticAt_pi_iff.2 fun t => analyticAt_pi_iff.2 fun hj => ?_
@@ -228,6 +229,7 @@ private noncomputable def scaleDir (θ : (mamba2Core n c K V grp).Wt d) :
       ring
     · exact (smul_zero r).symm
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- The outputs do not move along `scaleDir`. -/
 private theorem scaleDir_mem_still (θ : (mamba2Core n c K V grp).Wt d) (x : Chan G H K V → ℝ) :
     scaleDir θ x ∈ (mamba2Core n c K V grp).still θ := by
@@ -256,9 +258,10 @@ private theorem scaleDir_mem_still (θ : (mamba2Core n c K V grp).Wt d) (x : Cha
     rw [add_zero]
     exact Finset.sum_eq_zero fun k _ => mul_zero _
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- **The symmetries of the memory:** for every channel the column against its taps, the maps (i) of
 Proposition 2. -/
-theorem mamba2Core_fixed [Nonempty d] (hc : 0 < c) :
+theorem mamba2Core_fixed [Nonempty d] :
     (mamba2Core n c K V grp).Fixed d (Fintype.card (Chan G H K V)) := by
   refine ⟨mamba2Core_analytic, ?_⟩
   obtain ⟨k₀⟩ := ‹Nonempty d›
@@ -359,6 +362,7 @@ private theorem slotCol_surjective (hgrp : Function.Surjective grp) (a : Chan G 
 
 /-! ### The equation where only one token has written -/
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- If the products of the arguments of a key and a value of the head `h` before the token `t` are
 zero and do not move, then the equation `ȯ_tj = ϑ_tj o_tj` is the equation of one token. -/
 private theorem tokenEq_of_pairs {θ η : (mamba2Core n c K V grp).Wt d} {ϑ : Fin n → H × V → ℝ}
@@ -453,6 +457,7 @@ private theorem dots_delta (η : (mamba2Core n c K V grp).Wt d) (t : Fin n) (y x
   show ∑ k, twoRows t y x t k * η.1 k (.inr h) + η.2.2.2.1 h = _
   rw [twoRows_self]
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- **Step 1:** at the special weights, if `ȯ_tj = ϑ_tj o_tj` for all inputs, then `ϑ = 0`, the
 motion of the column of a channel is opposite to that of its first tap, and the columns of `Δ`, the
 biases and the numbers `δ` do not move. -/
@@ -581,6 +586,7 @@ private theorem dots_twoRows (hc : 0 < c) {η : (mamba2Core n c K V grp).Wt d}
         (ite_eq_left (Nat.sub_self _))
     rw [Matrix.of_apply, Matrix.of_apply, h5]
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- **Step 2:** at the special weights, along a direction that moves no output, the taps after the
 first one do not move. -/
 private theorem special_stepTwo [Nonempty K] [Nonempty V] (hc : 0 < c) (hcn : c ≤ n)
@@ -645,6 +651,7 @@ private theorem special_stepTwo [Nonempty K] [Nonempty V] (hc : 0 < c) (hcn : c 
 
 /-! ### Step 3: the numbers `a` -/
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- **Step 3:** at the special weights, along a direction that moves no output, the numbers `a` do
 not move. -/
 private theorem special_stepThree [Nonempty K] [Nonempty V] (hc : 0 < c) (hn : 2 ≤ n)
@@ -724,6 +731,7 @@ private theorem exists_pos_independent (A : Type) [Fintype A] :
   exact ⟨fun j => c () j, hpos, LinearIndependent.map' hc l
     (LinearMap.ker_eq_bot.2 fun x y h => funext fun _ => h)⟩
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- **The memory has no other symmetries:** at some weights the pairs with `ȯ_tj = ϑ_tj o_tj` form a
 space of dimension at most `n_c`. -/
 theorem mamba2Core_rigid [Nonempty K] [Nonempty V] (hd : 2 ≤ Fintype.card d) (hc : 0 < c)

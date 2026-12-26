@@ -7,15 +7,15 @@ import LinearHybrid.Layers.Core
 # The numbers of the output gates
 
 Paper, Appendix B.3 and the step "The output gates" in the proof of Lemma 7. The function `a` of an
-output gate is a sigmoid or a SiLU, with an argument `z / μ` that grows like `λ = 1/μ`. With the number
-`ς = σ(z / μ)` its value and its derivative are, up to a factor `a.unit μ`, functions of `μ`, `z` and
-`ς` that are analytic also at `μ = 0`, `a.level z ς` and `a.slope μ z ς`.
+output gate is a sigmoid or a SiLU, with an argument `z / μ` that grows like `λ = 1/μ`. With the
+number `ς = σ(z / μ)` its value and its derivative are, up to a factor `a.unit μ`, functions of `μ`,
+`z` and `ς` that are analytic also at `μ = 0`, `a.level z ς` and `a.slope μ z ς`.
 
 * `Act.unit_mul_fn`, `Act.unit_mul_deriv`: these formulas.
-* `Act.eq_zero_of_forall`, `Act.norm_eq_zero_of_forall`: what an identity for all numbers `ς` says about
-  its coefficients, without and with a normalization after the gate.
-* `rates_of_gates`: the arguments of the gates are rates of Lemma 6, if for some input they are positive
-  and linearly independent over the rational numbers.
+* `Act.eq_zero_of_forall`, `Act.norm_eq_zero_of_forall`: what an identity for all numbers `ς` says
+  about its coefficients, without and with a normalization after the gate.
+* `rates_of_gates`: the arguments of the gates are rates of Lemma 6, if for some input they are
+  positive and linearly independent over the rational numbers.
 * `exists_nhd_of_gates`: a small set of hidden states on which they are positive and finitely many
   analytic functions do not vanish.
 * `eventually_finrank_le_of_gates`: Lemma 6 (b) for the numbers of the output gates.
@@ -107,8 +107,8 @@ theorem level_ne_zero (a : Act) {z s : ℝ} (hz : z ≠ 0) (hs : s ≠ 0) : a.le
   · exact hs
   · exact mul_ne_zero hz hs
 
-/-- **An identity for all numbers `ς` of one output gate:** the coefficients of the motion of the gate
-and of its value vanish. -/
+/-- **An identity for all numbers `ς` of one output gate:** the coefficients of the motion of the
+gate and of its value vanish. -/
 theorem eq_zero_of_forall (a : Act) {z x y : ℝ} (hz : z ≠ 0)
     (h : ∀ s, a.slope 1 z s * x + a.level z s * y = 0) : x = 0 ∧ y = 0 := by
   have h1 := h 1
@@ -125,9 +125,9 @@ theorem eq_zero_of_forall (a : Act) {z x y : ℝ} (hz : z ≠ 0)
     have h5 : z * y = 0 := by linarith
     exact ⟨h4, (mul_eq_zero.1 h5).resolve_left hz⟩
 
-/-- **The same with a normalization after the gate:** `x` and `y` are the coefficients of the motions of
-the gate and of the output `o`, and `w` is the motion of what the normalized output is multiplied
-by. -/
+/-- **The same with a normalization after the gate:** `x` and `y` are the coefficients of the
+motions of the gate and of the output `o`, and `w` is the motion of what the normalized output is
+multiplied by. -/
 theorem norm_eq_zero_of_forall (a : Act) {z o ε m x y w : ℝ} (hz : z ≠ 0) (ho : o ≠ 0) (hε : 0 < ε)
     (hm : 0 < m) (h : ∀ s, ε * (a.slope 1 z s * x + a.level z s * y)
       + a.level z s * o * ((a.level z s * o) ^ 2 / m + ε) * w = 0) : x = 0 ∧ y = 0 ∧ w = 0 := by
@@ -304,9 +304,9 @@ theorem localChart_gates {ι : Type*} [Fintype ι] :
     show (1 + ((y i)⁻¹ - 1))⁻¹ = y i
     rw [add_sub_cancel, inv_inv]
 
-/-- **Lemma 6 (b) for the output gates:** when the weights of the output gates grow by a factor `λ`, the
-common kernel of linear maps that depend analytically on `μ = 1/λ`, on the hidden state and on the
-numbers of the gates has for large `λ` at most the dimension that it has with free numbers. -/
+/-- **Lemma 6 (b) for the output gates:** when the weights of the output gates grow by a factor `λ`,
+the common kernel of linear maps that depend analytically on `μ = 1/λ`, on the hidden state and on
+the numbers of the gates has for large `λ` at most the dimension that it has with free numbers. -/
 theorem eventually_finrank_le_of_gates {χ : Normalization} (hχ : χ.Pos) {c : Matrix d J ℝ}
     {y : d → ℝ} (hy : LinearIndependent ℚ (y ᵥ* c)) {𝒳 : Set (Matrix T d ℝ)} (h𝒳 : IsOpen 𝒳)
     (h𝒳c : IsPreconnected 𝒳) (hne : 𝒳.Nonempty)

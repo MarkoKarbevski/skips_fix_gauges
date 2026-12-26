@@ -3,15 +3,15 @@ import LinearHybrid.Memory.Defs
 /-!
 # The changes of basis of the memory (Proposition 1)
 
-Paper, **Proposition 1** (Changes of basis of the memory): "In (3) replace `q_t` by `q_t K`, `k_t` by
-`k_t K^{-⊤}` and `A_t` by `A'_t`. The outputs `o_t` stay the same for all queries, keys and values if
-and only if `K A'_t K⁻¹ = A_t` for all `t ≥ 2`. Let `A'_t` be the transition with the new key and the
-old gates. The matrices `K` that satisfy this for all keys and all values of the gates are the
-following", with a table of five transitions.
+Paper, **Proposition 1** (Changes of basis of the memory): "In (3) replace `q_t` by `q_t K`, `k_t`
+by `k_t K^{-⊤}` and `A_t` by `A'_t`. The outputs `o_t` stay the same for all queries, keys and
+values if and only if `K A'_t K⁻¹ = A_t` for all `t ≥ 2`. Let `A'_t` be the transition with the new
+key and the old gates. The matrices `K` that satisfy this for all keys and all values of the gates
+are the following", with a table of five transitions.
 
 The change of basis is called `G` here, because `K` is the type of the channels. A transition may
-depend on the key of its token, so it is a function of the key. The first token has the number `0`, so
-`t ≥ 2` is `(t : ℕ) ≠ 0`.
+depend on the key of its token, so it is a function of the key. The first token has the number `0`,
+so `t ≥ 2` is `(t : ℕ) ≠ 0`.
 
 * `readout_changeOfBasis_iff`: the equivalence.
 * `follows_scalar`: `α_t I`, all invertible matrices.
@@ -77,10 +77,10 @@ private theorem readout_two (A : Fin n → Matrix K K ℝ) (β : Fin n → ℝ) 
     mul_assoc]
 
 /-- **Proposition 1, the equivalence:** with the queries `q_t K` and the keys `k_t K^{-⊤}`, for an
-invertible matrix `K`, the transitions `A'` give the same outputs as the transitions `A` with the old
-queries and keys, for all queries, keys and values, if and only if `K A'_t K⁻¹ = A_t` at every token
-but the first, for all keys of this token. The write gates `β_t` are positive, and the values have at
-least one channel. -/
+invertible matrix `K`, the transitions `A'` give the same outputs as the transitions `A` with the
+old queries and keys, for all queries, keys and values, if and only if `K A'_t K⁻¹ = A_t` at every
+token but the first, for all keys of this token. The write gates `β_t` are positive, and the values
+have at least one channel. -/
 theorem readout_changeOfBasis_iff [Nonempty V] {G : Matrix K K ℝ} (hG : IsUnit G.det)
     (A A' : Fin n → (K → ℝ) → Matrix K K ℝ) {β : Fin n → ℝ} (hβ : ∀ t, 0 < β t) :
     (∀ (q k : Fin n → K → ℝ) (u : Fin n → V → ℝ) (t : Fin n),

@@ -143,6 +143,26 @@ theorem distinct_prod {F : Entries E} {F' : Entries E'} (h : F.Distinct) (h' : F
   · exact h3 i
   · exact h5 i
 
+/-- **Entries of a part `l θ` of the weights** as entries of the weights `θ`. -/
+def comap (F : Entries E') (l : E →ₗ[ℝ] E') : Entries E where
+  I := F.I
+  entry i := F.entry i ∘ₗ l
+  value := F.value
+
+theorem fixed_comap {F : Entries E'} {l : E →ₗ[ℝ] E'} {θ : E} :
+    (F.comap l).Fixed θ ↔ F.Fixed (l θ) := Iff.rfl
+
+theorem count_comap (F : Entries E') (l : E →ₗ[ℝ] E') : (F.comap l).count = F.count := rfl
+
+theorem distinct_comap {F : Entries E'} (h : F.Distinct) {l : E →ₗ[ℝ] E'}
+    (hl : Function.Surjective l) : (F.comap l).Distinct := by
+  refine Fintype.linearIndependent_iff.2 fun g hg => Fintype.linearIndependent_iff.1 h g ?_
+  refine LinearMap.ext fun y => ?_
+  obtain ⟨x, rfl⟩ := hl y
+  have h1 := LinearMap.congr_fun hg x
+  rw [LinearMap.sum_apply] at h1 ⊢
+  exact h1
+
 /-- **The entries of the parts of a finite family.** -/
 def pi {ι : Type} [Fintype ι] {E : ι → Type} [∀ k, AddCommGroup (E k)] [∀ k, Module ℝ (E k)]
     (F : ∀ k, Entries (E k)) : Entries (∀ k, E k) where
@@ -237,6 +257,55 @@ theorem distinct_mat {p : I → m × n} (hp : Function.Injective p) (value : I �
     show g j * (if ((p j).1, (p j).2) = p i then (1 : ℝ) else 0) = 0
     rw [ite_eq_right fun h => hj (hp h), mul_zero]
   · exact fun hi => absurd (Finset.mem_univ i) hi
+
+/-- **The first entries of some columns are `1`:** those of the columns `p i`, in the first of `m`
+rows. -/
+def oneRow {m : ℕ} (p : I → n) : Entries (Matrix (Fin m) n ℝ) :=
+  mat (I := {k : Fin m // (k : ℕ) = 0} × I) (fun x => (x.1.1, p x.2)) fun _ => 1
+
+theorem fixed_oneRow {m : ℕ} {p : I → n} {W : Matrix (Fin m) n ℝ} :
+    (oneRow p).Fixed W ↔ ∀ (k : Fin m) (i : I), (k : ℕ) = 0 → W k (p i) = 1 :=
+  ⟨fun h k i hk => h (⟨k, hk⟩, i), fun h x => h x.1.1 x.2 x.1.2⟩
+
+/-- A subtype with one element. -/
+private theorem card_first {m : ℕ} (hm : 0 < m) : Fintype.card {k : Fin m // (k : ℕ) = 0} = 1 :=
+  Fintype.card_eq_one_iff.2 ⟨⟨⟨0, hm⟩, rfl⟩, fun x => Subtype.ext (Fin.ext x.2)⟩
+
+theorem count_oneRow {m : ℕ} (hm : 0 < m) (p : I → n) :
+    (oneRow (m := m) p).count = Fintype.card I := by
+  show Fintype.card ({k : Fin m // (k : ℕ) = 0} × I) = _
+  rw [Fintype.card_prod, card_first hm, one_mul]
+
+theorem distinct_oneRow {m : ℕ} {p : I → n} (hp : Function.Injective p) :
+    (oneRow (m := m) p).Distinct :=
+  distinct_mat (fun x y h => by
+    obtain ⟨h1, h2⟩ := Prod.ext_iff.1 h
+    exact Prod.ext (Subtype.ext h1) (hp h2)) _
+
+/-- **The first `r` rows of the columns `p 0, …, p (r - 1)` are those of an identity matrix.** -/
+def idRows {m r : ℕ} (p : Fin r → n) : Entries (Matrix (Fin m) n ℝ) :=
+  mat (I := {k : Fin m // (k : ℕ) < r} × Fin r) (fun x => (x.1.1, p x.2))
+    fun x => if (x.1.1 : ℕ) = x.2 then 1 else 0
+
+theorem fixed_idRows {m r : ℕ} {p : Fin r → n} {W : Matrix (Fin m) n ℝ} :
+    (idRows p).Fixed W ↔
+      ∀ (k : Fin m) (j : Fin r), (k : ℕ) < r → W k (p j) = if (k : ℕ) = j then 1 else 0 :=
+  ⟨fun h k j hk => h (⟨k, hk⟩, j), fun h x => h x.1.1 x.2 x.1.2⟩
+
+/-- The number of the first `r` rows. -/
+private theorem card_lt {m r : ℕ} (hr : r ≤ m) : Fintype.card {k : Fin m // (k : ℕ) < r} = r := by
+  rw [Fintype.card_subtype, Fin.card_filter_val_lt, min_eq_right hr]
+
+theorem count_idRows {m r : ℕ} (hr : r ≤ m) (p : Fin r → n) :
+    (idRows (m := m) p).count = r ^ 2 := by
+  show Fintype.card ({k : Fin m // (k : ℕ) < r} × Fin r) = _
+  rw [Fintype.card_prod, card_lt hr, Fintype.card_fin, sq]
+
+theorem distinct_idRows {m r : ℕ} {p : Fin r → n} (hp : Function.Injective p) :
+    (idRows (m := m) p).Distinct :=
+  distinct_mat (fun x y h => by
+    obtain ⟨h1, h2⟩ := Prod.ext_iff.1 h
+    exact Prod.ext (Subtype.ext h1) (hp h2)) _
 
 end Places
 

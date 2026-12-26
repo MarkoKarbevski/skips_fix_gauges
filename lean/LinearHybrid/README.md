@@ -1,19 +1,25 @@
 # LinearHybrid: linear attention in hybrid networks
 
 A formalization, in Lean 4 with Mathlib, of "Linear Attention in Hybrid Language Models Has Almost No
-Redundant Parameters" (`paper docs/in_progress/linear_attn_abstract`). **Work in progress:** see
-[`STATUS.md`](STATUS.md) for what is proved, the plan, and the open points.
+Redundant Parameters" (`paper docs/in_progress/linear_attn_abstract`). [`STATEMENTS.md`](STATEMENTS.md)
+puts every statement of the paper beside its Lean statement. **Work in progress:** see
+[`STATUS.md`](STATUS.md) for what is proved, how the proofs differ from those of the paper, and what is
+left.
 
 This is a library of its own beside `SkipsLean` and `HyperLatent`. Its files are `LinearHybrid.lean` and
 the folder `LinearHybrid/`, its namespace is `LinearHybrid`, and it has its own entry in
 `lakefile.toml`. It imports the other two libraries; neither of them imports it, and no file of theirs
-was changed for it. Build it with `lake build LinearHybrid`.
+was changed for it. Build it with `lake build LinearHybrid`, and then check the axioms of all its
+declarations with `lake env lean LinearHybrid/checks/Axioms.lean`.
 
 ## Files
 
 - `Main.lean`: **Theorem 3**, the functional dimension of residual hybrids.
 - `MainSkipless.lean`: **Theorem 4**, the functional dimension of hybrids without skips, and
   **Corollary 5**.
+- `MainReductions.lean`: the exact reduction of **Proposition 2**, and **Appendix C**, the reductions of
+  whole networks.
+- `Consequences.lean`: **Section 5**, no lossless reduction goes further.
 - `HybridLayer.lean`: the layers with their widths, their counts and the scope.
 - `Memory/Defs.lean`: the memory of a head, equation (3).
 - `Memory/ChangeOfBasis.lean`, `Memory/Rotation.lean`, `Memory/Dimension.lean`: **Proposition 1**, the
@@ -28,6 +34,8 @@ was changed for it. Build it with `lake build LinearHybrid`.
 - `General/Chained.lean`, `Networks/Skipless.lean`: the property of one layer that Theorem 4 needs, and
   Theorem 4 for abstract layers.
 - `General/Entries.lean`: entries of the weights with fixed values, for the exact reductions.
+- `General/Reducible.lean`, `Networks/Reduced.lean`: the property of one layer behind the exact
+  reductions, and the reductions of networks with any such layers.
 - `General/GenericKernel.lean`, `General/Tangent.lean`: linear maps that depend analytically on a
   parameter, and the change of basis behind a normalization, equation (6).
 - `Layers/Core.lean`: layers with output gates, split into the memory, the output normalization and the
@@ -42,6 +50,10 @@ was changed for it. Build it with `lake build LinearHybrid`.
   `Layers/RotatingScores.lean`.
 - `Layers/Softmax.lean`, `Layers/SoftmaxHead.lean`: softmax attention with an output gate.
 - `Layers/Attention.lean`: softmax attention without an output gate.
+- `Layers/Moves.lean`: the maps of **Proposition 2**.
+- `Layers/ReducedParts.lean`, `Layers/Reduced.lean`, `Layers/ReducedSoftmax.lean`: the exact reductions
+  of the parts of the layers, of the layers with output gates and the MLP layers, and of softmax
+  attention without an output gate.
 - `Layers/Gains.lean`: Lemma 8.
 - `Layers/Modules.lean`: the output gates and forget gates of all models.
 - `Layers/GateNumbers.lean`, `Layers/OutputGates.lean`, `Layers/OutputNorm.lean`: the step from a memory,

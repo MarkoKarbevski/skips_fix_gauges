@@ -5,15 +5,15 @@ import LinearHybrid.Layers.Mamba3Motion
 
 The weights at which the memory of Mamba-3 is shown to have no other symmetries
 (`LinearHybrid/Layers/Mamba3.lean`). The columns of `W_Q` and `W_K` and the columns `w^θ_m` are unit
-vectors of different coordinates, and the columns `w^η`, `w^Δ` and `w^a` of all heads are multiples of
-one of the columns of `W_Q`, by numbers that are linearly independent over the rational numbers. So along
-the inputs `x + λ y`, where `y` is that unit vector, the arguments of the gates grow at different rates,
-and the angles of the rotation stay as they are. All biases are zero.
+vectors of different coordinates, and the columns `w^η`, `w^Δ` and `w^a` of all heads are multiples
+of one of the columns of `W_Q`, by numbers that are linearly independent over the rational numbers.
+So along the inputs `x + λ y`, where `y` is that unit vector, the arguments of the gates grow at
+different rates, and the angles of the rotation stay as they are. All biases are zero.
 
-* `oneRowEq_free`: the equations (8) and (9) for one token hold with free numbers in the places of `η`
-  and `Δ`.
-* `stepOne_ratio`, `stepOne`: so with an output normalization all numbers `ϑ` are zero, the arguments of
-  `η` and `Δ` do not move, and the columns of `W_V` move by multiples of themselves.
+* `oneRowEq_free`: the equations (8) and (9) for one token hold with free numbers in the places of
+  `η` and `Δ`.
+* `stepOne_ratio`, `stepOne`: so with an output normalization all numbers `ϑ` are zero, the
+  arguments of `η` and `Δ` do not move, and the columns of `W_V` move by multiples of themselves.
 -/
 
 namespace LinearHybrid
@@ -167,8 +167,8 @@ theorem rayPole_product {α : Type*} [Fintype α] {y : d → ℝ} (W : Matrix d 
 theorem rayPole_apply {α : Type*} [Fintype α] {y : d → ℝ} (i : d) :
     RayPole y fun (x : d → ℝ) (_ : α → ℝ) => x i := .affine (r := y i) fun _ _ => rfl
 
-/-- **The equation of one token at the special weights,** with the numbers `s = η` and `D = Δ` in the
-places of the gates. It is the equation (9) of the paper, and with `c = 0` the equation (8). -/
+/-- **The equation of one token at the special weights,** with the numbers `s = η` and `D = Δ` in
+the places of the gates. It is the equation (9) of the paper, and with `c = 0` the equation (8). -/
 def OneRowEq (εq εk : ℝ) (ι : RotChan R U → d) (κ : R → d) (ρ : V → d) (l₀ : RotChan R U)
     (r : Fin 3 → ℝ) (g : RotChan R U → ℝ) [Fintype V] (W' : Matrix d (Mamba3Col H R U V) ℝ)
     (e' : Mamba3Params H R U) (h : H) (ϑ : V → ℝ) (c : ℝ) (j : V) (x : d → ℝ) (s D : ℝ) : Prop :=
@@ -182,8 +182,8 @@ def OneRowEq (εq εk : ℝ) (ι : RotChan R U → d) (κ : R → d) (ρ : V →
         * (s * D * ownScore εq εk (specialW H ι κ ρ l₀ r) (specialE H g) h x + 1) ^ 2))
       * ((s * D * ownScore εq εk (specialW H ι κ ρ l₀ r) (specialE H g) h x + 1) * x (ρ j))
 
-/-- **Step 1:** if the equation holds at the numbers that belong to the input, for all inputs, then it
-holds for all numbers. -/
+/-- **Step 1:** if the equation holds at the numbers that belong to the input, for all inputs, then
+it holds for all numbers. -/
 theorem oneRowEq_free [Fintype V] (hεq : 0 < εq) (hεk : 0 < εk) (hr0 : ∀ i, 0 < r i)
     (hr : LinearIndependent ℚ r) {ϑ : V → ℝ} {c : ℝ} {j : V}
     (h1 : ∀ x : d → ℝ, OneRowEq εq εk ι κ ρ l₀ r g W' e' h ϑ c j x (Real.sigmoid (x (ι l₀) * r 0))
@@ -336,8 +336,9 @@ theorem stepOne_ratio (hεq : 0 < εq) (hεk : 0 < εk) (hι : Function.Injectiv
       (fun hj => absurd (Finset.mem_univ _) hj), Pi.single_eq_same, one_pow, mul_one] at h4
   exact h4
 
-/-- **What one token says** if there are no terms of degree three: the arguments of `η` and `Δ` do not
-move, the columns of `W_V` move by multiples of themselves, and `q kᵀ` moves by `δ'` times itself. -/
+/-- **What one token says** if there are no terms of degree three: the arguments of `η` and `Δ` do
+not move, the columns of `W_V` move by multiples of themselves, and `q kᵀ` moves by `δ'` times
+itself. -/
 theorem stepOne [Nonempty V] (hεq : 0 < εq) (hεk : 0 < εk) (hι : Function.Injective ι)
     (hg : ∀ l, g l ≠ 0) (h1 : ∀ j x s D, OneRowEq εq εk ι κ ρ l₀ r g W' e' h ϑ 0 j x s D) :
     (∀ x : d → ℝ, (x ᵥ* W') (.mix h) = 0)

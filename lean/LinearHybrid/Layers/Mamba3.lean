@@ -12,8 +12,8 @@ normalization the rescalings (ii) of the columns of `W_V`.
 * `mamba3Core_rigid`: without output normalization there are no other symmetries.
 * `mamba3Core_normRigid`: with an output normalization there are none either.
 
-The proof looks at one set of weights (`LinearHybrid/Layers/Mamba3Special.lean`), at inputs with one row
-that is not zero, and at the second token (`LinearHybrid/Layers/Mamba3Second.lean`).
+The proof looks at one set of weights (`LinearHybrid/Layers/Mamba3Special.lean`), at inputs with one
+row that is not zero, and at the second token (`LinearHybrid/Layers/Mamba3Second.lean`).
 -/
 
 namespace LinearHybrid

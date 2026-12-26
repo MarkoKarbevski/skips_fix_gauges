@@ -5,10 +5,10 @@ import LinearHybrid.Layers.Mamba3Rows
 # The symmetries of the memory of Mamba-3
 
 * `mamba3Core_analytic`: the memory of Mamba-3 is analytic.
-* `mamba3Core_symmetric`, `mamba3Core_fixed`: its symmetries. The maps (iv) of Proposition 2 multiply
-  the keys by numbers `a`, which are equal at the two channels of a pair, the queries by `c / a`, the
-  values by `1 / c`, and `δ` by `c`. Without output normalization there are also the rescalings (ii) of
-  the columns of `W_V`.
+* `mamba3Core_symmetric`, `mamba3Core_fixed`: its symmetries. The maps (iv) of Proposition 2
+  multiply the keys by numbers `a`, which are equal at the two channels of a pair, the queries by `c
+  / a`, the values by `1 / c`, and `δ` by `c`. Without output normalization there are also the
+  rescalings (ii) of the columns of `W_V`.
 -/
 
 namespace LinearHybrid
@@ -138,8 +138,8 @@ theorem mamba3Core_analytic (hq : 0 < εq) (hk : 0 < εk) :
 
 section Scaled
 
-/-- If the transitions commute with a matrix `D`, a memory follows a change of what the tokens write by
-`D` on the left and by any matrix on the right. -/
+/-- If the transitions commute with a matrix `D`, a memory follows a change of what the tokens write
+by `D` on the left and by any matrix on the right. -/
 private theorem memory_scaled {K V : Type*} [Fintype K] [Fintype V] {A : Fin n → Matrix K K ℝ}
     {B B' : Fin n → Matrix K V ℝ} {D : Matrix K K ℝ} {E : Matrix V V ℝ}
     (hA : ∀ t, A t * D = D * A t) (hB : ∀ t, B' t = D * B t * E) (m : ℕ) :
@@ -190,7 +190,8 @@ private theorem scaled_keys (t : Fin n) (h : H) : keys εk (scaleV b Z t) (scale
   rw [mul_add, mul_assoc (a l)]
   rfl
 
-/-- A rotation commutes with a diagonal matrix whose entries at the two channels of a pair are equal. -/
+/-- A rotation commutes with a diagonal matrix whose entries at the two channels of a pair are
+equal. -/
 private theorem rot_mul_diagonal (ha : ∀ m, a (.inl (m, 0)) = a (.inl (m, 1))) (φ : R → ℝ) :
     rot φ * diagonal a = diagonal a * rot φ := by
   ext l l'
@@ -233,7 +234,7 @@ private theorem scaled_written (ha : ∀ m, a (.inl (m, 0)) = a (.inl (m, 1))) (
     Matrix.smul_mul, Matrix.mul_assoc (diagonal a) (transition Z e h t)]
 
 /-- **The outputs after the rescalings:** they are multiplied by `c b`. -/
-private theorem p_scaled (ha0 : ∀ l, a l ≠ 0) (ha : ∀ m, a (.inl (m, 0)) = a (.inl (m, 1)))
+theorem mamba3Core_p_scaled (ha0 : ∀ l, a l ≠ 0) (ha : ∀ m, a (.inl (m, 0)) = a (.inl (m, 1)))
     (t : Fin n) (h : H) (j : V) :
     (mamba3Core n H R U V εq εk).p (scaleV b Z) (scaleE a c e) t (h, j)
       = c * b h j * (mamba3Core n H R U V εq εk).p Z e t (h, j) := by
@@ -274,9 +275,9 @@ omit [Fintype R] [Fintype U] [DecidableEq R] [DecidableEq U] in
 private theorem onChannels_smul (c : ℝ) (μ : R ⊕ U → ℝ) (l : RotChan R U) :
     onChannels (c • μ) l = c * onChannels μ l := by cases l <;> rfl
 
-/-- **The direction of the symmetries** at the weights `θ`, for the numbers `x = (ϑ, μ, τ)`: the column
-`j` of `W_V` of head `h` moves by `ϑ_hj - τ` times itself, `γ^K` and `b^K` by `μ`, `γ^Q` and `b^Q` by
-`τ - μ`, and `δ` by `τ`. -/
+/-- **The direction of the symmetries** at the weights `θ`, for the numbers `x = (ϑ, μ, τ)`: the
+column `j` of `W_V` of head `h` moves by `ϑ_hj - τ` times itself, `γ^K` and `b^K` by `μ`, `γ^Q` and
+`b^Q` by `τ - μ`, and `δ` by `τ`. -/
 private noncomputable def symDir (θ : Matrix d (Mamba3Col H R U V) ℝ × Mamba3Params H R U) :
     ((H × V → ℝ) × (R ⊕ U → ℝ) × ℝ) →ₗ[ℝ] Matrix d (Mamba3Col H R U V) ℝ × Mamba3Params H R U where
   toFun x := (Matrix.of fun i => fun
@@ -400,7 +401,7 @@ private theorem symCurve_zero (θ : Matrix d (Mamba3Col H R U V) ℝ × Mamba3Pa
 omit [Fintype H] [Fintype R] [Fintype U] [Fintype V] [DecidableEq H] [DecidableEq R] [DecidableEq U]
   [DecidableEq V] in
 /-- The products with rescaled columns. -/
-private theorem mul_scaleV (v : Matrix (Fin n) d ℝ) (b : H → V → ℝ)
+theorem mul_scaleV (v : Matrix (Fin n) d ℝ) (b : H → V → ℝ)
     (W : Matrix d (Mamba3Col H R U V) ℝ) : v * scaleV b W = scaleV b (v * W) := by
   ext t c
   cases c
@@ -431,7 +432,7 @@ private theorem dot_symDir (hq : 0 < εq) (hk : 0 < εk) (θ : (mamba3Core n H R
       = Real.exp (s * x.1 hj) * (mamba3Core n H R U V εq εk).val θ v t hj := by
     intro s
     obtain ⟨h, j⟩ := hj
-    have h3 := p_scaled (n := n) (εq := εq) (εk := εk) (Z := v * θ.1) (e := θ.2)
+    have h3 := mamba3Core_p_scaled (n := n) (εq := εq) (εk := εk) (Z := v * θ.1) (e := θ.2)
       (a := fun l => Real.exp (s * onChannels x.2.1 l)) (c := Real.exp (s * x.2.2))
       (b := fun h j => Real.exp (s * (x.1 (h, j) - x.2.2))) (fun l => (Real.exp_pos _).ne')
       (fun m => rfl) t h j
@@ -475,9 +476,9 @@ private theorem eq_zero_of_symDir {θ : Matrix d (Mamba3Col H R U V) ℝ × Mamb
     · exact h3 (.inr u)
   · exact (mul_eq_zero.1 (congrFun (congrArg (fun y => y.2.2.2.2.2.2) hx) h)).resolve_right hh
 
-/-- **The symmetries of the memory without output normalization:** the rescalings (ii) of the columns
-of `W_V` and the maps (iv) of Proposition 2, with one number for every rotated pair and every other
-channel, and one more. -/
+/-- **The symmetries of the memory without output normalization:** the rescalings (ii) of the
+columns of `W_V` and the maps (iv) of Proposition 2, with one number for every rotated pair and
+every other channel, and one more. -/
 theorem mamba3Core_symmetric [Nonempty H] (hq : 0 < εq) (hk : 0 < εk) :
     (mamba3Core n H R U V εq εk).Symmetric d (Fintype.card H * Fintype.card V
       + (Fintype.card R + Fintype.card U) + 1) := by

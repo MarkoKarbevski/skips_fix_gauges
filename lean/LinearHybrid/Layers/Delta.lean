@@ -19,16 +19,17 @@ Kimi Delta Attention has the same `q_t`, `k_t`, `u_t` and `β_t`, and
 * `S_t = (I - β_t k_tᵀ k_t) Diag(α_t) S_{t-1} + β_t k_tᵀ u_t`,
 
 with one forget gate for every channel. If the entries of `α_t` are equal, the two updates are the
-same, so there is one definition here, `deltaCore`, for general forget gates `F` (`Forget`). "Several
-heads may share their queries and keys, as in the Qwen models": the heads `H` form the groups `G`.
+same, so there is one definition here, `deltaCore`, for general forget gates `F` (`Forget`).
+"Several heads may share their queries and keys, as in the Qwen models": the heads `H` form the
+groups `G`.
 
-The core ends with the outputs `o_t` of the memory. The output normalization, the gains and the output
-gates are added in `LinearHybrid/Layers/Core.lean` (`Core.normed`, `gated`).
+The core ends with the outputs `o_t` of the memory. The output normalization, the gains and the
+output gates are added in `LinearHybrid/Layers/Core.lean` (`Core.normed`, `gated`).
 
 * `deltaCore_analytic`: it is analytic.
 * `deltaCore_fixed`: the maps (i) of Proposition 2, and the symmetries of the forget gates.
-* `deltaCore_normRigid`: nothing else, the part "Gated DeltaNet and Kimi Delta Attention" of the proof
-  of Lemma 7.
+* `deltaCore_normRigid`: nothing else, the part "Gated DeltaNet and Kimi Delta Attention" of the
+  proof of Lemma 7.
 
 The outputs of one head are studied in `DeltaHead.lean`, and those of one token in
 `DeltaOneToken.lean`.
@@ -42,18 +43,18 @@ open scoped Matrix.Norms.Elementwise
 variable {n c : ℕ} {G H K V : Type} [Fintype G] [Fintype H] [Fintype K] [Fintype V] [DecidableEq G]
   [DecidableEq H] [DecidableEq K] [DecidableEq V]
 
-/-- **The transition** `(I - β kᵀ k) Diag(α)` with one forget gate for every channel. For equal gates
-it is `α (I - β kᵀ k)`, the transition of Gated DeltaNet. -/
+/-- **The transition** `(I - β kᵀ k) Diag(α)` with one forget gate for every channel. For equal
+gates it is `α (I - β kᵀ k)`, the transition of Gated DeltaNet. -/
 theorem deltaRule_mul_diagonal_const (β α : ℝ) (k : K → ℝ) :
     deltaRule β k * diagonal (fun _ => α) = α • deltaRule β k := by
   rw [show diagonal (fun _ : K => α) = α • (1 : Matrix K K ℝ) from (smul_one_eq_diagonal α).symm,
     Matrix.mul_smul, Matrix.mul_one]
 
 /-- **The memory of Gated DeltaNet and Kimi Delta Attention** (see the header). The columns that act
-on the input are those of the queries, keys and values, one column `w^β` for every head, and those of
-the forget gates. The other parameters are the taps of the convolutions, `κ i` for the tap `i`, and
-those of the forget gates. `εq` and `εk` are the constants of the normalizations `ν` of the queries and
-keys. The output channels are the pairs of a head and a channel of its values. -/
+on the input are those of the queries, keys and values, one column `w^β` for every head, and those
+of the forget gates. The other parameters are the taps of the convolutions, `κ i` for the tap `i`,
+and those of the forget gates. `εq` and `εk` are the constants of the normalizations `ν` of the
+queries and keys. The output channels are the pairs of a head and a channel of its values. -/
 noncomputable def deltaCore (n c : ℕ) (V : Type) [Fintype V] [DecidableEq V] (grp : H → G)
     (εq εk : G → ℝ) (F : Forget H K) : Core (Fin n) (H × V) where
   C := Chan G H K V ⊕ H ⊕ F.C
@@ -101,6 +102,7 @@ private theorem deltaCore_p (Z : Matrix (Fin n) (Chan G H K V ⊕ H ⊕ F.C) ℝ
       (fun s => F.α (fun i => Z s (.inr (.inr i))) e.2 hj.1)
       (fun s i => argOf Z e.1 s (slotCol grp hj.1 i)) t hj.2 := rfl
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- The memory is analytic in the products `v W` and in the other parameters. -/
 theorem deltaCore_analytic (hq : ∀ g, 0 < εq g) (hk : ∀ g, 0 < εk g) (hF : F.Analytic) :
     (deltaCore n c V grp εq εk F).Analytic := by
@@ -234,6 +236,7 @@ private noncomputable def scaleDir (θ : (deltaCore n c V grp εq εk F).Wt d) :
     · show -(r * x.1 ch * θ.2.1 i ch) = r * -(x.1 ch * θ.2.1 i ch)
       ring
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- The outputs do not move along `scaleDir`, if the forget gates do not move along `φ'`. -/
 private theorem scaleDir_mem_still (hq : ∀ g, 0 < εq g) (hk : ∀ g, 0 < εk g) (hF : F.Analytic)
     (θ : (deltaCore n c V grp εq εk F).Wt d) (x : Chan G H K V → ℝ) {φ' : F.Wt d}
@@ -265,9 +268,10 @@ private theorem scaleDir_mem_still (hq : ∀ g, 0 < εq g) (hk : ∀ g, 0 < εk 
     · show ∑ k, v r k * (0 : ℝ) = 0
       exact Finset.sum_eq_zero fun k _ => mul_zero _
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- **The symmetries of the memory:** for every channel the column against its taps, the maps (i) of
 Proposition 2, and the symmetries of the forget gates. -/
-theorem deltaCore_fixed [Nonempty d] (hc : 0 < c) (hq : ∀ g, 0 < εq g) (hk : ∀ g, 0 < εk g) {s : ℕ}
+theorem deltaCore_fixed [Nonempty d] (hq : ∀ g, 0 < εq g) (hk : ∀ g, 0 < εk g) {s : ℕ}
     (hF : F.Symmetric d s) :
     (deltaCore n c V grp εq εk F).Fixed d (Fintype.card (Chan G H K V) + s) := by
   refine ⟨deltaCore_analytic hq hk hF.analytic, ?_⟩
@@ -412,6 +416,7 @@ private theorem sum_head (h : H) (f : H × V → ℝ) : ∑ l with l.1 = h, f l 
   · exact fun h' _ hh => Finset.sum_eq_zero fun j _ => ite_eq_right hh
   · exact fun h1 => absurd (Finset.mem_univ _) h1
 
+omit [DecidableEq G] in
 /-- If the keys or the values of the head `h` before the token `t` are zero and do not move, then
 equation (9) at the token `t` is the equation of one token. -/
 private theorem tokenEq_of_normEq (hq : ∀ g, 0 < εq g) (hk : ∀ g, 0 < εk g) (hF : F.Analytic)
@@ -502,6 +507,7 @@ private theorem dots_oneRow (hc : 0 < c) (η : (deltaCore n c V grp εq εk F).W
   · show _ * (twoRows t 0 x t _ * _) = _
     rw [twoRows_self]
 
+omit [DecidableEq G] in
 /-- **Step 1:** at the special weights, equation (9) forces `ϑ = 0`, the motion of the column of a
 channel is opposite to that of its first tap, and the columns of the write gates do not move. -/
 private theorem special_stepOne [Nonempty K] [Nonempty V] (hq : ∀ g, 0 < εq g) (hk : ∀ g, 0 < εk g)
@@ -622,6 +628,7 @@ private theorem dots_twoRows (hc : 0 < c) {η : (deltaCore n c V grp εq εk F).
         (ite_eq_left (Nat.sub_self _))
     rw [Matrix.of_apply, Matrix.of_apply, h5]
 
+omit [DecidableEq G] in
 /-- **Step 2:** at the special weights, along a direction that moves no output, the taps after the
 first one do not move. -/
 private theorem special_stepTwo [Nonempty K] [Nonempty V] (hq : ∀ g, 0 < εq g) (hk : ∀ g, 0 < εk g)
@@ -735,6 +742,7 @@ private theorem exists_keptRow_ne (hεq : 0 < εq₀) (εk₀ : ℝ) (hi : i₀ 
   have h5 := Real.sigmoid_injective (mul_right_cancel₀ (right_ne_zero_of_mul h3.ne') h4)
   linarith [hr0 (.inr h)]
 
+omit [DecidableEq G] [DecidableEq H] in
 /-- **Step 3:** at the special weights, along a direction that moves no output, no forget gate
 moves. -/
 private theorem special_stepThree [Nonempty V] (hq : ∀ g, 0 < εq g) (hk : ∀ g, 0 < εk g)
@@ -860,9 +868,10 @@ private theorem special_val_ne [DecidableEq d] [Nonempty K] {i₀ i₁ : d} {r :
   · rw [args_special hc, twoRows_ne hs.ne, ite_self]
     exact zero_mul _
 
-/-- **The memory has no other symmetries:** at some weights the directions along which no output `o_t`
-moves form a space of dimension at most `n_c` plus the symmetries of the forget gates, and equation (9)
-forces `ϑ = 0`. -/
+omit [DecidableEq G] in
+/-- **The memory has no other symmetries:** at some weights the directions along which no output
+`o_t` moves form a space of dimension at most `n_c` plus the symmetries of the forget gates, and
+equation (9) forces `ϑ = 0`. -/
 theorem deltaCore_normRigid [Nonempty K] [Nonempty V] (hd : 2 ≤ Fintype.card d) (hc : 0 < c)
     (hcn : c ≤ n) (hn : 2 ≤ n) (hgrp : Function.Surjective grp) (hq : ∀ g, 0 < εq g)
     (hk : ∀ g, 0 < εk g) {s : ℕ} (hF : F.Rigid d s) :

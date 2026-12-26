@@ -12,6 +12,7 @@ import LinearHybrid.General.GenericKernel
 import LinearHybrid.General.Tangent
 import LinearHybrid.General.Chained
 import LinearHybrid.General.Entries
+import LinearHybrid.General.Reducible
 import LinearHybrid.Layers.Core
 import LinearHybrid.Layers.Convolution
 import LinearHybrid.Layers.Forget
@@ -40,4 +41,11 @@ import LinearHybrid.Layers.GoodWeights
 import LinearHybrid.Layers.GatedChained
 import LinearHybrid.Layers.ChainedOld
 import LinearHybrid.MainSkipless
+import LinearHybrid.Networks.Reduced
+import LinearHybrid.Layers.Moves
+import LinearHybrid.Layers.ReducedParts
+import LinearHybrid.Layers.Reduced
+import LinearHybrid.Layers.ReducedSoftmax
+import LinearHybrid.MainReductions
+import LinearHybrid.Consequences
 import LinearHybrid.Numbers

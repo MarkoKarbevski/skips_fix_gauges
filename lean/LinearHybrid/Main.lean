@@ -21,8 +21,8 @@ measure.
   the lower bound.
 * `HybridLayer.finrank_wt`: the number of parameters of a layer.
 * `funDim_hybrid_none`, `funDim_hybrid_rms`: **Theorem 3.** The MLP layers may be of different
-  kinds. As in Appendix A, the hidden states have the width `d ≥ 2`, inputs and outputs have at least
-  this width, and the sequences have at least two tokens.
+  kinds. As in Appendix A, the hidden states have the width `d ≥ 2`, inputs and outputs have at
+  least this width, and the sequences have at least two tokens.
 -/
 
 namespace LinearHybrid
@@ -57,17 +57,17 @@ theorem hasSymmetries (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.I
   have hd0 : Nonempty (Fin d) := nonempty_fin (by omega)
   cases κ with
   | gatedDeltaNet H G c dk dv grp a εq εk ε =>
-    obtain ⟨-, -, hc, -, -, hq, hk, hε⟩ := h
+    obtain ⟨-, -, -, -, -, hq, hk, hε⟩ := h
     have h1 := Core.normed_symmetric (grp := Prod.fst) (gi := Prod.snd) (deltaCore_fixed
-      (d := Fin d) (n := T) (V := Fin dv) (grp := grp) hc hq hk
+      (d := Fin d) (n := T) (c := c) (K := Fin dk) (V := Fin dv) (grp := grp) hq hk
         (Forget.perHead_symmetric (H := Fin H) (K := Fin dk))) hε
     have h2 := gated_hasSymmetries (a := a) h1 (Gate.full_symmetric (J := Fin H × Fin dv))
     rw [card_chan_fin, Fintype.card_fin, add_zero, add_zero] at h2
     exact h2
   | kimiLinear H c dh r εq εk ε =>
-    obtain ⟨-, hc, -, -, hr, -, hq, hk, hε⟩ := h
+    obtain ⟨-, -, -, -, hr, -, hq, hk, hε⟩ := h
     have h1 := Core.normed_symmetric (grp := Prod.fst) (gi := Prod.snd) (deltaCore_fixed
-      (d := Fin d) (n := T) (V := Fin dh) (grp := id) hc hq hk
+      (d := Fin d) (n := T) (c := c) (K := Fin dh) (V := Fin dh) (grp := id) hq hk
         (Forget.perChannel_symmetric (H := Fin H) (K := Fin dh) (card_fin_le' hr))) hε
     have h2 := gated_hasSymmetries (a := .sigmoid) h1
       (Gate.lowRank_symmetric (J := Fin H × Fin dh) (card_fin_le' hr))
@@ -79,9 +79,9 @@ theorem hasSymmetries (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.I
     rw [h3]
     exact h2
   | kimiK3 H c dh r εq εk ε =>
-    obtain ⟨-, hc, -, -, hr, -, hq, hk, hε⟩ := h
+    obtain ⟨-, -, -, -, hr, -, hq, hk, hε⟩ := h
     have h1 := Core.normed_symmetric (grp := Prod.fst) (gi := Prod.snd) (deltaCore_fixed
-      (d := Fin d) (n := T) (V := Fin dh) (grp := id) hc hq hk
+      (d := Fin d) (n := T) (c := c) (K := Fin dh) (V := Fin dh) (grp := id) hq hk
         (Forget.bounded_symmetric (H := Fin H) (K := Fin dh) (card_fin_le' hr))) hε
     have h2 := gated_hasSymmetries (a := .sigmoid) h1 (Gate.full_symmetric (J := Fin H × Fin dh))
     rw [card_chan_fin, Fintype.card_fin, Fintype.card_fin, add_zero] at h2
@@ -91,9 +91,9 @@ theorem hasSymmetries (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.I
     rw [h3]
     exact h2
   | mamba2 H G c dk dv grp ε =>
-    obtain ⟨-, -, hc, -, -, hε⟩ := h
+    obtain ⟨-, -, -, -, -, hε⟩ := h
     have h1 := gatedNorm_hasSymmetries (a := .silu) (mamba2Core_fixed (d := Fin d) (n := T)
-      (K := Fin dk) (V := Fin dv) (grp := grp) hc) (Gate.full_symmetric (J := Fin H × Fin dv))
+      (c := c) (K := Fin dk) (V := Fin dv) (grp := grp)) (Gate.full_symmetric (J := Fin H × Fin dv))
         (grp := fun hj => grp hj.1) hε
     rw [card_chan_fin, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, add_zero] at h1
     exact h1
@@ -150,9 +150,9 @@ theorem hasSymmetries (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.I
 
 /-- **Every layer in the scope can be isolated,** which is what the lower bound uses. For the linear
 attention layers and for softmax attention with an output gate this is what the lower bound needs of
-Lemma 7: the input of the layer does not move, the weights are special ones, and only the dimension of
-the space of directions is bounded. For the other layers it follows from the steps "Hidden units" and
-"Heads" of the companion paper. -/
+Lemma 7: the input of the layer does not move, the weights are special ones, and only the dimension
+of the space of directions is bounded. For the other layers it follows from the steps "Hidden units"
+and "Heads" of the companion paper. -/
 theorem isolated (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScope T d) :
     Isolated (κ.spec T d) κ.sym := by
   have hd0 : Nonempty (Fin d) := nonempty_fin (by omega)
@@ -169,7 +169,7 @@ theorem isolated (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScop
     have h1 := Core.normed_rigid (gi := Prod.snd) hKa
       (deltaCore_normRigid (d := Fin d) hd' hc hcT hT hgrp hq hk hF) hε
     have h2 := gated_isolated (a := a) (Core.normed_symmetric (d := Fin d) (gi := Prod.snd)
-      (deltaCore_fixed hc hq hk Forget.perHead_symmetric) hε).analytic
+      (deltaCore_fixed (c := c) hq hk Forget.perHead_symmetric) hε).analytic
         (Gate.full_symmetric (d := Fin d) (J := Fin H × Fin dv)).analytic h1 (Gate.full_rigid hd1)
     rw [card_chan_fin, Fintype.card_fin, add_zero, add_zero] at h2
     exact h2
@@ -184,7 +184,7 @@ theorem isolated (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScop
     have h1 := Core.normed_rigid (gi := Prod.snd) hKa
       (deltaCore_normRigid (d := Fin d) hd' hc hcT hT Function.surjective_id hq hk hF) hε
     have h2 := gated_isolated (a := .sigmoid) (Core.normed_symmetric (d := Fin d) (gi := Prod.snd)
-      (deltaCore_fixed hc hq hk (Forget.perChannel_symmetric hr')) hε).analytic
+      (deltaCore_fixed (c := c) hq hk (Forget.perChannel_symmetric hr')) hε).analytic
         (Gate.lowRank_symmetric (d := Fin d) (J := Fin H × Fin dh) hr').analytic h1
           (Gate.lowRank_rigid hr1 hr' (by
             simpa only [Fintype.card_prod, Fintype.card_fin] using hrH))
@@ -206,7 +206,7 @@ theorem isolated (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScop
     have h1 := Core.normed_rigid (gi := Prod.snd) hKa
       (deltaCore_normRigid (d := Fin d) hd' hc hcT hT Function.surjective_id hq hk hF) hε
     have h2 := gated_isolated (a := .sigmoid) (Core.normed_symmetric (d := Fin d) (gi := Prod.snd)
-      (deltaCore_fixed hc hq hk (Forget.bounded_symmetric hr')) hε).analytic
+      (deltaCore_fixed (c := c) hq hk (Forget.bounded_symmetric hr')) hε).analytic
         (Gate.full_symmetric (d := Fin d) (J := Fin H × Fin dh)).analytic h1 (Gate.full_rigid hd1)
     rw [card_chan_fin, Fintype.card_fin, Fintype.card_fin, add_zero] at h2
     have h3 : (kimiK3 H c dh r εq εk ε).sym = 2 * (H * dh) + H * dh + (r ^ 2 + H) + dh := by

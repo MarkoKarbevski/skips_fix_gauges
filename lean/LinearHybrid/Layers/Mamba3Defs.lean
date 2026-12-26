@@ -4,8 +4,8 @@ import LinearHybrid.Layers.SoftmaxHead
 /-!
 # The memory of Mamba-3: definitions
 
-Paper, Appendix A: "*Mamba-3* computes `q_t = γ^Q ⊙ N(v_t W_Q) + b^Q`, `k_t = γ^K ⊙ N(v_t W_K) + b^K`
-and `u_t = v_t W_V`, where all heads share `W_Q`, `W_K`, `γ^Q` and `γ^K`, and
+Paper, Appendix A: "*Mamba-3* computes `q_t = γ^Q ⊙ N(v_t W_Q) + b^Q`, `k_t = γ^K ⊙ N(v_t W_K) +
+b^K` and `u_t = v_t W_V`, where all heads share `W_Q`, `W_K`, `γ^Q` and `γ^K`, and
 
 * `S_t = α_t 𝓡_t (S_{t-1} + (1 - η_t) Δ_t k_{t-1}ᵀ u_{t-1}) + η_t Δ_t k_tᵀ u_t`,
   `o_t = q_t S_t + δ u_t`,
@@ -14,10 +14,10 @@ and `u_t = v_t W_V`, where all heads share `W_Q`, `W_K`, `γ^Q` and `γ^K`, and
 The rotation `𝓡_t` turns pair `m` of the first `d_R` channels by the angle `Δ_t v_t w^θ_m`, with
 columns `w^θ_m` that all heads share."
 
-* `Mamba3Col`, `Mamba3Params`, `mamba3Core`: the memory, before the output normalization and the output
-  gates.
-* `val_oneRow`, `val_second`: its outputs at an input with one row that is not zero, and at the second
-  token, equation (10) of the paper.
+* `Mamba3Col`, `Mamba3Params`, `mamba3Core`: the memory, before the output normalization and the
+  output gates.
+* `val_oneRow`, `val_second`: its outputs at an input with one row that is not zero, and at the
+  second token, equation (10) of the paper.
 -/
 
 namespace LinearHybrid
@@ -25,9 +25,9 @@ namespace LinearHybrid
 open Matrix HyperLatent
 open scoped Matrix.Norms.Elementwise
 
-/-- **The columns of Mamba-3 that act on the input:** those of `W_Q` and `W_K`, which all heads share,
-those of `W_V` for every head, the columns `w^Δ`, `w^a` and `w^η` of every head, and the columns
-`w^θ_m`, which all heads share. -/
+/-- **The columns of Mamba-3 that act on the input:** those of `W_Q` and `W_K`, which all heads
+share, those of `W_V` for every head, the columns `w^Δ`, `w^a` and `w^η` of every head, and the
+columns `w^θ_m`, which all heads share. -/
 inductive Mamba3Col (H R U V : Type)
   | q (l : RotChan R U)
   | k (l : RotChan R U)
@@ -54,8 +54,8 @@ def previousWrite {K V : Type*} (k : Fin n → K → ℝ) (u : Fin n → V → �
   if (t : ℕ) = 0 then 0 else
     vecMulVec (k ⟨t - 1, (Nat.sub_le _ _).trans_lt t.2⟩) (u ⟨t - 1, (Nat.sub_le _ _).trans_lt t.2⟩)
 
-/-- **The memory of Mamba-3** (see the header). `εq` and `εk` are the constants of the normalizations of
-the queries and keys. -/
+/-- **The memory of Mamba-3** (see the header). `εq` and `εk` are the constants of the
+normalizations of the queries and keys. -/
 noncomputable def mamba3Core (n : ℕ) (H R U V : Type) [Fintype H] [Fintype R] [Fintype U] [Fintype V]
     [DecidableEq H] [DecidableEq R] [DecidableEq U] [DecidableEq V] (εq εk : ℝ) :
     Core (Fin n) (H × V) where
@@ -78,8 +78,8 @@ noncomputable def mamba3Core (n : ℕ) (H R U V : Type) [Fintype H] [Fintype R] 
 
 /-! ### The numbers of one token
 
-They are functions of the row `z` of the products `x W` of the token's row `x` with all columns, and of
-the other parameters `e`. -/
+They are functions of the row `z` of the products `x W` of the token's row `x` with all columns, and
+of the other parameters `e`. -/
 
 namespace Mamba3Head
 
@@ -155,8 +155,8 @@ theorem val_oneRow (θ : (mamba3Core n H R U V εq εk).Wt d) {v : Matrix (Fin n
   unfold ownWeight
   ring
 
-/-- **The outputs of the second token:** it reads its own value and that of the first token, equation
-(10) of the paper. -/
+/-- **The outputs of the second token:** it reads its own value and that of the first token,
+equation (10) of the paper. -/
 theorem val_second (hn : 2 ≤ n) (θ : (mamba3Core n H R U V εq εk).Wt d) (v : Matrix (Fin n) d ℝ)
     (h : H) (j : V) : (mamba3Core n H R U V εq εk).val θ v ⟨1, hn⟩ (h, j)
       = firstWeight εq εk (v ⟨1, hn⟩ ᵥ* θ.1) (v ⟨0, zero_lt_two.trans_le hn⟩ ᵥ* θ.1) θ.2 h

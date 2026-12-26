@@ -5,16 +5,15 @@ import LinearHybrid.Layers.OutputGates
 
 Two places of a normalization in a layer with output gates.
 
-* **Before the gate:** Gated DeltaNet, Kimi Delta Attention and one form of Mamba-3 write
-  `f_t = g_t ⊙ γ ⊙ N(o_t)`. So `p_t = γ ⊙ N(o_t)` is a core of its own, `Core.normed`. Paper, proof of
-  Lemma 7, equation (9): `ȯ_j = (ϑ'_j + (1/(d_v ε)) ∑_l ϑ'_l o_l²) o_j`, with
-  `ϑ'_j = ϑ_j - γ̇_j/γ_j`.
-  - `Core.normed_symmetric`: the directions along which `o` does not move, and one rescaling for every
-    gain, the maps (ii) of Proposition 2.
+* **Before the gate:** Gated DeltaNet, Kimi Delta Attention and one form of Mamba-3 write `f_t = g_t
+  ⊙ γ ⊙ N(o_t)`. So `p_t = γ ⊙ N(o_t)` is a core of its own, `Core.normed`. Paper, proof of Lemma 7,
+  equation (9): `ȯ_j = (ϑ'_j + (1/(d_v ε)) ∑_l ϑ'_l o_l²) o_j`, with `ϑ'_j = ϑ_j - γ̇_j/γ_j`.
+  - `Core.normed_symmetric`: the directions along which `o` does not move, and one rescaling for
+    every gain, the maps (ii) of Proposition 2.
   - `Core.normed_rigid`: nothing else.
 * **After the gate:** Mamba-2 writes `f_t = γ ⊙ N(g_t ⊙ o_t)` (`gatedNorm`).
-  - `gatedNorm_hasSymmetries`: the directions along which `o` does not move, those along which the gates
-    do not move, and one rescaling of a gain against a row of `W_O` for every channel.
+  - `gatedNorm_hasSymmetries`: the directions along which `o` does not move, those along which the
+    gates do not move, and one rescaling of a gain against a row of `W_O` for every channel.
   - `gatedNorm_isolated`: **the layer can be isolated,** the case of Mamba-2 in the step "The output
     gates" of the proof of Lemma 7.
 -/
@@ -218,8 +217,8 @@ private theorem normed_dot (hK : K.Analytic) (hε : ∀ b, 0 < ε b) (θ η : K.
   simp only [zero_smul, add_zero, zero_mul] at h3
   exact h1.unique h3
 
-/-- **The symmetries of a core with an output normalization:** the directions along which the outputs
-do not move, and one rescaling for every gain. -/
+/-- **The symmetries of a core with an output normalization:** the directions along which the
+outputs do not move, and one rescaling for every gain. -/
 theorem Core.normed_symmetric {s : ℕ} (hK : K.Fixed d s) (hε : ∀ b, 0 < ε b) :
     (K.normed grp ε gi).Symmetric d (s + Fintype.card Γ) := by
   have hKa := hK.analytic
@@ -822,8 +821,8 @@ private theorem finrank_still_le (K : Core T J) (θ : K.Wt d) :
     Subtype.ext (congrArg (fun z : K.pairs θ => (z : K.Wt d × (T → J → ℝ)).1) h)
   exact LinearMap.finrank_le_finrank_of_injective hg
 
-/-- **A layer with a normalization after the gate can be isolated,** if neither its core nor its output
-gates have other symmetries. -/
+/-- **A layer with a normalization after the gate can be isolated,** if neither its core nor its
+output gates have other symmetries. -/
 theorem gatedNorm_isolated [Nonempty T] [Nonempty d] {s₁ s₂ : ℕ} (hKa : K.Analytic)
     (hGa : AnalyticOnNhd ℝ G.up Set.univ) (hK : K.Rigid d s₁) (hG : G.Rigid d s₂)
     (hε : ∀ b, 0 < ε b) :

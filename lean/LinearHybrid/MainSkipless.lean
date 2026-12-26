@@ -18,8 +18,8 @@ by exactly `L d²` without normalization and by exactly `L d (d - 1)/2` under pr
 * `HybridLayer.chained`: every layer in the scope has the property `Chained`, from which the lower
   bound follows.
 * `funDim_skipless_none`, `funDim_skipless_rms`: **Theorem 4.** The MLP layers may be of different
-  kinds. As in Appendix A, the hidden states have the width `d ≥ 2`, inputs and outputs have at least
-  this width, and the sequences have at least two tokens.
+  kinds. As in Appendix A, the hidden states have the width `d ≥ 2`, inputs and outputs have at
+  least this width, and the sequences have at least two tokens.
 * `funDim_residual_eq_skipless`, `…_none`, `…_rms`: **Corollary 5.**
 -/
 
@@ -72,7 +72,7 @@ theorem chained (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScope
     have h1 := Core.normed_rigid (gi := Prod.snd) hKa
       (deltaCore_normRigid (d := Fin d) hd' hc hcT hT hgrp hq hk hF) hε
     have h2 := Core.normed_symmetric (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)
-      (deltaCore_fixed (n := T) (V := Fin dv) (grp := grp) hc hq hk
+      (deltaCore_fixed (n := T) (c := c) (V := Fin dv) (grp := grp) hq hk
         (Forget.perHead_symmetric (H := Fin H) (K := Fin dk))) hε
     have h3 := Core.normed_varies (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)
       (deltaCore_varies (n := T) (V := Fin dv) (grp := grp) (F := Forget.perHead (Fin H) (Fin dk))
@@ -93,7 +93,7 @@ theorem chained (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScope
     have h1 := Core.normed_rigid (gi := Prod.snd) hKa
       (deltaCore_normRigid (d := Fin d) hd' hc hcT hT Function.surjective_id hq hk hF) hε
     have h2 := Core.normed_symmetric (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)
-      (deltaCore_fixed (n := T) (V := Fin dh) (grp := (id : Fin H → Fin H)) hc hq hk
+      (deltaCore_fixed (n := T) (c := c) (V := Fin dh) (grp := (id : Fin H → Fin H)) hq hk
         (Forget.perChannel_symmetric (H := Fin H) (K := Fin dh) hr')) hε
     have h3 := Core.normed_varies (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)
       (deltaCore_varies (n := T) (V := Fin dh) (grp := (id : Fin H → Fin H))
@@ -128,7 +128,7 @@ theorem chained (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScope
     have h1 := Core.normed_rigid (gi := Prod.snd) hKa
       (deltaCore_normRigid (d := Fin d) hd' hc hcT hT Function.surjective_id hq hk hF) hε
     have h2 := Core.normed_symmetric (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)
-      (deltaCore_fixed (n := T) (V := Fin dh) (grp := (id : Fin H → Fin H)) hc hq hk
+      (deltaCore_fixed (n := T) (c := c) (V := Fin dh) (grp := (id : Fin H → Fin H)) hq hk
         (Forget.bounded_symmetric (H := Fin H) (K := Fin dh) hr')) hε
     have h3 := Core.normed_varies (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)
       (deltaCore_varies (n := T) (V := Fin dh) (grp := (id : Fin H → Fin H))
@@ -151,7 +151,7 @@ theorem chained (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScope
     have hV : Fintype.card (Fin d) ≤ Fintype.card (Fin H) * Fintype.card (Fin dv) := by
       simpa only [Fintype.card_fin] using hw'
     have h1 := gatedNorm_chained (a := .silu) (grp := fun hj : Fin H × Fin dv => grp hj.1)
-      (mamba2Core_fixed (d := Fin d) (n := T) (K := Fin dk) (V := Fin dv) (grp := grp) hc)
+      (mamba2Core_fixed (d := Fin d) (n := T) (c := c) (K := Fin dk) (V := Fin dv) (grp := grp))
         (mamba2Core_rigid (d := Fin d) (K := Fin dk) (V := Fin dv) hd' hc hcT hT hgrp)
           (mamba2Core_varies hd' hc hT) mamba2Core_causal (mamba2Core_sees hc hV)
             (Gate.full_symmetric (d := Fin d) (J := Fin H × Fin dv)) (Gate.full_rigid hd1)

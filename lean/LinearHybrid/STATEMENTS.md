@@ -1,0 +1,104 @@
+# Statements: the paper beside the Lean code
+
+The paper is "Linear Attention in Hybrid Language Models Has Almost No Redundant Parameters"
+(`paper docs/in_progress/linear_attn_abstract`), with the numbers of the draft of 26 December 2026. All
+files are in the folder `LinearHybrid/` unless the table says otherwise, and all names are in the
+namespace `LinearHybrid`. "Proved" in this file means: `lake build LinearHybrid` passes with no `sorry`,
+and the check of the axioms (`checks/Axioms.lean`) shows only the three standard axioms of Lean.
+
+"For almost all weights" is `∀ᵐ θ ∂μ`, for any additive Haar measure `μ` on the space of all weights.
+For the weights of one layer it is often `Generically`: the statement holds where some analytic function
+that is not zero everywhere does not vanish, and so at almost all weights (`HyperLatent.Generically.ae`).
+The functional dimension is `Skips.funDimOf`, the largest rank of the Jacobian of the outputs over all
+finite batches of inputs.
+
+## The numbered statements
+
+| Paper | Lean | File |
+|---|---|---|
+| **Proposition 1**, the equivalence with (4) | `readout_changeOfBasis_iff`; the new memory is `K⁻¹ S_t`: `memory_changeOfBasis` | `Memory/ChangeOfBasis.lean` |
+| Proposition 1, the matrices of the table | `basisChanges_scalar`, `basisChanges_rotation`, `basisChanges_diagonal`, `basisChanges_delta`, `basisChanges_delta_diagonal` | `Memory/Dimension.lean` |
+| Proposition 1, the dimensions of the table | `groupDim_scalar`, `groupDim_rotation`, `groupDim_diagonal`, `groupDim_delta`, `groupDim_delta_diagonal` | `Memory/Dimension.lean` |
+| **Proposition 2**, the maps (i) | `deltaCore_scaleChannels`, `mamba2Core_scaleChannels` | `Layers/Moves.lean` |
+| Proposition 2, the maps (ii) | `gated_scaleGains`, `gatedNorm_scaleGains`; Mamba-3 without output normalization `mamba3_scaleValues` | `Layers/Moves.lean` |
+| Proposition 2, the maps (iii) | `Forget.perChannel_changeFactors`, `Forget.bounded_changeFactors`, `Gate.lowRank_changeFactors`, with `deltaCore_congr_forget` | `Layers/Moves.lean` |
+| Proposition 2, the maps (iv) | `mamba3Core_scaleGains` | `Layers/Moves.lean` |
+| Proposition 2, the exact reduction | `HybridLayer.generically_exists_reduced`; the entries and their values `HybridLayer.entries` | `MainReductions.lean` |
+| Proposition 2, "they fix as many entries as the last row of Table 1 says" | `HybridLayer.count_entries`; the entries are independent `HybridLayer.distinct_entries` | `MainReductions.lean` |
+| **Theorem 3** | `funDim_hybrid_none`, `funDim_hybrid_rms`; both cases in one statement `funDim_hybrid` | `Main.lean` |
+| Theorem 3, for any layers with the property `Isolated` | `ae_funDimOf_residualFam_of_isolated` | `General/Isolated.lean` |
+| **Theorem 4** | `funDim_skipless_none`, `funDim_skipless_rms`; both cases in one statement `funDim_skipless` | `MainSkipless.lean` |
+| Theorem 4, for any layers with the property `Chained` | `ae_funDimOf_skiplessFam_of_chained` | `Networks/Skipless.lean` |
+| **Corollary 5** | `funDim_residual_eq_skipless_none`, `funDim_residual_eq_skipless_rms` | `MainSkipless.lean` |
+| **Lemma 6** (Free numbers) | (a) `freeNumbers`; (b) `finrank_iInf_ker_le_of_freeNumbers`; the assumption on the rates `Rates`, the map `𝒮` `LocalChart` | `General/FreeNumbers.lean` |
+| **Lemma 7** (One layer), in the form that the theorems use | at generic weights a layer has its symmetries `HybridLayer.hasSymmetries`; for Theorem 3 it has no others `HybridLayer.isolated`; for Theorem 4 `HybridLayer.chained` | `Main.lean`; `MainSkipless.lean` |
+| **Lemma 8** (Gains) | `ae_gains`; for all gains with two explicit properties `gains` | `Layers/Gains.lean` |
+
+## Definitions and equations
+
+| Paper | Lean | File |
+|---|---|---|
+| the layers of Theorem 3 with their widths | `HybridLayer`, as maps `HybridLayer.spec` | `HybridLayer.lean` |
+| *layer symmetries*, the last row of Table 1 and Appendix A | `HybridLayer.sym` | `HybridLayer.lean` |
+| the parameters of a layer | `HybridLayer.params`, `HybridLayer.finrank_wt`; of a network `finrank_hybridParams` | `HybridLayer.lean`; `Main.lean` |
+| scope of Appendix A; the hypothesis of Theorem 4 | `HybridLayer.InScope`; `HybridLayer.Wide` | `HybridLayer.lean` |
+| Gated DeltaNet and Kimi Delta Attention | `deltaCore`; the forget gates `Forget.perHead`, `Forget.perChannel`, `Forget.bounded` | `Layers/Delta.lean`; `Layers/Forget.lean` |
+| Mamba-2; Mamba-3 | `mamba2Core`; `mamba3Core` | `Layers/Mamba2.lean`; `Layers/Mamba3Defs.lean` |
+| softmax attention with an output gate; without | `softmaxCore`; `softmaxLayer` | `Layers/Softmax.lean`; `HyperLatent/Layers/Kinds.lean` |
+| the short convolution | `conv` | `Layers/Convolution.lean` |
+| the output gates and output normalizations | `gated`, `gatedNorm`, `Core.normed`, `Gate.full`, `Gate.lowRank` | `Layers/Core.lean` |
+| SiLU, softplus, `ν`, `N` | `Skips.silu`, `softplus`, `unitRow`, `rmsGroups` | `General/Functions.lean` |
+| (1) the residual network; the skipless one | `HyperLatent.residualFam`; `skiplessFam` | `HyperLatent/Networks/Families.lean`; `Networks/Skipless.lean` |
+| (3) the memory and its output | `memory`, `readout` | `Memory/Defs.lean` |
+| (4) the matrices `K` that satisfy it | `basisChanges` | `Memory/Dimension.lean` |
+| (6) the motion of `v = χ(h)` | `tangent` | `General/Tangent.lean` |
+| (7) and (8), the step "The output gates" of Lemma 7 | `gated_isolated`, `gatedNorm_isolated`; for Theorem 4 `gated_chained_of_spans`, `gated_chained_of_sees`, `gatedNorm_chained` | `Layers/OutputGates.lean`, `Layers/OutputNorm.lean`; `Layers/GatedChained.lean` |
+| (8) and (9), the step "The memory" of Lemma 7 | `Core.Rigid`, `Core.NormRigid`; `deltaCore_normRigid`, `mamba2Core_rigid`, `mamba3Core_rigid`, `mamba3Core_normRigid`, `softmaxCore_rigid` | `Layers/Core.lean`; `Layers/Delta.lean`, `Layers/Mamba2.lean`, `Layers/Mamba3.lean`, `Layers/Softmax.lean` |
+| (12) for one layer and all others | `Isolated` | `General/Isolated.lean` |
+| (13), (14), (G1) and (G2) | `Rest.pairs`, `Rest.Regular`, `Chained` | `General/Chained.lean` |
+
+## Section 5 and Appendix C
+
+| Paper | Lean | File |
+|---|---|---|
+| the maps applied together (Appendix C) | `ae_exists_reduced_hybrid`, `ae_exists_reduced_hybrid_skipless`; for any layers `ae_exists_reduced_residual`, `ae_exists_reduced_skipless` | `MainReductions.lean`; `Networks/Reduced.lean` |
+| "they fix as many entries as the theorems call redundant" | the entries `hybridEntries`, `hybridSkiplessEntries`; their number `count_hybridEntries`, `count_hybridSkiplessEntries`; they are independent `distinct_hybridEntries`, `distinct_hybridSkiplessEntries`; with the functional dimension they add up to all parameters `funDim_add_count_hybrid`, `funDim_add_count_hybrid_skipless` | `MainReductions.lean` |
+| no reduction that keeps the function can fix more entries | `no_further_reduction_hybrid`, `no_further_reduction_hybrid_skipless` | `Consequences.lean` |
+| no model with fewer parameters than the functional dimension computes the same function | `no_smaller_model_hybrid`, `no_smaller_model_hybrid_skipless` | `Consequences.lean` |
+| two networks with the same `d` and as many parameters differ by the layer symmetries | `funDim_eq_add_of_params_eq` | `Consequences.lean` |
+| Table 2 | `table2_qwen3Next`, `table2_qwen3Next_softmax`, `table2_qwen35`, `table2_kimiLinear`, `table2_kimiK3`, `table2_nemotron`, `table2_mamba3`; its last column `table2_standard` | `Numbers.lean` |
+| the numbers in the text of Section 5 | `kimiLinear_lowRank`, `difference_qwen3Next`, `skip_qwen3Next` | `Numbers.lean` |
+| local identifiability | in progress | |
+
+## Where the Lean statements differ from the paper
+
+More general:
+
+- The MLP layers of a network may be of different kinds. Mamba-3 without output normalization does not
+  need `d_v ≤ d`. The values of gated softmax attention may have another width than its queries and keys.
+  Some layers may have no head.
+- For softmax attention without an output gate, Theorem 4 asks for `H d_h ≥ d` in the place of
+  `H d_h = d`.
+- Every normalization has its own constant `ε > 0`: one for every head or group, and one for every hidden
+  state.
+- In Lemma 6 the sets `I` and `𝒱` need not be open.
+
+In another form:
+
+- **Proposition 1.** In `basisChanges Γ A` the transition `A` is a function of the gates, with values
+  in a set `Γ`, and of the key, and (4) is asked for all of them. The dimension of a group of matrices
+  is that of its Lie algebra: the space of the matrices `X` with `exp(sX)` in the group for all `s`.
+- **Proposition 2.** The numbers `λ` of one kind are applied at once, one for every channel, gain or
+  head. The reduction is stated by its result: for almost all weights there are weights with the same map
+  that have the fixed values. In `HybridLayer.reducible` it comes together with a change of basis of the
+  hidden states, as Appendix C needs it.
+- **Under pre-RMSNorm** the triangular matrices of Appendix C are lower triangular, and only their zeros
+  count as fixed entries.
+- **Lemma 7** is not stated as in the paper. In its place are the properties `Isolated` and `Chained`,
+  which say what Theorems 3 and 4 need of a layer ([`STATUS.md`](STATUS.md) explains them).
+
+Not stated in Lean:
+
+- What the paper cites: (F1) to (F3) are proved in `SkipsLean` and `HyperLatent` for the layers there.
+- Appendix D, whose counts are measured and not proved in the paper either, and the numerical checks of
+  Appendix E.

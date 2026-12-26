@@ -17,8 +17,8 @@ This file splits such a layer into its parts.
   *output channel* of `J`. It sees the input `v` only through products `v W` with the matrices and
   columns that act on it. They are the columns of one matrix `W`, and `C` numbers them; the other
   parameters (taps, gains, biases, …) are a point of the space `E`.
-* `Core.normed`: a core followed by an RMSNorm on groups of output channels and by gains, which groups
-  may share.
+* `Core.normed`: a core followed by an RMSNorm on groups of output channels and by gains, which
+  groups may share.
 * `Gate J`: the columns of the output gates, which are the columns of `W` itself or of a product
   `W E` of rank `r` (`Gate.full`, `Gate.lowRank`).
 * `gated`, `gatedNorm`: the two forms of the layer.
@@ -38,7 +38,8 @@ open Matrix HyperLatent
 open scoped Matrix.Norms.Elementwise
 
 /-- **The part of a layer that computes the numbers `p` before the output gate** (see the header):
-`p Z e`, for the products `Z = v W` of the input with the columns `C`, and the other parameters `e`. -/
+`p Z e`, for the products `Z = v W` of the input with the columns `C`, and the other parameters `e`.
+-/
 structure Core (T J : Type) where
   C : Type
   E : Type
@@ -146,8 +147,8 @@ noncomputable def constPairs (θ : K.Wt d) : Submodule ℝ (K.Wt d × (J → ℝ
     rw [map_smul, mul_assoc, ← h v t j]
     rfl
 
-/-- **The symmetries of the core, for the upper bounds:** at generic weights there are at least `sym`
-independent pairs with numbers `ϑ_j` that do not depend on the token. The core is analytic. -/
+/-- **The symmetries of the core, for the upper bounds:** at generic weights there are at least
+`sym` independent pairs with numbers `ϑ_j` that do not depend on the token. The core is analytic. -/
 structure Symmetric (d : Type) [Fintype d] (sym : ℕ) : Prop where
   analytic : K.Analytic
   generic : Generically fun θ : K.Wt d => sym ≤ Module.finrank ℝ (K.constPairs θ)
@@ -157,8 +158,8 @@ structure Fixed (d : Type) [Fintype d] (sym : ℕ) : Prop where
   analytic : K.Analytic
   generic : Generically fun θ : K.Wt d => sym ≤ Module.finrank ℝ (K.still θ)
 
-/-- **The core has no other symmetries, for the lower bounds:** at some weights the pairs form a space
-of dimension at most `sym`, and no number vanishes for all inputs. -/
+/-- **The core has no other symmetries, for the lower bounds:** at some weights the pairs form a
+space of dimension at most `sym`, and no number vanishes for all inputs. -/
 def Rigid (d : Type) [Fintype d] (sym : ℕ) : Prop :=
   ∃ θ : K.Wt d, Module.finrank ℝ (K.pairs θ) ≤ sym ∧ ∀ t j, ∃ v, K.val θ v t j ≠ 0
 
@@ -233,9 +234,9 @@ structure Symmetric (d : Type) [Fintype d] (sym : ℕ) : Prop where
   analytic : AnalyticOnNhd ℝ G.up Set.univ
   generic : Generically fun φ : G.Wt d => sym ≤ Module.finrank ℝ (G.still φ)
 
-/-- **The gates have no other symmetries, for the lower bounds,** at weights at which their arguments
-grow at rates that tell them apart: for some input `y` they are positive and linearly independent over
-the rational numbers. -/
+/-- **The gates have no other symmetries, for the lower bounds,** at weights at which their
+arguments grow at rates that tell them apart: for some input `y` they are positive and linearly
+independent over the rational numbers. -/
 def Rigid (d : Type) [Fintype d] (sym : ℕ) : Prop :=
   ∃ φ : G.Wt d, Module.finrank ℝ (G.still φ) ≤ sym ∧
     ∃ y : d → ℝ, (∀ j, 0 < (y ᵥ* G.col φ) j) ∧ LinearIndependent ℚ (y ᵥ* G.col φ)
