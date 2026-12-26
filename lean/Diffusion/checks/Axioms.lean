@@ -39,3 +39,11 @@ only `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms Diffusion.generically_linearIndependent_noBias
 #print axioms Diffusion.exists_times_sinh
 #print axioms Diffusion.five_coordinates
+#print axioms Diffusion.scores
+#print axioms Diffusion.scores_plain
+#print axioms Diffusion.separatesPlanes_of_cos_ne
+#print axioms Diffusion.Qwen21.Design.ae_exists_reduced
+#print axioms Diffusion.Qwen21.Design.card_entry
+#print axioms Diffusion.Qwen21.Design.card_fixed
+#print axioms Diffusion.Qwen21.params_released
+#print axioms Diffusion.Qwen21.redundant_released

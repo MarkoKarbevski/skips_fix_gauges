@@ -20,11 +20,16 @@ Files in this folder have no `sorry`. What is not proved is not stated in a file
 | Theorem 4 for any admissible layers | `Admissible.ae_funDimOn_ada`, `Admissible.ae_funDimOn_qwen`, `Admissible.ae_funDimOn_ada_times`, `Admissible.ae_funDimOn_qwen_times` | `Pathway/Theorem.lean` |
 | Theorem 4, the part that does not depend on the pathway: any modulation that is computed from weights, (ii) and (i) | `Admissible.ae_funDimOn_times`, `Admissible.ae_funDimOn_comp` | `Modulated/Computed.lean` |
 | **Proposition 7**, Theorem 1 under LayerNorm | `exists_perm_of_scales_layerNorm` | `Basis/LayerNorm.lean` |
+| **Lemma 8,** and the remark after its proof; a criterion for "separates the planes" | `scores`, `scores_plain`; `separatesPlanes_of_cos_ne` | `Design/Scores.lean` |
 | **Lemma 9** (i) and (ii), at finitely many timesteps of any interval, for almost all weights, with and without biases | `exists_times_pathway` | `Pathway/Generic.lean`, `Pathway/Special.lean` |
 | Lemma 9 (iii), in the form that Theorem 4 uses: for almost all `A`, `B` and `w` | `exists_times_sinh` | `Pathway/Generic.lean` |
 | Lemma 9 (iv), with and without biases | `generically_linearIndependent_pathway`, `generically_linearIndependent_noBias` | `Pathway/Generic.lean`, `Pathway/Timesteps.lean` |
 | **Lemma 10** | `diagonals` | `Basis/LayerNorm.lean` |
 | **Lemma 11** | `five_coordinates` | `Design/FiveCoordinates.lean` |
+| the network Qwen-Image-2.1 with all its weights, for any sequence of tokens | `Qwen21.Design`, `Qwen21.Design.Entry`, `Qwen21.Design.eval` | `Design/QwenImage21.lean` |
+| Appendix C, the reduction of Qwen-Image-2.1: for almost all weights there are weights with the same function and with the listed entries fixed | `Qwen21.Design.ae_exists_reduced` | `Design/Qwen21Reduction.lean` |
+| its number of parameters, `7,115,124,736`, and of fixed entries, `17,180,736` | `Qwen21.Design.card_entry`, `card_fixed`, `Qwen21.params_released`, `redundant_released` | `Design/Qwen21Reduction.lean` |
+| the networks Qwen-Image and Wan 2.2 with all their weights | `QwenImage.eval`, `Wan.eval` | `Design/QwenImage.lean`, `Design/Wan.lean` |
 
 The theorems for any layers ask three things of the architecture (`Admissible`): the functional
 dimension of the network without conditioning at almost all weights (F2), the linear spaces of the layer
@@ -42,6 +47,8 @@ Every statement uses only the three axioms of Lean's standard library (`checks/A
   pairwise different, and the pathway has at least one frequency and one hidden number.
 - Theorem 2 allows `d_h ≤ d ≤ H d_h` in the place of `H d_h = d`.
 - Proposition 7 does not ask that the entries of the scales `s_j'` are not zero. The proof does not use it.
+- **Lemma 8 has a shorter proof.** The coefficients of `x³ y` and `x y³` give `(q q̇^⊤) (q G k^⊤) = 0`
+  and `(k k̇^⊤) (q G k^⊤) = 0` for each pair of rows, so no argument on products of polynomials is needed.
 - **Lemma 9 has a shorter proof.** Its conditions are analytic in the weights, so one choice of the weights
   is enough. With `z_j = 2^j cos(ω₁ t)` and `e_k = 2^k e` all poles are explicit, and Rouché's theorem is
   not needed. Part (iii), for almost all `w`, follows from (i) and a count of dimensions, without complex
@@ -49,12 +56,11 @@ Every statement uses only the three axioms of Lean's standard library (`checks/A
 
 ## Plan
 
-1. **Lemma 8,** then Theorem 2 with normalized queries and keys.
-2. **The counts** of Theorem 5 and Proposition 6, then the reductions of Proposition 6 as maps that
-   keep the function.
-3. **Proposition 12.**
-4. **Theorem 5.**
-5. A second reader compares the statements with the paper.
+1. **Proposition 6** for Qwen-Image and Wan 2.2: the reductions and the number of fixed entries.
+2. **Theorem 5.** The upper bound follows from the reduction. The lower bound needs the limit of small
+   writes, free attention weights, and Steps 1 to 5 of the proof.
+3. **Theorem 2 with normalized queries and keys,** and Proposition 12.
+4. A second reader compares the statements with the paper.
 
 ## What we believe
 
