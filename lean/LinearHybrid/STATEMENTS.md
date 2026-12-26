@@ -71,7 +71,7 @@ finite batches of inputs.
 | no reduction that keeps the function can fix more entries | `no_further_reduction_hybrid`, `no_further_reduction_hybrid_skipless` | `Consequences.lean` |
 | a model with fewer parameters than the functional dimension computes the function of the network only for a set of weights of measure zero | `no_smaller_model_hybrid`, `no_smaller_model_hybrid_skipless` | `Consequences.lean` |
 | two networks with the same `d` and as many parameters differ by the layer symmetries | `funDim_eq_add_of_params_eq` | `Consequences.lean` |
-| Table 2 | `table2_qwen3Next`, `table2_qwen3Next_softmax`, `table2_qwen35`, `table2_kimiLinear`, `table2_kimiK3`, `table2_nemotron`, `table2_mamba3`; its last column `table2_standard` | `Numbers.lean` |
+| Table 2, from the published sizes, numbers of layers and total numbers of parameters | `table2_qwen3Next`, `table2_qwen3Next_softmax`, `table2_qwen35`, `table2_kimiLinear`, `table2_kimiK3`, `table2_nemotron`, `table2_mamba3`; the column "Standard" `table2_standard` | `Numbers.lean` |
 | "The layers of Table 2 meet these conditions", with the sizes of Table 3 (Appendix A) | `table2_inScope` | `Numbers.lean` |
 | the numbers in the text of Section 6 | `kimiLinear_lowRank`, `difference_qwen3Next`, `skip_qwen3Next` | `Numbers.lean` |
 | local identifiability; "these changes" are `HybridNamed` and `HybridSkiplessNamed` | `ae_identifiable_hybrid`, `ae_identifiable_hybrid_skipless`; for any layers that come with their maps `ae_identifiable_residual`, `ae_identifiable_skipless` | `MainIdentifiable.lean`; `Networks/Identifiable.lean` |
