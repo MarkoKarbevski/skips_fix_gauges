@@ -49,10 +49,14 @@ Formalized in Lean 4 (`lean/NanoRecord` of the repository, a library of its own 
 `STATEMENTS.md` puts each statement beside its formal counterpart, and Appendix G of the draft says what is covered):
 - the function of the model (Appendix A), for general sizes;
 - the first sentence of the proposition: every map of (S1) to (S5) keeps the function;
+- the second sentence, for the vectors that Step 5 of the proof lists: for almost all weights they are linearly
+  independent, and their number is 204,027 at the sizes of the record (not formalized: that these vectors are the
+  derivatives of the maps);
 - the nine lemmas on matrices, except part (iv) of the lemma on rows with signs and the statements that a set of
   matrices is a manifold (their dimensions are formalized as dimensions of linear spaces).
 
 To do:
 - reader pass of the whole text;
 - the full singular values of the copies 3 and 4 (about an hour each on two cores), to make the table uniform;
-- Lean: the independence of the tangent directions (second sentence of the proposition), not started.
+- Lean: that the vectors of Step 5 are the derivatives of the maps; the bound on the functional dimension
+  (third sentence of the proposition). Not started.
