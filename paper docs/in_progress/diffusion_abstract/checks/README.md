@@ -13,6 +13,7 @@ and, for the figure, `matplotlib`. The released weights are read over HTTP from 
 | `released_qwen21.py` | the reduction of Appendix C on the released Qwen-Image-2.1-Turbo, and the outputs before and after it | `released_qwen21.txt` | half an hour, 14 GB of downloads |
 | `released_wan22_5b.py` | the same for Wan2.2-TI2V-5B | `released_wan22_5b.txt` | a quarter of an hour, 20 GB of downloads |
 | `ratios.py` | the hypotheses of Theorem 1 and Proposition 7 at the timesteps of Qwen-Image-2.1-Turbo | `ratios.txt` | one minute |
+| `proportional.py` | how far the trained scales and gates are from proportional, and the smallest error with which the trained matrices absorb a rotation (Appendix E) | `proportional.txt` | seven minutes, 2.7 GB of downloads |
 
 `minidit.py` holds the small networks: one stream (Theorem 2, DiT, Qwen-Image-2.1), two streams with joint attention (Qwen-Image),
 and self-attention with cross-attention to the text (Wan 2.2). Each has the function, the shapes of its parameters and its count.

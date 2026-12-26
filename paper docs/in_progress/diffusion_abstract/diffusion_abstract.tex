@@ -86,6 +86,7 @@ For transformers without this conditioning, \citet{karbevski2026skips} determine
 \item \textbf{From the second timestep on, skips unlock nothing.} At one timestep, a diffusion transformer has the redundancy of a language model. At two or more, only the symmetries inside the layers and the rescalings of the modulation are left (\cref{thm:fd,cor:gain}).
 \item \textbf{The weights that process the timestep} are not redundant when the network is run at all timesteps. On a fixed list of timesteps, a table of their outputs replaces them (\cref{thm:pathway}).
 \item \textbf{Image and video models.} We count the redundant parameters of Qwen-Image-2.1 exactly (\cref{thm:qwen}), and remove those that we find in Qwen-Image and in the video models Wan~2.2 (\cref{prop:reduce}). On released weights the outputs stay the same up to rounding errors. In Wan the timestep does not rescale the text, which keeps one change of basis.
+\item \textbf{The proofs are formalized in Lean~4} with Mathlib: all numbered statements (\cref{app:lean}).
 \end{itemize}
 
 \begin{table}[t]
@@ -260,7 +261,7 @@ Weights of the timestep pathway & $101.7$M & $6{,}826.1$M & $184.9$M & $66.9$M \
 
 \para{Coordinates have a meaning.} The hidden states of a language model can be rotated without changing the function \citep{elhage2021circuits}. In a diffusion transformer only the order and the signs of the coordinates can change. In pretrained models a few fixed coordinates carry very large values on all image tokens \citep{gan2025unleashing,gan2026massive}. No change of basis that keeps the function removes them.
 
-\para{Rotations cost something.} Methods that quantize a language model rotate its hidden states and absorb the rotation into the weights \citep{ashkboos2024quarot,liu2024spinquant}. By \cref{thm:basis} no weights and no modulation of the same architecture absorb a rotation in a diffusion transformer. It has to be applied at run time. In a quantized FLUX.1 model, \citet{sharify2026dirotq} do this before every linear layer, which takes $17$ to $19$ percent of the latency.
+\para{Rotations cost something.} Methods that quantize a language model rotate its hidden states and absorb the rotation into the weights \citep{ashkboos2024quarot,liu2024spinquant}. By \cref{thm:basis} no weights and no modulation of the same architecture absorb a rotation in a diffusion transformer. In a quantized FLUX.1 model, \citet{sharify2026dirotq} apply it at run time before every linear layer, which takes $17$ to $19$ percent of the latency. To absorb it anyway costs accuracy: for Qwen-Image-2.1-Turbo the best weights and modulations miss the matrices that we tested by $4$ to $9$ percent (\cref{app:numerics}).
 
 \para{One-step generators get the basis back.} A model that is distilled to a single timestep has the redundancy of a language model. Under RMSNorm $\dm(\dm-1)/2$ parameters for each stream of hidden states can be removed, and rotations pass again. For this all tokens have to be at the same timestep. In Qwen-Image-2.1 text and condition images stay at $t = 0$, so there the basis stays fixed.
 
@@ -268,11 +269,11 @@ Weights of the timestep pathway & $101.7$M & $6{,}826.1$M & $184.9$M & $66.9$M \
 
 A change of basis is redundant where every matrix that meets a hidden state can absorb it. A skip connection takes part of this freedom away, since it passes the hidden state on unchanged. A second timestep takes all of it, since it meets the same weights through another diagonal matrix. What is left is inside the layers, and where the timestep does not reach, as in the text state of Wan.
 
-The count of \cref{thm:qwen} is proven for the network at all timesteps. For Qwen-Image, for Wan and for tables of few timesteps in the exact designs, the counts are proven as bounds, and equality is measured.
+The count of \cref{thm:qwen} is proven for the network at all timesteps. For Qwen-Image, for Wan, and for tables of few timesteps in the exact designs, we prove bounds and measure equality.
 
 \para{Future work.}
 \begin{itemize}
-\item A skipless diffusion transformer has the functional dimension of a residual one of the same size, and a skipless language model has $L\,\dm(\dm-1)/2$ less. It would be interesting to compare the two gaps in quality.
+\item A skipless diffusion transformer has the functional dimension of its residual counterpart, and a skipless language model has $L\,\dm(\dm-1)/2$ less. How do their gaps in quality compare?
 \item In small networks a learned skip $h_{\ell-1}A_\ell$ adds $\dm^2$ degrees of freedom at two timesteps, against $\dm(\dm+1)/2$ at one (\cref{app:further}). We do not prove this.
 \end{itemize}
 
@@ -297,7 +298,7 @@ In the appendix we write $d$ for $\dm$, and $\dg{u}$ for the diagonal matrix wit
 \begin{equation}\label{eq:text}
 \mathrm{GELU}\big(\nu(c)\dg{\gamma}\,T_1\big)\,T_2, \qquad T_1 \in \R^{\dctx\times d},\ T_2 \in \R^{d\times d},
 \end{equation}
-with RMSNorm $\nu$ and a gain $\gamma$. An image token $x \in \R^{1\times\din}$ enters as $xE$, and the output at the target tokens is read through $D$, with $\din = \dout = 64$. A text token attends to the tokens before it, and the tokens of an image attend to these and to each other, so target tokens attend to all tokens. The modulation is \eqref{eq:pathway} without biases, with $d_c = d$: all attention layers share the scale $1 + \varphi(t)M_1$ and the gate $\tanh(\varphi(t)M_2)$, all MLP layers share another such pair, and the readout has the scale $1 + \varphi(t)M_5$. Text and condition tokens use the modulation at $t = 0$, target tokens the one at $t$. We read this off the published code \citep{vonplaten2022diffusers} and the weight files. GELU is its $\tanh$ approximation in all three designs, and the proof of \cref{thm:qwen} holds for both. \Cref{fig:full} shows the whole network.
+with RMSNorm $\nu$ and a gain $\gamma$. An image token $x \in \R^{1\times\din}$ enters as $xE$, and the output at the target tokens is read through $D$, with $\din = \dout = 64$. A text token attends to itself and to the tokens before it. The tokens of an image attend to the tokens before the image and to each other, so target tokens attend to all tokens. The modulation is \eqref{eq:pathway} without biases. As in the other two designs, $\tau$ has $128$ frequencies, $A$ has the size $256\times d$, $B$ has the size $d\times d$, and $d_c = d$. All attention layers share the scale $1 + \varphi(t)M_1$ and the gate $\tanh(\varphi(t)M_2)$, all MLP layers share another such pair, and the readout has the scale $1 + \varphi(t)M_5$. Text and condition tokens use the modulation at $t = 0$, target tokens the one at $t$. We read this off the published code \citep{vonplaten2022diffusers} and the weight files. GELU is its $\tanh$ approximation in all three designs, and the proof of \cref{thm:qwen} holds for both. \Cref{fig:full} shows the whole network.
 
 \begin{figure}[t]
 \centering
@@ -306,7 +307,7 @@ with RMSNorm $\nu$ and a gain $\gamma$. An image token $x \in \R^{1\times\din}$ 
 \label{fig:full}
 \end{figure}
 
-\para{The scope of \cref{thm:qwen}.} The theorem is about this design at any sizes with $Hd_h = d$, $d_h$ even, $\dhid \ge 3$ and $d_c = d$, and with $\din \ge 2$ and $\dout \ge 3$ in the place of the condition above. All normalizations have $\varepsilon > 0$, and the rotation planes of one axis have different frequencies between $0$ and $\pi$. The inputs range over all sequences with at least two text tokens and with target images that vary in height and in width, and over the timesteps of an interval. The count depends on this set. Without text and condition images, for instance, nothing rotates the planes of the frame axis, and each of them has one more redundant parameter in every attention layer.
+\para{The scope of \cref{thm:qwen}.} The theorem is about this design at any sizes with $Hd_h = d$, $d_h$ even and $\dhid \ge 3$, where $A$ and $B$ have $d$ columns and $\tau$ has any number of frequencies. The conditions $\din \ge 2$ and $\dout \ge 3$ take the place of $\din, \dout \ge d$. All normalizations have $\varepsilon > 0$, and the rotation planes of one axis have different frequencies between $0$ and $\pi$. The inputs range over all sequences with at least two text tokens and with target images that vary in height and in width, and over the timesteps of an interval. The count depends on this set. Without text and condition images, for instance, nothing rotates the planes of the frame axis, and each of them has one more redundant parameter in every attention layer.
 
 \para{Qwen-Image.} The transformer has $60$ blocks with $d = 3072$ and $H = 24$ heads of width $128$. An image stream and a text stream each have query, key, value and output matrices with biases, query-key gains, and GELU layers of $12288$ hidden units. The attention runs over the tokens of both streams together. Every block computes from $\varphi(t)$, with weights and biases, a scale, a gate and a vector that is added after the scale, the \emph{shift}, for each layer of each stream. The readout has a scale and a shift. The text enters through an RMSNorm with a gain and a linear map $T$. The output is that of the image stream. \Cref{fig:graphs} leaves out the shifts and biases of Qwen-Image and Wan and the gains of their normalizations.
 
@@ -403,24 +404,30 @@ Let $0 < \omega_1 < \dots < \omega_R$ be the frequencies in $\tau(t) = (\cos\ome
 For almost all $A$, $a$, $B$ and $b$, and for almost all $A$ and $B$ if there are no biases, the following holds on every interval.\\
 \textup{\textbf{(i)}} The functions $1, \varphi_1, \dots, \varphi_{d_c}$ of $t$ are linearly independent.\\
 \textup{\textbf{(ii)}} If $\dot\varphi = \varphi X + x$ for all $t$, with a matrix $X$ and a row $x$, along a direction $(\dot A, \dot a, \dot B, \dot b)$, then this direction is zero.\\
-\textup{\textbf{(iii)}} If $\varphi v = \kappa\sinh(2\varphi w)$ for all $t$, with columns $v$ and $w$, $w$ without zero entries, and a number $\kappa$, then $\kappa = 0$ and $v = 0$.\\
+\textup{\textbf{(iii)}} For almost all columns $w$: if $\varphi v = \kappa\sinh(2\varphi w)$ for all $t$, with a column $v$ and a number $\kappa$, then $\kappa = 0$ and $v = 0$.\\
 \textup{\textbf{(iv)}} Let $\tau$ take pairwise different values at $t_1, \dots, t_S$, $S \le d_c$. For almost all $A$, $a$, $B$ and $b$, and also without biases, the rows $\varphi(t_1), \dots, \varphi(t_S)$ are linearly independent.
 \end{lemma}
 
 \begin{proof}
-The function $\silu(z) = z/(1 + e^{-z})$ is meromorphic on $\C$. Its poles are simple and form the set $\mathcal P = i\pi(2\mathbb Z + 1)$, and at them $\silu'$ has double poles. The functions $z_j$ are entire.
+All functions in (i), (ii) and (iii) are analytic in $t \in \R$, so what holds on one interval holds on every interval.
 
-\emph{Poles of $e$.} As $\operatorname{Im}t \to \infty$, $z_j(t) = \beta_je^{-i\omega_Rt}(1 + o(1))$, uniformly in $\operatorname{Re}t$, where $2\beta_j$ is the sum of the coefficient of $\cos\omega_Rt$ and $i$ times that of $\sin\omega_Rt$, which is not zero for almost all $A$. By Rouch\'e's theorem $z_j$ therefore takes every value in $\mathcal P$ of large modulus at points with arbitrarily large imaginary part, and there its derivative is not zero. Let $t_*$ be such a point. For almost all $A$ and $a$ no other $z_l$ is in $\mathcal P$ at $t_*$: given $z_j$, there are countably many such points, and $z_l(t_*)$ is a nonconstant affine function of column $l$ of $A$. So $\silu(z_j)$ has a simple pole at $t_*$, the other $\silu(z_l)$ are analytic there, and every $e_k$ has a simple pole at $t_*$ if $B$ has no zero entry.
+\emph{One choice of the weights suffices.} Together (i) and (ii) say that the linear map
+\[
+(\dot A, \dot a, \dot B, \dot b, X, x) \mapsto \dot\varphi - \varphi X - x
+\]
+into the functions on the interval is one-to-one. If it is at one choice of the weights, then so are its values at finitely many timesteps, and a minor of their matrix is not zero. As the minor is analytic in the weights, it is not zero for almost all of them. In the same way, one choice of the weights and of $w$ suffices for (iii), with the map $(v, \kappa) \mapsto \varphi v - \kappa\sinh(2\varphi w)$. We choose $a = 0$, $b = 0$, $z_j = 2^j\cos\omega_1t$ and $B_{jk} = 2^k$. Then $e_k = 2^ke$ with $e = \sum_j\silu(z_j)$. This choice also serves without biases.
 
-\emph{Poles of $\varphi$.} Near its pole $t_*$, $e_k$ takes every value in $\mathcal P$ of large modulus once, at points $t_n \to t_*$, where its derivative is not zero. For almost all $B$ and $b$, no other $e_l$ is in $\mathcal P$ at these points, by the same count. So at $t_n$ the function $\varphi_k$ has a simple pole, and the others are analytic.
+\emph{Poles.} The function $\silu(z) = z/(1 + e^{-z})$ is meromorphic on $\C$. Its poles are simple and form the set $\mathcal P = i\pi(2\mathbb Z + 1)$. If $z \in \mathcal P$, then $2^nz \notin \mathcal P$ for all integers $n \neq 0$. So at every $t \in \C$ at most one $z_j$ is in $\mathcal P$, and at most one $e_k$. Given $j$, let $t_* = (\pi/2 + i\varsigma)/\omega_1$, where $2^j\sinh\varsigma$ is an odd multiple of $\pi$. Then $z_j(t_*) = -2^ji\sinh\varsigma$ is in $\mathcal P$, and the derivative $-2^j\omega_1\cosh\varsigma$ of $z_j$ at $t_*$ is not zero. So $\silu(z_j)$ and $e$ have a simple pole at $t_*$, and the other $\silu(z_l)$ are analytic there. Near $t_*$ the function $e$ takes every value of large modulus. For every $k$ there are therefore points $t_n \to t_*$ with $e_k(t_n) \in \mathcal P$. At these points $\varphi_k$ has a pole, and the other $\varphi_l$ are analytic.
 
-\emph{(i) and (iii).} The identities extend from an interval to the complement in $\C$ of the poles and their limit points, which is connected. In $c_0 + \sum_kc_k\varphi_k = 0$ the pole at $t_n$ gives $c_k = 0$. In (iii), $\varphi w$ has a simple pole at $t_n$, so $\sinh(2\varphi w)$ has an essential singularity, and $\varphi v$ has at most a pole. So $\kappa = 0$, and $v = 0$ by (i).
+\emph{(i).} An identity on the interval extends to the complement in $\C$ of the poles and their limit points, which is connected. In $c_0 + \sum_kc_k\varphi_k = 0$ the pole of $\varphi_k$ at $t_n$ gives $c_k = 0$.
 
-\emph{(ii).} We have $\dot\varphi_k = \silu'(e_k)\,\dot e_k$. At $t_n$, $\silu'(e_k)$ has a double pole and $\varphi X + x$ at most a simple one, so $\dot e_k(t_n) = 0$ for all large $n$. The function
+\emph{(ii).} We have $\dot\varphi_k = \silu'(e_k)\,\dot e_k$. If $\varphi_k$ has a pole of order $r$ at $t_n$, then $\silu'(e_k)$ has one of order $2r$, and $\varphi X + x$ has at most one of order $r$. So $\dot e_k(t_n) = 0$. The function
 \[
 \dot e_k = \sum_j\big(\silu'(z_j)\,\dot z_jB_{jk} + \silu(z_j)\,\dot B_{jk}\big) + \dot b_k
 \]
-is meromorphic at $t_*$, the limit of its zeros $t_n$, so it vanishes identically. At $t_*$ the term $\silu'(z_j)\,\dot z_jB_{jk}$ would have a double pole and the others at most a simple one, so $\dot z_j(t_*) = 0$. Now $\dot z_j = \tau\dot A_{\cdot j} + \dot a_j$ is a trigonometric polynomial with the same frequencies. If it is not identically zero, it equals $\beta e^{-i\omega t}(1 + o(1))$ as $\operatorname{Im}t \to \infty$ with $\beta \neq 0$ and $\omega \in \{0, \omega_1, \dots, \omega_R\}$, so it has no zeros with large imaginary part. But the points $t_*$ have arbitrarily large imaginary part. So $\dot z_j = 0$, that is $\dot A = 0$ and $\dot a = 0$. In what is left of $\dot e_k = 0$, the simple poles of $\silu(z_j)$ at $t_*$ give $\dot B_{jk} = 0$, and then $\dot b_k = 0$.
+is meromorphic at $t_*$, the limit of its zeros $t_n$, so it vanishes identically. At $t_*$ the term $\silu'(z_j)\,\dot z_jB_{jk}$ would have a double pole if $\dot z_j(t_*) \neq 0$, and the others have at most a simple one. So $\dot z_j(t_*) = 0$. Now $\dot z_j = \tau\dot A_{\cdot j} + \dot a_j$ is a trigonometric polynomial with the frequencies of $\tau$. If it is not identically zero, it equals $\beta e^{-i\omega t}(1 + o(1))$ as $\operatorname{Im}t \to \infty$ with $\beta \neq 0$ and $\omega \in \{0, \omega_1, \dots, \omega_R\}$, so it has no zeros with large imaginary part. But the points $t_*$ have arbitrarily large imaginary part. So $\dot z_j = 0$, that is $\dot A = 0$ and $\dot a = 0$. In what is left of $\dot e_k = 0$, the simple poles of $\silu(z_j)$ at $t_*$ give $\dot B_{jk} = 0$, and then $\dot b_k = 0$.
+
+\emph{(iii).} By (i) the function $\varphi_1$ is not constant. So the functions $\sinh(2n\varphi_1)$, $n = 1, 2, \dots$, are linearly independent, since a relation between them is a polynomial equation for $e^{2\varphi_1}$, which takes infinitely many values. Hence for some $n$ the function $\sinh(2n\varphi_1)$ is not a combination of $\varphi_1, \dots, \varphi_{d_c}$. Let $w$ be $n$ times the first unit vector. Then $\varphi v = \kappa\sinh(2\varphi w)$ gives $\kappa = 0$, and $v = 0$ by (i).
 
 \emph{(iv).} The minors of the matrix with the rows $\varphi(t_j)$ are analytic in the weights, so one choice suffices, and we take $a = 0$ and $b = 0$. Put $x_j = \silu(\tau(t_j)A)$. The columns of the matrix are $(\silu(x_1\beta), \dots, \silu(x_S\beta))$ for the columns $\beta$ of $B$. So it suffices that $\sum_j\lambda_j\silu(x_j\beta) = 0$ for all $\beta$ only if all $\lambda_j$ are zero. For almost all $A$ no $x_j$ is zero, and none is an odd multiple $nx_k$ of another one: to first order in $A$ this would mean $\tau(t_j) = n\tau(t_k)$, so $n = \pm1$, since all rows $\tau(t)$ have the norm $\sqrt R$. But $n = 1$ is excluded, and $n = -1$ as well because $\silu$ is not odd. Hence for almost all $\beta$ the numbers $y_j = x_j\beta$ are not zero, and no quotient of two of them is an odd integer. The function $\sum_j\lambda_j\silu(sy_j)$ vanishes for all real $s$, and at $s = i\pi/y_k$ its term $j = k$ is the only one with a pole. So $\lambda_k = 0$.
 \end{proof}
@@ -434,7 +441,7 @@ is meromorphic at $t_*$, the limit of its zeros $t_n$, so it vanishes identicall
 \]
 As $d_c \le K$, $M$ has a right inverse for almost all weights, so $\dot\varphi = \varphi X + x$, and \cref{lem:pathway} gives $\dot A = 0$, $\dot a = 0$, $\dot B = 0$, $\dot b = 0$. Then $\dot M = M\dg\lambda$ and $\dot m = \lambda\odot m$ by (i) of the lemma, a rescaling.
 
-In the form of Qwen-Image-2.1 the upper bound is that of the layer symmetries. The scales $1 + \varphi M$ give $\dot\varphi M + \varphi\dot M = \lambda + \varphi M\dg\lambda$ in the same way, so the direction at $A$ and $B$ is zero if the scales have at least $d_c$ entries, and the independence of $1$ and $\varphi$ gives $\lambda = 0$ and $\dot M = 0$. For the gates $\tanh(\varphi M')$ with $\dot\varphi = 0$, $\dot\mu = \lambda\odot\mu$ is $\varphi\dot M' = \tfrac12\,\lambda\odot\sinh(2\varphi M')$, and \cref{lem:pathway}(iii) gives $\lambda = 0$ and $\dot M' = 0$.
+In the form of Qwen-Image-2.1 the upper bound is that of the layer symmetries. The scales $1 + \varphi M$ give $\dot\varphi M + \varphi\dot M = \lambda + \varphi M\dg\lambda$ in the same way, so the direction at $A$ and $B$ is zero if the scales have at least $d_c$ entries, and the independence of $1$ and $\varphi$ gives $\lambda = 0$ and $\dot M = 0$. For the gates $\tanh(\varphi M')$ with $\dot\varphi = 0$, $\dot\mu = \lambda\odot\mu$ is $\varphi\dot M' = \tfrac12\,\lambda\odot\sinh(2\varphi M')$, and for almost all $M'$ \cref{lem:pathway}(iii) gives $\lambda = 0$ and $\dot M' = 0$.
 \end{proof}
 
 \subsection{The design of Qwen-Image-2.1 (\texorpdfstring{\cref{thm:qwen}}{Theorem 5})}\label{app:prf-qwen}
@@ -600,7 +607,7 @@ total & & $167{,}389{,}122$ & & $80{,}650{,}345$ & $33{,}942{,}751$ \\
 \para{LayerNorm.} In \cref{thm:fd} LayerNorm can take the place of RMSNorm for the layers of the released models.
 
 \begin{proposition}[Free modulation under LayerNorm]\label{prop:lnfd}
-Let the layers of the residual network \eqref{eq:net} be MLP layers as in \cref{thm:fd} and attention layers with $H \ge 2$ heads and normalized queries and keys, with LayerNorm in the place of $N$ and $d \ge 4$. At three or more timesteps and for almost all parameters, the functional dimension is $\Par - K - \Lsym - \din$.
+Let the layers of the residual network \eqref{eq:net} be MLP layers as in \cref{thm:fd} and attention layers with $H \ge 2$ heads and normalized queries and keys, with LayerNorm in the place of $N$ and $d \ge 4$. Let every layer have a free scale and a free gate, of its own or shared, and the readout a free scale. At three or more timesteps and for almost all parameters, the functional dimension is $\Par - K - \Lsym - \din$.
 \end{proposition}
 
 \begin{proof}
@@ -649,13 +656,15 @@ The rescalings, the layer symmetries and $E \mapsto E + v\one^\top$ are flat and
 
 \para{The hypotheses of \cref{thm:basis} and \cref{prop:lnbasis} in a released model.} We compute the scales and gates of Qwen-Image-2.1-Turbo from the released weights, at its eight timesteps and at $t = 0$. For each of the five rows and each of the $36$ pairs of timesteps, the absolute values of the $4096$ ratios of \cref{thm:basis} are pairwise different. The smallest difference between two of them is $2.7\cdot10^{-12}$, in double precision. Under LayerNorm \cref{prop:lnbasis} asks for three timesteps at which any three of the vectors $\sigma_i$ are linearly independent. This holds for the scale of the attention layers at the first, the fifth and the eighth timestep: the planes that one vector spans with the others differ by angles of at least $7\cdot10^{-12}$.
 
+\para{How well a rotation can be absorbed.} If the scales of a layer at all timesteps are proportional, every rotation passes the layer. Let $\Sigma$ be the matrix with the rows $s(t_1), \dots, s(t_S)$, and let $\eta$ be its relative distance, in the Frobenius norm, from the nearest matrix of rank one. For gates it is defined in the same way. Let $Q$ be a Hadamard matrix divided by $\sqrt d$, a rotation used in quantization \citep{ashkboos2024quarot}, and let the rows of $W$ in \eqref{eq:two} be orthonormal. Then $\eta$ is the smallest relative error with which matrices $\dg{s'_j}W'$ approximate the matrices $Q^\top\dg{s_j}W$ at all timesteps together. Indeed, with the $k$-th column $q$ of $Q$, the $k$-th rows of these $S$ matrices form the matrix $\Sigma\dg qW$, which has the singular values of $\Sigma/\sqrt d$, and those of the approximations form a matrix of rank one.
+
+For the five rows of the modulation of Qwen-Image-2.1-Turbo at its eight timesteps, $\eta$ lies between $0.044$ and $0.076$. At $50$ equidistant timesteps it lies between $0.045$ and $0.124$ for Qwen-Image-2.1, between $0.029$ and $0.244$ for Wan2.2-TI2V-5B, and between $0.012$ and $0.466$ for the first, the middle and the last block of Qwen-Image. There the values from $0.30$ on belong to the attention layers of the first block, and all others are at most $0.152$. We also take the trained matrices of blocks $1$, $16$ and $32$ of Qwen-Image-2.1-Turbo as $W$, and $48$ columns of $Q$. The smallest error lies between $0.036$ and $0.094$, for a Hadamard matrix and for a random rotation alike. Rounding the same matrices to $8$ bits changes them by $0.009$ to $0.016$, and to $4$ bits by $0.171$ to $0.293$.
+
 \section{Formalization in Lean}\label{app:lean}
 
-{\emergencystretch=2em Most statements of this paper are formalized in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. The library is the folder \texttt{Diffusion} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}. It builds on the library of \citet{karbevski2026skips}, which contains (F2). Every proof in it is complete, and it uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Its file \texttt{STATUS.md} puts the statements beside their Lean names and says where the two differ.\par}
+{\emergencystretch=2em The numbered statements of this paper are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library is the folder \texttt{Diffusion} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}. Its file \texttt{STATEMENTS.md} puts each statement of the paper beside its Lean name and says where the two differ in form or generality.\par}
 
-\para{Stated and proved} are \cref{thm:basis,thm:qwen,prop:reduce,prop:lnbasis,lem:scores,lem:pathway,lem:diagonals}, with the numbers of parameters and of redundant ones for the released sizes, and \cref{thm:fd,cor:gain,thm:pathway} for plain queries and keys.
-
-\para{In work} are \cref{thm:fd,thm:pathway} for normalized queries and keys, and \cref{prop:lnfd}. The other claims of \cref{app:further} and the numerical checks are not formalized.
+The three designs of \cref{sec:models} are defined in Lean with all their weights, and the numbers of parameters and of redundant ones at the released sizes follow from these definitions. For plain queries and keys, (F2) is in the library of \citet{karbevski2026skips}, which this one uses. For normalized queries and keys (\cref{app:prf-qk}) it is proved here, without skips by an argument of its own. The claims of \cref{app:further} that have no number and the numerical checks are not formalized.
 
 \section{Open points of this draft}\label{app:open}
 
@@ -669,17 +678,15 @@ The rescalings, the layer symmetries and $E \mapsto E + v\one^\top$ are flat and
 
 \para{Concerns.}
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item The theorems are about exact symmetries. If the scales at two timesteps are almost proportional, a rotation changes the function only a little. How far trained modulations are from proportional decides how much \cref{thm:basis} matters in practice, for instance for quantization, and we have not measured it yet.
+\item The theorems are about exact symmetries. Most scales and gates of the trained models are close to proportional (\cref{app:numerics}). In the matrices of Qwen-Image-2.1-Turbo that we tested, a rotation that is absorbed as well as possible leaves an error of less than ten percent. In practice the basis is therefore fixed less firmly than \cref{thm:basis} says. We have not measured how much of this error reaches the images.
 \item ``Almost all weights'' says nothing about one trained network. For Qwen-Image-2.1-Turbo we check the hypothesis of \cref{thm:basis}, but not the rank of the Jacobian, which is out of reach at this size.
-\item The proof of \cref{thm:qwen} is the longest one. Lean checks it (\cref{app:lean}), but a second reader has not yet compared the formal statements with the text.
 \item The statement numbers of \citet{karbevski2026skips} are those of its draft of 24 December 2026.
 \end{itemize}
 
 \para{To do.}
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item Finish the formalization (\cref{app:lean}).
 \item Prove equality for Qwen-Image and Wan, and \cref{thm:qwen} on finite lists of timesteps.
-\item Measure how far the modulations of the released models are from proportional, and prove a version of \cref{thm:basis} for matrices that are almost diagonal.
+\item Prove a version of \cref{thm:basis} for scales that are almost proportional, and measure what a rotation that is absorbed as well as possible does to the images.
 \item Train diffusion transformers with and without skips at the same size, where the functional dimensions agree.
 \end{itemize}
 

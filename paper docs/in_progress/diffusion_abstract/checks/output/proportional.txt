@@ -1,0 +1,28 @@
+Qwen-Image-2.1-Turbo, its 8 timesteps:   e = scale, attention 0.063  gate, attention 0.076  scale, MLP 0.044  gate, MLP 0.060  scale, readout 0.053
+Qwen-Image-2.1, 50 equidistant timesteps: e = scale, attention 0.057  gate, attention 0.096  scale, MLP 0.045  gate, MLP 0.062  scale, readout 0.124
+Wan2.2-TI2V-5B, 50 equidistant timesteps, smallest, median and largest e of the 30 blocks:
+    scale, attention  0.077  0.083  0.091
+    gate, attention   0.070  0.098  0.244
+    scale, MLP        0.098  0.102  0.121
+    gate, MLP         0.045  0.073  0.134
+    scale, readout    0.029
+Qwen-Image, 50 equidistant timesteps, e in the first, the middle and the last block:
+    block  1, image stream:   scale, attention 0.340  gate, attention 0.466  scale, MLP 0.086  gate, MLP 0.043
+    block  1, text  stream:   scale, attention 0.304  gate, attention 0.421  scale, MLP 0.043  gate, MLP 0.077
+    block 31, image stream:   scale, attention 0.025  gate, attention 0.022  scale, MLP 0.033  gate, MLP 0.027
+    block 31, text  stream:   scale, attention 0.013  gate, attention 0.019  scale, MLP 0.012  gate, MLP 0.013
+    block 60, image stream:   scale, attention 0.062  gate, attention 0.124  scale, MLP 0.085  gate, MLP 0.054
+    block 60, text  stream:   scale, attention 0.015  gate, attention 0.149  scale, MLP 0.152  gate, MLP 0.148
+Qwen-Image-2.1-Turbo with its trained matrices, smallest relative error of a rotation that is absorbed, and error of rounding:
+    block  1, scale, attention   Hadamard 0.069  random 0.069   8 bits 0.011  4 bits 0.194
+    block  1, gate, attention    Hadamard 0.039  random 0.038   8 bits 0.010  4 bits 0.178
+    block  1, scale, MLP         Hadamard 0.038  random 0.038   8 bits 0.009  4 bits 0.171
+    block  1, gate, MLP          Hadamard 0.046  random 0.045   8 bits 0.012  4 bits 0.210
+    block 16, scale, attention   Hadamard 0.047  random 0.047   8 bits 0.010  4 bits 0.187
+    block 16, gate, attention    Hadamard 0.051  random 0.051   8 bits 0.010  4 bits 0.173
+    block 16, scale, MLP         Hadamard 0.036  random 0.036   8 bits 0.010  4 bits 0.188
+    block 16, gate, MLP          Hadamard 0.038  random 0.038   8 bits 0.011  4 bits 0.208
+    block 32, scale, attention   Hadamard 0.094  random 0.094   8 bits 0.016  4 bits 0.293
+    block 32, gate, attention    Hadamard 0.060  random 0.059   8 bits 0.011  4 bits 0.202
+    block 32, scale, MLP         Hadamard 0.047  random 0.047   8 bits 0.015  4 bits 0.260
+    block 32, gate, MLP          Hadamard 0.080  random 0.081   8 bits 0.016  4 bits 0.287
