@@ -1,6 +1,6 @@
 # Two Timesteps Fix the Basis of a Diffusion Transformer
 
-A draft by Marko Karbevski and Antonij Mijoski. It carries the results of the extended abstract in `paper docs/extended_abstract/`
+A draft by Marko Karbevski. It carries the results of the extended abstract in `paper docs/extended_abstract/`
 over to diffusion transformers, which run the same weights at many timesteps and rescale their hidden states by vectors computed
 from the timestep. It treats the image models Qwen-Image-2.1 and Qwen-Image and the video models Wan 2.2.
 
