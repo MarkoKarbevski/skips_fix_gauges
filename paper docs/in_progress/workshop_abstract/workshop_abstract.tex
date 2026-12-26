@@ -4,6 +4,8 @@
 % next to this file and the first branch below is used. THAT BRANCH IS UNTESTED: the style files were not
 % available when this was written. Without them the second branch imitates the ICLR layout:
 % 5.5in x 9in text block, 10pt Times on 11pt, no paragraph indent, small-caps headings.
+% Anonymous for review: \anontrue. The named version is \anonfalse.
+\newif\ifanon \anonfalse
 \makeatletter
 \IfFileExists{iclr2027_conference.sty}{%
   \usepackage{iclr2027_conference}
@@ -23,7 +25,10 @@
   \renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.8ex plus -0.5ex minus -.2ex}{0.8ex plus .2ex}{\normalsize\scshape\raggedright}}
   \renewcommand{\maketitle}{\par\begingroup\vbox{\hsize\textwidth\linewidth\hsize\vskip 0.1in
     {\LARGE\scshape\raggedright\@title\par}\vskip 0.3in
-    {\normalsize\textbf{Anonymous authors}\par Paper under double-blind review\par}\vskip 0.3in}\endgroup}
+    \ifanon{\normalsize\textbf{Anonymous authors}\par Paper under double-blind review\par}\else
+    {\normalsize\textbf{Marko Karbevski}\par In Simplicity Technologies\par
+     {\small\texttt{markokarbevski@insimplicity.tech}}\par {\small\texttt{markokarbevski@gmail.com}}\par}\fi
+    \vskip 0.3in}\endgroup}
   \renewenvironment{abstract}{\vskip.075in\centerline{\large\scshape Abstract}\vspace{0.5ex}%
     \begin{list}{}{\leftmargin 0.5in\rightmargin 0.5in\topsep 0pt\partopsep 0pt}\item\relax}{\end{list}\vskip 1ex}
 }
@@ -83,7 +88,14 @@
 \newcommand{\Der}{\mathrm{D}}
 
 \title{Identifying and Collapsing Exact Redundancies of a Neural Network with LLMs and Lean: The Transformer Example}
+\ifanon
 \author{Anonymous authors\\Paper under double-blind review}
+\else
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}}
+\fi
 \date{}
 
 \begin{document}
@@ -158,7 +170,7 @@ Let the layers be attention, $\tanh$, GELU, SwiGLU or GeGLU layers, in any numbe
 \end{align*}
 \end{theorem}
 
-Without skips, the same count with all $L+1$ changes of basis is an upper bound, and it is attained if in the attention layers every token attends to itself (\cref{thm:skipless}; \cref{tab:summary}). The difference is what the skips add: at least $L\,\dm^2$ degrees of freedom without normalization and at least \mbox{$L\,\dm(\dm-1)/2$} under pre-RMSNorm (\cref{cor:gain}). The count answers a conjecture of \citet{henry2026generic} and corrects a statement of \citet{wang2025gauge}. This answers, for these networks, questions that \citet[Section~7.1]{zhao2025symmetry}, \citet[Appendix~D]{zhang2025beyond} and \citet[Section~7]{zhao2026discovering} leave open (\cref{app:lit}). Independently, \citet{konda2026llama}\footnote{Posted on 1 December 2026 by Konda. \Cref{thm:resdepth} (the functional dimension of residual networks), for these layers with a causal mask and without a mask, has been public since 5 November 2026 (URL withheld for anonymous review). Konda goes further and proves global identifiability, but does not consider GELU layers, networks without normalization or without skips, or masks other than the causal one.} proves the global statement for residual pre-RMSNorm decoders with SwiGLU layers and attention with rotary embeddings: for almost all weights, every network of the same architecture with the same function differs by the symmetries alone. We treat causal and unmasked attention; for global identifiability we refer to that paper.
+Without skips, the same count with all $L+1$ changes of basis is an upper bound, and it is attained if in the attention layers every token attends to itself (\cref{thm:skipless}; \cref{tab:summary}). The difference is what the skips add: at least $L\,\dm^2$ degrees of freedom without normalization and at least \mbox{$L\,\dm(\dm-1)/2$} under pre-RMSNorm (\cref{cor:gain}). The count answers a conjecture of \citet{henry2026generic} and corrects a statement of \citet{wang2025gauge}. This answers, for these networks, questions that \citet[Section~7.1]{zhao2025symmetry}, \citet[Appendix~D]{zhang2025beyond} and \citet[Section~7]{zhao2026discovering} leave open (\cref{app:lit}). Independently, \citet{konda2026llama}\footnote{Posted on 1 December 2026 by Konda. Our \cref{thm:resdepth}, for causal and no-mask attention, has been public since 5 November 2026 (\ifanon URL withheld for anonymous review\else\href{https://github.com/MarkoKarbevski/skips_fix_gauges/commit/032e15b}{\nolinkurl{github.com/MarkoKarbevski/skips_fix_gauges/commit/032e15b}}\fi). Konda goes further and proves global identifiability, but does not consider GELU layers, networks without normalization or without skips, or masks other than the causal one.} proves the global statement for residual pre-RMSNorm decoders with SwiGLU layers and attention with rotary embeddings: for almost all weights, every network of the same architecture with the same function differs by the symmetries alone. For global identifiability we refer to that paper.
 
 \para{What the certificate gives.} With $\operatorname{fd}$ the functional dimension, a lossless reduction fixes at most $\Par - \operatorname{fd}$ entries of the weights (\cref{prop:optimal}). If another model has fewer than $\operatorname{fd}$ parameters, and its outputs are locally Lipschitz in them, then for almost all weights of the network no value of these parameters gives its function. The reductions of step~2 reach the first bound for the residual networks of \cref{thm:resdepth}, and for the skipless networks in the cases of equality, so these reduced networks are minimal: they have as many parameters as degrees of freedom.
 
@@ -631,7 +643,7 @@ LayerNorm is RMSNorm after a projection that removes the mean of each row, follo
 
 \section{Formalization in Lean, and the record of the use of LLMs}\label{app:lean}
 
-\para{What is formalized.} The numbered statements of this paper, and its proposition without a number (\cref{app:inside}), are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. \Cref{app:statements} names the Lean files of each statement. The library calls a layer a block. The library is public, and its address is withheld for the anonymous review.
+\para{What is formalized.} The numbered statements of this paper, and its proposition without a number (\cref{app:inside}), are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. \Cref{app:statements} names the Lean files of each statement. The library calls a layer a block. \ifanon The library is public, and its address is withheld for the anonymous review.\else The code is at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}.\fi
 
 {\raggedright\para{Paragraphs of the appendices.} The claims below, which have no sketch in \cref{app:statements}, are formalized as well. The examples on explicit parameters (\cref{app:prf-optimal}) are in \lf{Lossless/Examples.lean}, the rotation under LayerNorm (\cref{app:lit}) and the numbers for the ViT-B (\cref{app:vitb}) in \lf{Symmetry/LayerNormRotation.lean}, and the maps that act on each channel (\cref{app:conv}) in \lf{Symmetry/OtherReads.lean}.\par}
 
