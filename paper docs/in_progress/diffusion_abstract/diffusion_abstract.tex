@@ -261,7 +261,7 @@ Weights of the timestep pathway & $101.7$M & $6{,}826.1$M & $184.9$M & $66.9$M \
 
 \para{Coordinates have a meaning.} The hidden states of a language model can be rotated without changing the function \citep{elhage2021circuits}. In a diffusion transformer only the order and the signs of the coordinates can change. In pretrained models a few fixed coordinates carry very large values on all image tokens \citep{gan2025unleashing,gan2026massive}. No change of basis that keeps the function removes them.
 
-\para{Rotations cost something.} Methods that quantize a language model rotate its hidden states and absorb the rotation into the weights \citep{ashkboos2024quarot,liu2024spinquant}. By \cref{thm:basis} no weights and no modulation of the same architecture absorb a rotation in a diffusion transformer. In a quantized FLUX.1 model, \citet{sharify2026dirotq} apply it at run time before every linear layer, which takes $17$ to $19$ percent of the latency. To absorb it anyway costs accuracy: for Qwen-Image-2.1-Turbo the best weights and modulations miss the matrices that we tested by $4$ to $9$ percent (\cref{app:numerics}).
+\para{Rotations cost something.} Methods that quantize a language model rotate its hidden states and absorb the rotation into the weights \citep{ashkboos2024quarot,liu2024spinquant}. By \cref{thm:basis} no weights and no modulation of the same architecture absorb a rotation in a diffusion transformer. In a quantized FLUX.1 model, \citet{sharify2026dirotq} apply it at run time before every linear layer, which takes $17$ to $19$ percent of the latency. Weights that absorb a rotation of all coordinates as well as possible keep little more than the part of the modulation that is proportional over the timesteps (\cref{app:numerics}). In Qwen-Image-2.1-Turbo this changes the output of the first step by about $60$ percent, and noise covers the images (\cref{fig:absorbed}).
 
 \para{One-step generators get the basis back.} A model that is distilled to a single timestep has the redundancy of a language model. Under RMSNorm $\dm(\dm-1)/2$ parameters for each stream of hidden states can be removed, and rotations pass again. For this all tokens have to be at the same timestep. In Qwen-Image-2.1 text and condition images stay at $t = 0$, so there the basis stays fixed.
 
@@ -841,7 +841,7 @@ The restriction to at least two blocks is necessary. In one block the rows $g_0$
 \para{Scales that are almost proportional.} \Cref{thm:basis} is about exact symmetries. How far a matrix $Q$ is from a signed permutation if it fails by a small error depends on the angles between the vectors $\sigma_i = (s_{1,i}, \dots, s_{S,i})$ that the scales of coordinate $i$ form.
 
 \begin{proposition}[Two timesteps, with errors]\label{prop:errors}
-Let $s_1, \dots, s_S$ be scales, $W$ a matrix with $d$ rows whose smallest singular value is $\varsigma > 0$, and $Q$ an orthogonal matrix. For scales $s'_1, \dots, s'_S$ and a matrix $W'$ let
+Let $s_1, \dots, s_S$ be scales, $W$ a matrix with $d$ rows and rank $d$ whose smallest singular value is $\varsigma$, and $Q$ an orthogonal matrix. For scales $s'_1, \dots, s'_S$ and a matrix $W'$ let
 \[
 \epsilon^2 = \sum_{j=1}^S\norm{Q^\top\dg{s_j}W - \dg{s'_j}W'}_F^2 .
 \]
@@ -856,14 +856,14 @@ Let $s_1, \dots, s_S$ be scales, $W$ a matrix with $d$ rows whose smallest singu
 \end{proposition}
 
 \begin{proof}
-Let $q$ be column $k$ of $Q$ and $\Sigma$ the matrix with the columns $\sigma_i$. The $k$-th rows of the matrices $Q^\top\dg{s_j}W$ form the matrix $\Sigma\dg qW$, and those of the matrices $\dg{s'_j}W'$ a matrix of rank one. So the part $\epsilon_k^2$ of $\epsilon^2$ that belongs to row $k$ is at least the sum of the squares of all singular values of $\Sigma\dg qW$ but the largest, and these are at least $\varsigma$ times the singular values $\varsigma_1 \ge \varsigma_2 \ge \dots$ of $\Sigma\dg q$. With $\mu = \varsigma_2^2 + \varsigma_3^2 + \dots \le \epsilon_k^2/\varsigma^2$ we have
+Let $q$ be column $k$ of $Q$ and $\Sigma$ the matrix with the columns $\sigma_i$. The $k$-th rows of the matrices $Q^\top\dg{s_j}W$ form the matrix $\Sigma\dg qW$, and those of the matrices $\dg{s'_j}W'$ a matrix of rank at most one. So the part $\epsilon_k^2$ of $\epsilon^2$ that belongs to row $k$ is at least the sum of the squares of all singular values of $\Sigma\dg qW$ but the largest, and these are at least $\varsigma$ times the singular values $\varsigma_1 \ge \varsigma_2 \ge \dots$ of $\Sigma\dg q$. With $\mu = \varsigma_2^2 + \varsigma_3^2 + \dots \le \epsilon_k^2/\varsigma^2$ we have
 \[
 \sum_{r<r'}\varsigma_r^2\varsigma_{r'}^2 \;\le\; \varsigma_1^2\mu + \mu^2 \;=\; \mu\,\norm{\Sigma\dg q}_F^2 \;\le\; \mu\,\bar\sigma^2 .
 \]
 The left side is the sum of the squares of the $2\times2$ minors of $\Sigma\dg q$, which by Lagrange's identity is $\sum_{i<l}q_i^2q_l^2\norm{\sigma_i}^2\norm{\sigma_l}^2\sin^2\theta_{il}$. Summing over $k$ gives (i). In (ii) the sum over $i < l$ is at least $\underline\sigma^4\gamma^2$ times $\sum_{i<l}q_i^2q_l^2 = \frac12\big(1 - \sum_iq_i^4\big) \ge \frac12\big(1 - \max_iq_i^2\big)$. So $\sum_k(1 - \max_iQ_{ik}^2) \le 2\bar\sigma^2\epsilon^2/(\gamma^2\varsigma^2\underline\sigma^4) < \frac12$. Every column thus has exactly one entry with a square above $\frac12$, and since the rows have norm one these entries are in different rows. Let $\Pi$ be the matrix of their signs. Then $\norm{Q - \Pi}_F^2 = \sum_k2\,(1 - \max_i|Q_{ik}|) \le 2\sum_k(1 - \max_iQ_{ik}^2)$.
 \end{proof}
 
-By (i), what a rotation costs is what it mixes: two coordinates whose scales have the same course over the timesteps can be mixed for free, and only the angles between the $\sigma_i$ count. Conversely, if $Q$ mixes only coordinates $i$ whose lines are within an angle $\theta$ of one line, for every column of $Q$, projecting $\sigma_i$ onto these lines gives $\epsilon^2 \le \sin^2\theta\,\sum_j\norm{\dg{s_j}W}_F^2$ if the rows of $W$ are orthogonal.
+By (i), a rotation costs the more, the larger the angles between the vectors $\sigma_i$ of the coordinates that it mixes. Conversely, let every column of $Q$ mix only coordinates $i$ for which the lines of $\sigma_i$ are within an angle $\theta$ of one line, and let the rows of $W$ be orthogonal. Projecting the $\sigma_i$ onto these lines gives scales $s'_j$ and a matrix $W'$ with $\epsilon^2 \le \sin^2\theta\,\sum_j\norm{\dg{s_j}W}_F^2$. So two coordinates whose scales are proportional over the timesteps can be mixed for free.
 
 \section{Numerical checks}\label{app:numerics}
 
@@ -907,6 +907,26 @@ By (i), what a rotation costs is what it mixes: two coordinates whose scales hav
 
 For the five rows of the modulation of Qwen-Image-2.1-Turbo at its eight timesteps, $\eta$ lies between $0.044$ and $0.076$. At $50$ equidistant timesteps it lies between $0.045$ and $0.124$ for Qwen-Image-2.1, between $0.029$ and $0.244$ for Wan2.2-TI2V-5B, and between $0.012$ and $0.466$ for the first, the middle and the last block of Qwen-Image. There the values from $0.30$ on belong to the attention layers of the first block, and all others are at most $0.152$. We also take the trained matrices of blocks $1$, $16$ and $32$ of Qwen-Image-2.1-Turbo as $W$, and $48$ columns of $Q$. The smallest error lies between $0.036$ and $0.094$, for a Hadamard matrix and for a random rotation alike. Rounding the same matrices to $8$ bits changes them by $0.009$ to $0.016$, and to $4$ bits by $0.171$ to $0.293$.
 
+\para{An absorbed rotation fixes the direction of the modulation.} Let $Q$ again be a Hadamard matrix divided by $\sqrt d$ and let the rows of $W$ be orthonormal. Let the rows $c \in \R^{1\times S}$ and $\bar s \in \R^{1\times d}$ be such that $c^\top\bar s$ is a matrix of rank one nearest to $\Sigma$. As the entries of $q$ are $\pm1/\sqrt d$, a matrix of rank one nearest to $\Sigma\dg qW$ is $c^\top\bar s\dg qW$. The factor $c^\top$ is the same for all columns $q$. So the smallest error is reached by the weights $W' = Q^\top\dg{\bar s}W$ with scales $s'_j$ whose entries are all equal to $c_j$. This is the network with the modulation $c_j\bar s$ in the place of $s(t_j)$, written in the rotated basis. Weights that absorb such a rotation as well as possible thus keep a modulation that the timestep only multiplies by a number. For other rotations that mix all coordinates, and for trained matrices, this holds approximately.
+
+\para{Images with an absorbed rotation.} We generate images of $512\times512$ pixels with Qwen-Image-2.1-Turbo in its eight steps, for four prompts and from the same noise for all variants of the weights. The rotation is $Q = HJH/d$ with a symmetric Hadamard matrix $H$ whose first row is $\one$ and a diagonal matrix $J$ of random signs with $J_{11} = 1$. Then $\one Q = \one$, as LayerNorm needs. We rotate all hidden states by $Q$. For each of the five rows of the modulation we choose the entries, and for each matrix the weights, that minimize the sum of the squared relative errors of all matrices next to this row, over the eight timesteps and $t = 0$. The relative errors are $0.059$ and $0.062$ for the scale and the gate of the attention layers, $0.038$ and $0.047$ for those of the MLP layers, and $0.029$ for the scale of the readout. If we do not rotate, and replace each row of the modulation by the best one that is proportional over the timesteps, the errors are the same to these digits.
+
+\Cref{fig:absorbed} shows the images. With the absorbed rotation, noise covers them and most details are lost. The proportional modulation gives nearly the same images without any rotation, as the last paragraph predicts. Both change the output of the network at the first step by $58$ to $67$ percent, measured by the norm of the difference. Rounding all matrices of the blocks to $4$ bits changes the matrices more and the output less, by $10$ to $23$ percent, and the images are free of noise. At $8$ bits the output changes by at most $1.2$ percent.
+
+Rotations that mix less do less harm. We sort the coordinates so that the modulations of neighbours are nearly proportional, and let $Q$ mix only blocks of $16$ neighbours. The errors of the matrices are between $0.021$ and $0.034$. The output of the first step changes by $29$ to $50$ percent, and the images are free of noise but show other scenes. The size of the hidden states matters as well: in front of the layers of blocks $8$, $16$ and $24$, $16$ of the $4096$ coordinates carry between $87$ and $96$ percent of $\norm{N(h)}^2$. A rotation that does not move the $64$ coordinates with the largest hidden states changes the output by $19$ to $36$ percent, and its images are still noisy. Weights that are fitted to the hidden states of the original network, in place of its matrices, do not improve on the first rotation. With them the output changes by $56$ to $64$ percent.
+
+\begin{figure}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}*{6}{>{\centering\arraybackslash}p{0.1666\linewidth}}@{}}
+original & weights in \mbox{$4$ bits} & rotation absorbed & proportional modulation & rotation in blocks of $16$ & rotation of all but $64$ \\[3pt]
+\end{tabular}
+\includegraphics[width=\linewidth]{figs/absorbed_rotation_images.jpg}\\[6pt]
+\includegraphics{figs/absorbed_rotation_errors.pdf}
+\caption{\textbf{A rotation of the hidden states of Qwen-Image-2.1-Turbo, absorbed as well as possible.} Every row has one prompt and one noise. Below, for the first prompt, the change of the output of the network at the inputs of the original run, relative to the norm of the output.}
+\label{fig:absorbed}
+\end{figure}
+
 \section{Formalization in Lean}\label{app:lean}
 
 {\emergencystretch=2em The numbered statements of this paper are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}, with two exceptions: that the counts of \cref{thm:models} are not only reached but optimal, and \cref{prop:list}. The lemmas of \cref{app:tools}, which only these two use, are not formalized either. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library is the folder \texttt{Diffusion} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}. Its file \texttt{STATEMENTS.md} puts each statement of the paper beside its Lean name and says where the two differ in form or generality.\par}
@@ -924,7 +944,7 @@ The three designs of \cref{sec:models} are defined in Lean with all their weight
 
 \para{Concerns.}
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item The theorems are about exact symmetries. Most scales and gates of the trained models are close to proportional (\cref{app:numerics}). In the matrices of Qwen-Image-2.1-Turbo that we tested, a rotation that is absorbed as well as possible leaves an error of less than ten percent. In practice the basis is therefore fixed less firmly than \cref{thm:basis} says. We have not measured how much of this error reaches the images.
+\item The theorems are about exact symmetries. Most scales and gates of the trained models are close to proportional (\cref{app:numerics}), and a rotation that is absorbed as well as possible changes the matrices of Qwen-Image-2.1-Turbo by less than ten percent. This is enough to cover the images with noise (\cref{fig:absorbed}), but rotations in small blocks of coordinates do less harm. We tested one model with four prompts, and used no benchmark.
 \item ``Almost all weights'' says nothing about one trained network. For Qwen-Image-2.1-Turbo we check the hypothesis of \cref{thm:basis}, but not the rank of the Jacobian, which is out of reach at this size.
 \item The statement numbers of \citet{karbevski2026skips} are those of its draft of 24 December 2026.
 \end{itemize}
