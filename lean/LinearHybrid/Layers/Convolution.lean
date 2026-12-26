@@ -4,9 +4,9 @@ import Mathlib.Tactic.DeriveFintype
 /-!
 # The short convolution
 
-Paper, Section 4: "The *short convolution* mixes every channel with its values at the last `c` tokens,
-`(κ * z)_t = κ_0 ⊙ z_t + … + κ_{c-1} ⊙ z_{t-c+1}`, where `⊙` multiplies entries. We call the trained
-rows `κ_0, …, κ_{c-1}` its *taps*." Appendix A: "In a convolution, `z_t = 0` for `t < 1`."
+Paper, Section 4: "The *short convolution* mixes every channel with its values at the last `c`
+tokens, `(κ * z)_t = κ_0 ⊙ z_t + … + κ_{c-1} ⊙ z_{t-c+1}`, where `⊙` multiplies entries. We call the
+trained rows `κ_0, …, κ_{c-1}` its *taps*." Appendix A: "In a convolution, `z_t = 0` for `t < 1`."
 
 The channels with a convolution are the columns of `W_Q`, `W_K` and `W_V` (`Chan`). Their number is
 `n_c` in the paper: `2 |G| d_k + |H| d_v`, if the heads `H` form the groups `G` that share their

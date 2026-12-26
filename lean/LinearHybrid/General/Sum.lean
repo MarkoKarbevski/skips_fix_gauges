@@ -4,12 +4,12 @@ import HyperLatent.General.Families
 /-!
 # A part of a layer
 
-If a layer is the sum of two layers with weights of their own, and the sum can be isolated, then so can
-each of the two (`isolated_of_sum`). The reason is that a layer has at least its generic number of flat
-directions at all weights (`le_finrank_flatOf`).
+If a layer is the sum of two layers with weights of their own, and the sum can be isolated, then so
+can each of the two (`isolated_of_sum`). The reason is that a layer has at least its generic number
+of flat directions at all weights (`le_finrank_flatOf`).
 
-The use is for softmax attention without an output gate: a layer with too few heads for the theorem of
-`HyperLatent` is a part of one with enough heads.
+The use is for softmax attention without an output gate: a layer with too few heads for the theorem
+of `HyperLatent` is a part of one with enough heads.
 -/
 
 namespace LinearHybrid
@@ -45,9 +45,9 @@ theorem le_finrank_flatOf {s : LayerSpec T d} {sym : ℕ} (hs : s.HasSymmetries 
   · rintro ⟨V, hV, hVf⟩
     exact hV.trans (Submodule.finrank_mono fun η hη => mem_flatOf.2 (hVf η hη))
 
-/-- **A part of a layer:** if `s'` is the sum of `s` and `s₀`, with separate weights, and `s'` can be
-isolated up to `sym + sym₀` symmetries, where `s₀` has `sym₀` symmetries, then `s` can be isolated up
-to `sym` symmetries. -/
+/-- **A part of a layer:** if `s'` is the sum of `s` and `s₀`, with separate weights, and `s'` can
+be isolated up to `sym + sym₀` symmetries, where `s₀` has `sym₀` symmetries, then `s` can be
+isolated up to `sym` symmetries. -/
 theorem isolated_of_sum {s s₀ s' : LayerSpec T d} {sym sym₀ : ℕ} (e : (s.Wt × s₀.Wt) ≃ₗ[ℝ] s'.Wt)
     (he : ∀ q q₀ v, s'.out (e (q, q₀)) v = s.out q v + s₀.out q₀ v)
     (hs : AnalyticOnNhd ℝ (fun p : s.Wt × Matrix T d ℝ => s.out p.1 p.2) Set.univ)

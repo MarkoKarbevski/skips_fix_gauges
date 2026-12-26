@@ -4,10 +4,10 @@ import HyperLatent.Networks.Residual
 # Layers that can be isolated
 
 Paper, Appendix B.5, proof of Theorem 3, "Free numbers": "By Lemma 6(b), used for all new layers
-together, there are weights of the new layers at which (12) has at most as many solutions as with free
-numbers in the new layers. […] When all numbers of the output gates of one new layer are zero, its
-gates and their motions vanish, so its term in (12) is zero, and the other terms do not change. Hence
-`𝓛̇_ℓ(v; ς) = 0` for every new layer."
+together, there are weights of the new layers at which (12) has at most as many solutions as with
+free numbers in the new layers. […] When all numbers of the output gates of one new layer are zero,
+its gates and their motions vanish, so its term in (12) is zero, and the other terms do not change.
+Hence `𝓛̇_ℓ(v; ς) = 0` for every new layer."
 
 Here one property of a single layer takes the place of this step, `Isolated s sym`: whatever other
 terms `R(h) u` stand beside the motion of the layer, linear in the unknowns `u` and analytic in the
@@ -54,8 +54,8 @@ def Isolated (s : LayerSpec T d) (sym : ℕ) : Prop :=
 /-! ### Helpers for a layer behind a normalization -/
 
 omit [Fintype T] in
-/-- The normalization of a state whose rows are all equal to `e₀` has positive multiples of `e₀` as its
-rows. -/
+/-- The normalization of a state whose rows are all equal to `e₀` has positive multiples of `e₀` as
+its rows. -/
 theorem exists_map_const {χ : Normalization} (hχ : χ.Pos) (e₀ : d → ℝ) :
     ∃ c : T → ℝ, (∀ t, 0 < c t) ∧
       χ.map (Matrix.of fun _ : T => e₀) = Matrix.of fun t => c t • e₀ := by
@@ -122,8 +122,8 @@ theorem eq_zero_of_comp_map {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
     rintro _ ⟨u, rfl⟩
     exact h u
 
-/-- **A layer with free numbers can be isolated,** if the token `t` of the scope exists: the layers of
-`HyperLatent`. -/
+/-- **A layer with free numbers can be isolated,** if the token `t` of the scope exists: the layers
+of `HyperLatent`. -/
 theorem isolated_of_freeForm [DecidableEq T] {s : LayerSpec T d} {sym : ℕ} {q : s.Wt} {t : T}
     {e₀ : d → ℝ} (F : FreeForm s q t e₀ sym) : Isolated s sym := by
   intro χ hχ U _ _ _ R hR
@@ -271,9 +271,9 @@ theorem analyticOnNhd_motion {s : LayerSpec T d}
       Set.univ := analyticOnNhd_const.prod (Normalization.analyticOnNhd_map hχ)
   exact (analyticOnNhd_fderiv_apply hs (η, 0)).comp h2 (Set.mapsTo_univ _ _)
 
-/-- **The layers of a network, one after the other:** if every layer can be isolated, there are weights
-at which the solutions `((η_ℓ)_ℓ, u)` of `∑_ℓ D𝓛_ℓ(χ_ℓ(h))[η_ℓ] + R(h) u = 0` for all `h` form a
-space of dimension at most `∑ sym ℓ + dim {u | R(h) u = 0 for all h}`. -/
+/-- **The layers of a network, one after the other:** if every layer can be isolated, there are
+weights at which the solutions `((η_ℓ)_ℓ, u)` of `∑_ℓ D𝓛_ℓ(χ_ℓ(h))[η_ℓ] + R(h) u = 0` for all `h`
+form a space of dimension at most `∑ sym ℓ + dim {u | R(h) u = 0 for all h}`. -/
 theorem exists_finrank_sum_le {L : ℕ} (κ : Fin L → LayerSpec T d) (sym : Fin L → ℕ)
     (hκ : ∀ ℓ, AnalyticOnNhd ℝ (fun p : (κ ℓ).Wt × Matrix T d ℝ => (κ ℓ).out p.1 p.2) Set.univ)
     (hiso : ∀ ℓ, Isolated (κ ℓ) (sym ℓ)) (χ : Fin L → Normalization) (hχ : ∀ ℓ, (χ ℓ).Pos)
@@ -477,9 +477,9 @@ private noncomputable def limitMap (κ : Fin L → LayerSpec T d) (χ : HiddenNo
       ← smul_add, RingHom.id_apply]
 
 /-- **Theorem 3 for abstract layers:** if every layer has at least `sym ℓ` symmetries and can be
-isolated up to `sym ℓ` symmetries, then at almost all weights the functional dimension of the residual
-network is the number of parameters minus `d²` (`d (d - 1)/2` under pre-RMSNorm) minus the layer
-symmetries. -/
+isolated up to `sym ℓ` symmetries, then at almost all weights the functional dimension of the
+residual network is the number of parameters minus `d²` (`d (d - 1)/2` under pre-RMSNorm) minus the
+layer symmetries. -/
 theorem ae_funDimOf_residualFam_of_isolated [Nonempty T] (κ : Fin L → LayerSpec T d)
     (sym : Fin L → ℕ) (χ : HiddenNorm L) (hχ : χ.Pos) (hIn : Fintype.card d ≤ Fintype.card dIn)
     (hOut : Fintype.card d ≤ Fintype.card dOut) (hsym : ∀ ℓ, (κ ℓ).HasSymmetries (sym ℓ))

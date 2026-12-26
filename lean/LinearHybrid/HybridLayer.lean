@@ -10,18 +10,19 @@ import LinearHybrid.Layers.Attention
 # The layers of Theorems 3 and 4, with their widths
 
 Paper, Theorem 3: "Let the layers of a residual network be Gated DeltaNet, Kimi Delta Attention,
-Mamba-2, Mamba-3, softmax attention with or without an output gate, or MLP layers of one kind, `tanh`,
-GELU, SwiGLU or GeGLU, in any number and order (Appendix A)."
+Mamba-2, Mamba-3, softmax attention with or without an output gate, or MLP layers of one kind,
+`tanh`, GELU, SwiGLU or GeGLU, in any number and order (Appendix A)."
 
 * `HybridLayer`: these layers, with all widths as numbers.
 * `HybridLayer.spec`: the layer as a map, `𝓛(v) = f(v) W_O`. The formulas of Appendix A are in
   `Layers/Delta.lean` (`deltaCore`), `Layers/Forget.lean`, `Layers/Mamba2.lean` (`mamba2Core`),
-  `Layers/Mamba3Defs.lean` (`mamba3Core`) and `Layers/Softmax.lean` (`softmaxCore`); the output gates and
-  output normalizations are in `Layers/Core.lean`.
+  `Layers/Mamba3Defs.lean` (`mamba3Core`) and `Layers/Softmax.lean` (`softmaxCore`); the output
+  gates and output normalizations are in `Layers/Core.lean`.
 * `HybridLayer.sym`: the *layer symmetries*, the last row of Table 1 and "Layer symmetries" in
   Appendix A.
 * `HybridLayer.params`: the number of parameters.
 * `HybridLayer.InScope`: the scope of Appendix A.
+* `HybridLayer.Wide`: the additional hypothesis of Theorem 4 on the number of channels.
 -/
 
 namespace LinearHybrid
@@ -29,33 +30,34 @@ namespace LinearHybrid
 open Matrix HyperLatent
 open scoped Matrix.Norms.Elementwise
 
-/-- **The layers of Theorem 3,** with their widths. `H` is the number of heads, `c` the number of taps of
-the convolutions, `dk` and `dv` are the widths of the queries and keys and of the values, `r` is the rank
-of the products `W↓ W↑`. A rotation turns `p` pairs of channels and keeps `u` channels, so `d_R = 2p`
-and `d_k = 2p + u`. The numbers `ε` are the constants of the normalizations: `εq` of the queries, `εk` of
-the keys, `ε` of the outputs. Groups of heads are given by a map `grp`. -/
+/-- **The layers of Theorem 3,** with their widths. `H` is the number of heads, `c` the number of
+taps of the convolutions, `dk` and `dv` are the widths of the queries and keys and of the values,
+`r` is the rank of the products `W↓ W↑`. A rotation turns `p` pairs of channels and keeps `u`
+channels, so `d_R = 2p` and `d_k = 2p + u`. The numbers `ε` are the constants of the normalizations:
+`εq` of the queries, `εk` of the keys, `ε` of the outputs. Groups of heads are given by a map `grp`.
+-/
 inductive HybridLayer : Type
-  /-- Gated DeltaNet. The heads of a group share their queries and keys; `a` is the function of the output
-  gate, a SiLU or a sigmoid. -/
+  /-- Gated DeltaNet. The heads of a group share their queries and keys; `a` is the function of the
+  output gate, a SiLU or a sigmoid. -/
   | gatedDeltaNet (H G c dk dv : ℕ) (grp : Fin H → Fin G) (a : Act) (εq εk : Fin G → ℝ)
       (ε : Fin H → ℝ)
-  /-- Kimi Delta Attention as in Kimi Linear, with products of rank `r` for the forget gates and for the
-  output gates, and `d_k = d_v = d_h`. -/
+  /-- Kimi Delta Attention as in Kimi Linear, with products of rank `r` for the forget gates and for
+  the output gates, and `d_k = d_v = d_h`. -/
   | kimiLinear (H c dh r : ℕ) (εq εk ε : Fin H → ℝ)
   /-- Kimi Delta Attention as in Kimi K3: one product of rank `r`, for the forget gates. -/
   | kimiK3 (H c dh r : ℕ) (εq εk ε : Fin H → ℝ)
-  /-- Mamba-2. The heads of a group share their queries and keys, and the output normalization is over
-  all channels of a group. -/
+  /-- Mamba-2. The heads of a group share their queries and keys, and the output normalization is
+  over all channels of a group. -/
   | mamba2 (H G c dk dv : ℕ) (grp : Fin H → Fin G) (ε : Fin G → ℝ)
   /-- Mamba-3 without output normalization. -/
   | mamba3 (H p u dv : ℕ) (εq εk : ℝ)
   /-- Mamba-3 with output normalization. -/
   | mamba3Norm (H p u dv : ℕ) (εq εk : ℝ) (ε : Fin H → ℝ)
-  /-- Softmax attention with an output gate. The heads of a group share their keys and values. `ϑ` are the
-  angles of the rotary embeddings. -/
+  /-- Softmax attention with an output gate. The heads of a group share their keys and values. `ϑ`
+  are the angles of the rotary embeddings. -/
   | gatedSoftmax (H G p u dv : ℕ) (grp : Fin H → Fin G) (ϑ : Fin p → ℝ) (εq εk : ℝ)
-  /-- Softmax attention without an output gate, with rotary embeddings on `2p` of the `2p + u` channels of
-  a head; without rotary embeddings for `p = 0`. -/
+  /-- Softmax attention without an output gate, with rotary embeddings on `2p` of the `2p + u`
+  channels of a head; without rotary embeddings for `p = 0`. -/
   | softmax (H p u : ℕ) (ϑ : Fin p → ℝ)
   /-- A `tanh` layer with `m` hidden units. -/
   | tanh (m : ℕ)
@@ -104,11 +106,11 @@ def channels : HybridLayer → ℕ
   | mamba2 H G _ dk dv _ _ => 2 * (G * dk) + H * dv
   | _ => 0
 
-/-- **The layer symmetries.** Table 1: `n_c + d_v` for Gated DeltaNet, `n_c + d_h + 2r²` or
-`n_c + d_h + r² + H` (Kimi K3) for Kimi Delta Attention, `n_c + H d_v` for Mamba-2,
-`H d_v + d_k + 1 - d_R/2` for Mamba-3. Appendix A: `G d_h + d_h - d_R/2` for softmax attention with an
-output gate, `(d_h - d_R)² + d_R + d_h²` for every head without one, and one for a hidden unit of a
-SwiGLU or GeGLU layer. -/
+/-- **The layer symmetries.** Table 1: `n_c + d_v` for Gated DeltaNet, `n_c + d_h + 2r²` or `n_c +
+d_h + r² + H` (Kimi K3) for Kimi Delta Attention, `n_c + H d_v` for Mamba-2, `H d_v + d_k + 1 -
+d_R/2` for Mamba-3. Appendix A: `G d_h + d_h - d_R/2` for softmax attention with an output gate,
+`(d_h - d_R)² + d_R + d_h²` for every head without one, and one for a hidden unit of a SwiGLU or
+GeGLU layer. -/
 def sym : HybridLayer → ℕ
   | κ@(gatedDeltaNet _ _ _ _ dv _ _ _ _ _) => κ.channels + dv
   | κ@(kimiLinear _ _ dh r _ _ _) => κ.channels + dh + 2 * r ^ 2
@@ -138,7 +140,8 @@ def params (d : ℕ) : HybridLayer → ℕ
         + d * (H * dh) + H * dh * d
   | κ@(mamba2 H _ c _ dv _ _) =>
       -- `W_Q`, `W_K`, `W_V`, `w^Δ`; taps; biases; `b`, `a`, `δ`; `W_G`; gains; `W_O`
-      d * (κ.channels + H) + c * κ.channels + κ.channels + 3 * H + d * (H * dv) + H * dv + H * dv * d
+      d * (κ.channels + H) + c * κ.channels + κ.channels + 3 * H + d * (H * dv) + H * dv
+        + H * dv * d
   | mamba3 H p u dv _ _ =>
       -- `W_Q`, `W_K`, `W_V`, `w^Δ`, `w^a`, `w^η`, `w^θ`; gains; biases; `b`, `δ`; `W_G`; `W_O`
       d * (2 * (2 * p + u) + H * dv + 3 * H + p) + 2 * (2 * p + u) + 2 * (H * (2 * p + u)) + 2 * H
@@ -155,13 +158,13 @@ def params (d : ℕ) : HybridLayer → ℕ
   | swiglu m => 3 * d * m
   | geglu m => 3 * d * m
 
-/-- **The scope of Appendix A** for one layer, in a network of width `d` on sequences of `T` tokens. All
-widths are at least `1`, every group has a head, and every normalization has a constant `ε > 0`. "The
-sequences have `T ≥ max(c, 2)` tokens […], and `T ≥ 3` if softmax attention has rotary embeddings. Every
-fixed rotation turns its pairs by distinct angles in `(0, π)`. The widths satisfy `r ≤ d` and
-`r ≤ H d_h` for products of rank `r`; `d_v ≤ d` and `d_k + d_R/2 ≤ d` in Mamba-3, and `d_h ≤ d` in
-softmax attention"; an MLP layer has at least `d` hidden units. The condition `T ≥ 2` is a hypothesis of
-the theorems. -/
+/-- **The scope of Appendix A** for one layer, in a network of width `d` on sequences of `T` tokens.
+All widths are at least `1`, every group has a head, and every normalization has a constant `ε > 0`.
+"The sequences have `T ≥ max(c, 2)` tokens […], and `T ≥ 3` if softmax attention has rotary
+embeddings. Every fixed rotation turns its pairs by distinct angles in `(0, π)`. The widths satisfy
+`r ≤ d` and `r ≤ H d_h` for products of rank `r`; `d_v ≤ d` and `d_k + d_R/2 ≤ d` in Mamba-3, and
+`d_h ≤ d` in softmax attention"; an MLP layer has at least `d` hidden units. The condition `T ≥ 2`
+is a hypothesis of the theorems. -/
 def InScope (T d : ℕ) : HybridLayer → Prop
   | gatedDeltaNet _ _ c dk dv grp _ εq εk ε => 1 ≤ dk ∧ 1 ≤ dv ∧ 1 ≤ c ∧ c ≤ T
       ∧ Function.Surjective grp ∧ (∀ g, 0 < εq g) ∧ (∀ g, 0 < εk g) ∧ ∀ h, 0 < ε h
@@ -182,6 +185,21 @@ def InScope (T d : ℕ) : HybridLayer → Prop
   | gelu m => d ≤ m
   | swiglu m => d ≤ m
   | geglu m => d ≤ m
+
+/-- **The additional hypothesis of Theorem 4.** "Let the values in every linear attention layer, and
+in every softmax attention layer with an output gate, have at least `d` channels, all heads
+together." For softmax attention without an output gate Appendix A asks for `H d_h = d`; here `H d_h
+≥ d` is enough. The MLP layers have at least `d` hidden units by `InScope`. -/
+def Wide (d : ℕ) : HybridLayer → Prop
+  | gatedDeltaNet H _ _ _ dv _ _ _ _ _ => d ≤ H * dv
+  | kimiLinear H _ dh _ _ _ _ => d ≤ H * dh
+  | kimiK3 H _ dh _ _ _ _ => d ≤ H * dh
+  | mamba2 H _ _ _ dv _ _ => d ≤ H * dv
+  | mamba3 H _ _ dv _ _ => d ≤ H * dv
+  | mamba3Norm H _ _ dv _ _ _ => d ≤ H * dv
+  | gatedSoftmax H _ _ _ dv _ _ _ _ => d ≤ H * dv
+  | softmax H p u _ => d ≤ H * (2 * p + u)
+  | _ => True
 
 end HybridLayer
 

@@ -8,27 +8,26 @@ import Mathlib.Analysis.Normed.Module.HahnBanach
 # Free numbers (Lemma 6)
 
 Paper, Appendix B.3: "When the weights in the argument of a sigmoid grow, the sigmoid approaches `0`
-or `1` exponentially fast, and different arguments give different rates. So an identity that holds for
-all inputs holds with independent numbers in the place of the sigmoids."
+or `1` exponentially fast, and different arguments give different rates. So an identity that holds
+for all inputs holds with independent numbers in the place of the sigmoids."
 
 **Lemma 6** (Free numbers). "Let `𝒳 ⊆ ℝⁿ` be open and connected, and let `ρ_1, …, ρ_m` be positive
 analytic functions on `𝒳` such that no combination `∑_j k_j ρ_j` with integers `k_j`, not all zero,
 is constant. Let `ς_λ(x) = 𝒮(e^{-λ ρ_1(x)}, …, e^{-λ ρ_m(x)})`, where `𝒮` is analytic near `0` with
-an analytic inverse. Let `I` be an open interval that contains `[0, 1]`, and `𝒱` a connected open set
-that contains `𝒮(0)`.
-(a) Let `F(μ, x, ς)` be analytic on `I × 𝒳 × 𝒱` and not identically zero. For almost all `x ∈ 𝒳` we
-have `F(1/λ, x, ς_λ(x)) ≠ 0` for all large `λ`.
-(b) Let `𝒯_μ(x, ς)` be linear maps on a space of finite dimension that are analytic in
-`(μ, x, ς) ∈ I × 𝒳 × 𝒱`. For all large `λ`, the common kernel of the maps `𝒯_{1/λ}(x, ς_λ(x))` has at
-most the dimension of the common kernel of the maps `𝒯_1(x, ς)`, where `x` and `ς` are independent."
+an analytic inverse. Let `I` be an open interval that contains `[0, 1]`, and `𝒱` a connected open
+set that contains `𝒮(0)`. (a) Let `F(μ, x, ς)` be analytic on `I × 𝒳 × 𝒱` and not identically zero.
+For almost all `x ∈ 𝒳` we have `F(1/λ, x, ς_λ(x)) ≠ 0` for all large `λ`. (b) Let `𝒯_μ(x, ς)` be
+linear maps on a space of finite dimension that are analytic in `(μ, x, ς) ∈ I × 𝒳 × 𝒱`. For all
+large `λ`, the common kernel of the maps `𝒯_{1/λ}(x, ς_λ(x))` has at most the dimension of the
+common kernel of the maps `𝒯_1(x, ς)`, where `x` and `ς` are independent."
 
 * `eventually_eq_zero_of_exp`: the case of one point `x`, the leading-term argument of the proof.
 * `Rates`, `LocalChart`: the assumptions on `ρ` and on `𝒮`.
 * `freeNumbers`: Lemma 6 (a).
 * `finrank_iInf_ker_le_of_freeNumbers`: Lemma 6 (b).
-* `eq_zero_of_freeNumbers_ray`, `eq_zero_of_freeNumbers_line`: a form for fixed weights and inputs that
-  grow along a line. It is not in the paper. The proofs for the memories use it, where the paper lets
-  the weights grow.
+* `eq_zero_of_freeNumbers_ray`, `eq_zero_of_freeNumbers_line`: a form for fixed weights and inputs
+  that grow along a line. It is not in the paper. The proofs for the memories use it, where the
+  paper lets the weights grow.
 -/
 
 namespace LinearHybrid
@@ -162,9 +161,9 @@ private theorem exists_monomials {L : Type*} [Fintype L] {g : (L → ℝ) → �
     rw [prod_word_eq (x : A).2 η]
     exact congrArg (c x * ·) (Finset.prod_congr rfl fun l _ => congrArg (η l ^ ·) (congrFun x.2 l))
 
-/-- **The leading-term argument:** let `G(μ, ζ)` be analytic at `(0, 0)`, and let the positive numbers
-`r_j` be linearly independent over the rational numbers. If `G(1/λ, e^{-λ r_1}, …, e^{-λ r_m}) = 0` for
-arbitrarily large `λ`, then `G` vanishes near `(0, 0)`. -/
+/-- **The leading-term argument:** let `G(μ, ζ)` be analytic at `(0, 0)`, and let the positive
+numbers `r_j` be linearly independent over the rational numbers. If `G(1/λ, e^{-λ r_1}, …, e^{-λ
+r_m}) = 0` for arbitrarily large `λ`, then `G` vanishes near `(0, 0)`. -/
 theorem eventually_eq_zero_of_exp {ι : Type*} [Fintype ι] {r : ι → ℝ} (hpos : ∀ j, 0 < r j)
     (hr : LinearIndependent ℚ r) {G : ℝ × (ι → ℝ) → ℝ} (hG : AnalyticAt ℝ G 0)
     (h : ∃ᶠ lam : ℝ in atTop, G (lam⁻¹, fun j => Real.exp (-(lam * r j))) = 0) :
@@ -511,9 +510,9 @@ theorem freeNumbers [FiniteDimensional ℝ X] [MeasurableSpace X] [BorelSpace X]
   exact hx2 hx (han.eqOn_zero_of_preconnected_of_eventuallyEq_zero (hIc.prod h𝒱c)
     (Set.mk_mem_prod h0 h𝒮0) hnear (Set.mk_mem_prod hμ₀ hς₀))
 
-/-- In a finite-dimensional space, finitely many submodules of a family have the same intersection as
-the whole family. -/
-private theorem exists_finset_iInf_eq {V κ : Type*} [AddCommGroup V] [Module ℝ V]
+/-- In a finite-dimensional space, finitely many submodules of a family have the same intersection
+as the whole family. -/
+theorem exists_finset_iInf_eq {V κ : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] (N : κ → Submodule ℝ V) : ∃ s : Finset κ, ⨅ i ∈ s, N i = ⨅ i, N i := by
   classical
   obtain ⟨_, ⟨s, rfl⟩, hs⟩ := WellFounded.has_min
@@ -527,7 +526,7 @@ private theorem exists_finset_iInf_eq {V κ : Type*} [AddCommGroup V] [Module �
   exact h2.ge.trans (iInf₂_le i (Finset.mem_insert_self i s))
 
 /-- A subspace that meets a complement of `K` only in `0` has at most the dimension of `K`. -/
-private theorem finrank_le_of_disjoint_compl {V : Type*} [AddCommGroup V] [Module ℝ V]
+theorem finrank_le_of_disjoint_compl {V : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] {K C N : Submodule ℝ V} (hC : IsCompl K C) (hN : N ⊓ C = ⊥) :
     Module.finrank ℝ N ≤ Module.finrank ℝ K := by
   have h1 := Submodule.finrank_add_eq_of_isCompl hC
@@ -606,7 +605,8 @@ theorem finrank_iInf_ker_le_of_freeNumbers [FiniteDimensional ℝ X] {𝒳 : Set
   · -- without inputs the second common kernel is the whole space
     exact Eventually.of_forall fun lam => Submodule.finrank_mono
       (le_iInf fun p => absurd p.2.1 (Set.notMem_empty _))
-  -- `J(μ, x, ς)`: the values of the maps at `m` points, on a complement `C` of the kernel at `μ = 1`
+  -- `J(μ, x, ς)`: the values of the maps at `m` points, on a complement `C` of the kernel at `μ =
+  -- 1`
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl
     (⨅ p : (𝒳 ×ˢ 𝒱 : Set (X × Y)), LinearMap.ker (𝒯 (1, p)) : Submodule ℝ V)
   obtain ⟨s, hs⟩ := exists_finset_iInf_eq
@@ -760,11 +760,12 @@ private theorem exists_chart (k : NumKind) (b : ℝ) {r : ℝ} (hr : r ≠ 0)
       ring_nf
 
 /-- **Free numbers at fixed weights:** let the arguments `z_i(x)` of finitely many sigmoids and
-softplus functions change by `t r_i` when the input `x` changes by `t y`, where the numbers `|r_i|` are
-linearly independent over the rational numbers, and `r_i < 0` for the softplus functions. Let the
-function `F(x, ς)` have at most a pole along the line: for every `x` and `μ > 0`, a power of `μ` times
-`F(x + μ⁻¹ y, ς)` is a function that is analytic for all `(μ, ς)`, also at `μ = 0`. If `F(x, ς) = 0` at the numbers that belong
-to `x`, for all inputs `x`, then `F = 0` for all inputs and all numbers. -/
+softplus functions change by `t r_i` when the input `x` changes by `t y`, where the numbers `|r_i|`
+are linearly independent over the rational numbers, and `r_i < 0` for the softplus functions. Let
+the function `F(x, ς)` have at most a pole along the line: for every `x` and `μ > 0`, a power of `μ`
+times `F(x + μ⁻¹ y, ς)` is a function that is analytic for all `(μ, ς)`, also at `μ = 0`. If `F(x,
+ς) = 0` at the numbers that belong to `x`, for all inputs `x`, then `F = 0` for all inputs and all
+numbers. -/
 theorem eq_zero_of_freeNumbers_ray {ι : Type*} [Fintype ι] {X E : Type*} [NormedAddCommGroup X]
     [NormedSpace ℝ X] [NormedAddCommGroup E] [NormedSpace ℝ E] (kind : ι → NumKind) (z : ι → X → ℝ)
     (y : X) (r : ι → ℝ) (hz : ∀ i x (t : ℝ), z i (x + t • y) = z i x + t * r i)

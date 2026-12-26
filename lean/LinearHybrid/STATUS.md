@@ -16,6 +16,10 @@ Lean.
   Appendix A), their numbers of parameters (`HybridLayer.params`, `HybridLayer.finrank_wt`) and the scope
   of Appendix A (`HybridLayer.InScope`). It is a little more general than in the paper: the MLP layers of
   a network may be of different kinds, and Mamba-3 without output normalization does not need `d_v ≤ d`.
+- **Theorem 4 and Corollary 5,** in the same form (`MainSkipless.lean`): `funDim_skipless_none`,
+  `funDim_skipless_rms`, `funDim_residual_eq_skipless_none`, `funDim_residual_eq_skipless_rms`. The
+  hypothesis on the number of channels is `HybridLayer.Wide`. It asks for `d ≤ H d_v`, and for softmax
+  attention without an output gate for `d ≤ H d_h` in place of the `d = H d_h` of the paper.
 - **Proposition 1**, the equivalence and the five transitions with their matrices
   (`Memory/ChangeOfBasis.lean`, `Memory/Rotation.lean`): `readout_changeOfBasis_iff`, `follows_scalar`,
   `follows_diagonal_iff`, `follows_delta_iff`, `follows_delta_diagonal_iff`, `follows_rotation_iff`, and
@@ -29,6 +33,9 @@ Lean.
   symmetries (`LayerSpec.HasSymmetries`, from `HyperLatent`) and the property `Isolated` below, the
   functional dimension of the residual network is `Params - d² - ∑ sym ℓ`, or with `d (d - 1)/2`, at
   almost all weights (`ae_funDimOf_residualFam_of_isolated`).
+- **Theorem 4 for abstract layers** (`Networks/Skipless.lean`): if every layer has at least `sym ℓ`
+  symmetries and the property `Chained` below, the functional dimension of the skipless network is
+  `Params - (L + 1) d² - ∑ sym ℓ`, or with `d (d - 1)/2` (`ae_funDimOf_skiplessFam_of_chained`).
 - **The memories of all layers of the paper,** the part of Lemma 7 that Theorem 3 needs: each one is
   analytic, it has the symmetries of Proposition 2 at generic weights, and at some weights it has no
   others.
@@ -55,11 +62,18 @@ Lean.
   `d ≤ H d_h`, but the scope here has only `d_h ≤ d`. So we apply it to a layer with `d` more heads, and a
   part of an isolated layer is isolated (`isolated_of_sum` in `General/Sum.lean`).
 
+- **The step of the proof of Theorem 4 for the new layers** (`Layers/GatedChained.lean`), from Lemma 7
+  with a motion of the input: `Layers/GatedStep.lean` has the statements (G1) and (G2) with free numbers,
+  `Layers/GatedForm.lean` carries them to the true numbers at large weights, and
+  `Layers/GoodWeights.lean` shows that one choice of the weights has all properties that the step needs.
+  `Layers/Varies.lean` has what it needs of the memories: every channel depends on earlier tokens, the
+  numbers of a token depend only on earlier rows, and they see all motions of the row of their token.
+- The softmax and MLP layers of the companion paper are `Chained` (`Layers/ChainedOld.lean`).
+
 ## Not started
 
 - The dimensions in Proposition 1 for the other four transitions.
 - Proposition 2 as it stands in the paper, with the exact reductions, and Appendix C.
-- Theorem 4 and Corollary 5.
 - The numbers of Table 2.
 
 ## The proof of Theorem 3 (a shorter way than in the paper)
@@ -90,6 +104,24 @@ memory computes. The proof splits in two.
    or two rows that are not zero suffice. In Mamba-3 the inputs grow along a vector orthogonal to the
    columns `w^θ`, so that the angles of the rotation stay as they are.
 
+## The proof of Theorem 4
+
+The induction of the paper runs over the layers of one fixed kind of network. Here one property of a
+single layer takes its place, so that layers can follow each other in any order:
+
+> **Chained.** For every later part `r` of a network, with an analytic output `B(y)` whose derivative is
+> injective for some `y`, and with motions `R(y) u` along its own weights, there are weights `q` of the
+> layer such that (G1) the derivative of `h ↦ B(𝓛_q(χ(h)))` is injective for some `h`, and (G2) the space
+> of the pairs of equation (13) grows by at most `dim 𝔤 + layer symmetries` when the layer is put before
+> `r`.
+
+(G2) for a new layer follows the proof of Lemma 7. The first two steps, "The output gates" and "The
+change of basis", are proved with the numbers of the gates as the only free numbers. They leave a pair
+of equation (8) for the memory, which is the equation of Theorem 3, so the work on the memories is used
+again without a change. For (G1) the paper lets the gates stand still. In Lean this is done for Kimi
+Linear, whose gates have a small rank, and for Mamba-2. For the other layers the gates have at least `d`
+columns, and then one large number at all gates is enough.
+
 ## Hypotheses
 
 - `β_t > 0` in Proposition 1, and values of width at least 1.
@@ -97,21 +129,15 @@ memory computes. The proof splits in two.
   channels that are not empty. `n ≥ 3` for softmax attention with rotary embeddings.
 - Every normalization has its own `ε > 0`.
 
-## Beliefs, not yet checked in Lean
-
-- For Theorem 4 the same two steps work if two properties are added for every memory: the factor `p_j`
-  depends on earlier rows, and its derivative in the last row is injective somewhere.
-
 ## Concerns
 
-- Theorem 4 needs the induction over the depth of `SkipsLean` with arbitrary later layers. It is open
-  whether its statement can be used as it is for single layers in any order, or has to be stated again.
+- The definitions of the layers and the statements of Theorems 3 and 4 have been compared with the paper
+  by their author only. A second reading is under way.
 
 ## To do, in this order
 
-1. A second reading of the statement of Theorem 3 against the paper.
-2. Theorem 4 and Corollary 5.
-3. The dimensions in Proposition 1, and the numbers of Table 2.
-4. Proposition 2 and the reductions of Appendix C.
-5. `STATEMENTS.md`, which puts every statement of the paper beside its Lean statement, and the check of
+1. A second reading of the statements of Theorems 3 and 4 against the paper.
+2. The dimensions in Proposition 1, and the numbers of Table 2.
+3. Proposition 2 and the reductions of Appendix C.
+4. `STATEMENTS.md`, which puts every statement of the paper beside its Lean statement, and the check of
    the axioms.

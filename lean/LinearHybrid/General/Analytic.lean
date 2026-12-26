@@ -5,9 +5,9 @@ import SkipsLean.EqualRows.GenericUnits
 /-!
 # The functions of the layers are analytic
 
-Small facts that the proofs for all layers use: the functions of `General/Functions.lean` are analytic,
-their derivatives, entries of products of matrices, and positive numbers that are linearly independent
-over the rational numbers.
+Small facts that the proofs for all layers use: the functions of `General/Functions.lean` are
+analytic, their derivatives, entries of products of matrices, and positive numbers that are linearly
+independent over the rational numbers.
 -/
 
 namespace LinearHybrid

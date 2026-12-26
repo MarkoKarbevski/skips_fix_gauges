@@ -7,14 +7,14 @@ import HyperLatent.Main
 # Softmax attention without an output gate
 
 Paper, Appendix A: "Softmax attention without an output gate has those [symmetries] of (F3), and
-`(d_h - d_R)² + d_R + d_h²` per head if `d_R` of the `d_h` channels are rotated." This is the attention
-layer of `HyperLatent`, with the causal mask and with the powers of a rotation `𝓡` of `|R|` pairs of
-channels as its position kernel. The channels `U` are not rotated; without rotary embeddings `R` is
-empty.
+`(d_h - d_R)² + d_R + d_h²` per head if `d_R` of the `d_h` channels are rotated." This is the
+attention layer of `HyperLatent`, with the causal mask and with the powers of a rotation `𝓡` of
+`|R|` pairs of channels as its position kernel. The channels `U` are not rotated; without rotary
+embeddings `R` is empty.
 
 * `softmaxLayer_hasSymmetries`: it has these symmetries.
-* `softmaxLayer_isolated`: it has no others. "The proof there for residual networks needs only
-  `d_h ≤ d`": the theorem of `HyperLatent` asks for `d ≤ H d_h` as well, so we apply it to a layer with
+* `softmaxLayer_isolated`: it has no others. "The proof there for residual networks needs only `d_h
+  ≤ d`": the theorem of `HyperLatent` asks for `d ≤ H d_h` as well, so we apply it to a layer with
   `d` more heads.
 -/
 
@@ -26,9 +26,9 @@ open scoped Matrix.Norms.Elementwise
 variable {n : ℕ} {d H M R U : Type} [Fintype d] [Fintype H] [Fintype M] [Fintype R] [Fintype U]
   [DecidableEq R] [DecidableEq U]
 
-/-- **Causal softmax attention** with the heads `H` and without an output gate. Token `t` gives token
-`s ≤ t` the score `q_t 𝓡^{t-s} k_sᵀ / √d_h`, where `𝓡` turns the pairs `R` of channels by the angles
-`ϑ`. -/
+/-- **Causal softmax attention** with the heads `H` and without an output gate. Token `t` gives
+token `s ≤ t` the score `q_t 𝓡^{t-s} k_sᵀ / √d_h`, where `𝓡` turns the pairs `R` of channels by the
+angles `ϑ`. -/
 noncomputable def softmaxLayer (n : ℕ) (d H R U : Type) [Fintype d] [Fintype H] [Fintype R]
     [Fintype U] [DecidableEq R] [DecidableEq U] (ϑ : R → ℝ) : LayerSpec (Fin n) d :=
   attentionLayer d (fun t s : Fin n => s ≤ t) H (RotChan R U)

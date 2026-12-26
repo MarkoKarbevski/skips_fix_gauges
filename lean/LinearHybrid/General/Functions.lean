@@ -11,8 +11,8 @@ Paper, Appendix A, Functions: "The functions `σ(z) = 1/(1 + e^{-z})`, `SiLU(z) 
 `ε > 0` of its own."
 
 * `Real.sigmoid` is `σ`, from Mathlib; `Skips.silu` is `SiLU`, from `SkipsLean`; `softplus`.
-* `unitRow ε` is `ν`; `Skips.rmsRow ε` is `N` on one row; `rmsGroups` is `N` on groups of the entries
-  of a row, such as the channels of one head, each with its own constant.
+* `unitRow ε` is `ν`; `Skips.rmsRow ε` is `N` on one row; `rmsGroups` is `N` on groups of the
+  entries of a row, such as the channels of one head, each with its own constant.
 * `Act`: the function of an output gate, a sigmoid or a SiLU.
 -/
 

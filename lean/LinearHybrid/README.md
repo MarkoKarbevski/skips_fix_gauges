@@ -12,6 +12,8 @@ was changed for it. Build it with `lake build LinearHybrid`.
 ## Files
 
 - `Main.lean`: **Theorem 3**, the functional dimension of residual hybrids.
+- `MainSkipless.lean`: **Theorem 4**, the functional dimension of hybrids without skips, and
+  **Corollary 5**.
 - `HybridLayer.lean`: the layers with their widths, their counts and the scope.
 - `Memory/Defs.lean`: the memory of a head, equation (3).
 - `Memory/ChangeOfBasis.lean`, `Memory/Rotation.lean`: Proposition 1.
@@ -21,6 +23,10 @@ was changed for it. Build it with `lake build LinearHybrid`.
   along a ray.
 - `General/Isolated.lean`, `General/Sum.lean`: the property of one layer that Theorem 3 needs, Theorem 3
   for abstract layers, and the property for a part of a layer.
+- `General/Chained.lean`, `Networks/Skipless.lean`: the property of one layer that Theorem 4 needs, and
+  Theorem 4 for abstract layers.
+- `General/GenericKernel.lean`, `General/Tangent.lean`: linear maps that depend analytically on a
+  parameter, and the change of basis behind a normalization, equation (6).
 - `Layers/Core.lean`: layers with output gates, split into the memory, the output normalization and the
   gates.
 - `Layers/Convolution.lean`, `Layers/Forget.lean`: the short convolution and the forget gates.
@@ -37,3 +43,7 @@ was changed for it. Build it with `lake build LinearHybrid`.
 - `Layers/Modules.lean`: the output gates and forget gates of all models.
 - `Layers/GateNumbers.lean`, `Layers/OutputGates.lean`, `Layers/OutputNorm.lean`: the step from a memory,
   an output normalization and output gates to a layer that Theorem 3 can use.
+- `Layers/GatedNumbers.lean`, `Layers/RowMap.lean`, `Layers/WriteStep.lean`, `Layers/Undo.lean`,
+  `Layers/GatedStep.lean`, `Layers/GatedForm.lean`, `Layers/Varies.lean`, `Layers/GoodWeights.lean`,
+  `Layers/GatedChained.lean`: the step of the proof of Theorem 4 for a layer with output gates.
+- `Layers/ChainedOld.lean`: the same step for the softmax and MLP layers of the companion paper.
