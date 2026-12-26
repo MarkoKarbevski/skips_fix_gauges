@@ -183,3 +183,7 @@ run_cmd do
 #print axioms NanoRecord.differentiableAt_forward_batch
 #print axioms NanoRecord.ae_rank_jacobian_le
 #print axioms NanoRecord.ae_rank_jacobian_le_record
+#print axioms NanoRecord.isLinearMap_only
+#print axioms NanoRecord.finrank_range_only
+#print axioms NanoRecord.finrank_tangent_item
+#print axioms NanoRecord.ae_finrank_tangent_item

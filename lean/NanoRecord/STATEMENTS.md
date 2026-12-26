@@ -106,7 +106,7 @@ order." It is formalized for the vectors that Step 5 of the proof lists, and for
 | Step 5, the proof | in this form: each vector of the list is the velocity at `θ` of a curve of parameters that give the function of `θ`; the table of the curves below | `Model/Velocity.lean`, `Model/Curves*.lean` | proved, compared |
 | Steps 6, 7 and 8: for `θ ∈ 𝒢` the map `Λ_θ` is injective | `Generic`, `tangent_injective` | `Model/Independence.lean` | proved, compared |
 | Step 8: the span has the dimension `𝒩` | `finrank_range_tangent` | `Model/IndependenceAE.lean` | proved, compared |
-| Step 8, last claim: each of the five items alone | not stated | | |
+| Step 8, last claim: each of the five items alone | the parameters of one item: `Dirs.only`, `Dirs.onlyₗ`; their dimension: `finrank_range_only`; the claim: `finrank_tangent_item`, at almost all `θ`: `ae_finrank_tangent_item` | `Model/Items.lean` | proved |
 | Step 9: almost all `θ` lie in `𝒢` | `ae_generic` | `Model/GenericAE.lean` | proved, compared |
 | The second sentence, for the vectors of Step 5 and the total `𝒩` | `ae_tangent_injective` | `Model/IndependenceAE.lean` | proved, compared |
 | Step 10 and the third sentence, the bound on the functional dimension | the table of the third sentence below | `Model/Differentiable.lean`, `Model/Kernel.lean`, `Model/Bound.lean` | proved |
@@ -129,10 +129,12 @@ Where these Lean statements differ from the text:
   `φ̇` with the matrix `blockdiag(φ̇_j Ω)` (`rotDeriv`); for wide ones a pair of such a row and an
   antisymmetric matrix; for (S2)(b) a pair `(ċ, Ȯ)` with `K̇ = ċ I + Ȯ`.
 - **The five terms.** `symCountItems` is a list of five numbers, and `symCount_eq_sum` says that
-  their sum is `symCount`. Only the sum is tied to `Dirs`, by `finrank_dirs`: no statement says
-  that a term is the dimension of the parameter spaces of its item, or gives the dimension of
-  one of these spaces, such as `𝔨_ℓ`. The three parts of the first term stand in another order
-  than in equation (5).
+  their sum is `symCount`. `finrank_range_only` (`Model/Items.lean`) says that a term is the
+  dimension of the product of the parameter spaces of its item, where the item `k` is given by
+  the fields of `Dirs` that `Dirs.only k` keeps. No statement gives the dimension of one
+  parameter space alone, such as `𝔨_ℓ`. The three parts of the first term stand in another
+  order than in equation (5). The statements of `Model/Items.lean` have not yet been compared
+  with the paper by a second reader.
 
 The proof of Step 5, with the first half of the paragraph "Directions in the kernel" of Step 10:
 "consider a differentiable curve of parameters of one family through its base point. If the maps
@@ -208,9 +210,6 @@ Not stated in Lean:
 - that the families have no other tangent directions than the vectors of the list, which is the
   claim that the spaces of `Dirs` are the whole tangent spaces of the sets of parameters of the
   maps (for example, that `𝔨_ℓ` is the tangent space of the group of the matrices `K` of (S1));
-- that the tangent directions of each of the five items alone span a space of the dimension of
-  its term, and that a term of `symCountItems` is the dimension of the parameter spaces of its
-  item;
 - the further maps for `ε = 0` (Appendix B, last paragraph, and Section 5).
 
 Third sentence: "So the functional dimension of the record model is at most `Par − 𝒩` at almost

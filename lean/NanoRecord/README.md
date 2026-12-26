@@ -33,7 +33,8 @@ proved, what is in work and what is not stated.
   `Model/GenericAE.lean`, `Model/IndependenceAE.lean`: the second sentence of Proposition 1, for
   the vectors that Step 5 of its proof lists: the space of the parameters, the tangent directions
   `Λ_θ`, their number `𝒩`, the injectivity of `Λ_θ` on the set `𝒢`, and that almost all
-  parameters lie in `𝒢`.
+  parameters lie in `𝒢`. `Model/Items.lean`: the same for each of the five items (S1) to (S5)
+  alone.
 - `Model/Velocity.lean`, `Model/CurvesMatrix.lean`, `Model/CurvesScaleA.lean`,
   `Model/CurvesScaleB.lean`, `Model/CurvesAffine.lean`: the proof of Step 5 and the first half
   of "Directions in the kernel" of Step 10. Each vector of the list of Step 5 is the velocity
