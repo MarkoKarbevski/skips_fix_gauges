@@ -29,3 +29,8 @@ name = "LinearHybrid"
 # It imports `SkipsLean`; nothing in `SkipsLean` imports it. Build it with `lake build Diffusion`.
 [[lean_lib]]
 name = "Diffusion"
+
+# The paper on the record model of the NanoGPT speedrun (`paper docs/in_progress/modded_nanogpt_abstract`).
+# It imports `SkipsLean`; nothing in `SkipsLean` imports it. Build it with `lake build NanoRecord`.
+[[lean_lib]]
+name = "NanoRecord"
