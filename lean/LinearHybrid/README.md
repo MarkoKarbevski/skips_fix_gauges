@@ -22,5 +22,11 @@ was changed for it. Build it with `lake build LinearHybrid`.
 - `Layers/Convolution.lean`, `Layers/Forget.lean`: the short convolution and the forget gates.
 - `Layers/Delta.lean`, `Layers/DeltaHead.lean`, `Layers/DeltaOneToken.lean`: the memory of Gated
   DeltaNet and Kimi Delta Attention.
-- `Layers/Mamba2.lean`, `Layers/Mamba3.lean`, `Layers/Gains.lean`, `Memory/Rotation.lean`: Mamba-2,
-  Mamba-3, Lemma 8 and rotations of pairs of channels (in work).
+- `Layers/Mamba2.lean`, `Layers/Mamba2Head.lean`, `Layers/Mamba2OneToken.lean`: the memory of Mamba-2.
+- `Layers/Modules.lean`: the output gates and forget gates of all models.
+- `Layers/GateNumbers.lean`, `Layers/OutputGates.lean`: the step from a memory with output gates to a
+  layer that Theorem 3 can use.
+- `Layers/Softmax.lean`, `Layers/SoftmaxHead.lean`: softmax attention with an output gate.
+- `General/Analytic.lean`: small facts on analytic functions.
+- `Layers/Mamba3.lean`, `Layers/Gains.lean`, `Memory/Rotation.lean`: Mamba-3, Lemma 8 and rotations of
+  pairs of channels (in work).

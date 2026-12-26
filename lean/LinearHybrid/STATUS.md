@@ -27,19 +27,33 @@ updated with every commit.
   gates (`deltaCore_fixed`), and at some weights nothing else (`deltaCore_normRigid`). The proof uses
   the special weights of the plan below, so the first belief below is confirmed for this memory.
 
-None of these files has a `sorry`, and they use only the three standard axioms.
+- **The memory of Mamba-2** (`Layers/Mamba2.lean`, with `Layers/Mamba2Head.lean` and
+  `Layers/Mamba2OneToken.lean`), in the same form: `mamba2Core_fixed`, `mamba2Core_rigid`.
+- **The output gates and forget gates of all models** (`Layers/Modules.lean`): a matrix `W_G` and the
+  forget gates of Gated DeltaNet have no symmetries, products of rank `r` have exactly the maps (iii) of
+  Proposition 2, and Kimi K3 has one more rescaling for every head.
+- **The step "The output gates" of Lemma 7** for the layers with `f_t = g_t ⊙ p_t`
+  (`Layers/GateNumbers.lean`, `Layers/OutputGates.lean`): a layer has the symmetries of its memory and of
+  its gates (`gated_hasSymmetries`), and if these have no others, the layer is `Isolated`
+  (`gated_isolated`).
+- **Softmax attention with an output gate, before the gate** (`Layers/Softmax.lean`,
+  `Layers/SoftmaxHead.lean`): `softmaxCore_symmetric`, and `softmaxCore_rigid`, which still rests on
+  Lemma 8 (`gains`, see below). The proof is shorter than in the paper: it needs no free numbers, only
+  inputs with all rows equal and inputs in which one row differs from the others.
+
+Except for that one use of Lemma 8, none of these files has a `sorry`, and they use only the three
+standard axioms.
 
 ## Stated, not proved yet
 
-- The memory of Mamba-2 (`Layers/Mamba2.lean`) and of Mamba-3 (`Layers/Mamba3.lean`), the rotations
-  (`Memory/Rotation.lean`) and Lemma 8 (`Layers/Gains.lean`): definitions, and theorems with `sorry`. In
-  work.
-- `Layers/Core.lean`, `Layers/Convolution.lean` and `Layers/Forget.lean` have only definitions and small
-  lemmas.
+- Lemma 8 (`Layers/Gains.lean`), the rotations (`Memory/Rotation.lean`) and the memory of Mamba-3
+  (`Layers/Mamba3.lean`): definitions, and theorems with `sorry`. In work.
 
 ## Not started
 
-- Gated softmax attention, the forget gates of the three models, the step "output gates".
+- The step "The output gates" for Mamba-2, whose normalization comes after the gate, and output
+  normalizations with gains (`Core.normed`).
+- Theorem 3 with all sizes written out.
 - Proposition 2 and Appendix C, Theorem 4, Corollary 5.
 
 ## Plan of the proof of Theorem 3 (a shorter way than in the paper)
@@ -82,7 +96,7 @@ memory computes. The proof splits in two.
 
 ## Beliefs, not yet checked in Lean
 
-- The special weights above already have the smallest space of flat directions. By hand this holds for
+- The special weights above already have the smallest space of flat directions. This is confirmed for
   Gated DeltaNet, Kimi Delta Attention (both forms) and Mamba-2. For Mamba-3 the columns of `W_Q` and
   the columns `w^θ` should be linearly independent, and the gains such that `(γ^K_j γ^Q_j)²` are
   different.
@@ -102,12 +116,12 @@ memory computes. The proof splits in two.
 
 ## To do, in this order
 
-1. The step "output gates": a layer with output gates is `Isolated` if its memory has no other
-   symmetries (`Core.Rigid`, `Core.NormRigid` in `Layers/Core.lean`).
-2. The memories, one by one: Gated DeltaNet and Kimi Delta Attention, Mamba-2, Mamba-3 with Lemma 8,
-   gated softmax attention. Then Theorem 3 with all sizes written out.
-3. Rotations and the dimensions in Proposition 1.
-4. Proposition 2 and the reductions of Appendix C.
-5. Theorem 4 and Corollary 5.
-6. `STATEMENTS.md`, which puts every statement of the paper beside its Lean statement, and the check of
+1. Lemma 8. Then gated softmax attention is complete.
+2. The step "The output gates" for Mamba-2, and `Core.normed`. Then Theorem 3 can be written out for
+   Gated DeltaNet, Kimi Delta Attention, Mamba-2 and gated softmax attention.
+3. The rotations and Mamba-3. Then Theorem 3 with all layers and sizes.
+4. The dimensions in Proposition 1.
+5. Proposition 2 and the reductions of Appendix C.
+6. Theorem 4 and Corollary 5.
+7. `STATEMENTS.md`, which puts every statement of the paper beside its Lean statement, and the check of
    the axioms.

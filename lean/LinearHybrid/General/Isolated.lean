@@ -56,7 +56,7 @@ def Isolated (s : LayerSpec T d) (sym : ℕ) : Prop :=
 omit [Fintype T] in
 /-- The normalization of a state whose rows are all equal to `e₀` has positive multiples of `e₀` as its
 rows. -/
-private theorem exists_map_const {χ : Normalization} (hχ : χ.Pos) (e₀ : d → ℝ) :
+theorem exists_map_const {χ : Normalization} (hχ : χ.Pos) (e₀ : d → ℝ) :
     ∃ c : T → ℝ, (∀ t, 0 < c t) ∧
       χ.map (Matrix.of fun _ : T => e₀) = Matrix.of fun t => c t • e₀ := by
   cases χ with
@@ -108,7 +108,7 @@ private theorem freeOn_comp_map {Y : Type*} [NormedAddCommGroup Y] [NormedSpace 
     exact (hψ b hb (ρ q.1, q.2) ⟨hq.1.2, trivial⟩).comp_of_eq (h5.prod analyticAt_snd) rfl
 
 /-- An analytic function of the input that vanishes at all inputs `χ(h)` vanishes everywhere. -/
-private theorem eq_zero_of_comp_map {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem eq_zero_of_comp_map {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {χ : Normalization} (hχ : χ.Pos) {f : Matrix T d ℝ → E} (hf : AnalyticOnNhd ℝ f Set.univ)
     (h : ∀ u, f (χ.map u) = 0) (v : Matrix T d ℝ) : f v = 0 := by
   classical
