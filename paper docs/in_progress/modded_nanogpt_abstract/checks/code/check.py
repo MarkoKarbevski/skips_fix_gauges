@@ -61,7 +61,10 @@ def run(name, seed=0, nseq=None, T=6, rows_factor=1.75, out_dir=None, tag="", Z=
         s = sla.svd(J, compute_uv=False, overwrite_a=not keep, check_finite=False); Vt = None
     ts = time.time() - t0
     r, last, first0 = rank_from_svals(s)
-    res = dict(name=name, seed=seed, tag=tag, Params=P, sequences=int(Z.shape[0]), T=int(Z.shape[1]), rows=rows,
+    import sym4
+    pool = dict(one_sign_channels=sym4.const_sign_channels(sz, c),
+                untold_pairs=[(int(q["a"]), int(q["b"])) for q in sym4.untold(sz, c)])
+    res = dict(name=name, seed=seed, tag=tag, Params=P, sequences=int(Z.shape[0]), T=int(Z.shape[1]), rows=rows, pool=pool,
                rank=int(r), nullity=int(P - r), last_nonzero_rel=last, first_zero_rel=first0,
                map_columns=int(Tg.shape[1]), map_rank=rT, map_max_resid=float(JT.max() / s[0]),
                predicted=predicted(sz), mlp=mlp, eps=eps, epsq=epsq, S_pool=S_pool if S_pool else sz["S"],

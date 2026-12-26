@@ -1,0 +1,57 @@
+{
+ "name": "S1",
+ "seed": 0,
+ "tag": "rec_gelu",
+ "Params": 3945,
+ "sequences": 116,
+ "T": 6,
+ "rows": 6960,
+ "pool": {
+  "one_sign_channels": [],
+  "untold_pairs": []
+ },
+ "rank": 3795,
+ "nullity": 150,
+ "last_nonzero_rel": 7.016748960084658e-08,
+ "first_zero_rel": 2.636062191898855e-17,
+ "map_columns": 257,
+ "map_rank": 249,
+ "map_max_resid": 0.00792884526394847,
+ "predicted": {
+  "QK": 15,
+  "VO": 46,
+  "units": 99,
+  "mix": 30,
+  "gains": 41,
+  "new": 18,
+  "total": 249
+ },
+ "mlp": "gelu",
+ "eps": 0.1,
+ "epsq": 0.1,
+ "S_pool": 16,
+ "softcap": true,
+ "dedicated": true,
+ "calibrated": true,
+ "calibration": {
+  "Apost": 3.6643362479483543,
+  "AL": 3.7681591005207857,
+  "AF": 3.8742413164368448,
+  "rms": {
+   "c3": 4.677932753950055,
+   "c9": 4.591293666050472,
+   "x10": 2.792165964909629,
+   "post": 0.9999999999999999,
+   "mu": 1.0,
+   "nu": 1.0
+  },
+  "min_moderate": {
+   "post": 288,
+   "mu": 288,
+   "nu": 287
+  }
+ },
+ "extra_maps": [],
+ "t_jac": 19.7,
+ "t_svd": 116.6
+}

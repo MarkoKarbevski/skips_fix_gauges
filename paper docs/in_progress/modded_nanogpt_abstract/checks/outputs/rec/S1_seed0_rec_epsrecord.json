@@ -1,0 +1,57 @@
+{
+ "name": "S1",
+ "seed": 0,
+ "tag": "rec_epsrecord",
+ "Params": 3945,
+ "sequences": 116,
+ "T": 6,
+ "rows": 6960,
+ "pool": {
+  "one_sign_channels": [],
+  "untold_pairs": []
+ },
+ "rank": 3696,
+ "nullity": 249,
+ "last_nonzero_rel": 8.838865980958591e-14,
+ "first_zero_rel": 2.5783212604884152e-17,
+ "map_columns": 257,
+ "map_rank": 249,
+ "map_max_resid": 8.47712112892349e-18,
+ "predicted": {
+  "QK": 15,
+  "VO": 46,
+  "units": 99,
+  "mix": 30,
+  "gains": 41,
+  "new": 18,
+  "total": 249
+ },
+ "mlp": "relu2",
+ "eps": 1.1920928955078125e-07,
+ "epsq": 1.1920928955078125e-07,
+ "S_pool": 16,
+ "softcap": true,
+ "dedicated": true,
+ "calibrated": true,
+ "calibration": {
+  "Apost": 3.7289277906194704,
+  "AL": 5.2667305538087215,
+  "AF": 4.102276833253948,
+  "rms": {
+   "c3": 5.453672749056671,
+   "c9": 6.013125868024358,
+   "x10": 3.325317601818261,
+   "post": 1.0,
+   "mu": 0.9999999999999999,
+   "nu": 0.9999999999999998
+  },
+  "min_moderate": {
+   "post": 288,
+   "mu": 288,
+   "nu": 288
+  }
+ },
+ "extra_maps": [],
+ "t_jac": 23.3,
+ "t_svd": 122.8
+}

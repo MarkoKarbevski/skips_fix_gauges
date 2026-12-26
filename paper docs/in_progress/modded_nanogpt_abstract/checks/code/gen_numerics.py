@@ -1,5 +1,7 @@
 """Write app_numerics.tex (Appendix: numerical checks, counts at the record's sizes) from the saved outputs of the checks.
-Every number of the two appendices is read from a JSON file; a missing file gives the word PENDING in the table."""
+Every number of the two appendices is read from a JSON file; a missing file gives "not computed" in the table.
+The copies follow the rules of the record (outputs in rec/); the first draws, with smaller sign pools and weights
+that were not rescaled, are in the folder above and enter only the paragraph that explains them."""
 import json, os, pathlib, sys
 RUNS = pathlib.Path(__file__).parent.parent / "outputs"
 here = pathlib.Path(__file__).parent
@@ -22,50 +24,98 @@ def sci(x):
     return rf"{m:.0f}\cdot10^{{{e}}}" if round(m) != 10 else rf"1\cdot10^{{{e + 1}}}"
 
 
+def sci1(x):
+    """A lower bound with one digit, rounded down."""
+    import math
+    e = math.floor(math.log10(abs(x))); m = math.floor(x / 10 ** e)
+    return rf"{m}\cdot10^{{{e}}}" if m != 1 else rf"10^{{{e}}}"
+
+
+def sci_up(x):
+    """An upper bound with one digit, rounded up."""
+    import math
+    e = math.floor(math.log10(abs(x))); m = math.ceil(x / 10 ** e)
+    if m == 10:
+        m, e = 1, e + 1
+    return rf"{m}\cdot10^{{{e}}}" if m != 1 else rf"10^{{{e}}}"
+
+
 def formula(H, dh, dR, hid, m):
     S1 = (3 * H // 2) * (dR // 2) + 2 * H * (dR // 2) + 2 * H * (dR // 2 + dR * (dR - 1) // 2)
     S2 = H * dh * dh + H * (dh * (dh - 1) // 2 + 1) + H // 2 + 4
     return S1, S2, 11 * hid, 10 * m + 4 * H, 42 + 2 * H
 
 
-SZ = {  # the sizes of the copies, as in net.py
-    "S1": dict(H=2, dh=4, hid=9, m=3, mp=3, V=10, N=5, S=4, cs=2, cg=1),
-    "S4": dict(H=2, dh=4, hid=9, m=6, mp=5, V=10, N=5, S=4, cs=2, cg=1),
-    "S3": dict(H=2, dh=8, hid=17, m=4, mp=4, V=18, N=7, S=6, cs=3, cg=2),
-    "S2": dict(H=4, dh=4, hid=17, m=3, mp=3, V=18, N=7, S=4, cs=2, cg=1),
+SZ = {  # the sizes of the copies, as in net.py; the sign pool has 16 rows in all of them
+    "S1": dict(H=2, dh=4, hid=9, m=3, mp=3, V=10, N=5, cs=2, cg=1),
+    "S4": dict(H=2, dh=4, hid=9, m=6, mp=5, V=10, N=5, cs=2, cg=1),
+    "S3": dict(H=2, dh=8, hid=17, m=4, mp=4, V=18, N=7, cs=3, cg=2),
+    "S2": dict(H=4, dh=4, hid=17, m=3, mp=3, V=18, N=7, cs=2, cg=1),
 }
 ORDER = [("S1", "1", (0, 1)), ("S4", "2", (0, 1)), ("S3", "3", (0,)), ("S2", "4", (0,))]
-rows, pending, mismatch = [], [], []
+rows, pending, mismatch, by_test = [], [], [], []
+
+
+def checked(r, N):
+    """The conditions under which a row is a row of the record's rules."""
+    assert r["map_rank"] == N, (r["name"], r["map_rank"], N)
+    assert r["map_max_resid"] < 1e-12
+    assert r["S_pool"] == 16 and r["dedicated"] and r["pool"]["one_sign_channels"] == [] and r["pool"]["untold_pairs"] == []
+    assert min(r["calibration"]["min_moderate"].values()) > 0       # no feature of a net is a ReLU up to rounding
+
+
 for key, label, seeds in ORDER:
     s = SZ[key]; N = sum(formula(s["H"], s["dh"], s["dh"] // 2, s["hid"], s["m"]))
     for k, sd in enumerate(seeds):
         lab = label if len(seeds) == 1 else (label + (", first draw" if k == 0 else ", second draw"))
-        r = J(f"{key}_seed{sd}.json")
+        r = J(f"rec/{key}_seed{sd}_rec.json"); f = J(f"rec/{key}_seed{sd}_rec_fast.json")
         head = rf"{lab} & ${s['H']}$ & ${s['dh']}$ & ${s['H'] * s['dh']}$ & ${s['hid']}$ & ${s['m']}$ & ${s['V']}$"
-        if r is None:
-            pending.append((key, sd)); rows.append(head + rf" & & ${N}$ & not computed & & \\"); continue
-        assert r["map_rank"] == N, (key, r["map_rank"], N)
-        assert r["map_max_resid"] < 1e-12
-        if r["nullity"] != N:
-            mismatch.append((key, sd, r["nullity"], N))
-        rows.append(head + rf" & ${num(r['Params'])}$ & ${N}$ & ${r['nullity']}$ & ${sci(r['last_nonzero_rel'])}$ & ${sci(r['first_zero_rel'])}$ \\")
-print("mismatch:", mismatch)
+        if r is not None:
+            checked(r, N)
+            if r["nullity"] != N:
+                mismatch.append((key, sd, r["nullity"], N))
+            rows.append(head + rf" & ${num(r['Params'])}$ & ${N}$ & ${r['nullity']}$ & ${sci(r['last_nonzero_rel'])}$ & ${sci(r['first_zero_rel'])}$ \\")
+        elif f is not None:
+            # the test by one QR factorization: the kernel is the span exactly when [J / s_max ; Q^T] has a trivial kernel
+            checked(f, N)
+            null = N if f["smallest"][0] > 1e-12 else None
+            if null is None:
+                mismatch.append((key, sd, "larger", N))
+            by_test.append(label)
+            rows.append(head + rf" & ${num(f['Params'])}$ & ${N}$ & ${N if null else 'larger'}$\rlap{{$^\ast$}} & ${sci(f['smallest'][0])}$ & ${sci(f['map_max_resid'])}$ \\")
+        else:
+            pending.append((key, sd)); rows.append(head + rf" & & ${N}$ & not computed & & \\")
+print("mismatch:", mismatch, "| rows by the test without all singular values:", by_test)
 
 N1 = sum(formula(2, 4, 2, 9, 3))
 var = {}
-for tag in ("gelu", "nocap", "dedicated", "pool16", "eps0"):
-    var[tag] = J(f"S1_seed0_{tag}.json")
-vrows = []
+for tag in ("gelu", "nocap", "epsrecord", "eps0"):
+    var[tag] = J(f"rec/S1_seed0_rec_{tag}.json")
+vrows, vmismatch = [], []
 def vrow(text, tag, pred):
     r = var[tag]
     if r is None:
-        pending.append("S1 " + tag); vrows.append(rf"\multicolumn{{7}}{{@{{}}l}}{{\quad {text}}} & & ${pred}$ & PENDING & & \\"); return
+        pending.append("S1 " + tag); vrows.append(rf"\multicolumn{{7}}{{@{{}}l}}{{\quad {text}}} & & ${pred}$ & not computed & & \\"); return
+    assert r["S_pool"] == 16 and r["dedicated"] and r["calibrated"]
+    if r["nullity"] != pred:
+        vmismatch.append((tag, r["nullity"], pred))
     vrows.append(rf"\multicolumn{{7}}{{@{{}}l}}{{\quad {text}}} & ${num(r['Params'])}$ & ${pred}$ & ${r['nullity']}$ & ${sci(r['last_nonzero_rel'])}$ & ${sci(r['first_zero_rel'])}$ \\")
 vrow(r"GELU in the place of $\relu^2$", "gelu", N1 - 11 * 9)
 vrow(r"no cap on the logits", "nocap", N1 + 8)
-vrow(r"pool of $16$ sign rows", "pool16", N1)
-vrow(r"reserved rows as in the record", "dedicated", N1)
+vrow(r"$\varepsilon = 2^{-23}$ in every normalization, as in the record", "epsrecord", N1)
 vrow(r"$\varepsilon = 0$ in every normalization", "eps0", N1 + 17 + 14 * 2)
+print("variants that do not match:", vmismatch)
+if var["eps0"] is not None:
+    assert var["eps0"]["map_rank"] == N1 + 45 and var["eps0"]["map_max_resid"] < 1e-12     # the 45 maps for constant zero, with the list
+sm = J("rec/S1_seed0_rec_epsrecord_small.json")
+assert sm["nullity"] == N1 and sm["n_small"] == 45 == sm["n_maps"] == sm["maps_rank_outside_listed"]
+assert sm["next_larger"] > 10 * sm["small_max"] and sm["small_min"] > 100 * sm["first_zero"]
+# the sentence of the main text on this copy carries the same two bounds
+_main = (here / "main.tex").read_text()
+assert rf"lie below ${sci_up(sm['small_max'])}$ of the largest, where all other nonzero ones are above ${sci1(sm['next_larger'])}$" in _main
+# sm["J_on_maps_max"] is not small (4e-3): at this constant the 45 tangent directions for constant zero are not the right
+# singular vectors of the 45 small singular values, so the text only compares the two numbers of directions.
+fd = J("first_draws_explained.json")
 
 rc = J("record_counts.json")
 par, sym, plain, dead = rc["par"], rc["sym"], rc["plain"], rc["dead"]
@@ -77,12 +127,12 @@ assert (S1r, S2r, S3r, S4r, S5r) == tuple(sym.values()), (S1r, S2r, S3r, S4r, S5
 
 tex = r"""\section{Numerical checks}\label{app:numerics}
 
-\para{Small copies.} The definition of \cref{app:model} depends on the sizes of the record only through $H$, $d_h$, $\dhid$, $\nv$, the numbers of rows of $B$ and of $S$, the numbers of leading channels that the gates read, the number $m$ of hidden features of the four small nets ($64$ in the record) and the two windows. A \emph{copy} of the model keeps the eleven layers and every rule of \cref{app:model} and takes small values for these sizes (\cref{tab:copies}). The gates read the first $2$ or $3$ channels of the embedding and the first $1$ or $2$ of the stream, the table $B$ has $5$ or $7$ rows in each half, and the pool $S$ has $4$ or $6$ sign rows. The four hashes are random maps to these rows, the rotary angles are $1.1\cdot0.7^{j}$, the windows are $\omega_{\mathrm s} = 2$ and $\omega_{\mathrm l} = 4$, and every normalization has $\varepsilon = 0.1$. All weights are random and none is zero: the matrices have Gaussian entries, and the gains are drawn uniformly from intervals inside $(0.5, 1.4)$, except $\lambda_{\mathrm k}$, which is drawn from $(-0.8, 0.8)$. For a copy, the count \eqref{eq:count} has $10\,m$ in the place of $10\cdot64$.
+\para{Small copies.} The definition of \cref{app:model} depends on the sizes of the record only through $H$, $d_h$, $\dhid$, $\nv$, the numbers of rows of $B$ and of $S$, the numbers of leading channels that the gates read, the number $m$ of hidden features of the four small nets ($64$ in the record) and the two windows. A \emph{copy} of the model keeps the eleven layers and every rule of \cref{app:model} and takes small values for these sizes (\cref{tab:copies}). The gates read the first $2$ or $3$ channels of the embedding and the first $1$ or $2$ of the stream, the table $B$ has $5$ or $7$ rows in each half, and the pool $S$ has $16$ sign rows. The four hashes are random maps to these rows, with the rules of \cref{app:model} for the tokens without history. The rotary angles are $1.1\cdot0.7^{j}$, the windows are $\omega_{\mathrm s} = 2$ and $\omega_{\mathrm l} = 4$, and every normalization has $\varepsilon = 0.1$. For a copy, the count \eqref{eq:count} has $10\,m$ in the place of $10\cdot64$.
 
-\para{The Jacobian.} For a copy with weights $\theta$ we draw sequences of $T = 6$ tokens, uniformly and as many as give $1.75\,\Par$ outputs. We compute the Jacobian $J$ of the map from $\theta$ to the logarithms of all outputs $F_\theta(z)_t$, by reverse-mode automatic differentiation in double precision, and its singular values. The rank of $J$ is read at the largest ratio between two consecutive singular values; \cref{tab:copies} gives the two singular values at this gap. For every map of \cref{app:sym} we compute its tangent directions at $\theta$. In every copy, $J$ sends each of them to zero, up to $10^{-16}$ of its largest singular value, and their span has the dimension $\mathcal N$ of \eqref{eq:count}. So the kernel of $J$ is this span exactly when $\Par - \operatorname{rank}J = \mathcal N$.
+\para{Weights and inputs.} For a copy we draw sequences of $T = 6$ tokens, uniformly and as many as give $1.75\,\Par$ outputs. All weights $\theta$ are random and none is zero: the matrices have Gaussian entries, and the gains are drawn uniformly from intervals inside $(0.5, 1.4)$, except $\lambda_{\mathrm k}$, which is drawn from $(-0.8, 0.8)$. The nets $g_{\mathrm{post}}$, $\mu$ and $\nu$ read the stream without a normalization. We scale their matrices $A_{\mathrm{post}}$, $A_\mu$ and $A_\nu$ so that the arguments of their GELUs have unit mean square on the first $48$ of these sequences.
 
-STATUSPAR
-
+\para{The Jacobian.} We compute the Jacobian $J$ of the map from $\theta$ to the logarithms of all outputs $F_\theta(z)_t$ on these sequences, by reverse-mode automatic differentiation in double precision, and its singular values. The rank of $J$ is read at the largest ratio between two consecutive singular values; \cref{tab:copies} gives the two singular values at this gap. For every map of \cref{app:sym} we compute its tangent directions at $\theta$. In every copy, $J$ sends each of them to zero, up to $10^{-16}$ of its largest singular value, and their span has the dimension $\mathcal N$ of \eqref{eq:count}. So the kernel of $J$ is this span exactly when $\Par - \operatorname{rank}J = \mathcal N$.
+TESTPAR
 \begin{table}[t]
 \centering\footnotesize
 \renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{3.6pt}
@@ -94,21 +144,22 @@ STATUSPAR
 \midrule
 ROWS
 \addlinespace[2pt]
-\multicolumn{12}{@{}l}{\emph{Variants of copy 1}}\\
+\multicolumn{12}{@{}l}{\emph{Variants of copy 1, first draw}}\\
 VROWS
 \bottomrule
 \end{tabular}
-\caption{Copies of the record model. $\mathcal N$: independent symmetries by \eqref{eq:count}, changed as the text says for the variants. At the gap: the last singular value of the Jacobian $J$ that counts for the rank and the next one, relative to the largest. The text explains the rows in which $\Par - \operatorname{rank}J$ is not $\mathcal N$.}
+\caption{Copies of the record model. $\mathcal N$: independent symmetries by \eqref{eq:count}, for the variants as the text says. At the gap: the last singular value of $J$ that counts for the rank and the next, relative to the largest.CAPTEST}
 \label{tab:copies}
 \end{table}
 
-\para{Variants.} Five variants of the first copy change one thing each (\cref{tab:copies}).
+\para{Why $16$ sign rows and scaled nets.} Two first draws had larger kernels, and both effects come from the small sizes. With a pool of $6$ sign rows, copy 3 had FD_NSH channels $a$ on which all sign rows agree. There $b_t[a] = \pm\big(B[\beta_t, a] + B[\beta'_t, a]\big)$ with the same sign for all tokens, so a number can be moved between the two halves of $B$. The kernel had $FD_K3$ dimensions for $\mathcal N = FD_N3$, and the tangent directions with these FD_NSH shifts span it. With the three nets not scaled, the stream of a random copy grows through layer $10$. In one draw of copy 2, FD_NF hidden features of the net $\nu$ had arguments above $8$ in absolute value at every token. There a GELU is a ReLU up to rounding, and a ReLU feature can be rescaled. The kernel had $FD_K2$ dimensions for $\mathcal N = FD_N2$, and the tangent directions with these FD_NF rescalings span it. In the record, all $8192$ sign rows agree on a given channel with probability $2^{-8191}$.
+
+\para{Variants.} Four variants of the first draw of copy 1 change one thing each (\cref{tab:copies}).
 \begin{itemize}
 \item With GELU in the place of the squared ReLU, the $11\,\dhid = 99$ rescalings (S3) are no symmetries, and the kernel has $99$ dimensions fewer.
 \item Without the cap, the shift (P3) of the readout returns, with $\dm = 8$ dimensions.
-\item A pool of $16$ sign rows changes nothing. With $4$ sign rows for $8$ channels the signs do not tell every two channels apart, and the groups, the slices and the leading channels remove what the signs leave.
-\item In the copies, n-grams are also hashed to the two reserved rows of $B$. A variant keeps these rows for the tokens without history and lets the row of the second token depend on this token alone, as the hash of the record does. The count is the same.
-\item With $\varepsilon = 0$ in every normalization, the kernel gains $17 + 14H = 45$ dimensions (\cref{sec:count}).
+\item With the constant of the record, $\varepsilon = 2^{-23}$, the kernel is the same. The next $45$ singular values of $J$ lie between $SM_MIN$ and $SM_MAX$ of the largest one, and all others are above $SM_NEXT$. Their number is that of the further maps of the next variant.
+\item With $\varepsilon = 0$, the kernel gains $17 + 14H = 45$ dimensions, the tangent directions of the further maps of \cref{app:sym}.
 \end{itemize}
 
 \section{Counts at the sizes of the record}\label{app:counts}
@@ -147,15 +198,26 @@ dead_att = sum(v for k, v in dead.items() if k.startswith("qk_bank") or k.starts
 dead_mlp = dead["mlp_bank slot 7"]
 dead_rest = dead["unused outputs of the coefficient and gate nets"] + dead["unused gains"]
 assert dead_att + dead_mlp + dead_rest == sum(dead.values())
-STATUS = r"""\para{Rows that do not match (state of this draft).} Three things are not settled in this draft.
-\begin{itemize}
-\item In the second draw of copy 2 the kernel has $2$ dimensions more than $\mathcal N$. In our draws the stream grows through layer $10$, because the nets $\mu$ and $\nu$ read it without a normalization. In this draw, two hidden features of the net $\nu$ have arguments above $8$ in absolute value at every token of the batch. There a GELU is a ReLU up to rounding, and a ReLU feature can be rescaled. We have counted these features, and we have not yet compared the two rescalings with the kernel.
-\item In copy 3 the kernel has $2$ dimensions more than $\mathcal N$. On its batch every hidden unit is active at more than $3\,\dm$ tokens, no feature of a net is a ReLU in the sense above, and the sign rows tell all channels of a group apart. We have not yet identified these two directions.
-\item Copy 4 is not computed. Its pool of $4$ sign rows leaves two pairs of channels of one group that are not told apart, so by \cref{lem:signs} two rotations of its stream should be symmetries.
-\end{itemize}
-The copies will be drawn again, with the three nets that read the stream without a normalization rescaled, and with pools of $16$ sign rows for copies 3 and 4."""
+WORD = {2: "two", 3: "three", 4: "four"}
+TEST = ""
+CAPTEST = ""
+if by_test:
+    which = " and ".join(by_test)
+    TEST = r"""
+For the copies WHICH we have not computed all singular values. Let the columns of $Q$ be an orthonormal basis of the span. We stack $J$, divided by its largest singular value, on $Q^\top$, and compute the smallest singular value of this matrix from its QR factorization. It is positive exactly when the kernel of $J$ meets the orthogonal complement of the span only in zero, and with $JQ = 0$ the kernel is then the span. \Cref{tab:copies} gives this singular value as the last one, and the largest $\norm{Jt}/\norm{t}$ over the tangent directions $t$ as the next.
+""".replace("WHICH", which)
+    CAPTEST = r" $^\ast$: by the test of the text, without all singular values."
+c3, c2 = fd["copy 3, pool of 6 sign rows"], fd["copy 2, second draw, weights not rescaled"]
+assert c3["rank_span_with_shifts"] == c3["nullity"] == c3["predicted"] + c3["n_shifts"] and c3["shift_resid"] < 1e-12 and max(c3["extra_kernel_outside_span"]) < 1e-3
+assert c2["rank_span_with_rescalings"] == c2["nullity"] == c2["predicted"] + len(c2["features"]) and c2["rescaling_resid"] < 1e-12
+assert c2["smallest_argument_of_these_features"] > 8
 sub = {
-    "STATUSPAR": STATUS,
+    "TESTPAR": TEST, "CAPTEST": CAPTEST,
+    "FD_NSH": WORD[fd["copy 3, pool of 6 sign rows"]["n_shifts"]], "FD_K3": str(fd["copy 3, pool of 6 sign rows"]["nullity"]),
+    "FD_N3": str(fd["copy 3, pool of 6 sign rows"]["predicted"]),
+    "FD_NF": WORD[len(fd["copy 2, second draw, weights not rescaled"]["features"])],
+    "FD_K2": str(fd["copy 2, second draw, weights not rescaled"]["nullity"]), "FD_N2": str(fd["copy 2, second draw, weights not rescaled"]["predicted"]),
+    "SM_MIN": sci1(sm["small_min"]), "SM_MAX": sci_up(sm["small_max"]), "SM_NEXT": sci1(sm["next_larger"]),
     "ROWS": "\n".join(rows), "VROWS": "\n".join(vrows),
     "PAR_E": num(par["embedding E"]), "PAR_VE": num(par["value embeddings"]), "PAR_B": num(par["n-gram table B"]),
     "PAR_QK": num(par["queries and keys"]), "PAR_VO": num(par["values and outputs"]), "PAR_MLP": num(par["MLPs"]),

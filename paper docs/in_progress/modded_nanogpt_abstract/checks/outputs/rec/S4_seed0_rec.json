@@ -1,0 +1,57 @@
+{
+ "name": "S4",
+ "seed": 0,
+ "tag": "rec",
+ "Params": 4257,
+ "sequences": 125,
+ "T": 6,
+ "rows": 7500,
+ "pool": {
+  "one_sign_channels": [],
+  "untold_pairs": []
+ },
+ "rank": 3978,
+ "nullity": 279,
+ "last_nonzero_rel": 5.422652385015164e-09,
+ "first_zero_rel": 2.4613736156264056e-17,
+ "map_columns": 287,
+ "map_rank": 279,
+ "map_max_resid": 7.47555869975619e-18,
+ "predicted": {
+  "QK": 15,
+  "VO": 46,
+  "units": 99,
+  "mix": 60,
+  "gains": 41,
+  "new": 18,
+  "total": 279
+ },
+ "mlp": "relu2",
+ "eps": 0.1,
+ "epsq": 0.1,
+ "S_pool": 16,
+ "softcap": true,
+ "dedicated": true,
+ "calibrated": true,
+ "calibration": {
+  "Apost": 2.8314164885691167,
+  "AL": 8.64447350435249,
+  "AF": 31.666874015863694,
+  "rms": {
+   "c3": 3.387292910474749,
+   "c9": 7.353655178808342,
+   "x10": 29.260574336052684,
+   "post": 1.0,
+   "mu": 1.0,
+   "nu": 1.0
+  },
+  "min_moderate": {
+   "post": 288,
+   "mu": 288,
+   "nu": 287
+  }
+ },
+ "extra_maps": [],
+ "t_jac": 31.2,
+ "t_svd": 153.1
+}

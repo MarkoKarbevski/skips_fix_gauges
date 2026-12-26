@@ -1,0 +1,56 @@
+{
+ "name": "S1",
+ "seed": 0,
+ "Params": 3945,
+ "sequences": 116,
+ "T": 6,
+ "rows": 6960,
+ "predicted": {
+  "QK": 15,
+  "VO": 46,
+  "units": 99,
+  "mix": 30,
+  "gains": 41,
+  "new": 18,
+  "total": 249
+ },
+ "map_columns": 257,
+ "map_rank": 249,
+ "map_max_resid": 1.0448574555319696e-17,
+ "pool": {
+  "one_sign_channels": [],
+  "untold_pairs": []
+ },
+ "calibration": {
+  "Apost": 3.438958910755933,
+  "AL": 5.1236941170719605,
+  "AF": 3.949777372641476,
+  "rms": {
+   "c3": 5.045433267780726,
+   "c9": 5.693613967379109,
+   "x10": 3.241121608521337,
+   "post": 0.9999999999999999,
+   "mu": 1.0,
+   "nu": 1.0
+  },
+  "min_moderate": {
+   "post": 288,
+   "mu": 288,
+   "nu": 288
+  }
+ },
+ "S_pool": 16,
+ "dedicated": true,
+ "eps": 0.1,
+ "smax": 1546.9199537499803,
+ "t_jac": 13.5,
+ "tag": "rec",
+ "rank": 3696,
+ "nullity": 249,
+ "last_nonzero_rel": 1.1377936201429934e-07,
+ "first_zero_rel": 2.518815603646598e-17,
+ "calibrated": true,
+ "softcap": true,
+ "mlp": "relu2",
+ "t_svd": 141.3
+}

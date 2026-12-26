@@ -118,3 +118,27 @@ def feature_scale_maps(sz, which, feats):
             return p
         out.append((f"rescaling of the feature {j} of the net {which}", 1, f))
     return out
+
+
+def const_sign_channels(sz, c):
+    """Channels on which all rows of the sign pool have the same sign."""
+    Sig = np.asarray(c["Sigma"])
+    return [int(a) for a in range(sz["d"]) if abs(Sig[:, a].sum()) == Sig.shape[0]]
+
+
+def table_shift_maps(sz, c):
+    """On a channel where all sign rows agree, every token reads sign * (row of the first half + row of the second
+    half), so a number can be added to all rows of the first half and subtracted from all rows of the second."""
+    out = []
+    for a in const_sign_channels(sz, c):
+        def f(p, t, a=a):
+            p = dict(p)
+            p["Tb"] = p["Tb"].at[:, a].add(t[0]); p["Tt"] = p["Tt"].at[:, a].add(-t[0])
+            return p
+        out.append((f"shift between the halves of the n-gram table on the channel {a}", 1, f))
+    return out
+
+
+def pool_maps(sz, c):
+    """All maps that the sign pool of a copy leaves: shifts on channels with one sign, rotations on untold pairs."""
+    return table_shift_maps(sz, c) + stream_rotation_maps(sz, c)

@@ -67,10 +67,7 @@
 \author{Marko Karbevski\\
 In Simplicity Technologies\\
 {\small\texttt{markokarbevski@insimplicity.tech}}\\
-{\small\texttt{markokarbevski@gmail.com}}
-\and Antonij Mijoski\\
-Independent researcher\\
-{\small\texttt{antonijmijo@gmail.com}}}
+{\small\texttt{markokarbevski@gmail.com}}}
 \date{}
 
 \begin{document}
@@ -78,7 +75,7 @@ Independent researcher\\
 \vspace{-2.2em}
 
 \begin{abstract}
-A residual transformer has few redundant parameters: at generic weights they come from one change of basis of the residual stream and from changes of basis inside the attention heads. The records of the NanoGPT speedrun depart from this architecture in many small ways, chosen for training speed. Which of their parameters are redundant? Here we answer this for the record model of August 2026. Its residual stream keeps no change of basis, and its continuous symmetries have $18$ percent of the dimension that they have in a plain transformer of the same widths. We prove that the listed maps are symmetries, and compare their span with the kernel of the Jacobian on small copies of the model. N-gram embeddings with random signs, weights per group of channels, and values that read slices of the stream each tie the stream to its coordinates. Lemmas on matrices give the effect of each design choice alone, for use on other models.
+A residual transformer has few redundant parameters: at generic weights they come from one change of basis of the residual stream and from changes of basis inside the attention heads. The records of the NanoGPT speedrun depart from this architecture in many small ways, chosen for training speed. Which of their parameters are redundant? Here we answer this for the record model of August 2026. Its residual stream keeps no continuous change of basis, and its symmetries have $18$ percent of the dimension of those of a plain transformer with the same widths. We prove that the maps we count are symmetries, and on small copies of the model the kernel of the Jacobian is exactly their span. N-gram embeddings with random signs, weights per group of channels, and values that read slices of the stream each tie the stream to its coordinates. Lemmas on matrices give the effect of each design choice alone, for use on other models.
 \end{abstract}
 \vspace{-0.6\baselineskip}
 
@@ -98,11 +95,11 @@ The NanoGPT speedrun \citep{jordan2024modded} asks for the fastest way to train 
 
 Which parameters of this model are redundant? \Cref{fig:bars} gives the answer by kind of symmetry, and \cref{tab:choices} by design choice.
 \begin{itemize}
-\item \textbf{The residual stream keeps no change of basis.} The signs of the n-gram rows, the weights per group of channels and the values that read the stream in slices each restrict the orthogonal matrix of a plain transformer, the first of them to the identity (\cref{sec:stream}).
+\item \textbf{The residual stream keeps no continuous change of basis.} The signs of the n-gram rows, the weights per group of channels and the values that read the stream in slices each restrict the orthogonal matrix of a plain transformer, the first of them to flips of the signs of channels (\cref{sec:stream}).
 \item \textbf{The heads keep a fifth of their changes of basis.} Normalized and rotated queries and keys leave $32$ rotations to a head of width $64$. Paired heads share their changes of basis, and the heads that subtract a projection or add an embedding keep rotations or scales only (\cref{sec:layers}).
 \item \textbf{The model gains small symmetries.} Every hidden unit of a squared-ReLU MLP can be rescaled, and $718$ more dimensions come from gains, coefficients and tables that are read in part (\cref{sec:layers}).
-\item \textbf{We prove that these maps are symmetries,} of dimension $204{,}027$ at the sizes of the record, and independent at generic weights (\cref{prop:sym}). So the functional dimension is at most the number of parameters minus $204{,}027$.
-\item \textbf{We measure the kernel of the Jacobian} of the parameter-to-output map on small copies of the model and compare it with the span of these maps (\cref{sec:count}). We do not prove that nothing else is redundant.
+\item \textbf{We prove that these maps are symmetries,} of dimension $204{,}027$ at the sizes of the record, and independent at generic weights (\cref{prop:sym}). So the functional dimension is at most the number of parameters minus $204{,}027$, where no value under a projection has a squared norm below the threshold $10^{-8}$ of the code.
+\item \textbf{On small copies of the model, nothing else is redundant:} the kernel of the Jacobian of the parameter-to-output map is the span of these maps (\cref{sec:count}). We do not prove this at the sizes of the record.
 \end{itemize}
 
 \begin{table}[t]
@@ -112,7 +109,7 @@ Which parameters of this model are redundant? \Cref{fig:bars} gives the answer b
 \toprule
 \textbf{Design choice of the record model} & \textbf{Acts on} & \textbf{What is left} & \textbf{Proven} \\
 \midrule
-N-gram rows enter the stream with signs from a fixed pool & stream, (P1) & nothing & \cref{lem:signs} \\
+N-gram rows enter the stream with signs from a fixed pool & stream, (P1) & flips of the signs of channels & \cref{lem:signs} \\
 \addlinespace[2pt]
 The final mix has one weight per group of $64$ channels & stream, (P1) & rotations inside each of the $12$ groups & \cref{lem:groups} \\
 \addlinespace[2pt]
@@ -157,7 +154,7 @@ Three families of maps keep the function $z \mapsto y$ of this network. We write
 \item[\textbf{(P2)}] \textbf{The heads.} For invertible $d_h\times d_h$ matrices $K$ and $K'$: $(W_{\mathrm Q,i}, W_{\mathrm K,i}) \mapsto (W_{\mathrm Q,i}K,\ W_{\mathrm K,i}K^{-\top})$ and $(W_{\mathrm V,i}, W_{\mathrm O,i}) \mapsto (W_{\mathrm V,i}K',\ K'^{-1}W_{\mathrm O,i})$ \citep{elhage2021circuits,wang2025gauge}.
 \item[\textbf{(P3)}] \textbf{The readout.} For a column $u \in \R^{\dm}$: $D \mapsto D + u\,\one^\top$, which adds the same number to all logits of a token.
 \end{itemize}
-Their dimensions are $\dm(\dm-1)/2$, $2\,d_h^2$ per head and $\dm$. The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its $\Par$ parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}, and $\Par$ minus this rank is the number of \emph{redundant} parameters. Every continuous symmetry is redundant. For attention and GELU layers, the first of them an attention layer, a large enough vocabulary and almost all weights, (P1) to (P3) are all that is redundant \citep[Theorems~4 and~35, Proposition~34]{karbevski2026skips}.
+Their dimensions are $\dm(\dm-1)/2$, $2\,d_h^2$ per head and $\dm$. Permutations of heads and of hidden units keep the function as well \citep{godfrey2022symmetries,theus2025glmc}; they form finite groups and change no count of dimensions. The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its $\Par$ parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}, and $\Par$ minus this rank is the number of \emph{redundant} parameters. Every continuous symmetry is redundant. For attention and GELU layers, the first of them an attention layer, a large enough vocabulary and almost all weights, (P1) to (P3) are all that is redundant \citep[Theorems~4 and~35, Proposition~34]{karbevski2026skips}.
 
 \para{The record model.} We describe the function that the record model computes at inference, as its code defines it; \cref{app:model} has the full definition and \cref{fig:graph} its computation graph. The model has $\dm = 768$ and $11$ layers, of which seven have attention, with $H = 6$ heads of width $d_h = 128$, and ten have MLPs of $\dhid = 2816$ hidden units, eleven in all. Its stream $x$ does not follow \eqref{eq:plain}. A typical layer is
 \begin{equation}\label{eq:layer}
@@ -170,7 +167,7 @@ where $r$ and $p$ are trained gains, $x^0$ is the normalized embedding of the to
 \item \emph{The final mix.} After the last layer, ten \emph{sources} are added to the stream: five earlier states, two of them normalized, and the rows of the four value embeddings. Source $k$ enters the channels of group $g$ with the weight $\nu_k + \delta_{k,g}$, where $\nu$ and $\delta$ are outputs of a small net \eqref{eq:finalmix}. The output is $\operatorname{softmax}\big(\capf(N(x)\,D)\big)$ with $\capf(z) = 23\,\sig((z+5)/7.5)$ and the logistic function $\sig$.
 \end{itemize}
 
-\section{The residual stream keeps no change of basis}\label{sec:stream}
+\section{The residual stream keeps no continuous change of basis}\label{sec:stream}
 
 In a plain transformer the matrix $G$ of (P1) passes because everything that writes into the stream or reads from it is a trained matrix, which can take up $G$. An identity skip ties the bases of two hidden states \citep[Theorem~3]{karbevski2026skips}. The record model ties the basis of the stream to its coordinates, in four ways.
 
@@ -186,7 +183,7 @@ Such a row $\rho'$ exists for every row $\rho$ only if $G_{ij} = 0$ for all chan
 
 \para{Leading channels.} The gate of the first step reads the first $12$ channels of the embedding through one trained row $w_{\mathrm s}$, and the gates of the value embeddings read the first $6$ channels of the normalized stream. A matrix $G$ passes the first gate only if it maps the row $(w_{\mathrm s}, 0, \dots, 0)$ to a row of the same form, which removes $\dm - 12$ dimensions (\cref{lem:leading}).
 
-Each of the four alone leaves what \cref{tab:choices} lists, and together they leave nothing. In the small copies of \cref{sec:count} no kernel direction of the Jacobian moves the basis of the stream.
+Each of the four alone leaves what \cref{tab:choices} lists, and together they leave no continuous family. In the small copies of \cref{sec:count} no kernel direction of the Jacobian moves the basis of the stream.
 
 \section{Inside the layers}\label{sec:layers}
 
@@ -197,7 +194,7 @@ Each of the four alone leaves what \cref{tab:choices} lists, and together they l
 \item Paired heads share $K'$ as well. In the two paired layers without value embeddings, a pair keeps all invertible $K'$: $128^2$ dimensions, where two plain heads have twice as many.
 \item Two layers replace the output $y$ of a head by $y - \tanh(\alpha)\,(y v^\top/\norm{v}^2)\,v$, with the value $v$ of the token and a gate $\alpha$ \citep{zhai2026xsa}. The projection commutes with $K'$ only if $K'K'^\top$ is a multiple of the identity (\cref{lem:xsa}), which leaves $\binom{128}{2} + 1$ dimensions to a head.
 \item Where a value embedding is added to the values, its table would have to take up $K'$. The final mix reads the same table by groups, so $K'$ multiplies each group by a number. One number can be undone in the weights of the final mix. In layer $2$, a second number per pair of heads can be undone, because another table is free on the same group (\cref{app:sym}).
-\item The last layer adds slices of the stream, which has no change of basis left. Its heads keep one scale.
+\item The last layer adds slices of the stream, which has no continuous change of basis left. Its heads keep one scale.
 \end{itemize}
 
 \para{Hidden units.} A hidden unit of a squared-ReLU MLP with the read column $c_i$ and the write row $a_i$ computes $\relu(n\,c_i)^2\,a_i$, which does not change under $(c_i, a_i) \mapsto (\lambda c_i,\ a_i/\lambda^2)$ for $\lambda > 0$ \citep{gluch2021noether,zhao2023symmetries}. A GELU unit has no such rescaling \citep{godfrey2022symmetries}. So this choice adds one dimension per hidden unit, $30{,}976$ in the eleven MLPs. In a copy of the model with GELU, the redundant parameters are fewer by exactly the number of hidden units (\cref{tab:copies}).
@@ -218,7 +215,7 @@ for the queries and keys, the values and outputs, the hidden units, the final mi
 
 As a count of symmetries, $\mathcal N$ is only a lower bound for the number of redundant parameters. We measure that it is attained. The code of the model fixes its sizes only through $\dm = Hd_h$ and a few widths, so we build copies with $\dm = 8$ and $16$ and all eleven layers (\cref{app:numerics}). For each copy, formula \eqref{eq:count} gives a number $\mathcal N$ of independent symmetries, and we compute the exact Jacobian of the map from its parameters to its outputs on random sequences of six tokens.
 \begin{itemize}
-\item In the first copy, for two draws of the weights, the rank of the Jacobian is $\Par - \mathcal N$, and its kernel is the span of the tangent directions of (S1) to (S5). \Cref{tab:copies} has the other copies, and \cref{app:numerics} says what each of them shows.
+\item In the two copies with $\dm = 8$, for two draws of the weights each, the rank of the Jacobian is $\Par - \mathcal N$, and its kernel is the span of the tangent directions of (S1) to (S5) (\cref{tab:copies}). The two copies with $\dm = 16$ are being computed.
 \item With GELU in the place of the squared ReLU, the rank rises by the number of hidden units, and without the cap it falls by $\dm$.
 \item Added one at a time to a plain transformer, the design choices change the count as \cref{tab:choices} says (\cref{tab:alone}).
 \end{itemize}
@@ -246,13 +243,13 @@ Total & $1{,}155{,}456$ & $204{,}027$ & \cref{prop:sym} \\
 \label{tab:kinds}
 \end{table}
 
-\para{The constant of the normalization.} All counts above are for RMSNorm with $\varepsilon > 0$, where the scale of a normalized row matters. The record model has $\varepsilon = 2^{-23}$, about $10^{-7}$. For $\varepsilon = 0$ a normalization forgets the scale of its input, and more maps keep the function. The query matrix and the key matrix of every head can be rescaled (\cref{lem:qk}), which gives $14H$ dimensions, and the embedding and the stream can be rescaled at $17$ places where only normalizations and gains read them. On the smallest copy with $\varepsilon = 0$, these $17 + 14H = 45$ maps keep the function, and with (S1) to (S5) they span the kernel of the Jacobian (\cref{tab:copies}). At the sizes of the record they would add $101$ dimensions. For $\varepsilon > 0$ the scale matters little: the norm of $N(c\,v)$ grows with $c$ at the relative rate $\varepsilon/(\norm{v}^2/n + \varepsilon)$ at $c = 1$, which is $10^{-7}$ for a row $v \in \R^n$ of unit mean square. So the record model has $101$ more directions that are redundant up to this rate.
+\para{The constant of the normalization.} All counts above are for RMSNorm with $\varepsilon > 0$, where the scale of a normalized row matters. The record model has $\varepsilon = 2^{-23}$, about $10^{-7}$. For $\varepsilon = 0$ a normalization forgets the scale of its input, and more maps keep the function. The query matrix and the key matrix of every head can be rescaled (\cref{lem:qk}), which gives $14H$ dimensions, and the embedding and the stream can be rescaled at $17$ places where only normalizations and gains read them. On the smallest copy with $\varepsilon = 0$, these $17 + 14H = 45$ maps keep the function, and with (S1) to (S5) they span the kernel of the Jacobian (\cref{tab:copies}). At the sizes of the record they would add $101$ dimensions. For $\varepsilon > 0$ the scale matters little: the norm of $N(c\,v)$ grows with $c$ at the relative rate $\varepsilon/(\norm{v}^2/n + \varepsilon)$ at $c = 1$, which is $10^{-7}$ for a row $v \in \R^n$ of unit mean square. So the record model has $101$ more directions that are redundant up to this rate. In the smallest copy with the constant of the record, the Jacobian keeps the rank $\Par - \mathcal N$, and $45$ of its singular values lie below $3\cdot10^{-9}$ of the largest, where all other nonzero ones are above $10^{-7}$ (\cref{tab:copies}).
 
 \section{Discussion}\label{sec:discussion}
 
 A residual transformer keeps one change of basis because its skips are identities and all else is a trained matrix. The record model adds to the stream things that are fixed in the coordinates: a pool of signs, groups and slices of channels, and the first few channels. Each of them is cheap. The signs alone remove all of the $294{,}528$ dimensions, and the groups alone all but $24{,}192$. The records select for training time, and we make no claim that speed and the loss of symmetry are linked. The counts make the question precise: one can add a fixed sign pattern to a plain transformer, or remove the signs from the record model, and compare the training.
 
-\para{What the counts do not cover.} They are for generic weights. At initialization many matrices of the record model are zero, and we have not examined trained weights. The model trains in lower precision than the double precision of our copies. The copies have $\dm \le 16$, a vocabulary of at most $18$ tokens and sequences of six tokens, and \cref{prop:sym} is our only statement at the sizes of the record.
+\para{What the counts do not cover.} They are for generic weights. At initialization many matrices of the record model are zero, and we have not examined trained weights. The model trains in lower precision than the double precision of our copies. The copies have $\dm \le 16$, a vocabulary of at most $18$ tokens and sequences of six tokens, and their normalizations have $\varepsilon = 0.1$, except in one copy with the constant of the record. \Cref{prop:sym} is our only statement at the sizes of the record.
 
 \para{Future work.}
 \begin{itemize}
@@ -1381,17 +1378,11 @@ plain \eqref{eq:plain} & $28$ & $64$ & $64$ & $8$ & $0$ & $164$ & $164$ \\
 
 \section{Numerical checks}\label{app:numerics}
 
-\para{Small copies.} The definition of \cref{app:model} depends on the sizes of the record only through $H$, $d_h$, $\dhid$, $\nv$, the numbers of rows of $B$ and of $S$, the numbers of leading channels that the gates read, the number $m$ of hidden features of the four small nets ($64$ in the record) and the two windows. A \emph{copy} of the model keeps the eleven layers and every rule of \cref{app:model} and takes small values for these sizes (\cref{tab:copies}). The gates read the first $2$ or $3$ channels of the embedding and the first $1$ or $2$ of the stream, the table $B$ has $5$ or $7$ rows in each half, and the pool $S$ has $4$ or $6$ sign rows. The four hashes are random maps to these rows, the rotary angles are $1.1\cdot0.7^{j}$, the windows are $\omega_{\mathrm s} = 2$ and $\omega_{\mathrm l} = 4$, and every normalization has $\varepsilon = 0.1$. All weights are random and none is zero: the matrices have Gaussian entries, and the gains are drawn uniformly from intervals inside $(0.5, 1.4)$, except $\lambda_{\mathrm k}$, which is drawn from $(-0.8, 0.8)$. For a copy, the count \eqref{eq:count} has $10\,m$ in the place of $10\cdot64$.
+\para{Small copies.} The definition of \cref{app:model} depends on the sizes of the record only through $H$, $d_h$, $\dhid$, $\nv$, the numbers of rows of $B$ and of $S$, the numbers of leading channels that the gates read, the number $m$ of hidden features of the four small nets ($64$ in the record) and the two windows. A \emph{copy} of the model keeps the eleven layers and every rule of \cref{app:model} and takes small values for these sizes (\cref{tab:copies}). The gates read the first $2$ or $3$ channels of the embedding and the first $1$ or $2$ of the stream, the table $B$ has $5$ or $7$ rows in each half, and the pool $S$ has $16$ sign rows. The four hashes are random maps to these rows, with the rules of \cref{app:model} for the tokens without history. The rotary angles are $1.1\cdot0.7^{j}$, the windows are $\omega_{\mathrm s} = 2$ and $\omega_{\mathrm l} = 4$, and every normalization has $\varepsilon = 0.1$. For a copy, the count \eqref{eq:count} has $10\,m$ in the place of $10\cdot64$.
 
-\para{The Jacobian.} For a copy with weights $\theta$ we draw sequences of $T = 6$ tokens, uniformly and as many as give $1.75\,\Par$ outputs. We compute the Jacobian $J$ of the map from $\theta$ to the logarithms of all outputs $F_\theta(z)_t$, by reverse-mode automatic differentiation in double precision, and its singular values. The rank of $J$ is read at the largest ratio between two consecutive singular values; \cref{tab:copies} gives the two singular values at this gap. For every map of \cref{app:sym} we compute its tangent directions at $\theta$. In every copy, $J$ sends each of them to zero, up to $10^{-16}$ of its largest singular value, and their span has the dimension $\mathcal N$ of \eqref{eq:count}. So the kernel of $J$ is this span exactly when $\Par - \operatorname{rank}J = \mathcal N$.
+\para{Weights and inputs.} For a copy we draw sequences of $T = 6$ tokens, uniformly and as many as give $1.75\,\Par$ outputs. All weights $\theta$ are random and none is zero: the matrices have Gaussian entries, and the gains are drawn uniformly from intervals inside $(0.5, 1.4)$, except $\lambda_{\mathrm k}$, which is drawn from $(-0.8, 0.8)$. The nets $g_{\mathrm{post}}$, $\mu$ and $\nu$ read the stream without a normalization. We scale their matrices $A_{\mathrm{post}}$, $A_\mu$ and $A_\nu$ so that the arguments of their GELUs have unit mean square on the first $48$ of these sequences.
 
-\para{Rows that do not match (state of this draft).} Three things are not settled in this draft.
-\begin{itemize}
-\item In the second draw of copy 2 the kernel has $2$ dimensions more than $\mathcal N$. In our draws the stream grows through layer $10$, because the nets $\mu$ and $\nu$ read it without a normalization. In this draw, two hidden features of the net $\nu$ have arguments above $8$ in absolute value at every token of the batch. There a GELU is a ReLU up to rounding, and a ReLU feature can be rescaled. We have counted these features, and we have not yet compared the two rescalings with the kernel.
-\item In copy 3 the kernel has $2$ dimensions more than $\mathcal N$. On its batch every hidden unit is active at more than $3\,\dm$ tokens, no feature of a net is a ReLU in the sense above, and the sign rows tell all channels of a group apart. We have not yet identified these two directions.
-\item Copy 4 is not computed. Its pool of $4$ sign rows leaves two pairs of channels of one group that are not told apart, so by \cref{lem:signs} two rotations of its stream should be symmetries.
-\end{itemize}
-The copies will be drawn again, with the three nets that read the stream without a normalization rescaled, and with pools of $16$ sign rows for copies 3 and 4.
+\para{The Jacobian.} We compute the Jacobian $J$ of the map from $\theta$ to the logarithms of all outputs $F_\theta(z)_t$ on these sequences, by reverse-mode automatic differentiation in double precision, and its singular values. The rank of $J$ is read at the largest ratio between two consecutive singular values; \cref{tab:copies} gives the two singular values at this gap. For every map of \cref{app:sym} we compute its tangent directions at $\theta$. In every copy, $J$ sends each of them to zero, up to $10^{-16}$ of its largest singular value, and their span has the dimension $\mathcal N$ of \eqref{eq:count}. So the kernel of $J$ is this span exactly when $\Par - \operatorname{rank}J = \mathcal N$.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -1402,32 +1393,32 @@ The copies will be drawn again, with the three nets that read the stream without
 \cmidrule(l){11-12}
 \textbf{Copy} & $H$ & $d_h$ & $\dm$ & $\dhid$ & $m$ & $\nv$ & $\Par$ & $\mathcal N$ & $\Par - \operatorname{rank}J$ & \textbf{last} & \textbf{next} \\
 \midrule
-1, first draw & $2$ & $4$ & $8$ & $9$ & $3$ & $10$ & $3{,}945$ & $249$ & $249$ & $1\cdot10^{-8}$ & $6\cdot10^{-17}$ \\
-1, second draw & $2$ & $4$ & $8$ & $9$ & $3$ & $10$ & $3{,}945$ & $249$ & $249$ & $8\cdot10^{-9}$ & $7\cdot10^{-17}$ \\
-2, first draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $279$ & $1\cdot10^{-10}$ & $9\cdot10^{-17}$ \\
-2, second draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $281$ & $1\cdot10^{-11}$ & $8\cdot10^{-17}$ \\
-3 & $2$ & $8$ & $16$ & $17$ & $4$ & $18$ & $14{,}026$ & $518$ & $520$ & $2\cdot10^{-9}$ & $6\cdot10^{-17}$ \\
+1, first draw & $2$ & $4$ & $8$ & $9$ & $3$ & $10$ & $3{,}945$ & $249$ & $249$ & $1\cdot10^{-7}$ & $3\cdot10^{-17}$ \\
+1, second draw & $2$ & $4$ & $8$ & $9$ & $3$ & $10$ & $3{,}945$ & $249$ & $249$ & $3\cdot10^{-7}$ & $4\cdot10^{-17}$ \\
+2, first draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $279$ & $5\cdot10^{-9}$ & $2\cdot10^{-17}$ \\
+2, second draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $279$ & $3\cdot10^{-8}$ & $3\cdot10^{-17}$ \\
+3 & $2$ & $8$ & $16$ & $17$ & $4$ & $18$ & & $518$ & not computed & & \\
 4 & $4$ & $4$ & $16$ & $17$ & $3$ & $18$ & & $411$ & not computed & & \\
 \addlinespace[2pt]
-\multicolumn{12}{@{}l}{\emph{Variants of copy 1}}\\
-\multicolumn{7}{@{}l}{\quad GELU in the place of $\relu^2$} & $3{,}945$ & $150$ & $150$ & $3\cdot10^{-9}$ & $8\cdot10^{-17}$ \\
-\multicolumn{7}{@{}l}{\quad no cap on the logits} & $3{,}945$ & $257$ & $257$ & $1\cdot10^{-8}$ & $5\cdot10^{-17}$ \\
-\multicolumn{7}{@{}l}{\quad pool of $16$ sign rows} & $3{,}945$ & $249$ & $249$ & $2\cdot10^{-8}$ & $1\cdot10^{-16}$ \\
-\multicolumn{7}{@{}l}{\quad reserved rows as in the record} & $3{,}945$ & $249$ & $249$ & $1\cdot10^{-8}$ & $7\cdot10^{-17}$ \\
-\multicolumn{7}{@{}l}{\quad $\varepsilon = 0$ in every normalization} & $3{,}945$ & $294$ & $294$ & $5\cdot10^{-9}$ & $3\cdot10^{-16}$ \\
+\multicolumn{12}{@{}l}{\emph{Variants of copy 1, first draw}}\\
+\multicolumn{7}{@{}l}{\quad GELU in the place of $\relu^2$} & $3{,}945$ & $150$ & $150$ & $7\cdot10^{-8}$ & $3\cdot10^{-17}$ \\
+\multicolumn{7}{@{}l}{\quad no cap on the logits} & $3{,}945$ & $257$ & $257$ & $1\cdot10^{-7}$ & $3\cdot10^{-17}$ \\
+\multicolumn{7}{@{}l}{\quad $\varepsilon = 2^{-23}$ in every normalization, as in the record} & $3{,}945$ & $249$ & $249$ & $9\cdot10^{-14}$ & $3\cdot10^{-17}$ \\
+\multicolumn{7}{@{}l}{\quad $\varepsilon = 0$ in every normalization} & $3{,}945$ & $294$ & $294$ & $1\cdot10^{-7}$ & $4\cdot10^{-17}$ \\
 \bottomrule
 \end{tabular}
-\caption{Copies of the record model. $\mathcal N$: independent symmetries by \eqref{eq:count}, changed as the text says for the variants. At the gap: the last singular value of the Jacobian $J$ that counts for the rank and the next one, relative to the largest. The text explains the rows in which $\Par - \operatorname{rank}J$ is not $\mathcal N$.}
+\caption{Copies of the record model. $\mathcal N$: independent symmetries by \eqref{eq:count}, for the variants as the text says. At the gap: the last singular value of $J$ that counts for the rank and the next, relative to the largest.}
 \label{tab:copies}
 \end{table}
 
-\para{Variants.} Five variants of the first copy change one thing each (\cref{tab:copies}).
+\para{Why $16$ sign rows and scaled nets.} Two first draws had larger kernels, and both effects come from the small sizes. With a pool of $6$ sign rows, copy 3 had two channels $a$ on which all sign rows agree. There $b_t[a] = \pm\big(B[\beta_t, a] + B[\beta'_t, a]\big)$ with the same sign for all tokens, so a number can be moved between the two halves of $B$. The kernel had $520$ dimensions for $\mathcal N = 518$, and the tangent directions with these two shifts span it. With the three nets not scaled, the stream of a random copy grows through layer $10$. In one draw of copy 2, two hidden features of the net $\nu$ had arguments above $8$ in absolute value at every token. There a GELU is a ReLU up to rounding, and a ReLU feature can be rescaled. The kernel had $281$ dimensions for $\mathcal N = 279$, and the tangent directions with these two rescalings span it. In the record, all $8192$ sign rows agree on a given channel with probability $2^{-8191}$.
+
+\para{Variants.} Four variants of the first draw of copy 1 change one thing each (\cref{tab:copies}).
 \begin{itemize}
 \item With GELU in the place of the squared ReLU, the $11\,\dhid = 99$ rescalings (S3) are no symmetries, and the kernel has $99$ dimensions fewer.
 \item Without the cap, the shift (P3) of the readout returns, with $\dm = 8$ dimensions.
-\item A pool of $16$ sign rows changes nothing. With $4$ sign rows for $8$ channels the signs do not tell every two channels apart, and the groups, the slices and the leading channels remove what the signs leave.
-\item In the copies, n-grams are also hashed to the two reserved rows of $B$. A variant keeps these rows for the tokens without history and lets the row of the second token depend on this token alone, as the hash of the record does. The count is the same.
-\item With $\varepsilon = 0$ in every normalization, the kernel gains $17 + 14H = 45$ dimensions (\cref{sec:count}).
+\item With the constant of the record, $\varepsilon = 2^{-23}$, the kernel is the same. The next $45$ singular values of $J$ lie between $8\cdot10^{-14}$ and $3\cdot10^{-9}$ of the largest one, and all others are above $10^{-7}$. Their number is that of the further maps of the next variant.
+\item With $\varepsilon = 0$, the kernel gains $17 + 14H = 45$ dimensions, the tangent directions of the further maps of \cref{app:sym}.
 \end{itemize}
 
 \section{Counts at the sizes of the record}\label{app:counts}

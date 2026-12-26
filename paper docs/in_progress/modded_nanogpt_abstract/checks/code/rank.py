@@ -6,9 +6,10 @@ import jax.numpy as jnp
 from jax.flatten_util import ravel_pytree
 
 
-def jacobian(fw, p, Z, chunk=8, out="logF", mode="rev"):
+def jacobian(fw, p, Z, chunk=8, out="logF", mode="rev", extra_rows=0):
     """Rows: all outputs (log-probabilities) of all sequences in Z [n, T]; columns: parameters.
-    Automatic differentiation in double precision; mode "rev" (one pass per output) or "fwd" (one per parameter)."""
+    Automatic differentiation in double precision; mode "rev" (one pass per output) or "fwd" (one per parameter).
+    extra_rows: the returned array has this many more rows at its end, not filled (room for rows added later)."""
     flat, unravel = ravel_pytree(p)
     f = fw[out] if isinstance(fw, dict) else fw
     f1 = lambda th, z: f(unravel(th), z).ravel()
@@ -20,7 +21,7 @@ def jacobian(fw, p, Z, chunk=8, out="logF", mode="rev"):
         Jc = Jc.reshape(-1, Jc.shape[-1])
         if J is None:
             per = Jc.shape[0] // min(chunk, Z.shape[0])
-            J = np.empty((per * Z.shape[0], Jc.shape[1]))
+            J = np.empty((per * Z.shape[0] + extra_rows, Jc.shape[1]))
         J[r0:r0 + Jc.shape[0]] = Jc; r0 += Jc.shape[0]
     return J
 

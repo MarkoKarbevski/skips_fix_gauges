@@ -1,0 +1,46 @@
+{
+ "copy 3, pool of 6 sign rows": {
+  "Params": 14026,
+  "sequences": 195,
+  "predicted": 518,
+  "nullity": 520,
+  "one_sign_channels": [
+   3,
+   7
+  ],
+  "n_shifts": 2,
+  "shift_resid": 2.740466134417138e-18,
+  "listed_resid": 9.017554653494065e-17,
+  "rank_span_listed": 518,
+  "rank_span_with_shifts": 520,
+  "extra_kernel_outside_span": [
+   0.00011820100175789083,
+   0.00019263890515764954
+  ]
+ },
+ "copy 2, second draw, weights not rescaled": {
+  "Params": 4257,
+  "sequences": 125,
+  "predicted": 279,
+  "nullity": 281,
+  "tokens": 750,
+  "tokens_with_argument_below_8_per_feature": [
+   1,
+   3,
+   0,
+   2,
+   4,
+   0
+  ],
+  "features": [
+   2,
+   5
+  ],
+  "smallest_argument_of_these_features": 8.727043779907346,
+  "rms_stream_after_layer_10": 421381747.13670564,
+  "rescaling_resid": 8.59084722849305e-19,
+  "listed_resid": 5.708299532593201e-17,
+  "rank_span_listed": 279,
+  "rank_span_with_rescalings": 281
+ }
+}

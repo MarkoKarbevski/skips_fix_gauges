@@ -9,34 +9,39 @@ A short paper on the redundant parameters of the fastest accepted model of the N
 - `notes/claims_symmetries.md`: the list of maps (S1) to (S5) and the claim of independence, as they were proved.
 - `notes/reading_notes_record92.md`: which files of modded-nanogpt were read, and the sizes of the model.
 - `checks/code/`: the model in JAX (`net.py`), the maps (`sym*.py`), Jacobians and ranks (`rank.py`, `check.py`),
-  the plain transformer with one design choice at a time (`abl.py`), and the script that writes the appendix
-  on numerical checks from the saved outputs (`gen_numerics.py`).
-- `checks/outputs/`: one JSON file per rank computation.
+  the runs of the copies under the rules of the record (`runrec.py`), the plain transformer with one design choice
+  at a time (`abl.py`), the script that writes the appendix on numerical checks from the saved outputs
+  (`gen_numerics.py`), and the scripts of the two figures (`fig_*.py`).
+- `checks/outputs/`: one JSON file per rank computation. `rec/`: the copies of the draft's table. `first_draws/`:
+  earlier draws with smaller sign pools and weights that were not rescaled; `first_draws_explained.json` says what
+  their two larger kernels were.
 
 ## State of 26 December 2026
 
 Proved (Appendix B and C of the draft, each proof checked by a second reader):
-- every map of (S1) to (S5) keeps the function, with the condition on the clamp of the projection for H + 1 of them;
+- every map of (S1) to (S5) keeps the function, with the condition on the threshold of the projection for H + 1 of them;
 - for almost all weights their tangent directions are independent, of dimension 204,027 at the sizes of the record;
 - nine lemmas on matrices, one per design choice.
 
-Measured:
-- copy 1 (model dimension 8), two draws: kernel of the Jacobian = span of the maps (249 dimensions);
-- its variants: GELU (249 - 99), no cap (249 + 8), pool of 16 sign rows, reserved rows as in the record,
-  all normalization constants zero (249 + 45, with 45 further maps that span the rest);
+Measured, on copies that follow the rules of the record (16 sign rows, reserved rows of the n-gram table, the three
+nets that read the stream without a normalization drawn at unit scale):
+- copy 1 and copy 2 (model dimension 8), two draws each: kernel of the Jacobian = span of the maps (249 and 279);
+- copy 1 with GELU (249 - 99), without the cap (249 + 8), with the normalization constant of the record
+  (249, and 45 further singular values between 8e-14 and 3e-9 of the largest), with constant zero (249 + 45,
+  spanned with the 45 further maps);
 - 21 single design choices on a plain transformer, two draws each: all counts as the lemmas give them.
 
-Not settled:
-- copy 2, second draw: kernel 281 for 279. Two hidden features of the final-mix net are ReLUs up to rounding on
-  the batch (the stream of a random copy grows to 1e7 and more through layer 10). Believed to be an artifact of
-  double precision; the two rescalings are not yet compared with the kernel.
-- copy 3 (model dimension 16): kernel 520 for 518. The two directions are not identified. Ruled out so far:
-  rarely active hidden units, ReLU-like net features, channels of one group that the sign rows do not tell apart.
-- copy 4: not computed; its pool of 4 sign rows leaves two rotations of the stream, by the lemma on signs.
+Explained (they were "not settled" in the first commit):
+- copy 3 with a pool of 6 sign rows had kernel 520 for 518: two channels had the same sign in all rows, and on such a
+  channel a number can move between the two halves of the n-gram table. The maps with these two shifts span the kernel.
+- copy 2, second draw, with weights that were not rescaled had kernel 281 for 279: two GELU features of the
+  final-mix net had arguments above 8 at every token and are ReLUs in double precision. The maps with these two
+  rescalings span the kernel.
+
+Running:
+- copies 3 and 4 (model dimension 16) under the rules of the record.
 
 To do:
-- identify the two directions of copy 3; if they are a symmetry at these sizes, add it to the list and to the count
-  (the count at the record's sizes would change), and prove it;
-- draw the copies again with the three unnormalized nets rescaled and with pools of 16 sign rows for copies 3 and 4;
-- then: reader pass of the whole text, scripts of the two figures into `checks/code/`, Lean formalization
-  (separate from the extended abstract's).
+- reader pass of the whole text once the table is complete;
+- Lean formalization, in a library of its own beside `SkipsLean` (lemmas on matrices first, then the model and
+  the proposition).
