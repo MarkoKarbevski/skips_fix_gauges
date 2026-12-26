@@ -106,21 +106,21 @@ order." It is formalized for the vectors that Step 5 of the proof lists, and for
 | Step 5, the proof | in this form: each vector of the list is the velocity at `θ` of a curve of parameters that give the function of `θ`; the table of the curves below | `Model/Velocity.lean`, `Model/Curves*.lean` | proved, compared |
 | Steps 6, 7 and 8: for `θ ∈ 𝒢` the map `Λ_θ` is injective | `Generic`, `tangent_injective` | `Model/Independence.lean` | proved, compared |
 | Step 8: the span has the dimension `𝒩` | `finrank_range_tangent` | `Model/IndependenceAE.lean` | proved, compared |
-| Step 8, last claim: each of the five items alone | the parameters of one item: `Dirs.only`, `Dirs.onlyₗ`; their dimension: `finrank_range_only`; the claim: `finrank_tangent_item`, at almost all `θ`: `ae_finrank_tangent_item` | `Model/Items.lean` | proved |
+| Step 8, last claim: each of the five items alone | the parameters of one item: `Dirs.only`, `Dirs.onlyₗ`; their dimension: `finrank_range_only`; the claim: `finrank_tangent_item`, at almost all `θ`: `ae_finrank_tangent_item` | `Model/Items.lean` | proved, compared |
 | Step 9: almost all `θ` lie in `𝒢` | `ae_generic` | `Model/GenericAE.lean` | proved, compared |
 | The second sentence, for the vectors of Step 5 and the total `𝒩` | `ae_tangent_injective` | `Model/IndependenceAE.lean` | proved, compared |
 | Step 10 and the third sentence, the bound on the functional dimension | the table of the third sentence below | `Model/Differentiable.lean`, `Model/Kernel.lean`, `Model/Bound.lean` | proved, compared |
 
 Where these Lean statements differ from the text:
 
-- **"Almost all".** `ae_generic` and `ae_tangent_injective` are stated for an additive Haar
-  measure on any normed space `E` with a linear bijection onto the space of the parameters. The
-  Lebesgue measure on the coordinates is one case, and all cases have the same sets of measure
-  zero. The space is that of `Params`, with ten entries more than `ℝ^Par` (gains that `forward`
-  does not read).
-- **Sizes.** These two statements ask that the index types are finite and that there is a pair
-  of heads, a plane of the rotation, a token and a hidden feature of the small nets; otherwise
-  `𝒢` is empty.
+- **"Almost all".** `ae_generic`, `ae_tangent_injective` and `ae_finrank_tangent_item` are
+  stated for an additive Haar measure on any normed space `E` with a linear bijection onto the
+  space of the parameters. The Lebesgue measure on the coordinates is one case, and all cases
+  have the same sets of measure zero. The space is that of `Params`, with ten entries more than
+  `ℝ^Par` (gains that `forward` does not read).
+- **Sizes.** These three statements ask that the index types are finite and that there is a
+  pair of heads, a plane of the rotation, a token and a hidden feature of the small nets;
+  otherwise `𝒢` is empty.
 - **The set `𝒢`.** `Generic` writes "the rank of `P` is the number of its columns" as the
   injectivity of `x ↦ P x`, and in the row 18 of the tables it asks for a nonzero entry of
   `E^(ℓ)` in the first group of some slice, where the paper has the group 0. So `Generic` holds
@@ -133,8 +133,7 @@ Where these Lean statements differ from the text:
   dimension of the product of the parameter spaces of its item, where the item `k` is given by
   the fields of `Dirs` that `Dirs.only k` keeps. No statement gives the dimension of one
   parameter space alone, such as `𝔨_ℓ`. The three parts of the first term stand in another
-  order than in equation (5). The statements of `Model/Items.lean` have not yet been compared
-  with the paper by a second reader.
+  order than in equation (5).
 
 The proof of Step 5, with the first half of the paragraph "Directions in the kernel" of Step 10:
 "consider a differentiable curve of parameters of one family through its base point. If the maps
@@ -232,11 +231,10 @@ derivative.
 | "Conclusion", first half: the rank is at most `Par − 𝒩 + H + 1` | `finrank_range_fderiv_add_le_of_differentiable`, at the `θ ∈ 𝒢` at which the function is differentiable; the "almost all" of the paper is not stated | `Model/Kernel.lean` | proved, compared |
 | "Conclusion", second half: for `θ ∈ U_Z ∩ 𝒢` the rank is at most `Par − 𝒩` | `finrank_range_fderiv_add_le`, where the function is differentiable at `θ`; at almost all `θ`, with the same hypothesis: `ae_finrank_range_fderiv_add_le`. `ae_rank_jacobian_le` has the hypothesis as a conclusion | `Model/Kernel.lean` | proved, compared |
 | The third sentence | `ae_rank_jacobian_le`; at the sizes of the record, with `𝒩 = 204,027`: `ae_rank_jacobian_le_record` | `Model/Bound.lean` | proved, compared |
-| `U_Z` is open; "The set `U_Z` is not empty"; so `U_Z` has positive measure | `isOpen_valuesAbove`; `exists_valuesAbove`; `measure_valuesAbove_pos` | `Model/Differentiable.lean`; `Model/Nonempty.lean` | proved |
+| `U_Z` is open; "The set `U_Z` is not empty"; so `U_Z` has positive measure | `isOpen_valuesAbove`; `exists_valuesAbove`; `measure_valuesAbove_pos` | `Model/Differentiable.lean`; `Model/Nonempty.lean` | proved, compared |
 
 A second reader has compared these statements with Step 10 and with the third sentence. The
-reader found no statement that says something else than the paper. The three statements of the
-last row were written after this reading and have not yet been compared.
+reader found no statement that says something else than the paper.
 
 Where these Lean statements differ from the text:
 
@@ -248,7 +246,9 @@ Where these Lean statements differ from the text:
   the sizes.
 - **What the paper has through its model** is a hypothesis in Lean: `ε > 0`, a differentiable
   activation of the small nets (GELU in the record), and gates that read leading channels in
-  first groups (the channels 1 to 6, in the group 0).
+  first groups (the channels 1 to 6, in the group 0). The three statements on `U_Z` ask
+  `ε > 0`, the two on the open set and on its measure a differentiable activation, where a
+  continuous one would do, and none of them asks anything of the leading channels.
 - **The inputs.** Every sequence of the finite set may have its own constants and its own
   length; the paper has one model.
 - **"Almost all weights at which …"** is `∀ᵐ x, (the values are above the threshold at e x on
@@ -256,12 +256,15 @@ Where these Lean statements differ from the text:
   measure is an additive Haar measure on `E`. The set of sequences is fixed before "almost
   all"; in the proof the set of measure zero is the complement of `𝒢`, the same for all sets of
   sequences, which `finrank_range_fderiv_add_le` with `ae_generic` says and the statement
-  `ae_rank_jacobian_le` does not.
+  `ae_rank_jacobian_le` does not. That `U_Z` has positive measure, so that the bound holds at
+  some `θ`, is a statement of its own beside `ae_rank_jacobian_le`: `measure_valuesAbove_pos`.
 - **Sizes.** The statements `ae_…` ask that the index types are finite and that there is a pair
   of heads, a plane of the rotation, a token and a hidden feature of the small nets.
   `ae_rank_jacobian_le_record` fixes the pairs of heads, the planes, the hidden units and the
   features of the small nets; the vocabulary (with a token), the rows of the n-gram table, the
-  leading channels and all constants stay general.
+  leading channels and all constants stay general. The three statements on `U_Z` ask finite
+  index types, and those on its points and on its measure a plane of the rotation; without a
+  pair of heads there is no value, and `U_Z` is the whole space.
 - **Small sets of sequences.** The bound holds for every finite set of sequences. For a set
   that leaves `𝒩` or more entries of the tables unread, it follows from these entries alone;
   the sentence of the paper has the same property. What has content for every set of sequences

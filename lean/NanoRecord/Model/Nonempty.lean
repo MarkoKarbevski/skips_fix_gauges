@@ -178,7 +178,10 @@ theorem exists_valuesAbove [Nonempty pl] {ι : Type*} [Fintype ι] {n : ι → �
     exact hbr k
 
 omit [DecidableEq P] [Fintype V] [Fintype NB] in
-/-- **Step 10: the set `U_Z` has positive measure.** -/
+/-- **Step 10: the set `U_Z` has positive measure.** Let `ε > 0`, let the activation of the
+small nets be differentiable, and let the rotation have a plane. For finitely many sequences
+`z_k`, the `θ = e x` at which every value of the layers 1 and 3 has `‖v‖² > 10⁻⁸` on all `z_k`
+form a set of positive measure, for every additive Haar measure on `E`. -/
 theorem measure_valuesAbove_pos [Nonempty pl] [MeasurableSpace E] [BorelSpace E]
     (e : E ≃ₗ[ℝ] Params P pl hid V NB F cs cg) (μ : Measure E) [μ.IsAddHaarMeasure]
     {ι : Type*} [Fintype ι] {n : ι → ℕ} (c : ∀ k, Consts (n k) P pl V NB cs cg)

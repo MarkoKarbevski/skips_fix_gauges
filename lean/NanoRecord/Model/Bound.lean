@@ -22,6 +22,10 @@ derivative. The space of `Params` has ten entries that `forward` does not read
   and 3 has `‖v‖² > 10⁻⁸` at `θ` on the sequences, then `θ ↦ (F_θ(z_k))_k` is differentiable at
   `θ` and the rank of its Jacobian is at most `Par − 𝒩`.
 * `ae_rank_jacobian_le_record`: the same at the sizes of the record, where `𝒩 = 204,027`.
+
+The `θ` at which the values are above the threshold on the sequences form an open set of
+positive measure (`isOpen_valuesAbove`, `Model/Differentiable.lean`; `measure_valuesAbove_pos`,
+`Model/Nonempty.lean`), so these statements are about more than a set of measure zero.
 -/
 
 namespace NanoRecord
