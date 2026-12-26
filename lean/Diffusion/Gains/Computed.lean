@@ -13,7 +13,7 @@ modulations.
 * `GainAdmissible.ae_funDimOn_times`, `GainAdmissible.ae_funDimOn_comp`: the two parts of the
   theorem for any modulation that is computed from weights, as in `Modulated/Computed.lean`.
 * `GainAdmissible.ae_funDimOn_ada`, `GainAdmissible.ae_funDimOn_qwen`: part (i), for the modulation
-  (12) and in the form of Qwen-Image-2.1; `GainAdmissible.ae_funDimOn_ada_times`,
+  (4) and in the form of Qwen-Image-2.1; `GainAdmissible.ae_funDimOn_ada_times`,
   `GainAdmissible.ae_funDimOn_qwen_times`: part (ii). As in `Pathway/Theorem.lean`.
 -/
 
@@ -319,7 +319,7 @@ private theorem normBorel_modulation : NormBorel (Modulation I G d) :=
   normBorel_prod (normBorel_pi (normBorel_pi normBorel_real))
     (normBorel_pi (normBorel_pi normBorel_real))
 
-/-- For the weights behind the modulation (12). -/
+/-- For the weights behind the modulation (4). -/
 private theorem normBorel_adaWts : NormBorel (AdaWts ι m k I G d) :=
   normBorel_prod (normBorel_prod (normBorel_prod normBorel_matrix (normBorel_pi normBorel_real))
     (normBorel_prod normBorel_matrix (normBorel_pi normBorel_real)))
@@ -364,7 +364,7 @@ private noncomputable def rescaleLin (w : AdaWts ι m k I G d) :
 
 include N
 
-/-- **Theorem 4 (ii), for the modulation (12):** at `S` given timesteps with different `τ(t)`,
+/-- **Theorem 4 (ii), for the modulation (4):** at `S` given timesteps with different `τ(t)`,
 `2 ≤ S ≤ d_c`, the functional dimension "is that of Theorem 2 for free modulations". -/
 theorem GainAdmissible.ae_funDimOn_ada_times (ω : ι → ℝ) {S : ℕ} (hS : 2 ≤ S)
     (hSk : S ≤ Fintype.card k) {t : Fin S → ℝ} (ht : Function.Injective fun j => timeEmb ω (t j))
@@ -387,7 +387,7 @@ theorem GainAdmissible.ae_funDimOn_qwen_times (ω : ι → ℝ) {S : ℕ} (hS : 
   exact N.ae_funDimOn_times (hW := normBorel_qwenWts) (hμ := hμ)
     (fun j => contDiff_qwenMod ω (t j)) (surjective_qwenMod ω hSk ht) c hc hS μ
 
-/-- **Theorem 4 (i), for the modulation (12):** at a set `J` of timesteps that contains an interval,
+/-- **Theorem 4 (i), for the modulation (4):** at a set `J` of timesteps that contains an interval,
 with and without skips and for almost all weights, "the functional dimension is `Params - K - layer
 symmetries`". Here `2 ≤ d_c ≤ K`. -/
 theorem GainAdmissible.ae_funDimOn_ada {ω : ι → ℝ} (hω : ∀ i, 0 < ω i)

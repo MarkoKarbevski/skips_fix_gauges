@@ -8,7 +8,7 @@ Paper, Appendix B.3 ("Reduction to one timestep"): "At `t_j` the network is (1) 
 parameters to these weights is a submersion wherever the modulation has no zero entry".
 
 * `foldDir c j p η`: the derivative of the folded weights at the timestep `j` along the direction
-  `η`, the left sides of equations (7) to (10); `fderiv_foldAt`.
+  `η`, the left sides of equations (8) to (11); `fderiv_foldAt`.
 * `foldDir_surjective`: it is onto where the modulation has no zero entry.
 * `mem_flatOn_modFam`: a direction is flat for the network at `S` timesteps if and only if at every
   timestep the direction of the folded weights is flat.
@@ -117,7 +117,7 @@ theorem contDiff_gates {n : WithTop ℕ∞} (c : Sharing L I G) (ℓ : Fin L) (i
 end Sharing
 
 /-- **The derivative of the folded weights** at the timestep `j`, along the direction `η`: the left
-sides of equations (7) to (10) of the paper. -/
+sides of equations (8) to (11) of the paper. -/
 def foldDir (c : Sharing L I G) (j : Fin S) (p η : ModParams A I G S dIn dOut) :
     Params A dIn dOut where
   E := η.1.E

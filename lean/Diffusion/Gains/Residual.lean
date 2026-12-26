@@ -194,9 +194,9 @@ private theorem eval_eq_residualFam (ε : ℝ) (Λ : ∀ ℓ, AsLayer d (κ ℓ)
   rfl
 
 /-- **(F2) with skips,** under pre-RMSNorm with `ε > 0`: "for attention, `tanh`, GELU, SwiGLU and
-GeGLU layers and almost all weights, the functional dimension of (1) is `Params - d (d - 1)/2 -
-layer symmetries`", for any mixture of these kinds and of attention layers with normalized queries
-and keys. -/
+GeGLU layers (scope in Appendix A) and almost all weights, the functional dimension of (1) is
+`Params - d (d - 1)/2 - layer symmetries`", for any mixture of these kinds and of attention layers
+with normalized queries and keys. -/
 theorem ae_funDimOn_ofKinds_residual {ε : ℝ} (hε : 0 < ε) (κ : Fin L → GainKind T) (t : T)
     {skips : Bool} (hκ : ∀ ℓ, (κ ℓ).Scope d t skips) (hd : 2 ≤ Fintype.card d)
     (hdIn : Fintype.card d ≤ Fintype.card dIn) (hdOut : Fintype.card d ≤ Fintype.card dOut)

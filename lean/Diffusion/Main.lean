@@ -20,7 +20,7 @@ to know the definitions of this file, `GainArch`, `gainEval`, `gainFam` and `Gai
 * `Design.sym`: the *layer symmetries*; `Design.params`: the number of weights; `Design.K`.
 * `theorem2`: Theorem 2 at two or more timesteps; `theorem2_one`: at one timestep.
 * `corollary3_one`, `corollary3_two`, `corollary3_second`: Corollary 3.
-* `theorem4_one`, `theorem4_one_qwen`: Theorem 4 (i), for the modulation (12) and in the form of
+* `theorem4_one`, `theorem4_one_qwen`: Theorem 4 (i), for the modulation (4) and in the form of
   Qwen-Image-2.1; `theorem4_two`, `theorem4_two_qwen`: Theorem 4 (ii).
 * `proposition11`: Proposition 11, free modulation under LayerNorm.
 -/
@@ -30,7 +30,7 @@ namespace Diffusion
 open Matrix Skips MeasureTheory
 open scoped Matrix.Norms.Elementwise
 
-/-- **The kinds of MLP layers.** "All MLP layers of a network are of one kind." -/
+/-- **The kinds of MLP layers.** "All MLP layers of a network are of one kind […]". -/
 inductive MlpKind
   | tanh | gelu | swiglu | geglu
 
@@ -85,9 +85,9 @@ noncomputable def rot : (h : Heads) → Matrix h.Idx h.Idx ℝ
   | plain _ => (1 : Matrix (Fin _) (Fin _) ℝ)
   | rotary p => rotaryPow (standardAngle p) 1
 
-/-- **The position kernel** in the score `v_t W_Q 𝓡_{t,s} W_K^⊤ v_s^⊤ / √d_h`: "`𝓡_{t,s}` is the
+/-- **The position kernel** in the score `v_r W_Q 𝓡_{r,q} W_K^⊤ v_q^⊤ / √d_h`: "`𝓡_{r,q}` is the
 identity or, with rotary embeddings, a rotation that depends on the difference of the positions."
-The rotation is `𝓡^t (𝓡^s)^⊤`, where `𝓡` turns the `j`-th pair of coordinates by the angle
+The rotation is `𝓡^r (𝓡^q)^⊤`, where `𝓡` turns the `j`-th pair of coordinates by the angle
 `10000^{-2j/d_h}`. -/
 noncomputable def kernel {T : ℕ} : (h : Heads) → Fin T → Fin T → Matrix h.Idx h.Idx ℝ
   | plain _ => fun _ _ => (1 : Matrix (Fin _) (Fin _) ℝ)
@@ -103,7 +103,7 @@ end Heads
 
 /-- **A transformer of Theorem 2,** with `L` layers in any order. Layer `ℓ` is an attention layer
 with `H` heads if `attn ℓ` is true, and an MLP layer with `dhid` hidden units otherwise. With `qk =
-none` the scores are `v_t W_Q 𝓡_{t,s} W_K^⊤ v_s^⊤ / √d_h`. With `qk = some ν` queries and keys are
+none` the scores are `v_r W_Q 𝓡_{r,q} W_K^⊤ v_q^⊤ / √d_h`. With `qk = some ν` queries and keys are
 normalized: they pass through an RMSNorm with the constant `ν` and are multiplied by gains, which
 the heads of a layer share. `T` is the number of tokens, `sees` the mask, and `ε` the constant of
 the RMSNorm (or LayerNorm) of the hidden states. -/
@@ -507,7 +507,7 @@ noncomputable def computedFam (skips : Bool) {I G W Z : Type*} (c : Sharing L I 
     Z × Matrix (Fin N.T) (Fin N.dIn) ℝ → Matrix (Fin N.T) (Fin N.dOut) ℝ :=
   gainCompFam N.arch (stream L (Fin N.d) skips) c mod p
 
-/-- **The number of weights of the timestep pathway (12):** with `R` frequencies in `τ`, `m` hidden
+/-- **The number of weights of the timestep pathway (4):** with `R` frequencies in `τ`, `m` hidden
 numbers and `d_c` outputs, `A` has `2 R m` entries, `a` has `m`, `B` has `m d_c`, `b` has `d_c`, `M`
 has `d_c K` and `m` has `K`. -/
 def _root_.Diffusion.pathwayParams (R m dc K : ℕ) : ℕ :=
@@ -518,7 +518,7 @@ def _root_.Diffusion.pathwayParamsQwen (R m dc K : ℕ) : ℕ := (2 * R * m + m 
 
 variable {I G : Type*} [Fintype I] [Fintype G] {R m dc : ℕ}
 
-/-- The number of parameters of the network with the modulation (12). -/
+/-- The number of parameters of the network with the modulation (4). -/
 theorem finrank_adaWts : Module.finrank ℝ (GainParams N.arch (Fin N.dIn) (Fin N.dOut)
     × AdaWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))
       = N.params + pathwayParams R m dc (N.K I G) := by
@@ -545,8 +545,8 @@ theorem finrank_qwenWts : Module.finrank ℝ (GainParams N.arch (Fin N.dIn) (Fin
     Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one, pathwayParamsQwen]
   ring
 
-/-- **Theorem 4 (Computed modulation), (i), for the modulation (12).** "Let the modulation in
-Theorem 2 be computed by (12) with `2 ≤ d_c ≤ K`, and let `Params` count the weights of the pathway
+/-- **Theorem 4 (Computed modulation), (i), for the modulation (4).** "Let the modulation in
+Theorem 2 be computed by (4) with `2 ≤ d_c ≤ K`, and let `Params` count the weights of the pathway
 in its place. At all timesteps of an interval, with and without skips and for almost all weights,
 the functional dimension is `Params - K - layer symmetries`." The timesteps are those of any set `J`
 that contains an interval. The frequencies `ω` are positive and different. -/
@@ -582,7 +582,7 @@ theorem theorem4_one_qwen (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Eno
   rw [N.finrank_qwenWts, hD] at h
   exact h
 
-/-- **Theorem 4 (ii), for the modulation (12).** "At `S` given timesteps with different `τ(t)`, `2 ≤
+/-- **Theorem 4 (ii), for the modulation (4).** "At `S` given timesteps with different `τ(t)`, `2 ≤
 S ≤ d_c`, it is that of Theorem 2 for free modulations: of all the weights of the pathway, `(S - 1)
 K` count." -/
 theorem theorem4_two (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough skips) (hR : 0 < R)
@@ -646,10 +646,10 @@ structure InScopeLN : Prop where
   le_units : N.d ≤ N.dhid
   token : ∃ t, N.sees t t ∧ N.heads.SeesBefore N.sees t
 
-/-- **Proposition 11 (Free modulation under LayerNorm).** "At three or more timesteps and for almost
-all parameters, the functional dimension is `Params - K - layer symmetries - d_in`." Here `Params =
-params + S K`. Every layer and the readout have a free scale, and every layer a free gate; layers
-may share them. -/
+/-- **Proposition 11 (Free modulation under LayerNorm).** "Let every layer have a free scale and a
+free gate, of its own or shared, and the readout a free scale. At three or more timesteps and for
+almost all parameters, the functional dimension is `Params - K - layer symmetries - d_in`." Here
+`Params = params + S K`. -/
 theorem proposition11 (hN : N.InScopeLN) (c : Sharing L I G) (hc : c.Enough false) {S : ℕ}
     (hS : 3 ≤ S) (μ : Measure (GainModParams N.archLN I G S (Fin N.dIn) (Fin N.dOut)))
     [μ.IsAddHaarMeasure] :

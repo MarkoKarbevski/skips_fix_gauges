@@ -6,11 +6,11 @@ import Diffusion.Modulated.Layers
 Paper, Appendix B.3, the linear algebra in the proof of Theorem 2. A direction `η` of the weights
 and modulations is flat if and only if at every timestep `j` there are antisymmetric matrices
 `Ξ^j_0, …, Ξ^j_L`, all equal if the network has skips, and layer symmetries `X^j_ℓ` with equations
-(7) to (10). "We show that a flat direction is a sum of" rescalings and layer symmetries.
+(8) to (11). "We show that a flat direction is a sum of" rescalings and layer symmetries.
 
 * `Rigid`, `Rigid₀`: what the proof uses of the read of a layer, for two scales and for one.
 * `rigid_of_rank`: "A matrix without layer symmetries": a matrix of rank `d` is rigid.
-* `eq_zero_of_gates`: equation (11), at the gates of two timesteps.
+* `eq_zero_of_gates`: equation (12), at the gates of two timesteps.
 * `GoodAt`: the generic conditions on the parameters.
 * `symDir`: the rescalings of the scales and gates, and the layer symmetries.
 * `eq_zero_residual`, `eq_zero_skipless`: at two or more timesteps the matrices `Ξ^j_ℓ` vanish.
@@ -29,7 +29,7 @@ variable {A : Arch T d L} {I G : Type*} [Fintype I] [Fintype G] {S : ℕ}
 
 /-! ### Rigid reads -/
 
-/-- **The read `W` of a layer is rigid at the scales `s₁`, `s₂` of two timesteps:** equation (8) at
+/-- **The read `W` of a layer is rigid at the scales `s₁`, `s₂` of two timesteps:** equation (9) at
 the two timesteps, with the same `Ξ`, has only the solution in which `Ξ` vanishes, the scales move
 by the same rescaling and the layer symmetries are the same. Here `μ` is the difference of the
 entrywise quotients `ṡ_1/s_1 - ṡ_2/s_2` and `X` the difference of the layer symmetries. Without the
@@ -57,7 +57,7 @@ theorem Rigid.rigid₀ {r w : Type*} [Fintype r]
   simp
 
 /-- **"A matrix without layer symmetries":** for a matrix `W` of rank `d` and two scales with
-`s_{1,a} s_{2,b} ≠ s_{2,a} s_{1,b}` for `a ≠ b`, equation (10) at the two timesteps has only the
+`s_{1,a} s_{2,b} ≠ s_{2,a} s_{1,b}` for `a ≠ b`, equation (11) at the two timesteps has only the
 trivial solution. -/
 theorem rigid_of_rank {r : Type*} [Fintype r] {W : Matrix d r ℝ} (hW : W.rank = Fintype.card d)
     {s₁ s₂ : d → ℝ} (h₁ : ∀ a, s₁ a ≠ 0) (h₂ : ∀ a, s₂ a ≠ 0)
@@ -104,7 +104,7 @@ theorem rigid_of_rank {r : Type*} [Fintype r] {W : Matrix d r ℝ} (hW : W.rank 
     rw [ite_eq_left rfl, mul_comm (s₂ a), sub_self, zero_mul, zero_add] at h1
     exact (mul_eq_zero.1 h1).resolve_left (mul_ne_zero (h₁ a) (h₂ a))
 
-/-- **Equation (11), at the gates of two timesteps:** if `Ξ^j = diag(g^j)⁻¹ Z diag(g^j) +
+/-- **Equation (12), at the gates of two timesteps:** if `Ξ^j = diag(g^j)⁻¹ Z diag(g^j) +
 diag(ġ^j/g^j)` is antisymmetric for `j = 1, 2` with one matrix `Z`, both `Ξ^j` vanish for generic
 gates. -/
 theorem eq_zero_of_gates {Z Ξ₁ Ξ₂ : Matrix d d ℝ} {g₁ g₂ e₁ e₂ : d → ℝ} (h₁ : ∀ a, g₁ a ≠ 0)
@@ -183,14 +183,14 @@ variable {c : Sharing L I G} {Y : LayerSyms A} {p η : ModParams A I G S dIn dOu
   {Ξ : Fin (L + 1) → Matrix d d ℝ} {X : ∀ ℓ, Y.alg ℓ}
 
 omit [Fintype T] [Fintype dIn] [Fintype dOut] [Fintype I] [Fintype G] in
-/-- Equation (7). -/
+/-- Equation (8). -/
 private theorem eqE (h : foldDir c j p η
     = cobDir (foldAt c j p) Ξ + inDir (foldAt c j p) fun ℓ => (X ℓ).1) : η.1.E = p.1.E * Ξ 0 := by
   have h1 := congrArg Params.E h
   exact h1.trans (add_zero _)
 
 omit [Fintype T] [Fintype dIn] [Fintype dOut] [Fintype I] [Fintype G] in
-/-- Equation (8), entry by entry. -/
+/-- Equation (9), entry by entry. -/
 private theorem eqR (h : foldDir c j p η
     = cobDir (foldAt c j p) Ξ + inDir (foldAt c j p) fun ℓ => (X ℓ).1) (ℓ : Fin L) (a : d)
     (k : A.r ℓ) :
@@ -209,7 +209,7 @@ private theorem eqR (h : foldDir c j p η
   rw [Matrix.add_apply, Matrix.neg_apply, Matrix.mul_assoc (diagonal _), Matrix.diagonal_mul]
 
 omit [Fintype T] [Fintype dIn] [Fintype dOut] [Fintype I] [Fintype G] in
-/-- Equation (9). -/
+/-- Equation (10). -/
 private theorem eqW (h : foldDir c j p η
     = cobDir (foldAt c j p) Ξ + inDir (foldAt c j p) fun ℓ => (X ℓ).1) (ℓ : Fin L) :
     η.1.write ℓ * diagonal (c.gates (p.2 j) ℓ) + p.1.write ℓ * diagonal (c.gatesDir (η.2 j) ℓ)
@@ -218,7 +218,7 @@ private theorem eqW (h : foldDir c j p η
   congrArg (fun θ : Params A dIn dOut => θ.write ℓ) h
 
 omit [Fintype T] [Fintype dIn] [Fintype dOut] [Fintype I] [Fintype G] in
-/-- Equation (10), entry by entry. -/
+/-- Equation (11), entry by entry. -/
 private theorem eqD (h : foldDir c j p η
     = cobDir (foldAt c j p) Ξ + inDir (foldAt c j p) fun ℓ => (X ℓ).1) (a : d) (k : dOut) :
     c.scalesDir (η.2 j) (Fin.last L) a * p.1.D a k
@@ -275,7 +275,7 @@ theorem eq_zero_of_scale (hp : GoodAt c Y p)
   have n₂ := (hp.ne_zero j').1 i
   cases ℓ using Fin.lastCases with
   | last =>
-    -- the readout: equation (10) at the two timesteps
+    -- the readout: equation (11) at the two timesteps
     refine (rigid_of_rank hp.rank_D n₁ n₂ (hp.scale_ne i j j' hj) (hanti j _)
       (μ := fun a => (η.2 j).1 i a / (p.2 j).1 i a - (η.2 j').1 i a / (p.2 j').1 i a)
       fun a k => ?_).1
@@ -291,7 +291,7 @@ theorem eq_zero_of_scale (hp : GoodAt c Y p)
       field_simp
     linear_combination (p.2 j').1 i a * e₁ - (p.2 j).1 i a * e₂ + p.1.D a k * e₃
   | cast ℓ =>
-    -- a layer: equation (8) at the two timesteps
+    -- a layer: equation (9) at the two timesteps
     refine (hp.rigid ℓ i hi j j' hj (Ξ j ℓ.castSucc) (hanti j _)
       (fun a => (η.2 j).1 i a / (p.2 j).1 i a - (η.2 j').1 i a / (p.2 j').1 i a)
       ((X j ℓ).1 - (X j' ℓ).1) (Submodule.sub_mem _ (X j ℓ).2 (X j' ℓ).2) fun a k => ?_).1
@@ -320,7 +320,7 @@ theorem sym_eq_of_zero (hp : GoodAt c Y p)
     {ℓ : Fin L} {j j' : Fin S} (h0 : Ξ j ℓ.castSucc = 0) (h0' : Ξ j' ℓ.castSucc = 0) :
     X j ℓ = X j' ℓ ∧ ∀ a, c.scalesDir (η.2 j) ℓ.castSucc a / c.scales (p.2 j) ℓ.castSucc a
       = c.scalesDir (η.2 j') ℓ.castSucc a / c.scales (p.2 j') ℓ.castSucc a := by
-  -- equation (8) divided by the scale
+  -- equation (9) divided by the scale
   have e : ∀ i, Ξ i ℓ.castSucc = 0 → ∀ a k,
       c.scalesDir (η.2 i) ℓ.castSucc a / c.scales (p.2 i) ℓ.castSucc a * p.1.read ℓ a k
         + η.1.read ℓ a k = (p.1.read ℓ * (X i ℓ).1.1) a k := by
@@ -361,7 +361,7 @@ private theorem sym_eq_of_fixed (hp : GoodAt c Y p)
   exact Subtype.ext (sub_eq_zero.1 h2)
 
 omit [Fintype T] [Fintype dIn] [Fintype dOut] [Fintype I] [Fintype G] in
-/-- Equation (9) after a left inverse `B` of the write, equation (11). -/
+/-- Equation (10) after a left inverse `B` of the write, equation (12). -/
 private theorem eqGate {j : Fin S} (h : foldDir c j p η
       = cobDir (foldAt c j p) (Ξ j) + inDir (foldAt c j p) fun ℓ => (X j ℓ).1) {ℓ : Fin L}
     {B : Matrix d (A.w ℓ) ℝ} (hB : B * p.1.write ℓ = 1) :
@@ -398,7 +398,7 @@ theorem eq_zero_of_gate (hp : GoodAt c Y p)
   exact eq_zero_of_gates ((hp.ne_zero j).2 i) (hp.gate_ne i j j' hj) (hanti j _) (hanti j' _) e₁ e₂
 
 omit [Fintype T] [Fintype I] [Fintype G] in
-/-- The embedding has rank `d`, so by equation (7) the change of basis of the first hidden state is
+/-- The embedding has rank `d`, so by equation (8) the change of basis of the first hidden state is
 the same at all timesteps. -/
 theorem first_eq (hp : GoodAt c Y p)
     (h : ∀ j, foldDir c j p η
@@ -478,7 +478,7 @@ theorem exists_symDir_of_zero (hp : GoodAt c Y p)
     cases c.gate ℓ with
     | none => simp
     | some i => rfl
-  -- equation (10) divided by the scale
+  -- equation (11) divided by the scale
   have eD : ∀ j a k, c.scalesDir (η.2 j) (Fin.last L) a / c.scales (p.2 j) (Fin.last L) a
       * p.1.D a k + η.1.D a k = 0 := by
     intro j a k
@@ -487,7 +487,7 @@ theorem exists_symDir_of_zero (hp : GoodAt c Y p)
     have n := c.scales_ne_zero (hp.ne_zero j) (Fin.last L) a
     field_simp
     linear_combination e₁
-  -- equation (9) divided by the gate
+  -- equation (10) divided by the gate
   have eG : ∀ j ℓ b a, η.1.write ℓ b a + ((X j ℓ).1.2 * p.1.write ℓ) b a
       + p.1.write ℓ b a * (c.gatesDir (η.2 j) ℓ a / c.gates (p.2 j) ℓ a) = 0 := by
     intro j ℓ b a

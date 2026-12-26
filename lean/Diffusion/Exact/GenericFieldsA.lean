@@ -4,9 +4,9 @@ import Diffusion.Pathway.Theorem
 /-!
 # Theorem 5: the conditions on single matrices
 
-"This is so if it is so at one choice of them": every condition of `GoodAt` says that some linear
-map has the kernel zero, that some rows are independent, or that some number is not zero. It holds
-at generic points if it holds at one point, the *witness*. The tools are in `General/Generic.lean`.
+Every condition of `GoodAt` says that some linear map has the kernel zero, that some rows are
+independent, or that some number is not zero. It holds at generic points if it holds at one point,
+the *witness*. The tools are in `General/Generic.lean`.
 
 * `Point`: weights and free modulations.
 * `slot`, `block`: the coordinates of all heads together are the coordinates of a hidden state, and

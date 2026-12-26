@@ -19,7 +19,7 @@ their sums. For each of them:
   the layer symmetries, and that the map of the layer has the derivative that makes them flat;
 * `finrank_attention_alg`, `finrank_mlp_alg`, `finrank_gated_alg`, `finrank_sum_alg`: its dimension;
 * `exists_rigid_attention`, `exists_rigid_mlp`, `exists_rigid_gated`, `Rigid.sum_left`,
-  `Rigid.sum_right`: a matrix that reads and two scales at which equation (8) has only the trivial
+  `Rigid.sum_right`: a matrix that reads and two scales at which equation (9) has only the trivial
   solution.
 -/
 
@@ -489,7 +489,7 @@ section Rigid
 
 omit [Fintype d] in
 /-- **Two scales `1` and `s`,** with pairwise different positive entries, and a matrix with the
-columns of the identity: equation (8) has only the trivial solution. -/
+columns of the identity: equation (9) has only the trivial solution. -/
 private theorem eq_zero_of_identity {s μ : d → ℝ} (hs : Function.Injective s) (hs0 : ∀ a, 0 < s a)
     {Ξ : Matrix d d ℝ} (hΞ : Ξᵀ = -Ξ)
     (h : ∀ a b, (s a - s b) * Ξ a b + s a * (μ a * if a = b then 1 else 0) = 0) :

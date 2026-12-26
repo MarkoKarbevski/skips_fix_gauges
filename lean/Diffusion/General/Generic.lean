@@ -11,7 +11,7 @@ that the proofs use.
 * `generically_ne_zero`: a smooth function in the sense `ContDiff ℝ ⊤`, that is analytic, does not
   vanish.
 * `generically_injective`: a linear map that depends on the point in an analytic way is injective at
-  generic points if it is so at one point. "This is so if it is so at one choice of them."
+  generic points if it is so at one point.
 * `generically_rank_cols`, `generically_rank_rows`: generic matrices have full rank.
 * `comp_linear`: a property of some coordinates of the point.
 * `generically_ker`, `generically_matrix`, `generically_li`: a kernel that is zero, and rows that

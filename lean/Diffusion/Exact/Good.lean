@@ -22,7 +22,8 @@ open scoped Matrix.Norms.Elementwise
 namespace Design
 
 /-- **The scope of Theorem 5:** at least one block, two heads and one rotation plane; hidden states
-of width at least `9`, texts at least as wide, inputs of width at least `2`, outputs of width at
+of width at least `9` (the paper says `d ≥ 10`, which is the same, since `d = 2 p H` is even), texts
+at least as wide, inputs of width at least `2`, outputs of width at
 least `3`, and at least three hidden units; positive and different frequencies of the timestep
 pathway; positive constants in all normalizations; an activation like GELU; and different
 frequencies between `0` and `π` for the rotation planes of one axis. -/

@@ -15,8 +15,8 @@ namespace Diffusion.Qwen21
 /-- **A text of `m` tokens and a target image of `h × w` tokens,** as in the published code. The
 text token `i` has the position `i` on all three axes. The image has the position `m` on the frame
 axis, and its rows and columns are numbered around zero. The mask is block-causal: "A text token
-attends to the tokens before it [and to itself], and the tokens of an image attend to these and to
-each other". -/
+attends to itself and to the tokens before it. The tokens of an image attend to the tokens before
+the image and to each other, so target tokens attend to all tokens." -/
 def Layout.textImage (m h w : ℕ) : Layout where
   n := m + h * w
   kind i := if (i : ℕ) < m then .text else .target

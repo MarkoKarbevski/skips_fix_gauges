@@ -304,7 +304,7 @@ private theorem hasDerivAt_inv_sqrt_nrm {ε : ℝ} (hε : 0 < ε) (v u : h → �
   rw [h0, Real.sq_sqrt hN.le]
   field_simp
 
-/-- **When the derivative of a score vanishes:** equation (1) of the proof. -/
+/-- **When the derivative of a score vanishes:** the first equation of the proof in the paper. -/
 private theorem fderiv_qkScore_eq_zero_iff {ε : ℝ} (hε : 0 < ε) (R : Matrix h h ℝ)
     (w η : ScoreWts d h) (a b : d → ℝ) :
     fderiv ℝ (fun w => qkScore ε R w a b) w η = 0 ↔
@@ -374,8 +374,8 @@ private theorem pairDir_smul_smul (R : Matrix h h ℝ) (w η : ScoreWts d h) (a 
   simp only [pairDir, smul_vecMul, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]
   ring
 
-/-- **The parts of equation (1):** if the derivative of the score vanishes at all multiples of two
-rows, then equation (2) holds, and the pairing vanishes or both `q·q̇` and `k·k̇` do. -/
+/-- **The parts of the first equation:** if the derivative of the score vanishes at all multiples of
+two rows, then equation (7) holds, and the pairing vanishes or both `q·q̇` and `k·k̇` do. -/
 private theorem parts_of_flat {ε : ℝ} (hε : 0 < ε) (R : Matrix h h ℝ) (w η : ScoreWts d h)
     (a b : d → ℝ)
     (hflat : ∀ x y : ℝ, fderiv ℝ (fun w => qkScore ε R w (x • a) (y • b)) w η = 0) :
@@ -387,7 +387,7 @@ private theorem parts_of_flat {ε : ℝ} (hε : 0 < ε) (R : Matrix h h ℝ) (w 
   rcases isEmpty_or_nonempty h with hh | hh
   · simp [pairDir, dotProduct]
   have hn : (Fintype.card h : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  -- equation (1) at the rows `x a` and `y b`
+  -- the first equation at the rows `x a` and `y b`
   have key : ∀ x y : ℝ, _ := fun x y =>
     (fderiv_qkScore_eq_zero_iff hε R w η (x • a) (y • b)).1 (hflat x y)
   simp only [pairDir_smul_smul, nrm, smul_vecMul, mulVec_smul, smul_dotProduct, dotProduct_smul,
@@ -447,7 +447,7 @@ private theorem pairDir_eq_dot (R : Matrix h h ℝ) (w η : ScoreWts d h) (a b :
       + w.1.1 *ᵥ (gainDir R w.2 η.2 *ᵥ (b ᵥ* w.1.2))) := by
   simp only [pairDir, dotProduct_add, dotProduct_mulVec a]
 
-/-- **From flat scores to linear equations:** equation (2) holds for all `a` and all `b ∈ ℬ`, and
+/-- **From flat scores to linear equations:** equation (7) holds for all `a` and all `b ∈ ℬ`, and
 `q·q̇ = 0` and `k·k̇ = 0` on the subspaces. -/
 private theorem linear_of_flat {ε : ℝ} (hε : 0 < ε) {S : Set (Submodule ℝ (d → ℝ))}
     (hS : sSup S = ⊤) (ℬ : Submodule ℝ (d → ℝ)) (R : Matrix h h ℝ) (w η : ScoreWts d h)
@@ -461,7 +461,7 @@ private theorem linear_of_flat {ε : ℝ} (hε : 0 < ε) {S : Set (Submodule ℝ
     parts_of_flat hε R w η a b fun x y =>
       hflat V hV _ (V.smul_mem x ha) _ (ℬ.smul_mem y hb)
   refine ⟨fun a b hb => ?_, fun V hV a ha => ?_, fun b hb => ?_⟩
-  · -- equation (2) is linear in `a`
+  · -- equation (7) is linear in `a`
     rw [pairDir_eq_dot]
     refine dot_eq_zero_of_sSup hS _ (fun V hV a ha => ?_) a
     rw [← pairDir_eq_dot]
@@ -508,7 +508,7 @@ private theorem antisymm_of_dot {X : Matrix h h ℝ} (hX : ∀ q, q ⬝ᵥ (q �
   linarith
 
 /-- **The derivatives of the weights are products:** `Ẇ_Q = W_Q X`, and `b Ẇ_K = b W_K X'` for all
-`b ∈ ℬ`. With them equation (2) is a matrix equation for every member of a set of matrices. -/
+`b ∈ ℬ`. With them equation (7) is a matrix equation for every member of a set of matrices. -/
 private theorem exists_factors (ℬ : Submodule ℝ (d → ℝ)) (Rs : Set (Matrix h h ℝ))
     (w η : ScoreWts d h) (hne : Rs.Nonempty) (hG : ∀ R ∈ Rs, IsUnit (gainMat R w.2))
     (hlin : ∀ R ∈ Rs, ∀ a, ∀ b ∈ ℬ, pairDir R w η a b = 0)
@@ -560,14 +560,14 @@ private theorem exists_factors (ℬ : Submodule ℝ (d → ℝ)) (Rs : Set (Matr
     simp only [smul_vecMul]
     rfl
   refine ⟨_, _, hX, hX', fun R hR => eq_zero_of_dot_mulVec fun q k => ?_⟩
-  -- equation (2) at rows with the query `q` and the key `k`
+  -- equation (7) at rows with the query `q` and the key `k`
   have h1 := hlin R hR (f q) (g k) (hgm k)
   rw [pairDir, hX, hX' _ (hgm k), hf, hg] at h1
   rw [add_mulVec, add_mulVec, dotProduct_add, dotProduct_add, ← mulVec_mulVec, ← mulVec_mulVec,
     mulVec_transpose, dotProduct_mulVec q]
   exact h1
 
-/-- **Equation (4):** without the gains, equation (2) reads `Y R + R Y' = 0`. -/
+/-- **Without the gains,** equation (7) reads `Y R + R Y' = 0`. -/
 private theorem conj_eq {γ δ : (h → ℝ) × (h → ℝ)} (hγQ : ∀ x, γ.1 x ≠ 0) (hγK : ∀ x, γ.2 x ≠ 0)
     {R X X' : Matrix h h ℝ}
     (hX : X * gainMat R γ + gainMat R γ * X'ᵀ + gainDir R γ δ = 0) :
@@ -592,7 +592,7 @@ private theorem conj_eq {γ δ : (h → ℝ) × (h → ℝ)} (hγQ : ∀ x, γ.1
   rw [h1, h2]
   generalize diagonal (fun x => (γ.1 x)⁻¹) = U at h3 ⊢
   generalize diagonal (fun x => (γ.2 x)⁻¹) = U' at h4 ⊢
-  -- multiply equation (2) by the inverse gains from both sides
+  -- multiply equation (7) by the inverse gains from both sides
   have h5 : U * (X * diagonal γ.1 + diagonal δ.1) * R * (diagonal γ.2 * U')
       + (U * diagonal γ.1) * R * ((diagonal γ.2 * X'ᵀ + diagonal δ.2) * U')
       = U * (X * gainMat R γ + gainMat R γ * X'ᵀ + gainDir R γ δ) * U' := by
@@ -694,7 +694,7 @@ private theorem keys_eq_zero_of_hyperplane {ε : ℝ} (hε : 0 < ε) {S : Set (S
     intro V hV a ha
     obtain ⟨b, hb, hy⟩ := hflat V hV a ha
     have hc : (b ⬝ᵥ u) / (u ⬝ᵥ u) ≠ 0 := div_ne_zero (fun h => hb ((hℬ b).2 h)) huu
-    -- equation (1) at the rows `a` and `y b`
+    -- the first equation at the rows `a` and `y b`
     have key : ∀ y : ℝ, _ := fun y =>
       (fderiv_qkScore_eq_zero_iff hε (rotPlanes θ) w η a (y • b)).1 (hy y)
     simp only [pairDir, gainDir_eq_zero hα, hηQ, zero_mulVec, dotProduct_zero, zero_dotProduct,
@@ -764,14 +764,14 @@ theorem scores {ε : ℝ} (hε : 0 < ε) {S : Set (Submodule ℝ (d → ℝ))} (
   have hQs : ∀ q, ∃ a : d → ℝ, a ᵥ* w.1.1 = q := vecMul_surjective_iff_rank_eq_card.2 hQ
   have hG : ∀ θ : p → ℝ, IsUnit (gainMat (rotPlanes θ) w.2) := fun θ =>
     isUnit_gainMat hγQ hγK (isUnit_rotPlanes θ)
-  -- equation (2), `q·q̇ = 0` and `k·k̇ = 0`
+  -- equation (7), `q·q̇ = 0` and `k·k̇ = 0`
   have hlin := fun θ (hθ : θ ∈ Θ) => linear_of_flat hε hS ℬ (rotPlanes θ) w η (hG θ)
     (fun V hV a ha b hb => hflat V hV a ha b hb θ hθ) hQs hK
   obtain ⟨-, hqq, hkk⟩ := hlin _ hne.some_mem
   -- `Ẇ_Q = W_Q X` and `Ẇ_K = W_K X'` on `ℬ`
   obtain ⟨X, X', hX, hX', hXX⟩ := exists_factors ℬ (rotPlanes '' Θ) w η (hne.image _)
     (by rintro _ ⟨θ, -, rfl⟩; exact hG θ) (by rintro _ ⟨θ, hθ, rfl⟩; exact (hlin θ hθ).1) hQs hK
-  -- equation (4), and the rotations separate the planes
+  -- `Y R + R Y' = 0`, and the rotations separate the planes
   obtain ⟨α, β, hY', hY⟩ := planewise_of_conj hΘ hne fun θ hθ =>
     conj_eq hγQ hγK (hXX _ ⟨θ, hθ, rfl⟩)
   have eY' := fun x y => congrFun (congrFun hY' x) y
@@ -880,7 +880,7 @@ theorem scores_kernel {ε : ℝ} (hε : 0 < ε) {R : Matrix h h ℝ} (hR : IsUni
   have hU : IsUnit R := (isUnit_iff_isUnit_det R).2 hR
   have hG₁ : IsUnit (gainMat R w.2) := isUnit_gainMat hγQ hγK hU
   have hG₂ : IsUnit (gainMat (R * R) w.2) := isUnit_gainMat hγQ hγK (hU.mul hU)
-  -- equation (2) for both kernels, `q·q̇ = 0` and `k·k̇ = 0`
+  -- equation (7) for both kernels, `q·q̇ = 0` and `k·k̇ = 0`
   obtain ⟨hlin₁, hqq, hkk⟩ := linear_of_flat hε (S := {⊤}) sSup_singleton ⊤ R w η hG₁
     (fun V _ a _ b _ => h₁ a b) hQs hKs
   obtain ⟨hlin₂, -, -⟩ := linear_of_flat hε (S := {⊤}) sSup_singleton ⊤ (R * R) w η hG₂

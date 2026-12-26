@@ -10,12 +10,13 @@ SwiGLU layer, `d = 4096`, `H = 32` heads of width `128` with query-key normaliza
 embeddings on three axes, and `d_hidden = 12288`. It has no biases, and LayerNorm without gains. The
 input sequence holds text tokens, tokens of condition images and tokens of the target image. A text
 token with the embedding `c ∈ ℝ^{1×d_text}`, `d_text = 4096`, enters as `GELU(ν(c)[γ] T_1) T_2`,
-`T_1 ∈ ℝ^{d_text×d}`, `T_2 ∈ ℝ^{d×d}`, with RMSNorm `ν` and a gain `γ`. An image token
-`x ∈ ℝ^{1×d_in}` enters as `x E`, and the output at the target tokens is read through `D`, with
-`d_in = d_out = 64`. […] The modulation is (12) without biases, with `d_c = d`: all attention layers
-share the scale `1 + φ(t) M_1` and the gate `tanh(φ(t) M_2)`, all MLP layers share another such
-pair, and the readout has the scale `1 + φ(t) M_5`. Text and condition tokens use the modulation at
-`t = 0`, target tokens the one at `t`."
+`T_1 ∈ ℝ^{d_text×d}`, `T_2 ∈ ℝ^{d×d}`, with RMSNorm `ν` and a gain `γ`. An image token `x ∈
+ℝ^{1×d_in}` enters as `x E`, and the output at the target tokens is read through `D`, with `d_in =
+d_out = 64`. […] The modulation is (4) without biases. As in the other two designs, `τ` has `128`
+frequencies, `A` has the size `256 × d`, `B` has the size `d × d`, and `d_c = d`. All attention
+layers share the scale `1 + φ(t) M_1` and the gate `tanh(φ(t) M_2)`, all MLP layers share another
+such pair, and the readout has the scale `1 + φ(t) M_5`. Text and condition tokens use the
+modulation at `t = 0`, target tokens the one at `t`."
 
 * `Design`: the sizes and constants; `Design.Entry`: the entries of its weights, `θ : Entry → ℝ`.
 * `Layout`: a sequence of tokens, with the kind and the position of every token and the mask.
@@ -156,7 +157,7 @@ section Eval
 
 variable (θ : N.Wts)
 
-/-- The output `φ(t)` of the timestep pathway: (12) without biases. -/
+/-- The output `φ(t)` of the timestep pathway: (4) without biases. -/
 noncomputable def φ (t : ℝ) : Fin N.d → ℝ :=
   pathway N.ω (noBias (Fin N.R) (Fin N.d) (Fin N.d)
     (Matrix.of fun r j => θ (.A r j), Matrix.of fun i j => θ (.B i j))) t
@@ -172,7 +173,7 @@ noncomputable def scale (k : Fin 5) (t : ℝ) : Fin N.d → ℝ := fun j => 1 + 
 /-- **The gate** `tanh(φ(t) M_k)`, with `k = 1` for attention layers and `k = 3` for MLP layers. -/
 noncomputable def gates (k : Fin 5) (t : ℝ) : Fin N.d → ℝ := fun j => Real.tanh (mod θ k t j)
 
-/-- **The embedded row of a text token** with the embedding `c`, equation (13): `GELU(ν(c)[γ] T_1)
+/-- **The embedded row of a text token** with the embedding `c`, equation (5): `GELU(ν(c)[γ] T_1)
 T_2`. -/
 noncomputable def textRow (c : Fin N.text → ℝ) : Fin N.d → ℝ :=
   (fun i => N.act (((rmsRow N.εt c * fun a => θ (.gain a)) ᵥ* Matrix.of fun a j => θ (.T₁ a j)) i))

@@ -6,8 +6,9 @@ import SkipsLean.Network.LayerNorm
 
 Paper, **Proposition 11** (Free modulation under LayerNorm): "Let the layers of the residual network
 (2) be MLP layers as in Theorem 2 and attention layers with `H ≥ 2` heads and normalized queries and
-keys, with LayerNorm in the place of `N` and `d ≥ 4`. At three or more timesteps and for almost all
-parameters, the functional dimension is `Params - K - layer symmetries - d_in`."
+keys, with LayerNorm in the place of `N` and `d ≥ 4`. Let every layer have a free scale and a free
+gate, of its own or shared, and the readout a free scale. At three or more timesteps and for almost
+all parameters, the functional dimension is `Params - K - layer symmetries - d_in`."
 
 "The rescalings, the layer symmetries and `E ↦ E + v 𝟏^⊤` are flat and independent." The last ones,
 `d_in` in number, change nothing because every layer sees a hidden state `h` only through `h P`.
@@ -21,7 +22,7 @@ The proof. Let the columns of `U` be an orthonormal basis of the rows of mean ze
 U^⊤`. The network computes the function of a network of width `d - 1` under RMSNorm with the weights
 `E U`, `√(d/(d-1)) U^⊤ W_read`, `W_write U`, `√(d/(d-1)) U^⊤ D` (`narrow`, `eval_narrow`). By (F2)
 the flat directions of that network at generic weights are those of the changes of basis and of the
-layer symmetries. So a direction that is flat at all timesteps satisfies the equations (7) to (10)
+layer symmetries. So a direction that is flat at all timesteps satisfies the equations (8) to (11)
 up to `P` (`equations`). `Gains/LayerNormAlgebra.lean` compares the timesteps: there is no change of
 basis, and the rest is a rescaling, a layer symmetry or `E ↦ E + v 𝟏^⊤` (`exists_direction`). These
 directions are flat (`flatOn_eq_range`) and independent (`finrank_range_lnDir`).

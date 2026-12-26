@@ -4,18 +4,19 @@ import Diffusion.Pathway.Generic
 /-!
 # Theorem 4 for the timestep pathway
 
-Paper, **Theorem 4** (Computed modulation): "Let the modulation in Theorem 2 be computed by (12)
+Paper, **Theorem 4** (Computed modulation): "Let the modulation in Theorem 2 be computed by (4)
 with `2 ≤ d_c ≤ K`, and let `Params` count the weights of the pathway in its place. (i) At all
 timesteps of an interval, with and without skips and for almost all weights, the functional
 dimension is `Params - K - layer symmetries`. In the form of Qwen-Image-2.1, with scales of at least
 `d_c` entries in total, it is `Params - layer symmetries`. (ii) At `S` given timesteps with
-different `τ(t)`, `2 ≤ S ≤ d_c`, it is that of Theorem 2 for free modulations."
+different `τ(t)`, `2 ≤ S ≤ d_c`, it is that of Theorem 2 for free modulations: of all the weights
+of the pathway, `(S - 1) K` count."
 
 The theorems here are for any admissible layers (`Modulated/Transformer.lean`).
 `Diffusion/Main.lean` has them for the networks of the paper with all widths and counts written out.
 
 * `AdaWts`, `adaMod`: the weights `(A, a, B, b)`, `M` and `m`, and the modulation `φ(t) M + m` of
-  equation (12). `QwenWts`, `qwenMod`: "Qwen-Image-2.1 has no biases, the scales `1 + φ(t) M` and
+  equation (4). `QwenWts`, `qwenMod`: "Qwen-Image-2.1 has no biases, the scales `1 + φ(t) M` and
   the gates `tanh(φ(t) M')`."
 * `eq_zero_of_relation`: the step of the proof that uses Lemma 9 (i) and (ii).
 * `Admissible.ae_funDimOn_ada`, `Admissible.ae_funDimOn_qwen`: part (i).
@@ -193,13 +194,13 @@ section Forms
 variable {ι m k I G d : Type*} [Fintype ι] [Fintype m] [Fintype k] [Fintype I] [Fintype G]
   [Fintype d]
 
-/-- **The weights behind a modulation of the form (12):** the pathway with the weights `(A, a)` and
+/-- **The weights behind a modulation of the form (4):** the pathway with the weights `(A, a)` and
 `(B, b)`, the matrix `M` with the rows `M_1, …, M_{d_c}`, and the row `m`. The rows of `M` and `m`
 have `K` entries, one for every entry of a scale or a gate. -/
 abbrev AdaWts (ι m k I G d : Type*) : Type _ :=
   PathWts ι m k × ((k → Modulation I G d) × Modulation I G d)
 
-/-- **The modulation (12)** at the timestep `t`: `φ(t) M + m`. -/
+/-- **The modulation (4)** at the timestep `t`: `φ(t) M + m`. -/
 noncomputable def adaMod (ω : ι → ℝ) (w : AdaWts ι m k I G d) (t : ℝ) : Modulation I G d :=
   ∑ l, pathway ω w.1 t l • w.2.1 l + w.2.2
 
@@ -500,7 +501,7 @@ variable {ι m k I G : Type*} [Fintype ι] [Fintype m] [Fintype k] [Fintype I] [
   [Nonempty ι] [Nonempty m]
 include N
 
-/-- **Theorem 4 (ii), for the modulation (12):** at `S` given timesteps with different `τ(t)`,
+/-- **Theorem 4 (ii), for the modulation (4):** at `S` given timesteps with different `τ(t)`,
 `2 ≤ S ≤ d_c`, the functional dimension "is that of Theorem 2 for free modulations". -/
 theorem Admissible.ae_funDimOn_ada_times (ω : ι → ℝ) {S : ℕ} (hS : 2 ≤ S)
     (hSk : S ≤ Fintype.card k) {t : Fin S → ℝ} (ht : Function.Injective fun j => timeEmb ω (t j))
@@ -539,7 +540,7 @@ private noncomputable def rescaleLin (w : AdaWts ι m k I G d) :
     · exact smul_mul_assoc _ _ _
     · exact smul_mul_assoc _ _ _
 
-/-- **Theorem 4 (i), for the modulation (12):** at a set `J` of timesteps that contains an interval,
+/-- **Theorem 4 (i), for the modulation (4):** at a set `J` of timesteps that contains an interval,
 with and without skips and for almost all weights, "the functional dimension is `Params - K - layer
 symmetries`". Here `2 ≤ d_c ≤ K`. -/
 theorem Admissible.ae_funDimOn_ada {ω : ι → ℝ} (hω : ∀ i, 0 < ω i)

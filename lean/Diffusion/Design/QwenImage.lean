@@ -149,7 +149,7 @@ section Eval
 
 variable {N : Sizes} (θ : Wts N)
 
-/-- The output `φ(t)` of the timestep pathway, equation (12). -/
+/-- The output `φ(t)` of the timestep pathway, equation (4). -/
 noncomputable def φ (t : ℝ) : Fin N.d → ℝ :=
   pathway N.ω ((Matrix.of fun r j => θ (.A r j), fun j => θ (.bA j)),
     (Matrix.of fun i j => θ (.B i j), fun j => θ (.bB j))) t

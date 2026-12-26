@@ -15,7 +15,7 @@ and `α` on the queries and keys.
   symmetries of a network of layers of any kinds in the scope, in the sense of `GainSyms`.
 * `GainKind.finrank_alg_add_finrank_scal`: they are as many as `GainKind.sym` says.
 * `GainKind.exists_rigid`: every kind has a rigid read, a matrix that reads and two scales at which
-  equation (8) has only the trivial solution.
+  equation (9) has only the trivial solution.
 * `finrank_diagCommutant_one`, `finrank_diagCommutant_rotaryPow`: the number of scalings of the
   gains, `d_h` without rotary embeddings and `d_h/2` with them.
 -/
@@ -581,7 +581,7 @@ theorem GainKind.finrank_alg_add_finrank_scal (κ : GainKind T) {t : T} {skips :
     Module.finrank ℝ κ.alg + Module.finrank ℝ κ.scal = κ.sym :=
   (syms κ hd hκ).2.2.1
 
-/-- **Every kind has a rigid read:** a matrix and two scales at which equation (8) has only the
+/-- **Every kind has a rigid read:** a matrix and two scales at which equation (9) has only the
 trivial solution. -/
 theorem GainKind.exists_rigid (κ : GainKind T) {t : T} {skips : Bool} (hd : 0 < Fintype.card d)
     (hκ : κ.Scope d t skips) : ∃ W s₁ s₂, Rigid (d := d) κ.alg W s₁ s₂ :=

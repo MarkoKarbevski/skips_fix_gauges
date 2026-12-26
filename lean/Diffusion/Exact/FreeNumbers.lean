@@ -4,11 +4,11 @@ import Diffusion.Exact.FreeNumbersAux
 # Theorem 5: free numbers
 
 Paper, Appendix B.5: "We treat the attention weights of all layers, and the numbers `y_j` for the
-hidden units of a SwiGLU layer, as independent variables. This is the lemma 'Free variables' of the
-companion paper: if the gains `γ_Q` and the gate columns grow by a factor `λ`, and the rows `a_j`
-shrink by it, then for arbitrarily large `λ` the kernel is at most as large as the one for
-independent variables. Its proof only needs that, for almost all weights, no rational combination of
-the scores and of the numbers `v c_j` vanishes at all inputs."
+hidden units of a SwiGLU layer at an input row `v`, as independent variables. This is the lemma
+'Free variables' of […, Appendix C.3]: if the gains `γ_Q` and the gate columns grow by a factor `λ`,
+and the rows `a_j` shrink by it, then for arbitrarily large `λ` the kernel is at most as large as
+the one for independent variables. Its proof only needs that, for almost all weights, no rational
+combination of the scores and of the numbers `v c_j` vanishes at all inputs."
 
 * `FreeAt`: at one timestep no combination of the scores of a layer, or of the arguments of the
   gates of a layer, with integer coefficients is constant. The later layers read the hidden states

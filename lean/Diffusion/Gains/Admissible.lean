@@ -45,11 +45,11 @@ theorem exists_gainAdmissible {ε : ℝ} (hε : 0 < ε) (κ : Fin L → GainKind
     rw [hcount, basisDim, ite_eq_right Bool.false_ne_true]
     exact hθ
 
-/-- **Proposition 11 (Free modulation under LayerNorm).** "At three or more timesteps and for almost
-all parameters, the functional dimension is `Params - K - layer symmetries - d_in`", for the
+/-- **Proposition 11 (Free modulation under LayerNorm).** "Let every layer have a free scale and a
+free gate, of its own or shared, and the readout a free scale. At three or more timesteps and for
+almost all parameters, the functional dimension is `Params - K - layer symmetries - d_in`", for the
 residual network (2) under LayerNorm, whose layers are MLP layers and attention layers with
-normalized queries and keys. Every layer and the readout have a free scale and every layer a free
-gate, which layers may share. -/
+normalized queries and keys. -/
 theorem ae_funDimOn_layerNorm {κ : Fin L → GainKind T} {I G : Type*} [Fintype I] [Fintype G] {S : ℕ}
     {ε : ℝ} (hε : 0 < ε) (t : T) (hκ : ∀ ℓ, (κ ℓ).LayerNormScope d t) (hd : 4 ≤ Fintype.card d)
     (hdIn : Fintype.card d ≤ Fintype.card dIn) (hdOut : Fintype.card d ≤ Fintype.card dOut)

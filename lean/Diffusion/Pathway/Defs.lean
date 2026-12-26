@@ -7,11 +7,11 @@ Paper, Section 4.2: "Let `τ(t)` be the row of the cosines and sines of `t` at d
 frequencies, and `ψ(z) = z/(1 + e^{-z})` the SiLU activation. With matrices `A`, `B` and `M` and
 rows `a`, `b` and `m`, the modulation is
 
-  `φ(t) M + m ∈ ℝ^{1×K}`,   `φ(t) = ψ(ψ(τ(t) A + a) B + b) ∈ ℝ^{1×d_c}`.   (12)"
+  `φ(t) M + m ∈ ℝ^{1×K}`,   `φ(t) = ψ(ψ(τ(t) A + a) B + b) ∈ ℝ^{1×d_c}`.   (4)"
 
 and Appendix B.4: "Let `0 < ω_1 < ⋯ < ω_R` be the frequencies in `τ(t) = (cos ω_1 t, …, cos ω_R t,
 sin ω_1 t, …, sin ω_R t)`. We write `z = τ(t) A + a` and `e = ψ(z) B + b` for the arguments of the
-two activations in (12), so `φ = ψ(e)`. Without biases, `a` and `b` are zero and do not move."
+two activations in (4), so `φ = ψ(e)`. Without biases, `a` and `b` are zero and do not move."
 
 * `timeEmb ω t`: the row `τ(t)`; the frequencies are `ω i`, `i ∈ ι`.
 * `PathWts`: the weights `(A, a)` and `(B, b)`; `noBias`: weights without biases.
@@ -42,7 +42,7 @@ noncomputable def pathIn (ω : ι → ℝ) (q : PathWts ι m c) (t : ℝ) : m �
 noncomputable def pathMid (ω : ι → ℝ) (q : PathWts ι m c) (t : ℝ) : c → ℝ :=
   (fun j => silu (pathIn ω q t j)) ᵥ* q.2.1 + q.2.2
 
-/-- **The pathway, equation (12):** `φ(t) = ψ(ψ(τ(t) A + a) B + b)`. -/
+/-- **The pathway, equation (4):** `φ(t) = ψ(ψ(τ(t) A + a) B + b)`. -/
 noncomputable def pathway (ω : ι → ℝ) (q : PathWts ι m c) (t : ℝ) : c → ℝ :=
   fun k => silu (pathMid ω q t k)
 

@@ -13,7 +13,7 @@ keys run over all heads together, with gains of `d` entries. The first and the l
 have a scale, a shift and a gate, the six rows `m_ℓ + φ(t) M + m` with `1` added to the scales. Here
 `M` and `m` are shared by the blocks, and `m_ℓ` belongs to the block. The cross-attention layer
 reads a LayerNorm with a gain and a bias and has no modulation. The readout has the scale `1 + m' +
-e(t)` and the shift `m'' + e(t)`, where `e(t)` is the argument of the outer `ψ` in (12). The text
+e(t)` and the shift `m'' + e(t)`, where `e(t)` is the argument of the outer `ψ` in (4). The text
 enters as `c = GELU(· T_1 + b_1) T_2 + b_2`, and the keys and values of every cross-attention layer
 read `c`. In TI2V-5B the timestep can differ between the tokens."
 
@@ -243,7 +243,7 @@ noncomputable def hidden (y : Input N) : (b : ℕ) → b ≤ N.B → Fin y.Λ.n 
       (hidden y b (Nat.le_of_succ_le hb))))
 
 /-- **The output of the network** at the video token `r` of the input. "The readout has the scale `1
-+ m' + e(t)` and the shift `m'' + e(t)`, where `e(t)` is the argument of the outer `ψ` in (12)." -/
++ m' + e(t)` and the shift `m'' + e(t)`, where `e(t)` is the argument of the outer `ψ` in (4)." -/
 noncomputable def eval (y : Input N) : Fin N.dOut → ℝ :=
   ((lnRow N.ε (hidden θ y N.B le_rfl y.r)
       * (1 + (fun j => θ (.outScale j)) + pathMid N.ω (pathWts θ) (y.t y.r))

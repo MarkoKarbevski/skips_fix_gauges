@@ -387,8 +387,8 @@ theorem ae_plain (hf : ∀ ℓ, Differentiable ℝ (A.f ℓ)) (hχ : Differentia
   exact hp j (hne j)
 
 /-- **The flat directions at two or more timesteps, with the step that excludes the changes of basis
-as a hypothesis:** `hzero` says that at good parameters the matrices `Ξ^j_ℓ` of equations (7) to
-(10) vanish. -/
+as a hypothesis:** `hzero` says that at good parameters the matrices `Ξ^j_ℓ` of equations (8) to
+(11) vanish. -/
 private theorem ae_flatOn_modFam_of_zero (hf : ∀ ℓ, AnalyticOnNhd ℝ (A.f ℓ) Set.univ)
     (hχ : Differentiable ℝ A.χ) (c : Sharing L I G) (Y : LayerSyms A) (M : Fin L → Matrix d d ℝ)
     (hdIn : Fintype.card d ≤ Fintype.card dIn) (hdOut : Fintype.card d ≤ Fintype.card dOut)

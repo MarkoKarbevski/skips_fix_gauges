@@ -7,7 +7,7 @@ Paper, Appendix B.5, "Small writes and free variables": "Multiply the matrices `
 layers after the first attention layer by a number `δ`, and divide by `δ` the columns of the
 Jacobian at the matrices `W_read` and gains of these layers and at the columns of the pathway
 matrices that give `s'` and `g'`. This does not change its rank. As `δ → 0` the Jacobian on a batch
-converges […]. In the limit, a direction is in the kernel if and only if, at all inputs, (equation)
+converges […]. In the limit, a direction is in the kernel if and only if, at all inputs, […]
 Here `ḣ` is the derivative of `h`, and `Λ̇` is the derivative of the sum of the outputs of all later
 layers, read at the hidden states after the first layer, along the direction at their own matrices
 and, for MLP layers, at the columns of the pathway matrices that give `s'` and `g'`. In the limit

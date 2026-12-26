@@ -11,7 +11,7 @@ rigid read for every layer.
 "By (F2) the flat directions of (1) at generic weights are those of the changes of basis and of the
 layer symmetries". So at every timestep the direction of the folded weights is a sum of these. The
 gains have no scale in front of them, so their direction is the same scaling at all timesteps. The
-matrices satisfy equations (7) to (10), and `Modulated/Compare.lean` applies to them.
+matrices satisfy equations (8) to (11), and `Modulated/Compare.lean` applies to them.
 
 * `GainSyms`: the layer symmetries, to first order. Those of the matrices are pairs `(X, X')` as in
   `LayerSyms`; those of the gains are scalings `γ ↦ γ + y ⊙ γ`. `GainSyms.count`: their number.
@@ -706,7 +706,7 @@ private theorem ae_gainGood (c : Sharing L I G)
   exact (h1.and h2).ae μ
 
 omit [Fintype I] [Fintype G] in
-/-- **The step that excludes the changes of basis:** at two or more timesteps equations (7) to (10)
+/-- **The step that excludes the changes of basis:** at two or more timesteps equations (8) to (11)
 leave none. -/
 private theorem bases_eq_zero {c : Sharing L I G} (hc : c.Enough skips) (hS : 2 ≤ S)
     {p η : ModParams A.frame I G S dIn dOut} (hp : GoodAt c N.syms.frame p)

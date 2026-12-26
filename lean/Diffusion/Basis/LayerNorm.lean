@@ -277,9 +277,8 @@ private theorem offset_mem_span (hd : 4 ≤ Fintype.card d) {Q Z : Matrix d d �
 /-- **Proposition 7 (LayerNorm).** "Let `Q` be orthogonal with `Q 𝟏 = ±𝟏`, let `d ≥ 4`, let `W` have
 `d` rows and rank `d`, and let the scales `s_1, s_2, s_3` be such that any three of the vectors `σ_i
 = (s_{1,i}, s_{2,i}, s_{3,i})`, `i = 1, …, d`, are linearly independent. If `P Q^⊤ diag(s_j) W = P
-diag(s_j') W'` for `j = 1, 2, 3`, with scales `s_j'` without zero entries, then there are a
-permutation matrix `Π` and a sign with `P Q = ± P Π`." The proof does not use that the entries of
-`s_j'` are not zero, so this is no hypothesis here. -/
+diag(s_j') W'` for `j = 1, 2, 3`, with scales `s_j'` and a matrix `W'`, then there are a
+permutation matrix `Π` and a sign with `P Q = ± P Π`." -/
 theorem exists_perm_of_scales_layerNorm (hd : 4 ≤ Fintype.card d) {Q : Matrix d d ℝ}
     (hQ : Q ∈ orthogonalGroup d ℝ) (hQ1 : Q *ᵥ 1 = 1 ∨ Q *ᵥ 1 = -1) {W : Matrix d n ℝ}
     (hW : W.rank = Fintype.card d) {s : Fin 3 → d → ℝ}

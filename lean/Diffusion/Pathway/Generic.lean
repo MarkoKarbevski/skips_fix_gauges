@@ -10,21 +10,22 @@ import Mathlib.Topology.Separation.Connected
 Paper, **Lemma 9** (The pathway): "For almost all `A`, `a`, `B` and `b`, and for almost all `A` and
 `B` if there are no biases, the following holds on every interval. (i) The functions `1, φ_1, …,
 φ_{d_c}` of `t` are linearly independent. (ii) If `φ̇ = φ X + x` for all `t`, with a matrix `X` and
-a row `x`, along a direction `(Ȧ, ȧ, Ḃ, ḃ)`, then this direction is zero. (iii) If `φ v = κ sinh(2 φ
-w)` for all `t`, with columns `v` and `w`, `w` without zero entries, and a number `κ`, then `κ = 0`
+a row `x`, along a direction `(Ȧ, ȧ, Ḃ, ḃ)`, then this direction is zero. (iii) For almost all
+columns `w`: if `φ v = κ sinh(2 φ w)` for all `t`, with a column `v` and a number `κ`, then `κ = 0`
 and `v = 0`. (iv) Let `τ` take pairwise different values at `t_1, …, t_S`, `S ≤ d_c`. For almost all
 `A`, `a`, `B` and `b`, and also without biases, the rows `φ(t_1), …, φ(t_S)` are linearly
 independent."
 
-The conditions (i), (ii) and (iv) are conditions on the rank of matrices that are analytic in the
-weights, so one choice of the weights suffices (`Pathway/Special.lean`, `Pathway/Timesteps.lean`).
-Finitely many timesteps `T₀` of the interval already have the properties (i) and (ii).
+All of them are conditions on the rank of matrices that are analytic in the weights and in `w`, so
+one choice of the weights and of `w` suffices (`Pathway/Special.lean`, `Pathway/Timesteps.lean`).
+Finitely many timesteps `T₀` of the interval already have the properties (i) to (iii).
+`Pathway/Statement.lean` has the lemma in the form of the paper.
 
 * `noBias`: the weights `A` and `B` as weights of a pathway without biases.
 * `fderiv_pathway`: the derivative of `φ(t)`.
 * `exists_times_pathway`: (i) and (ii) at finitely many timesteps, with and without biases.
 * `generically_linearIndependent_pathway`, `generically_linearIndependent_noBias`: (iv).
-* `exists_times_sinh`: (iii) for almost all `A`, `B` and `w`, the form that Theorem 4 uses.
+* `exists_times_sinh_both`: (iii) at finitely many timesteps, with and without biases.
 -/
 
 namespace Diffusion
@@ -516,25 +517,17 @@ private theorem exists_sinhRigid [Nonempty m] [Nonempty k] [DecidableEq ι] {ω 
   rw [hκ, zero_mul] at h1
   rw [h1, add_zero]
 
-/-- **Lemma 9 (iii), at finitely many timesteps of an interval,** for generic `A`, `B` and `w`. In
-the paper `w` is any column without zero entries; Theorem 4 uses the statement for a column `w` of
-the matrix that computes the gates, so this form is enough. -/
-theorem exists_times_sinh [Nonempty ι] [Nonempty m] [Nonempty k] {ω : ι → ℝ}
-    (hω : ∀ i, 0 < ω i) (hinj : Function.Injective ω) {t₀ t₁ : ℝ} (ht : t₀ < t₁) :
-    ∃ T₀ : Finset ℝ, (T₀ : Set ℝ) ⊆ Set.Ioo t₀ t₁
-      ∧ Generically fun q : (Matrix (ι ⊕ ι) m ℝ × Matrix m k ℝ) × (k → ℝ) =>
-        SinhRigid ω T₀ (noBias ι m k q.1) q.2 := by
-  classical
-  obtain ⟨i₀⟩ := ‹Nonempty ι›
-  obtain ⟨w₀, hw₀⟩ := exists_sinhRigid (m := m) (k := k) hω hinj i₀ ht
-  -- finitely many timesteps suffice at the special weights
-  obtain ⟨n, y, hy⟩ := exists_batch fun t : Set.Ioo t₀ t₁ =>
-    sinhLin ω (specialWts i₀ : PathWts ι m k) w₀ t
-  let T₀ : Finset ℝ := Finset.univ.image fun i => (y i : ℝ)
+/-- (iii) holds at generic weights and at the timesteps `T₀` if it holds there at one choice of the
+weights and of `w`. The weights of the pathway are `j v`: `j` is the identity, or `noBias` without
+biases. -/
+private theorem generically_sinhRigid (ω : ι → ℝ) (T₀ : Finset ℝ) {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    (j : V →ₗ[ℝ] PathWts ι m k) {v₀ : V} {w₀ : k → ℝ} (h₀ : SinhRigid ω T₀ (j v₀) w₀) :
+    Generically fun q : V × (k → ℝ) => SinhRigid ω T₀ (j q.1) q.2 := by
   -- the family of linear maps whose injectivity is the claim
-  let Λ : (Matrix (ι ⊕ ι) m ℝ × Matrix m k ℝ) × (k → ℝ) → ((k → ℝ) × ℝ) →ₗ[ℝ] (T₀ → ℝ) :=
-    fun q => LinearMap.pi fun t => sinhLin ω (noBias ι m k q.1) q.2 t
-  have hΛ : ∀ q, Function.Injective (Λ q) ↔ SinhRigid ω T₀ (noBias ι m k q.1) q.2 := by
+  let Λ : V × (k → ℝ) → ((k → ℝ) × ℝ) →ₗ[ℝ] (T₀ → ℝ) :=
+    fun q => LinearMap.pi fun t => sinhLin ω (j q.1) q.2 t
+  have hΛ : ∀ q, Function.Injective (Λ q) ↔ SinhRigid ω T₀ (j q.1) q.2 := by
     intro q
     rw [injective_iff_map_eq_zero]
     constructor
@@ -544,32 +537,57 @@ theorem exists_times_sinh [Nonempty ι] [Nonempty m] [Nonempty k] {ω : ι → �
     · intro h z hz
       obtain ⟨h1, h2⟩ := h z.1 z.2 fun t ht' => sub_eq_zero.1 (congrFun hz ⟨t, ht'⟩)
       exact Prod.ext h1 h2
-  refine ⟨T₀, fun t h => ?_, ?_⟩
-  · obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 h)
-    exact (y i).2
-  refine (generically_injective Λ (fun z => ?_)
-    (x₀ := (((specialWts i₀ : PathWts ι m k).1.1, (specialWts i₀ : PathWts ι m k).2.1), w₀))
-    ((hΛ _).2 fun v κ he => ?_)).mono fun q hq => (hΛ q).1 hq
-  · refine contDiff_pi.2 fun t => ?_
-    have h1 : ContDiff ℝ ⊤ fun q : (Matrix (ι ⊕ ι) m ℝ × Matrix m k ℝ) × (k → ℝ) =>
-        pathway ω (noBias ι m k q.1) t :=
-      (contDiff_pathway ω t).comp ((contDiff_linear (noBias ι m k)).comp contDiff_fst)
-    have h2 : ∀ l, ContDiff ℝ ⊤ fun q : (Matrix (ι ⊕ ι) m ℝ × Matrix m k ℝ) × (k → ℝ) =>
-        pathway ω (noBias ι m k q.1) t l := fun l => (contDiff_pi.1 h1) l
-    show ContDiff ℝ ⊤ fun q : (Matrix (ι ⊕ ι) m ℝ × Matrix m k ℝ) × (k → ℝ) =>
-      ∑ l, pathway ω (noBias ι m k q.1) t l * z.1 l
-        - z.2 * Real.sinh (2 * ∑ l, pathway ω (noBias ι m k q.1) t l * q.2 l)
-    refine (ContDiff.sum fun l _ => (h2 l).mul contDiff_const).sub
-      (contDiff_const.mul (Real.contDiff_sinh.comp (contDiff_const.mul
-        (ContDiff.sum fun l _ => (h2 l).mul ?_))))
-    exact contDiff_linear
-      { toFun := fun q : (Matrix (ι ⊕ ι) m ℝ × Matrix m k ℝ) × (k → ℝ) => q.2 l
-        map_add' := fun _ _ => rfl
-        map_smul' := fun _ _ => rfl }
-  · -- at the special weights
+  refine (generically_injective Λ (fun z => ?_) (x₀ := (v₀, w₀)) ((hΛ _).2 h₀)).mono
+    fun q hq => (hΛ q).1 hq
+  refine contDiff_pi.2 fun t => ?_
+  have h1 : ContDiff ℝ ⊤ fun q : V × (k → ℝ) => pathway ω (j q.1) t :=
+    (contDiff_pathway ω t).comp ((contDiff_linear j).comp contDiff_fst)
+  have h2 : ∀ l, ContDiff ℝ ⊤ fun q : V × (k → ℝ) => pathway ω (j q.1) t l :=
+    fun l => (contDiff_pi.1 h1) l
+  show ContDiff ℝ ⊤ fun q : V × (k → ℝ) => ∑ l, pathway ω (j q.1) t l * z.1 l
+    - z.2 * Real.sinh (2 * ∑ l, pathway ω (j q.1) t l * q.2 l)
+  exact (ContDiff.sum fun l _ => (h2 l).mul contDiff_const).sub
+    (contDiff_const.mul (Real.contDiff_sinh.comp (contDiff_const.mul
+      (ContDiff.sum fun l _ => (h2 l).mul ((contDiff_pi.1 contDiff_snd) l)))))
+
+/-- **Lemma 9 (iii), at finitely many timesteps of an interval,** for generic weights and generic
+`w`, with biases and without. -/
+theorem exists_times_sinh_both [Nonempty ι] [Nonempty m] [Nonempty k] {ω : ι → ℝ}
+    (hω : ∀ i, 0 < ω i) (hinj : Function.Injective ω) {t₀ t₁ : ℝ} (ht : t₀ < t₁) :
+    ∃ T₀ : Finset ℝ, (T₀ : Set ℝ) ⊆ Set.Ioo t₀ t₁
+      ∧ (Generically fun q : PathWts ι m k × (k → ℝ) => SinhRigid ω T₀ q.1 q.2)
+      ∧ Generically fun q : (Matrix (ι ⊕ ι) m ℝ × Matrix m k ℝ) × (k → ℝ) =>
+        SinhRigid ω T₀ (noBias ι m k q.1) q.2 := by
+  classical
+  obtain ⟨i₀⟩ := ‹Nonempty ι›
+  obtain ⟨w₀, hw₀⟩ := exists_sinhRigid (m := m) (k := k) hω hinj i₀ ht
+  -- finitely many timesteps suffice at the special weights
+  obtain ⟨n, y, hy⟩ := exists_batch fun t : Set.Ioo t₀ t₁ =>
+    sinhLin ω (specialWts i₀ : PathWts ι m k) w₀ t
+  let T₀ : Finset ℝ := Finset.univ.image fun i => (y i : ℝ)
+  have hspecial : SinhRigid ω T₀ (specialWts i₀ : PathWts ι m k) w₀ := by
+    intro v κ he
     refine hw₀ v κ fun t ht' => ?_
     refine sub_eq_zero.1 (hy (v, κ) (fun i => ?_) ⟨t, ht'⟩)
     exact sub_eq_zero.2 (he (y i) (Finset.mem_coe.2
       (Finset.mem_image_of_mem _ (Finset.mem_univ i))))
+  refine ⟨T₀, fun t h => ?_, ?_, ?_⟩
+  · obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 h)
+    exact (y i).2
+  · exact (generically_sinhRigid (V := PathWts ι m k) ω T₀ LinearMap.id (v₀ := specialWts i₀)
+      hspecial).mono fun q hq => hq
+  · -- the special weights have no biases
+    exact generically_sinhRigid ω T₀ (noBias ι m k)
+      (v₀ := ((specialWts i₀ : PathWts ι m k).1.1, (specialWts i₀ : PathWts ι m k).2.1)) hspecial
+
+/-- **Lemma 9 (iii) without biases, at finitely many timesteps of an interval,** for generic `A`,
+`B` and `w`. Theorem 4 uses it for a column `w` of the matrix that computes the gates. -/
+theorem exists_times_sinh [Nonempty ι] [Nonempty m] [Nonempty k] {ω : ι → ℝ}
+    (hω : ∀ i, 0 < ω i) (hinj : Function.Injective ω) {t₀ t₁ : ℝ} (ht : t₀ < t₁) :
+    ∃ T₀ : Finset ℝ, (T₀ : Set ℝ) ⊆ Set.Ioo t₀ t₁
+      ∧ Generically fun q : (Matrix (ι ⊕ ι) m ℝ × Matrix m k ℝ) × (k → ℝ) =>
+        SinhRigid ω T₀ (noBias ι m k q.1) q.2 := by
+  obtain ⟨T₀, h1, -, h2⟩ := exists_times_sinh_both (m := m) (k := k) hω hinj ht
+  exact ⟨T₀, h1, h2⟩
 
 end Diffusion

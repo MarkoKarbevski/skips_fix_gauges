@@ -53,6 +53,10 @@ only `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms Diffusion.Admissible.ae_funDimOn_comp
 #print axioms Diffusion.exists_linearIndependent_pathway
 #print axioms Diffusion.eq_zero_of_specialWts
+#print axioms Diffusion.lemma9
+#print axioms Diffusion.lemma9_noBias
+#print axioms Diffusion.lemma9_times
+#print axioms Diffusion.lemma9_times_noBias
 #print axioms Diffusion.exists_times_pathway
 #print axioms Diffusion.generically_linearIndependent_pathway
 #print axioms Diffusion.generically_linearIndependent_noBias

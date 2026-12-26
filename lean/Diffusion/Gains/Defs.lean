@@ -7,7 +7,8 @@ import SkipsLean.PositionDepth.MixedSpec
 Paper, Appendix A ("Query-key normalization"): "In the released models queries and keys pass through
 RMSNorm and are multiplied by gains, a form of query-key normalization. The score is `ν(v_r W_{Q,i})
 [γ_Q] 𝓡_{r,q} [γ_K] ν(v_q W_{K,i})^⊤ / √d_h`, with `ν` an RMSNorm on `ℝ^{1×d_h}` and rows `γ_Q, γ_K
-∈ ℝ^{1×d_h}` that the heads of a layer share. Theorems 1, 2 and 4 hold for such layers as well."
+∈ ℝ^{1×d_h}` that the heads of a layer share. Theorems 1, 2 and 4 hold for such layers as well
+(Appendix B.2)."
 
 The gains are weights that no other matrix meets: they are not part of a matrix that reads or writes
 a hidden state. So a layer is given here by a map `f` of its gains `γ`, a family of numbers, and of
@@ -119,8 +120,8 @@ omit [Fintype T] [Fintype dOut] in
   simp [gainHidden]
 
 omit [Fintype T] [Fintype dOut] in
-/-- **"At a single timestep, (2) is a network (1): the scale folds into the matrix that reads, and
-the gate into the matrix that writes."** The gains stay as they are. -/
+/-- **"At a single timestep, (2) is a network (1): the scale folds into the matrix that reads, […]
+and the gate into the matrix that writes"** […]. The gains stay as they are. -/
 theorem gainEval_eq (A : GainArch T d L) (M : Fin L → Matrix d d ℝ) (s : Fin (L + 1) → d → ℝ)
     (g : Fin L → d → ℝ) (θ : GainParams A dIn dOut) (x : Matrix T dIn ℝ) :
     gainEval A M s g θ x = A.eval M (fold s g θ.1, θ.2) x := by
