@@ -13,3 +13,8 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "SkipsLean"
+
+# The paper on hyper-connections and latent attention (`paper docs/in_progress/mhc_mla_abstract`).
+# It imports `SkipsLean`; nothing in `SkipsLean` imports it. Build it with `lake build HyperLatent`.
+[[lean_lib]]
+name = "HyperLatent"
