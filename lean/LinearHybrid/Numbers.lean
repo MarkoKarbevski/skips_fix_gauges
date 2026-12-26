@@ -101,7 +101,8 @@ theorem table2_kimiK3 (εq εk ε : Fin 96 → ℝ) :
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     norm_num [Rounds, percent, percentOfModel, params, sym, channels, abs_le]
 
-/-- **Table 2, Nemotron 3 Nano, Mamba-2:** 64 heads in 8 groups, `d_k = 128` and `d_v = 64`. -/
+/-- **Table 2, Nemotron 3 Nano, Mamba-2:** 64 heads in 8 groups, `d_k = 128` and `d_v = 64`. The model
+has `31.6` billion parameters. -/
 theorem table2_nemotron (grp : Fin 64 → Fin 8) (ε : Fin 8 → ℝ) :
     let κ := mamba2 64 8 4 128 64 grp ε
     κ.params 2688 = 38742208 ∧ κ.sym = 10240 ∧ Rounds (κ.percent 2688) 0.026 3

@@ -25,7 +25,8 @@ declarations with `lake env lean LinearHybrid/checks/Axioms.lean`.
 - `Memory/ChangeOfBasis.lean`, `Memory/Rotation.lean`, `Memory/Dimension.lean`: **Proposition 1**, the
   equivalence and the table with the dimensions.
 - `Numbers.lean`: the numbers of Table 2 and of the text of Section 6.
-- `General/Functions.lean`: sigmoid, SiLU, softplus and the normalizations.
+- `General/Functions.lean`: softplus, the normalizations, and the functions of an output gate, sigmoid and
+  SiLU.
 - `General/Analytic.lean`: small facts on analytic functions.
 - `General/FreeNumbers.lean`, `General/RayPole.lean`: Lemma 6, and a form of it for inputs that grow
   along a ray.

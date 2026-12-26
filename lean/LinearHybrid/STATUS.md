@@ -154,11 +154,13 @@ columns, and then one large number at all gates is enough.
 `Networks/Maps.lean` collects the maps of a layer: those inside the layer, which act on the columns of the
 matrices that read, and the changes of basis of the hidden states, which act on their rows. The two
 commute. The property `LayerMaps.Reducible` (`Networks/Reduced.lean`) says: for almost all weights, and
-after any change of basis of the hidden states before the layer, the maps inside the layer give the
-entries of the layer their fixed values, and they multiply the write by a factor on the left that is lower
-triangular with a nonzero diagonal. The factor matters without skips, where the first `d` rows of the
-write are fixed as well. `General/Reducible.lean` puts the reductions of the parts of the weights
-together (`Layers/ReducedParts.lean`), and `Layers/Reduced.lean` has the twelve kinds of layers.
+also after the changes of basis that the reduction of the layers before makes, the maps inside the layer
+give the entries of the layer their fixed values. They multiply the write from the left by a known matrix
+that depends analytically on the weights, and by a factor that is lower triangular with a nonzero
+diagonal. The known matrix is the identity for all kinds of layers but softmax attention without an output
+gate. The factors matter without skips, where the first `d` rows of the write are fixed as well.
+`General/Reducible.lean` puts the reductions of the parts of the weights together
+(`Layers/ReducedParts.lean`), and `Layers/Reduced.lean` has the twelve kinds of layers.
 
 ## The proof of local identifiability
 
@@ -172,10 +174,10 @@ space of the hidden states.
 
 ## Concerns
 
-- Two second readers have compared the definitions and statements with the paper: first the layers,
-  Theorems 3 and 4, Corollary 5, Proposition 1 and Lemmas 6 and 8, then the table of Proposition 1,
-  Proposition 2, Appendix C, Section 6 and Table 2. One difference was found and repaired: gated softmax
-  attention had the same constants `ε` for all heads. After the second reading the statements on the
-  reductions were made stronger: they now say that the maps of the paper lead to the fixed entries.
+- All definitions and statements have been compared with the paper by readers who did not write them, in
+  three readings: the layers, Theorems 3 and 4, Corollary 5, Proposition 1 and Lemmas 6 and 8; then
+  Proposition 2, Appendix C, Section 6, Table 2 and local identifiability; then the reductions again,
+  after they were made stronger, with Tables 2 and 3 and Section 6. One difference was found and repaired:
+  gated softmax attention had the same constants `ε` for all heads.
 - Lemma 7 is not stated in Lean in the form of the paper. In its place are the properties `Isolated` and
   `Chained`, which say what the two theorems need of a layer.

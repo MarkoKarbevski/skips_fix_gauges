@@ -51,7 +51,7 @@ finite batches of inputs.
 | softmax attention with an output gate; without | `softmaxCore`; `softmaxLayer` | `Layers/Softmax.lean`; `Layers/Attention.lean` |
 | the short convolution | `conv` | `Layers/Convolution.lean` |
 | the output gates and output normalizations | `gated`, `gatedNorm`, `Core.normed`, `Gate.full`, `Gate.lowRank` | `Layers/Core.lean` |
-| SiLU, softplus, `ν`, `N` | `Skips.silu`, `softplus`, `unitRow`, `rmsGroups` | `General/Functions.lean` |
+| softplus, `ν`, `N`; SiLU | `softplus`, `unitRow`, `rmsGroups`; `Skips.silu` | `General/Functions.lean`; `SkipsLean/OneBlock/UnitsSwiGLU.lean` |
 | (1) the residual network; the skipless one | `HyperLatent.residualFam`; `skiplessFam` | `HyperLatent/Networks/Families.lean`; `Networks/Skipless.lean` |
 | (3) the memory and its output | `memory`, `readout` | `Memory/Defs.lean` |
 | (4) the matrices `K` that satisfy it | `basisChanges` | `Memory/Dimension.lean` |
@@ -71,7 +71,7 @@ finite batches of inputs.
 | no reduction that keeps the function can fix more entries | `no_further_reduction_hybrid`, `no_further_reduction_hybrid_skipless` | `Consequences.lean` |
 | a model with fewer parameters than the functional dimension computes the function of the network only for a set of weights of measure zero | `no_smaller_model_hybrid`, `no_smaller_model_hybrid_skipless` | `Consequences.lean` |
 | two networks with the same `d` and as many parameters differ by the layer symmetries | `funDim_eq_add_of_params_eq` | `Consequences.lean` |
-| Table 2, from the published sizes, numbers of layers and total numbers of parameters | `table2_qwen3Next`, `table2_qwen3Next_softmax`, `table2_qwen35`, `table2_kimiLinear`, `table2_kimiK3`, `table2_nemotron`, `table2_mamba3`; the column "Standard" `table2_standard` | `Numbers.lean` |
+| Table 2, from the published sizes, numbers of layers and total numbers of parameters (Nemotron 3 Nano has `31.6` billion) | `table2_qwen3Next`, `table2_qwen3Next_softmax`, `table2_qwen35`, `table2_kimiLinear`, `table2_kimiK3`, `table2_nemotron`, `table2_mamba3`; the column "Standard" `table2_standard` | `Numbers.lean` |
 | "The layers of Table 2 meet these conditions", with the sizes of Table 3 (Appendix A) | `table2_inScope` | `Numbers.lean` |
 | the numbers in the text of Section 6 | `kimiLinear_lowRank`, `difference_qwen3Next`, `skip_qwen3Next` | `Numbers.lean` |
 | local identifiability; "these changes" are `HybridNamed` and `HybridSkiplessNamed` | `ae_identifiable_hybrid`, `ae_identifiable_hybrid_skipless`; for any layers that come with their maps `ae_identifiable_residual`, `ae_identifiable_skipless` | `MainIdentifiable.lean`; `Networks/Identifiable.lean` |
@@ -89,6 +89,11 @@ More general:
 - Every normalization has its own constant `ε > 0`: one for every head or group, and one for every hidden
   state.
 - In Lemma 6 the sets `I` and `𝒱` need not be open.
+- The maps (v) of Proposition 2 are stated for all numbers `a` and all factors other than zero, where the
+  paper has positive ones.
+- The reductions of Appendix C need neither `T ≥ 2` nor positive constants `ε`.
+- A smaller model (Section 6) may have any set of parameters in a space of smaller dimension, and its
+  outputs are locally Lipschitz for each input separately.
 
 In another form:
 
@@ -115,6 +120,7 @@ In another form:
 Not stated in Lean:
 
 - What the paper cites: (F1) to (F3) are proved in `SkipsLean` and `HyperLatent` for the layers there.
-- The paragraphs "Depth and time" and "The values" of Section 3.
+- The paragraphs "Depth and time" and "The values" of Section 3, and "One component at a time" with
+  Figure 3 in Section 4.
 - Appendix D, whose counts are measured and not proved in the paper either, and the numerical checks of
   Appendix E.
