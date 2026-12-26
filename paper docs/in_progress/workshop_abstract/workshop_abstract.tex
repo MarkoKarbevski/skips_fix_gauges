@@ -1,0 +1,668 @@
+\documentclass[10pt]{article}
+% Workshop version for "Formulations for the Future: Machine Learning Theory in the Age of LLMs" (ICLR 2027).
+% The call asks for the official ICLR 2027 template. Put iclr2027_conference.sty and iclr2027_conference.bst
+% next to this file and the first branch below is used. THAT BRANCH IS UNTESTED: the style files were not
+% available when this was written. Without them the second branch imitates the ICLR layout:
+% 5.5in x 9in text block, 10pt Times on 11pt, no paragraph indent, small-caps headings.
+\makeatletter
+\IfFileExists{iclr2027_conference.sty}{%
+  \usepackage{iclr2027_conference}
+  \usepackage{times}
+  \newcommand{\wsbibstyle}{iclr2027_conference}
+}{%
+  \usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+  \usepackage{times}
+  \usepackage[round,sort]{natbib}
+  \newcommand{\wsbibstyle}{plainnat}
+  \renewcommand\normalsize{\@setfontsize\normalsize\@xpt\@xipt
+    \abovedisplayskip 7\p@ \@plus 2\p@ \@minus 5\p@ \abovedisplayshortskip \z@ \@plus 3\p@
+    \belowdisplayshortskip 4\p@ \@plus 3\p@ \@minus 3\p@ \belowdisplayskip \abovedisplayskip}
+  \normalsize
+  \setlength{\parindent}{0pt}\setlength{\parskip}{.5pc}
+  \renewcommand\section{\@startsection{section}{1}{\z@}{-2.0ex plus -0.5ex minus -.2ex}{1.5ex plus 0.3ex minus .2ex}{\large\scshape\raggedright}}
+  \renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.8ex plus -0.5ex minus -.2ex}{0.8ex plus .2ex}{\normalsize\scshape\raggedright}}
+  \renewcommand{\maketitle}{\par\begingroup\vbox{\hsize\textwidth\linewidth\hsize\vskip 0.1in
+    {\LARGE\scshape\raggedright\@title\par}\vskip 0.3in
+    {\normalsize\textbf{Anonymous authors}\par Paper under double-blind review\par}\vskip 0.3in}\endgroup}
+  \renewenvironment{abstract}{\vskip.075in\centerline{\large\scshape Abstract}\vspace{0.5ex}%
+    \begin{list}{}{\leftmargin 0.5in\rightmargin 0.5in\topsep 0pt\partopsep 0pt}\item\relax}{\end{list}\vskip 1ex}
+}
+\makeatother
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{placeins}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{matrix,positioning}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{needspace}
+\renewcommand{\bibfont}{\small\raggedright}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\interfootnotelinepenalty=10000  % a footnote is not split across pages
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements, in the main text and in the appendix.
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{proposition*}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Wread}{W_{\mathrm{read}}}
+\newcommand{\Wwrite}{W_{\mathrm{write}}}
+\newcommand{\dm}{d_{\mathrm{model}}}
+\newcommand{\dhid}{d_{\mathrm{hidden}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+
+% The drawings of the fixed entries (Appendix B): a shaded cell or region is fixed.
+\definecolor{fixc}{RGB}{214,226,243}
+\tikzset{
+  blks/.style={matrix of math nodes, nodes in empty cells, inner sep=0pt, column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+              nodes={draw=black!45, minimum size=8.2mm, anchor=center, inner sep=0pt, font=\footnotesize}},
+  sm/.style={matrix of math nodes, nodes in empty cells, inner sep=0pt, column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+              nodes={draw=black!45, minimum size=6.0mm, anchor=center, inner sep=0pt, font=\scriptsize}},
+  fx/.style={fill=fixc}
+}
+
+% Formulas are explicit: Params, d_model, layer symmetries.
+\newcommand{\Par}{\mathrm{Params}}
+\newcommand{\Lsym}{\textnormal{layer symmetries}}
+\newcommand{\Der}{\mathrm{D}}
+
+\title{Identifying and Collapsing Exact Redundancies of a Neural Network with LLMs and Lean: The Transformer Example}
+\author{Anonymous authors\\Paper under double-blind review}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A neural network is a mathematical model. Even before it is implemented in code, can one tell whether it has redundant parameters, whatever the data and the training? Here we describe a method that tells which ones, and whether the list is complete. It finds the continuous symmetries, turns each into an explicit reduction that fixes entries of the weights without changing the function, and certifies that nothing else is redundant through the functional dimension, the rank of the Jacobian of the map from parameters to outputs, first measured, then proved. Claude and ChatGPT were used to generate the proofs and to formalize them in Lean, which checks the main theorems. Our example is the transformer without biases, with the usual GELU, SwiGLU, GeGLU or $\tanh$ activations: under pre-RMSNorm and at almost all weights, each skip connection adds at least $\dm(\dm-1)/2$ degrees of freedom, with $\dm$ the model dimension. The steps can be run wherever one linear map reads what another writes. We hope that the feedback from the workshop community will further solidify the approach.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A neural network is a mathematical model. Even before it is implemented in code, is it possible to tell whether the model has redundancies, independently of the data and of the training? When a continuous family of weights computes the same function, some of the parameters are redundant, and can be removed from a trained network with no change in its output. Which parameters of a given architecture are redundant? And when a list has been found, is it complete?
+
+The question of which parameters are redundant has been asked before, and it has stayed without a full answer. In \cref{sec:step1} we first start from a known per-layer-pair MLP symmetry identified by \cite{ganev2021universal, godfrey2022symmetries, zhao2023symmetries}: $O(\dm)$ in the case of RMSNorm and $GL(\dm)$ otherwise, both of which appear because the linear maps of two adjacent layers ``touch'', eventually through a normalization. Two of the papers remark that using these symmetries to reduce parameters is a next step but do not explicit an algorithm, and none treat the Attention layer as part of the network. On the other hand and independently of the three papers, \citet{graef2024tricks} has pointed out a version of the reduction of variables, but only for the Attention layers and only in the case where no normalization is present. We overcome both challenges by providing a general framework for both the Attention and MLP layers, and by utilizing the QR decomposition in the case of normalization in order to provide an explicit reduction of parameters.
+
+What this note brings is a formulation. A layer is a read, a fixed nonlinear map and a write, which treats attention and MLP layers alike. To our knowledge, asking the question with this layer formalism is new. The method has four steps.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Find the continuous symmetries}: where one linear map reads what another one writes, and inside the layers.
+\item \textbf{Turn each symmetry into an explicit lossless reduction}: a map of the weights that fixes entries without changing the function.
+\item \textbf{Certify that nothing else is redundant}, with the \emph{functional dimension}: the rank of the Jacobian of the map from the parameters to the outputs. Measure it on small networks, then prove that it is the number of parameters minus the dimension of the symmetries.
+\item \textbf{Keep LLMs and a proof assistant in the loop}, for the proofs of these statements.
+\end{enumerate}
+Each of the first three steps ends in a statement about the architecture, independent of data and training: its symmetries, the entries that can be fixed with no function lost, and its number of degrees of freedom. The third certifies that the first two are complete: a symmetry that step~1 missed would leave the rank below the count. We propose the method and seek to generalize it across architectures.
+
+Our worked example is the transformer, and the question of what its skip connections give it. Skipless transformer networks have recently been trained to varying degrees of success \citep{he2023shortcuts,he2024simplifying,ji2025always}, and the skipless ViT-B of \citet{ji2026cutting} outperforms the residual one with the same number of parameters. If a network can do without its skips, what do the skips give it? For networks without biases, of attention layers and of MLP layers with $\tanh$, GELU, SwiGLU or GeGLU, and at almost all weights, the method answers with a count. Without skips, every hidden state has its own change of basis; with skips, one change of basis is left for the whole network. Skip connections break large symmetries, thereby adding degrees of freedom (functional dimension), counterintuitively, without adding trainable parameters: at least $\dm^2$ per layer, and about $\dm^2/2$ per layer under pre-RMSNorm, where $\dm$ is the model dimension. The method does two things. It gives the reduction: parameters are removed from a trained network without changing its function, $9.8$ percent of a skipless ViT-B and $1.7$ percent of a residual one. And it gives minimality: for the networks above, no lossless reduction goes further. Our reductions reach this limit with structured sparsity: they only fix zeros and ones, mainly in triangular and identity matrices.
+
+The questions came from the author (\cref{sec:llm}). On 5 November 2026 four AI models were asked once, without web search, ``Why do skip connections improve neural networks? Give me all the reasons.'' None of the four mentioned a change of basis at the hidden states or the functional dimension (\cref{app:lean}). Such models generated the proofs once the statements were posed.
+
+\section{Step 1: find the continuous symmetries}\label{sec:step1}
+
+\para{The networks.} A layer of a transformer, an attention layer or an MLP layer, reads a hidden state $h$, with one row for every token, through a matrix $\Wread$, applies a fixed nonlinear map $f$, and writes the result through a matrix $\Wwrite$: it is the map $\mathcal L(h) = f(h\Wread)\,\Wwrite$, and we call $\Wread$ its read and $\Wwrite$ its write. Let $\chi$ be the identity, or, in a \emph{pre-RMSNorm} network, the map $N$ that divides every row of $h$ by its root mean square. A network of $L$ layers has a linear embedding $E$, a linear readout $D$ and a $\dm\times\dm$ matrix $A_\ell$ on the skip of layer $\ell$, and maps an input $x$ to an output $y$ through the hidden states $h_0, \dots, h_L$:
+\begin{equation}\label{eq:nets}
+h_0 = xE, \qquad h_\ell = h_{\ell-1}A_\ell + \mathcal L_\ell\big(\chi(h_{\ell-1})\big) \quad (1 \le \ell \le L), \qquad y = \chi(h_L)\,D.
+\end{equation}
+Here $A_\ell = 0$ in a \emph{skipless} network, $A_\ell = I$ (an \emph{identity skip}) in a \emph{residual} network, and $A_\ell$ is trainable in a network with \emph{learned skips}. $\Par$ counts the entries of $E$, $D$ and all $\Wread^{\ell}$, $\Wwrite^{\ell}$.
+
+\para{Where two linear maps meet.} In a skipless network without normalization, the write of layer $\ell$ meets the read of layer $\ell+1$ with no nonlinearity between them. For every invertible $\dm\times\dm$ matrix $G$ we have the invariance
+\begin{equation}\label{eq:inv}
+\big(\Wwrite^{\ell}G\big)\big(G^{-1}\Wread^{\ell+1}\big) \;=\; \Wwrite^{\ell}\,\Wread^{\ell+1}.
+\end{equation}
+So the map $\Wwrite^{\ell} \mapsto \Wwrite^{\ell}G$, $\Wread^{\ell+1} \mapsto G^{-1}\Wread^{\ell+1}$ does not change the function of the network: this is a \emph{change of basis} $G$ at the hidden state $h_\ell$. With $\Wwrite^{0} = E$ and $\Wread^{L+1} = D$, each of the $L+1$ hidden states $h_0, \dots, h_L$ has its own change of basis. Under pre-RMSNorm, $N(hQ) = N(h)\,Q$ for an orthogonal matrix $Q$ \citep{ganev2021universal,ashkboos2024slicegpt}, so orthogonal changes of basis still preserve the function, and no others do (\cref{lem:rms,lem:onlyorth}).
+
+\para{What a skip does to them.} An identity skip carries $h_{\ell-1}$ unchanged into $h_\ell$, so the two hidden states must change basis together. Changes of basis $G_0, \dots, G_L$ at the hidden states preserve the function of every residual network if and only if they are all equal and, under pre-RMSNorm, orthogonal (\cref{thm:tie}). This one change of basis is known \citep{elhage2021circuits,vannierop2024gauge,ashkboos2024slicegpt,theus2025glmc}; \cref{app:prf-cob} says what each of these works does with it.
+
+\para{Inside the layers.} Besides the changes of basis at the hidden states, a network has symmetries inside its layers, which change the read and the write of one layer and leave its map unchanged: those of the attention heads and, in SwiGLU and GeGLU layers, a rescaling of each hidden unit (\cref{tab:layersym}). We write \emph{layer symmetries} for their total dimension: $2d_h^2$ for every head of width $d_h$, one per such hidden unit, and zero for $\tanh$ and GELU layers. The discrete symmetries (in this case, the permutations) do not have any impact on the functional dimension, so we are left hunting for the continuous ones.
+
+\section{Step 2: turn them into explicit lossless reductions}\label{sec:step2}
+
+Step~2 gives a network with fewer parameters and the same function: for almost all weights, it chooses the symmetry that brings a set of entries to fixed values. For a change of basis at a hidden state $h_\ell$ of a skipless network, let $W_1$ be an invertible matrix formed by $\dm$ columns of the read $\Wread^{\ell+1}$. Without normalization, the change of basis $G = W_1$ at $h_\ell$ turns $W_1$ into $G^{-1}W_1 = I$. Under pre-RMSNorm, let $W_1 = QR$ with $Q$ orthogonal and $R$ upper triangular. The change of basis $Q$ at $h_\ell$ turns $W_1$ into $Q^\top W_1 = R$ (\cref{prop:reduce}). Without normalization the submatrix $W_1$ no longer requires storage or computation, and under pre-RMSNorm the same holds for its entries below the diagonal. The $L+1$ changes of basis of a skipless network together remove $(L+1)\,\dm^2$ parameters, and $(L+1)\,\dm(\dm-1)/2$ under pre-RMSNorm. The one change of basis of a residual network removes $\dm^2$, and $\dm(\dm-1)/2$ under pre-RMSNorm (\cref{prop:count}). The symmetries inside the layers fix as many entries as the \Lsym{} (\cref{app:inside}, \cref{fig:fixed}).
+
+\para{The numbers for a ViT-B.} We point out that part (ii) of \cref{prop:reduce}, applied at the hidden states of the skipless ViT-B of \citet{ji2026cutting}, assuming standard pre-LayerNorm layers, removes $7.3$M parameters, $8.5$ percent of the model, without changing its function. With the reduction inside the attention heads it is $9.8$ percent. With skips the reduction is modest, $1.7$ percent, which indicates that residual transformers were already close to optimal (\cref{app:vitb}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/spectra_three_skips.pdf}
+\caption{\textbf{Step 3, measured.} Singular values $s_i$ of the Jacobian of the parameter-to-output map, divided by the largest, for $L = 3$ GELU MLP layers with $\dm = 4$; median and range over $20$ draws (\cref{app:numerics}). The rank is the functional dimension. Learned skips increase it only under pre-RMSNorm (\cref{thm:learned}).}
+\label{fig:three}
+\end{figure}
+
+\section{Step 3: certify that nothing else is redundant}\label{sec:step3}
+
+Are the symmetries of step~1 all that is redundant? The \emph{functional dimension} of a network is the number of independent directions in which its parameters move its function \citep{grigsby2022functional}: the rank of the Jacobian of the map from the parameters to the outputs, on a large enough set of inputs. Every continuous symmetry lowers it, so the symmetries bound it from above. The bound need not be attained: ReLU networks lose more dimensions than their symmetries account for \citetext{\citealp[Theorem~7.3]{grigsby2022functional}; \citealp{grigsby2023hidden}}. If the functional dimension equals $\Par$ minus the dimension of the symmetries found, no continuous symmetry is missing and nothing else is redundant: this is the certificate.
+
+\para{Measured, then proved.} The ranks of \cref{fig:three} are the counts of step~1 (\cref{app:numerics}). For the networks of \cref{thm:resdepth}, at almost all weights, nothing else is redundant (sketch in \cref{app:prf-res}).
+
+\needspace{6\baselineskip}
+\begin{theorem}[Functional dimension of residual networks]\label{thm:resdepth}
+Let the layers be attention, $\tanh$, GELU, SwiGLU or GeGLU layers, in any number $L$ and in any order, wide enough and without biases (\cref{app:setup}). For almost all weights, the functional dimension of the residual network is
+\begin{align*}
+&\Par \;-\; \dm^2 \;-\; \Lsym && \text{without normalization},\\
+&\Par \;-\; \dm(\dm-1)/2 \;-\; \Lsym && \text{under pre-RMSNorm}.
+\end{align*}
+\end{theorem}
+
+Without skips, the same count with all $L+1$ changes of basis is an upper bound, and it is attained if in the attention layers every token attends to itself (\cref{thm:skipless}; \cref{tab:summary}). The difference is what the skips add: at least $L\,\dm^2$ degrees of freedom without normalization and at least \mbox{$L\,\dm(\dm-1)/2$} under pre-RMSNorm (\cref{cor:gain}). The count answers a conjecture of \citet{henry2026generic} and corrects a statement of \citet{wang2025gauge}. This answers, for these networks, questions that \citet[Section~7.1]{zhao2025symmetry}, \citet[Appendix~D]{zhang2025beyond} and \citet[Section~7]{zhao2026discovering} leave open (\cref{app:lit}). Independently, \citet{konda2026llama}\footnote{Posted on 1 December 2026 by Konda. \Cref{thm:resdepth} (the functional dimension of residual networks), for these layers with a causal mask and without a mask, has been public since 5 November 2026 (URL withheld for anonymous review). Konda goes further and proves global identifiability, but does not consider GELU layers, networks without normalization or without skips, or masks other than the causal one.} proves the global statement for residual pre-RMSNorm decoders with SwiGLU layers and attention with rotary embeddings: for almost all weights, every network of the same architecture with the same function differs by the symmetries alone. We treat causal and unmasked attention; for global identifiability we refer to that paper.
+
+\para{What the certificate gives.} With $\operatorname{fd}$ the functional dimension, a lossless reduction fixes at most $\Par - \operatorname{fd}$ entries of the weights (\cref{prop:optimal}). If another model has fewer than $\operatorname{fd}$ parameters, and its outputs are locally Lipschitz in them, then for almost all weights of the network no value of these parameters gives its function. The reductions of step~2 reach the first bound for the residual networks of \cref{thm:resdepth}, and for the skipless networks in the cases of equality, so these reduced networks are minimal: they have as many parameters as degrees of freedom.
+
+\section{Step 4: LLMs and Lean in the loop}\label{sec:llm}
+
+Claude and ChatGPT were used to generate the proofs of the results above and their formalization in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}, and Lean checks the formalized proofs. The author noticed the redundant parameters, identified the symmetries, used them to reduce parameters, and extended the method from MLP layers to attention. Whether anything else is redundant was asked by the author, and the proof that nothing else is, the functional dimension, was generated by LLMs. The numbered statements of this note, and its proposition without a number, are stated and proved in Lean (\cref{app:lean}): the proofs given in this note are sketches, and the complete proofs are the Lean ones. \Cref{sec:intro} has the answers of four AI models.
+
+\section{Scope, limits and outlook}\label{sec:limits}
+
+\para{Scope, and where step 3 stops.} The networks have no biases and wide enough layers, and the statements hold for almost all weights (\cref{app:setup}). Trained weights could be exceptional. At the trained weights of $436$ small networks, the rank is $\Par$ minus the dimension of the symmetries in $398$ (\cref{app:numerics}). With the ReLU, its square (ReLU$^2$) or a ReLU gate, the count is proved for one layer only (\cref{thm:oneblock}); at depth it can fail. For skipless networks with attention layers at depth, we do not prove that the bound of \cref{thm:skipless} is attained when some token does not attend to itself.
+
+\para{Training.} The training dynamics are not taken into consideration: they call for a different approach. Applied after training, the reduction is exact and remains viable for all weights (\cref{app:prf-cob}).
+
+\para{Outlook.} Step~1 applies wherever one linear map reads what another writes, and the measurement of step~3 tests its count on a small network. \Cref{app:conv} does so for convolutional architectures: counts for three, measured for two and not proved. The skipless ViT-B of \citet{ji2026cutting} outperforms the residual one with fewer degrees of freedom (\cref{cor:gain}), and it does so only with a second-order optimizer. This calls for a study of the optimization dynamics of the two kinds of network.
+
+\section*{Use of large language models}
+This statement follows the ICLR 2027 AI Policy for Authors.
+
+\para{What the author did.} The author noticed the redundant parameters and posed the questions of this paper. The author identified the symmetries, used them to reduce parameters, and extended the method from MLP layers to attention. The literature had pointed to these steps. Two of the papers that identify the symmetry for MLPs remark that using it to reduce parameters is a next step, and give no algorithm \citep{zhao2023symmetries,ganev2021universal}; none of them treats the attention layer as part of the network. \citet{henry2025lightning} and \citet{konda2026identifiability} name skip connections and several heads as directions for further work, \citet{marchetti2025invitation} name the extension of their algebraic study to skip connections as a natural next step, and \citet{graef2024tricks} proposes to study whether removing weights also helps in transformers with skip connections and normalization. The author also asked whether anything else is redundant.
+
+\para{Tasks for which the policy requires disclosure.} Among these tasks, AI tools were used to provide ingredients for proving mathematical claims and to write proofs. The proof that nothing else is redundant, which is the completeness part of this paper (the functional dimension), was generated by LLMs. Claude and ChatGPT were used to generate the proofs of this paper and their formalization in Lean.
+% TODO: one sentence on the required tasks for which AI tools were not used, and one on those that do not apply.
+
+\para{Tasks for which the policy recommends disclosure.} Software: the Lean library, as said above, and the numerical checks of statements. Claude wrote these checks, with the other technical notes that the repository keeps: the reports that compare the Lean statements with the paper, and the remarks on the steps that the formalization had to spell out. Four AI models were also asked one question on the topic of the example (\cref{sec:intro}, \cref{app:lean}).
+
+\para{How the AI-assisted work was verified.} Lean checks the formalized proofs. The numbered statements of the paper, and its proposition without a number, are stated and proved in Lean. Every proof is complete, the library uses no axiom beyond the three of Lean's standard library, and no result of the literature is taken as a hypothesis (\cref{app:lean}). Statements were checked numerically before they were stated in Lean. The author verified the Lean definitions. The Lean statements were also compared with the paper, statement by statement, by readers that did not write them; these readers were runs of Claude.
+% TODO: a statement that the author reviewed all AI-assisted work.
+
+\para{Responsibility.} The author is responsible for the content of the paper.
+
+\bibliographystyle{\wsbibstyle}
+\bibliography{refs}
+
+\clearpage
+\appendix
+% The Lean files of a statement, by their paths in the folder SkipsLean of the library, at the end of the sketch of its proof.
+\newcommand{\leanfiles}[1]{\par\smallskip{\small\raggedright\noindent\textbf{Lean:} #1\ \qedhere\par}}
+\newcommand{\lf}[1]{\mbox{\ttfamily #1}}
+
+\section{Setup and scope}\label{app:setup}
+
+\para{Layers.} A hidden state is a matrix $h \in \R^{T\times\dm}$ whose rows are the $T$ tokens of a sequence. A layer maps $h$ to $\mathcal L(\chi(h))$, where $\mathcal L(n) = f(n\Wread)\,\Wwrite$, and $\chi$ is the identity without normalization and RMSNorm under pre-RMSNorm. An MLP layer has one hidden layer, of $\dhid$ hidden units: the read is a $\dm\times\dhid$ matrix, the write is a $\dhid\times\dm$ matrix, and $f$ applies an activation to every hidden unit of every token: $\tanh$, GELU, ReLU, or its square, ReLU$^2$. Gated layers are MLP layers as well. In a gated layer the read is $\Wread = [\,W_g \mid W_v\,]$, two $\dm\times\dhid$ matrices that give each token a gate $g_i$ and a value $v_i$ for each hidden unit, and $f$ maps them to $\sigma(g_i)\,v_i$, with $\sigma$ the ReLU in ReGLU, SiLU in SwiGLU and GELU in GeGLU \citep{shazeer2020glu}. In an attention layer with $H$ heads of width $d_h$, the read is $\Wread = [\,W_Q \mid W_K \mid W_V\,]$, the query, key and value matrices of all heads, $f$ is the attention map, and the write is the output projection $\Wwrite = W_O$.
+
+\para{Networks.} A network has a linear embedding $E \in \R^{d_{\mathrm{in}}\times\dm}$, then $L$ layers $\mathcal L_1, \dots, \mathcal L_L$, each with a skip $A_\ell$, then a linear readout $D \in \R^{\dm\times d_{\mathrm{out}}}$. It maps an input $x \in \R^{T\times d_{\mathrm{in}}}$ to an output $y$ through the hidden states $h_0, \dots, h_L$:
+\begin{equation}\label{eq:netsapp}
+h_0 = xE, \qquad h_\ell = h_{\ell-1}A_\ell + \mathcal L_\ell\big(\chi(h_{\ell-1})\big) \quad (1 \le \ell \le L), \qquad y = \chi(h_L)\,D.
+\end{equation}
+Here $A_\ell = 0$ in a \emph{skipless} network, $A_\ell = I$ in a \emph{residual} network, and $A_\ell$ is a trainable $\dm\times\dm$ matrix in a network with \emph{learned skips}. The parameters of the skipless and of the residual network are $\theta = (E, \Wread^{1}, \Wwrite^{1}, \dots, \Wread^{L}, \Wwrite^{L}, D)$, and $\Par$ is the number of their entries. A network with learned skips has $L\dm^2$ more. We write $F_\theta$ for the function $x \mapsto y$. A statement holds \emph{for almost all weights}, or at generic parameters, if it holds outside a set of Lebesgue measure zero. Only the attention and the MLP layers count in $L$.
+
+\para{Normalization.} RMSNorm with the constant $\varepsilon > 0$ is the map $N_\varepsilon$ that acts on every row $v \in \R^{\dm}$ of a hidden state as
+\[
+N_\varepsilon(v) \;=\; \frac{v}{\sqrt{\norm{v}^2/\dm + \varepsilon}} .
+\]
+The constant $\varepsilon$ is fixed and is not a parameter. In a \emph{pre-RMSNorm} network $\chi = N_\varepsilon$ in \eqref{eq:netsapp}: the layers and the readout read $N_\varepsilon(h)$, and the skips read $h$ itself. The main part writes $N$ for $N_\varepsilon$.
+
+\begin{table}[!t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{3pt}
+\newcommand{\own}[1]{\hyperref[#1]{\ref*{#1}}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.52in}>{\raggedright\arraybackslash}p{1.60in}>{\raggedright\arraybackslash}p{0.58in}>{\raggedright\arraybackslash}p{1.38in}>{\raggedright\arraybackslash}p{1.06in}@{}}
+\toprule
+\textbf{Layer} & \textbf{Continuous symmetry inside the layer} & \textbf{Dimension} & \textbf{Symmetries identified (source)} & \textbf{Maximality of the symmetries (source)} \\
+\midrule
+$\tanh$ & none & $0$ & -- & Thms.~\own{thm:resdepth}, \own{thm:skipless}, \own{thm:oneblock}; \citet{sussmann1992}; \citet{fefferman1994}; \citet[Prop.~2]{vlacic2020affine} \\
+\addlinespace[2pt]
+GELU & none & $0$ & -- & Thms.~\own{thm:resdepth}, \own{thm:skipless}, \own{thm:oneblock}; \citet[Thm.~E.14, App.~E.2.1]{godfrey2022symmetries} \\
+\addlinespace[2pt]
+ReLU & $(c_i, a_i) \mapsto (\lambda c_i,\ a_i/\lambda)$, $\lambda > 0$ & $\dhid$ & \citet{rolnick2020reverse}; \citet{petzka2020symmetries}; \citet{godfrey2022symmetries} & Thm.~\own{thm:oneblock}; \citet[Thm.~2]{petzka2020symmetries}; \citet[Thm.~6]{stock2021embedding} \\
+\addlinespace[2pt]
+ReLU$^2$ & $(c_i, a_i) \mapsto (\lambda c_i,\ a_i/\lambda^2)$, $\lambda > 0$ & $\dhid$ & \citet[Sec.~4.2]{gluch2021noether}; \citet[Ex.~3.3]{zhao2023symmetries}; deduced from \citet[Thm.~E.14]{godfrey2022symmetries}, as $\mathrm{ReLU}^2(\lambda z) = \lambda^2\,\mathrm{ReLU}^2(z)$ & Thm.~\own{thm:oneblock} \\
+\addlinespace[2pt]
+SwiGLU, GeGLU & $(e_i, a_i) \mapsto (e_i/\lambda,\ \lambda a_i)$, $\lambda \neq 0$ & $\dhid$ & \citet{li2026scaling}; \citet[Lemma~28]{shirodkar2026ddc}; \citet[Table~1]{kim2026same} & Thms.~\own{thm:resdepth}, \own{thm:skipless}, \own{thm:oneblock} \\
+\addlinespace[2pt]
+ReGLU & the same, and $(c_i, a_i) \mapsto (\lambda c_i,\ a_i/\lambda)$, $\lambda > 0$ & $2\,\dhid$ & the value as for SwiGLU; the gate deduced as for ReLU & Thm.~\own{thm:oneblock} \\
+\addlinespace[2pt]
+attention & $(W_{Q,i}, W_{K,i}) \mapsto (W_{Q,i}K,\ W_{K,i}K^{-\top})$ and $(W_{V,i}, W_{O,i}) \mapsto (W_{V,i}K',\ K'^{-1}W_{O,i})$, with $K$ and $K'$ invertible & $2\,d_h^2$ per head & \citet{elhage2021circuits}; \citet{tran2025equivariant}; \citet{wang2025gauge}; \citet{theus2025glmc}; \citet[Eq.~17]{vannierop2024gauge} & Thms.~\own{thm:resdepth}, \own{thm:skipless}, \own{thm:oneblock}; \citet{henry2025lightning} for one head; \citet[Thm.~3.2]{tran2025equivariant}; \citet[Thm.~2.1]{henry2026generic}; \citet[Prop.~18, locally]{nguyen2026symmetries} \\
+\bottomrule
+\end{tabular}
+\caption{The continuous symmetries inside a layer. Hidden unit $i$ has the read column $c_i$, which in a gated layer is its column of $W_g$, the column $e_i$ of $W_v$ and the row $a_i$ of the write. Head $i$ has the matrices $W_{Q,i}, W_{K,i}, W_{V,i} \in \R^{\dm\times d_h}$ and $W_{O,i} \in \R^{d_h\times\dm}$. Under ``Maximality'', the theorems of this paper give the functional dimension for almost all weights, which excludes further continuous symmetries. The cited works show, under conditions on the weights, that the function of a network with one such layer determines its weights up to the symmetries of the layer, and \citet{godfrey2022symmetries} that no rescaling passes through GELU. Permutations of hidden units or of heads and sign flips of $\tanh$ hidden units are finite in number \citep{hechtnielsen1989theory,sussmann1992,fefferman1994} and are not listed.}
+\label{tab:layersym}
+\end{table}
+
+\para{Layer symmetries.} The number \emph{layer symmetries} is the total dimension of the symmetries of \cref{tab:layersym}. For the layers of \cref{thm:resdepth} it is the number of hidden units of the SwiGLU and GeGLU layers plus $2d_h^2$ for every attention head. It is the same with and without skips.
+
+\para{Scope.} For the sake of clarity, and aligned with most modern academic and deployed models \citep{radford2019language, brown2020language, karpathy2023nanogpt, mistral2026small4, liu2026ministral3, touvron2023llama, grattafiori2024llama3} we focus only on models without biases. Their inputs range over all of $\R^{T\times d_{\mathrm{in}}}$. Every MLP layer has $\dhid \ge \dm$, and all MLP layers are of one kind. All attention layers have the same number $H$ of heads, of total width $Hd_h = \dm$, and act on sequences of at least two tokens. Their mask is arbitrary, as long as some token attends to itself and to another token. The next paragraph adds fixed biases on the scores and rotary position embeddings. A network may mix attention layers and MLP layers in any order, as a transformer does. The input and the output satisfy $d_{\mathrm{in}}, d_{\mathrm{out}} \ge \dm \ge 2$. The reductions of \cref{prop:reduce,thm:learned} hold for any inputs and with biases, and the count of \cref{prop:reduce} needs only that every read has at least $\dm$ columns.
+
+\phantomsection\label{app:masks}\para{Masks, position biases and rotary embeddings.} A mask is a fixed set of pairs of positions: token $t$ attends to token $s$ if the pair $(t, s)$ belongs to it, and the softmax of a head at token $t$ runs over the tokens that $t$ attends to. A token that attends to no token gets the output $0$. The proofs for attention layers (\cref{app:prf-one,app:prf-res}) use the mask only through one token that attends to itself and to another token, so \cref{thm:oneblock,thm:resdepth}, \cref{cor:localid} and the lower bounds of \cref{cor:gain} hold for every such mask. They also hold when every head adds a fixed number $b_i(t, s)$ to the score of token $s$ for token $t$. ALiBi \citep{press2022alibi} is the case of a causal mask and $b_i(t, s) = -\mu_i\,(t - s)$, with a slope $\mu_i$ per head that is fixed before training. Such a bias has no derivative in the weights, and it only multiplies the small terms of \cref{app:free} by constants. With rotary position embeddings \citep{su2021roformer}, a fixed rotation $\mathcal R$ of $\R^{d_h}$ enters the score of token $s$ for token $t$ as $q_t\,\mathcal R^{\,t-s}\,k_s^\top/\sqrt{d_h}$, where $q_t$ and $k_s$ are the query of token $t$ and the key of token $s$ in the head. The change of basis $K$ between the queries and the keys of a head (\cref{tab:layersym}) must then commute with $\mathcal R$ \citetext{\citealp[Corollary~4]{wang2025gauge}; \citealp[Theorem~4.2]{tran2026equivalence}}. For the standard angles $10000^{-2j/d_h}$, $0 \le j < d_h/2$, the matrices that commute with $\mathcal R$ have dimension $d_h$, so a head has $d_h^2 + d_h$ symmetries in place of $2d_h^2$. With this count of the \Lsym, the four results hold under a mask in which one token attends to itself and to the two tokens before it: the scores of two differences of positions force $K$ to commute with $\mathcal R$, and one difference does not. We do not prove a count for rotary embeddings on sequences of two tokens. The equality of \cref{thm:skipless} with attention layers asks more of the mask: every token attends to itself, as it does without a mask, with a causal mask and with a sliding window. It holds with a fixed bias on the scores, and with rotary embeddings when, as above, one token attends to the two tokens before it (\cref{app:prf-skipless}).
+
+\para{Functional dimension.} For a finite batch $X = (x_1, \dots, x_n)$ of inputs, let $F_X(\theta)$ be the outputs $F_\theta(x_1), \dots, F_\theta(x_n)$ on $X$ at the parameters $\theta$. The \emph{functional dimension} at $\theta$ is the largest rank of the Jacobian of $\theta \mapsto F_X(\theta)$ over all finite batches $X$ \citep{grigsby2022functional}. In a network with ReLU, ReLU$^2$ or ReGLU layers, the batches consist of the inputs at which no hidden unit of these layers sits at its kink, the point where it reads zero.
+
+\section{The statements of steps 1 to 3, with sketches of their proofs}\label{app:statements}
+
+This appendix states in full the results that the main text uses. The proofs given here are sketches: the idea and the steps. The complete proofs of the statements are the Lean ones. Each sketch ends with a line that begins with \textbf{Lean}. It names the files of the formalization that state and prove the result (\cref{app:lean}), by their paths in the folder \lf{SkipsLean} of the library. Some of the formal proofs take another route than the sketch.
+
+\subsection{Changes of basis (steps 1 and 2)}\label{app:prf-cob}
+
+\begin{proposition}[Exact reduction]\label{prop:reduce}
+Let $h_\ell$ be a hidden state of a skipless network, and let $W_1$ be an invertible matrix formed by $\dm$ columns of $\Wread^{\ell+1}$.\\
+\textup{\textbf{(i)}} Without normalization, the change of basis $G = W_1$ at $h_\ell$ turns $W_1$ into $G^{-1}W_1 = I$.\\
+\textup{\textbf{(ii)}} Under pre-RMSNorm, let $W_1 = QR$ with $Q$ orthogonal and $R$ upper triangular. The change of basis $Q$ at $h_\ell$ turns $W_1$ into $Q^\top W_1 = R$.\\
+For almost all weights every hidden state has such a $W_1$, and the $L+1$ changes of basis together remove $(L+1)\,\dm^2$ parameters in case (i), and $(L+1)\,\dm(\dm-1)/2$ in case (ii).
+\end{proposition}
+
+The symmetry is known. \citet{godfrey2022symmetries} and, independently, \citet{zhao2023symmetries} describe the change of basis as a symmetry of MLPs \citep[see also][Section~5]{gluch2021noether}. Without normalization, to our knowledge, \citet{graef2024tricks} is the first to remove parameters with it, in the attention layers of skipless transformers, by turning $W_O$ and one of $W_Q$, $W_K$ and $W_V$ into the identity. In networks whose only nonlinearity rescales the hidden vector by a function of its norm, \citet{ganev2021universal} and \citet{bird2026isotropic} remove parameters by moving orthogonal matrices through the nonlinearity on each side of a weight matrix \citep[see also][]{ganev2022quiver}. The activation of an MLP and the softmax of attention do not commute with such a matrix, so neither reduction applies to a standard transformer layer.
+
+\begin{lemma}[RMSNorm and changes of basis]\label{lem:rms}
+Let $\varepsilon > 0$, and let $G$ be an invertible $\dm\times\dm$ matrix. There is a matrix $M$ with $N_\varepsilon(hG) = N_\varepsilon(h)\,M$ for all rows $h \neq 0$ if and only if $G$ is orthogonal, and then $M = G$.
+\end{lemma}
+
+\begin{proof}[Sketch of the proof]
+An orthogonal $G$ keeps the norm of every row, so $N_\varepsilon(hG) = N_\varepsilon(h)\,G$. Conversely, let $N_\varepsilon(hG) = N_\varepsilon(h)\,M$ for all $h \neq 0$. Replacing $h$ by $th$ and letting $t \to \infty$ gives $hG/\norm{hG} = hM/\norm{h}$. So $M$ keeps the norm of every row and is orthogonal. Every nonzero row is then a left eigenvector of $GM^\top$, so $G = cM$ with a number $c > 0$. As $\varepsilon > 0$, the two sides agree only if $c = 1$.
+\leanfiles{\lf{Basic/RMSNorm.lean} for an orthogonal $G$, \lf{Basic/RMSNormConverse.lean} for the converse.}
+\end{proof}
+
+\begin{lemma}[Only orthogonal changes of basis pass]\label{lem:onlyorth}
+Consider a skipless pre-RMSNorm network whose layers are those of \cref{app:setup}, and let $G_0, \dots, G_L$ be invertible. Multiply the writes into every hidden state $h_\ell$ by $G_\ell$ on the right and its reads by $G_\ell^{-1}$ on the left. If this preserves the function at all parameters, every $G_\ell$ is orthogonal.
+\end{lemma}
+
+\begin{proof}[Sketch of the proof]
+The changed network is the original one with the map $u \mapsto N_\varepsilon(uG_\ell)\,G_\ell^{-1}$ in the place of $N_\varepsilon$ at the hidden state $h_\ell$. Take inputs whose tokens are all equal. The proof goes from the last hidden state to the embedding, and it uses three facts. Multiplying the write into $h_\ell$ by $c > 0$ multiplies its rows by $c$; comparing the two normalizations for all $c$ gives the same rows $u$ of $h_\ell$ in the two networks and $\norm{uG_\ell} = \norm{u}$, since $\varepsilon > 0$. A layer that gives the same output on two rows for all of its parameters reads the same row. And as the input and the parameters vary, a row of $h_\ell$ takes every value. So every $G_\ell$ keeps the norm of every row and is orthogonal.
+\leanfiles{\lf{Symmetry/OnlyOrthogonal.lean} for MLP layers, \lf{Symmetry/OnlyOrthogonalRows.lean} for attention layers, alone or with MLP layers.}
+\end{proof}
+
+\begin{proof}[Sketch of the proof of \cref{prop:reduce}]
+In a skipless network the hidden state $h_\ell$ enters the rest of the network only through $\chi(h_\ell)\,\Wread^{\ell+1}$, or $\chi(h_L)\,D$. Replacing the write $W$ into $h_\ell$ by $WG$ replaces $h_\ell$ by $h_\ell G$, and the read $G^{-1}\Wread^{\ell+1}$ undoes it: this is the invariance \eqref{eq:inv}. Under pre-RMSNorm it holds for an orthogonal $G$, by \cref{lem:rms}. The identity fixes $\dm^2$ entries, and $R$ fixes $\dm(\dm-1)/2$ entries, the zeros below its diagonal. Every read has at least $\dm$ columns (\cref{app:setup}), and for almost all weights $\dm$ of them form an invertible matrix. The changes of basis at different hidden states act on different sides of every matrix, so they can be made together.
+\leanfiles{\lf{Symmetry/AtOneState.lean} for one hidden state, \lf{Symmetry/Reduction.lean} for all hidden states at once, \lf{Residual/ExactReductionCount.lean} for the number of parameters that are removed.}
+\end{proof}
+
+\begin{theorem}[Learned skips reduce to identity skips]\label{thm:learned}
+\textup{\textbf{(i)}} Without normalization, let every learned skip $A_\ell$ be invertible, and let $\Lambda_\ell = A_{\ell+1}\cdots A_L$, with $\Lambda_L = I$. The network with learned skips computes the same function as the residual network with the embedding, reads, writes and readout
+\[
+E\Lambda_0, \qquad \Lambda_{\ell-1}^{-1}\Wread^{\ell}, \qquad \Wwrite^{\ell}\Lambda_\ell, \qquad D.
+\]
+\textup{\textbf{(ii)}} Under pre-RMSNorm, part (i) holds when every $A_\ell$ is orthogonal. When every $A_\ell$ is invertible, there are orthogonal matrices $Q_1, \dots, Q_L$, with $Q_0 = I$, such that every $R_\ell = Q_{\ell-1}^\top A_\ell Q_\ell$ is upper triangular. The network with the skips $R_\ell$ and the embedding, reads, writes and readout
+\[
+E, \qquad Q_{\ell-1}^\top\Wread^{\ell}, \qquad \Wwrite^{\ell}Q_\ell, \qquad Q_L^\top D
+\]
+computes the same function.
+\end{theorem}
+
+\begin{proof}[Sketch of the proof]
+\emph{Part (i).} Every $\Lambda_\ell$ is invertible, and $\Lambda_{\ell-1} = A_\ell\Lambda_\ell$. Let $h_\ell$ be the hidden states of the network with learned skips. An induction on $\ell$ shows that the residual network of the statement has the hidden states $h_\ell\Lambda_\ell$, and $\Lambda_L = I$ gives the same output. \emph{Part (ii).} If every $A_\ell$ is orthogonal, so is every $\Lambda_\ell$, and it passes through the normalization (\cref{lem:rms}), so the induction holds as it stands. If every $A_\ell$ is invertible, let $Q_0 = I$ and, for $\ell = 1, \dots, L$, factor $Q_{\ell-1}^\top A_\ell = R_\ell Q_\ell^\top$ with $R_\ell$ upper triangular and $Q_\ell$ orthogonal. The same induction shows that the network of the statement has the hidden states $h_\ell Q_\ell$.
+\leanfiles{\lf{Residual/LearnedSkips.lean} for part (i) and for the orthogonal skips of part (ii), \lf{Residual/OneChangeOfBasis.lean} for the triangular skips.}
+\end{proof}
+
+Learned skips are invertible for almost all weights, and the residual networks have $L\dm^2$ fewer parameters. Identity skips, the usual residual connections, are a reduction of generic learned linear skips. Under pre-RMSNorm the reduction stops at the triangular skips of part (ii). Such a skip has $\dm(\dm+1)/2$ entries, and with one layer none of them is redundant (\cref{thm:oneblock}); a count of dimensions does not give this in general (\cref{app:prf-optimal}).
+
+\para{Remark.} The block that a reduction modifies need not be invertible. Without normalization, a learned skip of any rank becomes a diagonal matrix of zeros and ones. Under pre-RMSNorm, a singular skip becomes a triangular matrix with columns of zeros. In both parts of \cref{prop:reduce}, a singular $W_1$ becomes a triangular matrix with rows of zeros.
+
+\begin{theorem}[One change of basis for the whole network]\label{thm:tie}
+With or without pre-RMSNorm, let $G_0, \dots, G_L$ be invertible $\dm\times\dm$ matrices. The changes of basis $G_\ell$ at $h_\ell$, which map
+\[
+E \mapsto EG_0, \qquad \Wread^{\ell} \mapsto G_{\ell-1}^{-1}\Wread^{\ell}, \qquad \Wwrite^{\ell} \mapsto \Wwrite^{\ell}G_\ell, \qquad D \mapsto G_L^{-1}D,
+\]
+preserve the function of every residual network if and only if $G_0 = G_1 = \dots = G_L$ and, under pre-RMSNorm, this matrix is orthogonal.
+\end{theorem}
+
+\begin{proof}[Sketch of the proof]
+One matrix $G$ at all hidden states preserves the function: the skip carries $h_{\ell-1}G$ into $h_\ell G$, and the layer reads $h_{\ell-1}GG^{-1}\Wread^{\ell}$ and writes $\mathcal L_\ell(h_{\ell-1})\,G$. Under pre-RMSNorm the same holds for an orthogonal $G$ (\cref{lem:rms}). Conversely, set every write to zero. The two networks then compute $x \mapsto xED$ and $x \mapsto xEG_0G_L^{-1}D$, so $G_L = G_0$. Now set every write except that of layer $\ell$ to zero, for one layer after the other. The outputs of the layer span $\R^{\dm}$ as its write varies, so equality of the two networks gives $G_\ell = G_0$. Under pre-RMSNorm the same two steps apply: \cref{lem:rms} makes $G_0$ orthogonal, and $N_\varepsilon$ is injective for $\varepsilon > 0$.
+\leanfiles{\lf{Residual/OneChangeOfBasis.lean}.}
+\end{proof}
+
+This matrix can turn $\dm$ columns of one read into the identity, which removes $\dm^2$ parameters from the whole network, or into a triangular matrix under pre-RMSNorm, which removes $\dm(\dm-1)/2$ (\cref{prop:count}(ii)). Earlier work uses this one change of basis in residual transformers \citep{elhage2021circuits,ashkboos2024slicegpt,theus2025glmc}. \Citet{vannierop2024gauge} finds that the skip connections of a LayerNorm transformer force one rotation of the stream for the whole model, counts it among the symmetries of the model, and notes that rotations on the skips are a choice of gauge, the orthogonal case of \cref{thm:learned}(ii). \Cref{thm:tie} proves this for every invertible change of basis and layers of any kind.
+
+\begin{proposition}[Counting and fixing the changes of basis]\label{prop:count}
+\textup{\textbf{(i)}} The changes of basis that preserve the function at all parameters form a group of dimension $(L+1)\,\dm^2$ in a skipless network and $\dm^2$ in a residual one without normalization, and of dimension $(L+1)\,\dm(\dm-1)/2$ and $\dm(\dm-1)/2$ under pre-RMSNorm.\\
+\textup{\textbf{(ii)}} In a residual network, let $\dm$ columns of one of the reads $\Wread^{1}, \dots, \Wread^{L}, D$ form an invertible matrix $W_1$. The same change of basis at all hidden states preserves the function and turns $W_1$ into the identity, for $G = W_1$ without normalization, and into the upper triangular $R$, for the factor $Q$ of $W_1 = QR$ under pre-RMSNorm.
+\end{proposition}
+
+\begin{proof}[Sketch of the proof]
+\emph{Part (i).} The changes of basis that preserve the function at all parameters are closed under composition and inversion. In a skipless network without normalization every family $G_0, \dots, G_L$ of invertible matrices preserves the function (\cref{prop:reduce}), and these families form an open subset of a space of dimension $(L+1)\,\dm^2$. Under pre-RMSNorm the families that preserve the function are those of orthogonal matrices (\cref{lem:rms,lem:onlyorth}), and the orthogonal $\dm\times\dm$ matrices form a manifold of dimension $\dm(\dm-1)/2$. In a residual network the families are those of one matrix at all hidden states (\cref{thm:tie}). \emph{Part (ii).} This one matrix $G$ replaces every read $W$ by $G^{-1}W$, and $G$ is chosen as in \cref{prop:reduce}.
+\leanfiles{\lf{Symmetry/CobGroup.lean} and \lf{Generic/GroupDimension.lean} for part (i), with the Hausdorff dimension of the set of matrices as the dimension; \lf{Residual/LearnedSkips.lean} for part (ii).}
+\end{proof}
+
+\subsection{The reduction inside the layers (step 2)}\label{app:inside}
+
+\phantomsection\label{prop:inside}
+\begin{proposition*}[Exact reduction inside the layers]
+In an attention layer, let $B^Q_i$ and $B^V_i$ be the $d_h\times d_h$ matrices formed by the first $d_h$ rows of $W_{Q,i}$ and of $W_{V,i}$ (\cref{fig:heads}). For almost all weights they are invertible.\\
+\textup{\textbf{(i) Attention heads.}} The symmetry of \cref{tab:layersym} with $K = (B^Q_i)^{-1}$ and $K' = (B^V_i)^{-1}$,
+\begin{align*}
+W_{Q,i} &\mapsto W_{Q,i}\,(B^Q_i)^{-1}, & W_{K,i} &\mapsto W_{K,i}\,(B^Q_i)^{\top},\\
+W_{V,i} &\mapsto W_{V,i}\,(B^V_i)^{-1}, & W_{O,i} &\mapsto B^V_i\,W_{O,i},
+\end{align*}
+turns the first $d_h$ rows of $W_{Q,i}$ and of $W_{V,i}$ into the identity. This fixes $2\,d_h^2$ entries per head. With rotary position embeddings, $K$ must commute with the rotations: it turns the first row of $W_{Q,i}$ into $(1, 0, \dots, 1, 0)$, and $d_h^2 + d_h$ entries are fixed per head.\\
+\textup{\textbf{(ii) SwiGLU and GeGLU layers.}} For hidden unit $i$, the rescaling of \cref{tab:layersym} with $\lambda$ the first entry of $e_i$, which is nonzero for almost all weights, turns this entry into $1$. This fixes one entry per hidden unit.\\
+\textup{\textbf{(iii) The whole network.}} The maps of (i) and (ii) and the changes of basis can be applied together, without changing the function (\cref{fig:fixed}). In a residual network, apply \cref{prop:count}(ii) with $W_1$ the first $\dm$ columns of the readout $D$, then (i) and (ii) in every layer. In a skipless network, apply the change of basis $G_0$ at $h_0$ that turns the first $\dm$ rows of $E$ into the identity, and then, for $\ell = 1, \dots, L$ in this order, (i) and (ii) in layer $\ell$ followed by the change of basis $G_\ell$ at $h_\ell$ that turns the first $\dm$ rows of $\Wwrite^{\ell}$ into the identity. Under pre-RMSNorm these changes of basis are orthogonal, and a triangular matrix takes the place of the identity. The number of fixed entries is
+\begin{align*}
+&\dm^2 \;+\; \Lsym && \text{with identity skips},\\
+&(L+1)\,\dm^2 \;+\; \Lsym && \text{without skips},
+\end{align*}
+with $\dm(\dm-1)/2$ in the place of $\dm^2$ under pre-RMSNorm. These are the numbers that \cref{thm:resdepth,thm:skipless} subtract from $\Par$.\\
+\textup{\textbf{(iv) No entry that remains is redundant.}} Consider the residual networks of \cref{thm:resdepth}, or the skipless networks in the cases of equality of \cref{thm:skipless}. For almost all values of the entries that are not fixed, the Jacobian of the reduced network in these entries has full column rank on some batch of inputs: the reduced network has as many parameters as its functional dimension.
+\end{proposition*}
+
+\begin{proof}[Sketch of the proof]
+\emph{Parts (i) and (ii).} The maps are symmetries of \cref{tab:layersym}, so the map of the layer stays the same. The first $d_h$ rows of $W_{Q,i}\,(B^Q_i)^{-1}$ form the matrix $B^Q_i\,(B^Q_i)^{-1} = I$, and the same holds for $W_{V,i}$. With rotary embeddings at the standard angles, a matrix that commutes with the rotations multiplies each pair of coordinates that they rotate by a matrix $\left(\begin{smallmatrix} a & -b\\ b & a\end{smallmatrix}\right)$, and exactly one such matrix takes a nonzero pair of entries of the first row of $W_{Q,i}$ to $(1, 0)$. \emph{Part (iii).} Every map preserves the function, and a map that is applied later does not move the entries that an earlier one fixed, because the maps act on different sides of the matrices. \emph{Part (iv).} By (iii) the reduction is lossless in the sense of \cref{app:prf-optimal}, and by \cref{thm:resdepth,thm:skipless} it fixes all but $r$ entries, where $r$ is the functional dimension at almost all weights. Take $r$ of the outputs on a batch whose derivatives are linearly independent at some weights. Near these weights their derivative is onto $\R^r$, so their values at almost all weights there fill a set of positive measure. The reduced weights compute the same functions, so they take these values too. If the Jacobian of these outputs in the $r$ entries that are not fixed were singular at all reduced weights, their values at the reduced weights would form a set of measure zero, by Sard's theorem. So the determinant of this Jacobian, which is analytic, is nonzero at almost all reduced weights.
+\leanfiles{in the folder \lf{Lossless}: \lf{Explicit.lean} for the fixed entries and their values, \lf{ExplicitCount.lean} for their number, \lf{ExplicitGated.lean} and \lf{ExplicitMlp.lean} for part (iii), \lf{Tight.lean} and \lf{ExplicitReach.lean} for part (iv); with rotary embeddings, \lf{ExplicitRotary.lean}; with a position bias, \lf{ExplicitBias.lean}. The maps of parts (i) and (ii) for one layer are in \lf{Symmetry/AttentionHeads.lean}, \lf{Symmetry/AttentionPosHeads.lean} and \lf{Dimension/Rescaling.lean}.}
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\matrix[blks] (A) {
+|[fx]| B^Q_1 & |[fx]| B^Q_2 & |[fx]| B^Q_3 & |[fx]| B^Q_4 \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\node[left=1.5mm of A] {$W_Q \;=$};
+\foreach \j in {1,...,4} \node[above=0.6mm of A-1-\j, font=\scriptsize] {$W_{Q,\j}$};
+\matrix[blks, right=44mm of A] (B) {
+|[fx]| I & |[fx]| I & |[fx]| I & |[fx]| I \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\draw[->, thick] ([xshift=3mm]A.east) -- node[above, font=\footnotesize] {$W_{Q,i} \mapsto W_{Q,i}\,(B^Q_i)^{-1}$} node[below, font=\footnotesize] {$W_{K,i} \mapsto W_{K,i}\,(B^Q_i)^{\top}$} ([xshift=-3mm]B.west);
+\foreach \j in {1,...,4} \node[above=0.6mm of B-1-\j, font=\scriptsize] {head \j};
+\end{tikzpicture}
+
+\vspace{3mm}
+\begin{tikzpicture}
+\matrix[sm] (Q) {
+|[fx]| I & |[fx]| I & |[fx]| I & |[fx]| I \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\matrix[sm, right=11mm of Q] (K) {
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\matrix[sm, right=11mm of K] (V) {
+|[fx]| I & |[fx]| I & |[fx]| I & |[fx]| I \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\matrix[sm, right=11mm of V] (O) {
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+\ast & \ast & \ast & \ast \\
+};
+\node[above=0.8mm of Q, font=\footnotesize] {$W_Q$};
+\node[above=0.8mm of K, font=\footnotesize] {$W_K$};
+\node[above=0.8mm of V, font=\footnotesize] {$W_V$};
+\node[above=0.8mm of O, font=\footnotesize] {$W_O$};
+\node[below=1.0mm of Q, font=\footnotesize] {$d_h\,\dm$ entries fixed};
+\node[below=1.0mm of K, font=\footnotesize] {all entries free};
+\node[below=1.0mm of V, font=\footnotesize] {$d_h\,\dm$ entries fixed};
+\node[below=1.0mm of O, font=\footnotesize] {all entries free};
+\end{tikzpicture}
+\caption{\textbf{The reduction inside the attention heads,} for $H = 4$ heads. A cell is a $d_h\times d_h$ block, and a column of cells is the matrix of one head. Top: the first $d_h$ rows of $W_Q$ become identity blocks. Bottom: the four matrices after the reduction; shaded blocks are fixed, stars are free.}
+\label{fig:heads}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\footnotesize]
+% One attention layer of four heads and one gated layer: d_model = 10, d_h = 2.5, 16 hidden units, d_in = d_out = 13 (in mm).
+\newcommand{\netrow}[2]{% #1: the height of the top edge; #2: 1 with identity skips, 0 without skips
+\begin{scope}[yshift=#1mm]
+  \ifnum#2=1
+    \fill[fixc] (112.8,0) rectangle (122.8,-10); \node at (117.8,-5) {$I$};
+  \else
+    \fill[fixc] (0,0) rectangle (10,-10); \node at (5,-5) {$I$};
+    \fill[fixc] (50.4,0) rectangle (60.4,-10); \node at (55.4,-5) {$I$};
+    \fill[fixc] (100.2,0) rectangle (110.2,-10); \node at (105.2,-5) {$I$};
+  \fi
+  \fill[fixc] (12.6,0) rectangle (22.6,-2.5);
+  \fill[fixc] (37.8,0) rectangle (47.8,-2.5);
+  \fill[fixc] (81.6,0) rectangle (97.6,-1);
+  \foreach \x in {12.6,25.2,37.8} \foreach \j in {2.5,5,7.5} \draw[black!25] (\x+\j,0) -- (\x+\j,-10);
+  \ifnum#2=1 \foreach \j in {2.5,5,7.5} \draw[black!25] (50.4,-\j) -- (60.4,-\j); \fi
+  \draw[black!55] (0,0) rectangle (10,-13);
+  \foreach \x in {12.6,25.2,37.8,50.4} \draw[black!55] (\x,0) rectangle (\x+10,-10);
+  \foreach \x in {63.0,81.6} \draw[black!55] (\x,0) rectangle (\x+16,-10);
+  \draw[black!55] (100.2,0) rectangle (110.2,-16);
+  \draw[black!55] (112.8,0) rectangle (125.8,-10);
+  \foreach \x/\n in {5/E, 17.6/W_Q, 30.2/W_K, 42.8/W_V, 55.4/W_O, 71/W_g, 89.6/W_v, 119.3/D} \node[anchor=base] at (\x,1.7) {$\n$};
+  \node[anchor=base] at (105.2,1.7) {$\Wwrite$};
+  \draw[black!55] (12.6,5.6) -- (60.4,5.6); \node[above] at (36.5,5.4) {attention layer};
+  \draw[black!55] (63.0,5.6) -- (110.2,5.6); \node[above] at (86.6,5.4) {gated layer};
+\end{scope}}
+\netrow{0}{1}
+\node[anchor=west] at (0,13.2) {\textbf{With identity skips,} fixed entries: $\dm^2 + {}$\Lsym};
+\netrow{-35}{0}
+\node[anchor=west] at (0,-21.8) {\textbf{Without skips,} fixed entries: $(L+1)\,\dm^2 + {}$\Lsym, here with $L = 2$};
+\end{tikzpicture}
+\caption{\textbf{The fixed entries of a reduced network,} with one attention layer of four heads and one gated layer, without normalization. Shaded: the fixed entries, which are identity blocks and, in $W_v$, a first row of ones. Under pre-RMSNorm the blocks marked $I$ are triangular.}
+\label{fig:fixed}
+\end{figure}
+
+\subsection{The functional dimension (step 3)}\label{app:prf-bounds}
+
+\begin{table}[!ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Network} & \textbf{Changes of basis} & \textbf{Their dimension $c$} & \textbf{Functional dimension} & \textbf{Proven} \\
+\midrule
+no skips & $L+1$, invertible & $(L+1)\,\dm^2$ & at most $\Par - c - \mathrm{LS}$\,$^*$ & Thm.~\ref{thm:skipless} \\
+\quad with pre-RMSNorm & $L+1$, orthogonal & $(L+1)\,\dm(\dm-1)/2$ & at most $\Par - c - \mathrm{LS}$\,$^*$ & Thm.~\ref{thm:skipless} \\
+\midrule
+identity skips & one, invertible & $\dm^2$ & $\Par - c - \mathrm{LS}$ & Thms.~\ref{thm:resdepth},~\ref{thm:tie} \\
+\quad with pre-RMSNorm & one, orthogonal & $\dm(\dm-1)/2$ & $\Par - c - \mathrm{LS}$ & Thms.~\ref{thm:resdepth},~\ref{thm:tie} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The transformer, steps 1 and 3.} For $L$ attention, $\tanh$, GELU, SwiGLU or GeGLU layers without biases, at almost all weights. $\dm$: model dimension. $\Par$: number of parameters. LS: dimension of the symmetries inside the layers. Star: equality if every token attends to itself.}
+\label{tab:summary}
+\end{table}
+
+The changes of basis and the symmetries inside the layers act \emph{locally freely} at $\theta$ if no continuous family of them, other than the identity, fixes $\theta$.
+
+\begin{lemma}[Locally free action]\label{lem:free}
+Within the scope of \cref{app:setup} and for almost all weights of a skipless or of a residual network, the changes of basis and the symmetries inside the layers act locally freely.
+\end{lemma}
+
+\begin{proof}[Sketch of the proof]
+It suffices to consider changes of basis $G_0, \dots, G_L$, rescalings of hidden units and changes of basis inside attention heads that are close to the identity and fix $\theta$. The embedding transforms as $E \mapsto EG_0$, and $E$ has rank $\dm$, so $G_0 = I$. Suppose that $G_{\ell-1} = I$. The symmetries inside layer $\ell$ then multiply columns of its read that do not vanish, or matrices of its heads that have full column rank, so they are the identity. The write then transforms as $\Wwrite^{\ell} \mapsto \Wwrite^{\ell}G_\ell$, and it has rank $\dm$, so $G_\ell = I$. In a residual network all $G_\ell$ are equal (\cref{thm:tie}), and the same argument applies.
+\leanfiles{\lf{Symmetry/LocallyFreeGeneric.lean}, and \lf{Symmetry/LocallyFreeTransformerGeneric.lean} for attention layers with MLP layers.}
+\end{proof}
+
+\begin{proof}[Sketch of the proof of the upper bounds of \cref{thm:resdepth,thm:skipless}]
+If a continuous family of maps of the weights preserves the function, the function does not change to first order along the directions in which the family moves $\theta$. These directions lie in the kernel of the Jacobian on every batch of inputs. By \cref{lem:free}, for almost all weights the changes of basis and the symmetries inside the layers move $\theta$ in as many independent directions as their dimension. Without normalization this dimension is $(L+1)\,\dm^2 + \Lsym$ in a skipless network and $\dm^2 + \Lsym$ in a residual one, and under pre-RMSNorm $\dm(\dm-1)/2$ takes the place of $\dm^2$ (\cref{prop:count}). The functional dimension is at most $\Par$ minus this dimension.
+\leanfiles{\lf{Dimension/UpperBound.lean} and \lf{Dimension/UpperBoundRMSNorm.lean} for the changes of basis; with the layer symmetries, \lf{Dimension/Rescaling.lean} and \lf{Residual/UpperBoundSymmetries.lean} for gated layers without skips and with identity skips, \lf{Dimension/UpperBoundAttention.lean} for attention layers, \lf{Dimension/UpperBoundTransformer.lean} for attention layers with MLP layers.}
+\end{proof}
+
+\phantomsection\label{app:free}\para{Free variables.} When the reads of a layer grow, its attention weights and the outputs of its hidden units approach their limits at rates that tell them apart, so an identity that holds for all inputs holds with independent variables in their place. The proofs of \cref{thm:resdepth,thm:skipless,thm:oneblock} rest on this.
+
+\begin{proof}[The lemma that makes this exact, and a sketch of its proof]
+Multiply the queries of an attention layer, or the read columns of an MLP layer, by a number $\lambda$, on hidden states close to one whose rows are all equal. (i) If an expression that is analytic in the hidden states, in the attention weights and in the outputs of the hidden units, and a polynomial in $\lambda$ and $1/\lambda$, vanishes at the true values of these weights and outputs for all large $\lambda$, then it vanishes with independent variables in their place. (ii) For arbitrarily large $\lambda$, the directions that satisfy a family of such linear conditions at the true values form a space of at most the dimension of the space of those that satisfy them for all values of the variables, at $\lambda = 1$. For the proof, the attention weights and the outputs of the hidden units are analytic functions of terms that tend to zero as $\lambda \to \infty$: the quotients of two attention weights of a row, which decay exponentially in $\lambda$, the terms $e^{-2\lambda z}$ for $\tanh$ and $e^{-\lambda z}$ for SwiGLU, where $z > 0$ is what the hidden unit reads, and Gaussian tails, which decay like $e^{-\lambda^2z^2/2}$, for GELU and GeGLU. For almost all reads and a dense set of hidden states, the rates of these terms are linearly independent over $\mathbb Q$. Different monomials in the small terms then decay at different rates, and the slowest one with a nonzero coefficient dominates the others. This is the argument by which \citet[Lemma~3.1]{sussmann1992} separates $\tanh$ hidden units on a ray. For GELU and GeGLU the proof bounds the terms of one rate in a half-plane of complex $\lambda$, with the theorem of Phragm\'en and Lindel\"of. Part (ii) follows from part (i), applied to a determinant.
+\leanfiles{part (i) in \lf{PositionDepth/FreeFamiliesMask.lean} for attention, in \lf{EqualRows/FreeUnits.lean} for MLP layers without normalization, and in \lf{PositionDepth/FreeFamiliesRMS.lean} for them under pre-RMSNorm, with \lf{PositionDepth/GenericWeights.lean} and \lf{EqualRows/GenericUnits.lean} for almost all reads; part (ii) in \lf{EqualRows/FreeFamily.lean}.}
+\end{proof}
+
+\phantomsection\label{app:prf-res}
+\begin{proof}[Sketch of the proof of \cref{thm:resdepth}]
+The upper bound is the one above. To show that it is attained, the proof finds weights at which the Jacobian on a finite batch has at least this rank, and then passes to almost all weights.
+
+\emph{Small writes.} Replace every write $\Wwrite^{\ell}$ by $\tau\,\Wwrite^{\ell}$ with a small number $\tau$, and divide the columns of the Jacobian at the reads by $\tau$, which does not change its rank. The skips keep every hidden state close to $h_0 = xE$, so to first order in $\tau$ every layer reads $xE$, and the network is the linear map $xED$ plus the sum of its layers at $h_0$, which is one wide layer that holds the hidden units and the heads of all layers. Without skips this step is not available: a small write leaves the next layer nothing to read. As $\tau \to 0$ the Jacobian on a batch converges to that of this limit, and the rank is lower semicontinuous. So it suffices to find weights at which the directions of the weights along which the limit does not change, at any input, form a space of at most the dimension of the symmetries.
+
+\emph{The ends.} Such a direction moves the readout by $-YD$ and the embedding by $EZ$, with two matrices $Y$ and $Z$. Without normalization, what is left says that the wide layer, at every input $n$ that it reads, moves by $n\,(Y - Z)$. Under pre-RMSNorm, large inputs, on which the wide layer stays bounded, show that $Z = Y$ is antisymmetric, the direction of an orthogonal change of basis, and that the wide layer does not move. In both cases this is an identity for the entries of the direction at the reads and the writes.
+
+\emph{Hidden units and heads.} On hidden states whose rows are all equal, every head returns the same row whatever its attention weights are, so the identity is one for the hidden units. By the free variables above, applied to the hidden units of all layers together, the reads can be chosen such that it is enough to solve it with independent variables in the place of the outputs of the hidden units. The coefficients of these variables show that the direction does not move the read column of a hidden unit, or its gate column in a SwiGLU or GeGLU layer. It does not move the write row of a $\tanh$ or GELU hidden unit, and it moves the value column and the write row of a SwiGLU or GeGLU hidden unit along the rescaling of this unit. The hidden units then add nothing, and the same lemma, for the heads of all layers together, gives the identity with free attention weights. Let one token give, in one head, the weight $\omega$ to another token and $1 - \omega$ to itself. The terms in $\omega^2$ and in $\omega$ show that the direction leaves the product $W_{V,i}W_{O,i}$ of the head and the matrix of its scores fixed, so it moves the head along its own two changes of basis. So these entries are a symmetry inside the layers, the wide layer does not move, and $Z = Y$ also without normalization: the direction is that of one change of basis and of a symmetry inside the layers.
+
+\emph{Almost all weights.} The outputs on the batch are analytic in the weights, so the rank of the Jacobian at one choice of weights is a lower bound outside the zero set of an analytic function that is not identically zero, and such a set has measure zero.
+\leanfiles{in the folder \lf{Residual}: \lf{DepthMlp.lean} for $\tanh$ and GELU layers, \lf{DepthGated.lean} for SwiGLU and GeGLU layers, \lf{DepthAttentionDim.lean} for attention layers, \lf{DepthTransformer.lean} and \lf{DepthTransformerGated.lean} for attention layers with MLP layers; under pre-RMSNorm, \lf{DepthMlpRMS.lean}, \lf{DepthGatedRMS.lean}, \lf{DepthAttentionRMSDim.lean}, \lf{DepthTransformerRMS.lean} and \lf{DepthTransformerGatedRMS.lean}; the limit of small writes in \lf{SmallParameter.lean}, \lf{SmallWrites.lean}, \lf{SmallWritesNorm.lean} and \lf{SmallWritesRMSSteps.lean}; with a position bias or rotary embeddings, \lf{DepthAttentionRotary.lean}, \lf{DepthAttentionRotaryRMS.lean} and \lf{DepthTransformerPos.lean}.}
+\end{proof}
+
+\begin{corollary}[Residual networks are locally identifiable]\label{cor:localid}
+Let the layers be attention, $\tanh$, GELU, SwiGLU or GeGLU layers, with or without pre-RMSNorm, and let $\theta$ be generic parameters of the residual network. Every $\theta'$ near $\theta$ with the same function is obtained from $\theta$ by symmetries inside the layers and by one matrix $G$, all close to the identity, where $G$ is invertible without normalization and orthogonal under pre-RMSNorm. The matrix $G$ is the same at all hidden states: for every layer $\ell$,
+\[
+E \mapsto EG, \qquad \Wread^{\ell} \mapsto G^{-1}\Wread^{\ell}, \qquad \Wwrite^{\ell} \mapsto \Wwrite^{\ell}G, \qquad D \mapsto G^{-1}D.
+\]
+\end{corollary}
+
+\begin{proof}[Sketch of the proof]
+Let $k$ be the dimension of the symmetries that the corollary names: $k = \dm^2 + \Lsym$ without normalization and $k = \dm(\dm-1)/2 + \Lsym$ under pre-RMSNorm. By \cref{thm:resdepth} the functional dimension is $\Par - k$ at almost all $\theta$, and this is its largest value. Take such a $\theta$ at which the symmetries act locally freely (\cref{lem:free}). At weights where the functional dimension takes its largest value, the weights nearby with the same function form a submanifold of dimension $\Par$ minus the functional dimension, here $k$. The symmetries close to the identity form a manifold of dimension $k$, and they map $\theta$ into this submanifold. As they act locally freely at $\theta$, the images of $\theta$ under them form a submanifold of the same dimension $k$, which is therefore open in the first one: every $\theta'$ close to $\theta$ with the same function is the image of $\theta$ under a symmetry close to the identity.
+\leanfiles{\lf{Residual/LocalIdentifiability.lean} for $\tanh$ and GELU layers, \lf{Residual/LocalIdentifiabilityGated.lean} for SwiGLU and GeGLU layers, \lf{Dimension/LocalIdentifiabilityAttention.lean} and \lf{Residual/LocalIdentifiabilityAttentionRMS.lean} for attention layers, \lf{Residual/LocalIdentifiabilityTransformer.lean} for attention layers with MLP layers, \lf{Residual/LocalIdentifiabilityAttentionPos.lean} for attention layers with a position bias or rotary embeddings.}
+\end{proof}
+
+\begin{theorem}[Functional dimension of skipless networks]\label{thm:skipless}
+Within the scope of \cref{app:setup} and for almost all weights, the functional dimension of a skipless network of $L$ layers is at most
+\begin{align*}
+&\Par \;-\; (L+1)\,\dm^2 \;-\; \Lsym && \text{without normalization},\\
+&\Par \;-\; (L+1)\,\dm(\dm-1)/2 \;-\; \Lsym && \text{under pre-RMSNorm}.
+\end{align*}
+Equality holds when the layers are attention, $\tanh$, GELU, SwiGLU or GeGLU layers, in any order, if in the attention layers every token attends to itself.
+\end{theorem}
+
+\phantomsection\label{app:prf-skipless}
+\begin{proof}[Sketch of the proof]
+The bound is the one above. For the equality, when every token attends to itself, the proof chooses the weights of one layer after the other, from the last to the first.
+
+\emph{Good weights.} Let $\mathcal B_k(h)$ be the output of the network when its hidden state $h_k$ is set to $h$. Consider the pairs of a $\dm\times\dm$ matrix $Z$ and a direction $\eta$ of the weights after $h_k$ such that moving $h$ by $hZ$ and the weights by $\eta$ does not change $\mathcal B_k(h)$ to first order, for all $h$ near a hidden state whose rows all equal one row $v$. The weights after $h_k$ are \emph{good} if, for some $v$, these pairs form a space of at most the dimension of the changes of basis at $h_k, \dots, h_L$ plus the layer symmetries of the layers after $h_k$, and if at hidden states arbitrarily close to this one the derivative of $\mathcal B_k$ in $h$ is injective. A readout of rank $\dm$ is good at $L$. Good weights at $0$ give the equality. A direction of all weights that does not change the output near an input with equal rows moves the embedding by $EZ$ and gives such a pair at $0$, so these directions form a space of at most the dimension of the symmetries, and a finite batch gives the Jacobian the rank of the bound. This rank is a lower bound for almost all weights, because the Jacobian on a batch is analytic in the weights.
+
+\emph{From $k+1$ to $k$.} Choose the weights of layer $k+1$ such that, near a hidden state with equal rows, its output is close to the hidden state with equal rows at which the later weights are good. By the chain rule, a pair at $k$ gives an identity at the output of the layer, and by the free variables above it is enough to solve this identity with independent variables in the place of the attention weights, or of the outputs of the hidden units. The proof finds for every pair $(Z, \eta)$ a matrix $Z'$ such that $Z'$, with the entries of $\eta$ after the layer, is a pair at $k+1$, and shows that the pairs with $Z' = 0$ and no entries after the layer are given by the direction $Z$ of a change of basis at $h_k$ and by a symmetry inside the layer.
+
+\emph{An attention layer.} When every token gives all its weight to itself, the layer is the linear map $n \mapsto nS$ with $S = \sum_i W_{V,i}W_{O,i}$, and the weights are chosen with $S$ invertible. This is where the proof uses that every token attends to itself, and it gives $Z'$. Then one token gives, in every head, a free weight to another token. The identity is a polynomial in these weights, and its coefficients show that the direction moves the product $W_{V,i}W_{O,i}$ and the matrix of the scores of every head as the changes of basis $Z$ before the layer and $Z'$ after it do, which leaves only the two changes of basis inside the head.
+
+\emph{An MLP layer.} With independent variables in the place of the outputs of the hidden units, the identity shows that what every hidden unit reads does not move. So the read columns move as the change of basis $Z$ before the layer moves them, and $Z$ is the direction of a change of basis: antisymmetric under pre-RMSNorm. The write rows then move as one matrix $Z'$ moves them, in a SwiGLU or GeGLU layer up to the rescaling of each hidden unit.
+\leanfiles{the bound in the files of \cref{app:prf-bounds}; the equality in \lf{Depth/Tanh.lean} and \lf{Depth/TanhRMS.lean} for $\tanh$ layers, in \lf{Depth/GeluGatedTheorem.lean} for SwiGLU and GeGLU layers and for GELU layers under pre-RMSNorm, and in \lf{Depth/GeluN.lean} for GELU layers without normalization, with its steps in \lf{Depth/FrozenFarMlp.lean}, \lf{Depth/StepGeluN.lean} and \lf{Depth/ThetaDoubleDagger.lean}; with attention layers under pre-RMSNorm in \lf{DepthMixed/Theorem.lean}, with the step for attention layers in \lf{DepthMixed/AttentionFree.lean}, \lf{DepthMixed/AttentionStep.lean}, \lf{DepthMixed/AttentionBlockStep.lean} and \lf{DepthMixed/AttentionInvertible.lean}; with attention layers without normalization in \lf{EqualRows/Theorem.lean}, with the step in \lf{EqualRows/Step.lean}, the free variables in \lf{EqualRows/FreeFamily.lean}, \lf{EqualRows/Separation.lean}, \lf{EqualRows/FreeWeights.lean} and \lf{EqualRows/FreeUnits.lean}, the directions with free variables in \lf{EqualRows/CountAttention.lean} and \lf{EqualRows/CountMlp.lean}, the weights of each layer in \lf{EqualRows/DataAttention.lean}, \lf{EqualRows/DataMlp.lean} and \lf{EqualRows/DataGated.lean}, and the passage to almost all weights in \lf{EqualRows/Rank.lean}; with a position bias or rotary embeddings in \lf{PositionDepth/Theorem.lean}, \lf{PositionDepth/Rotary.lean} and \lf{PositionDepth/Bias.lean}, with the steps in the other files of this folder.}
+\end{proof}
+
+\begin{corollary}[The gain]\label{cor:gain}
+For the layers of \cref{thm:resdepth} and almost all weights, the skips raise the functional dimension by at least $L\,\dm^2$ without normalization, and by at least \mbox{$L\,\dm(\dm-1)/2$} under pre-RMSNorm, with equality in the cases of equality of \cref{thm:skipless}.
+\end{corollary}
+
+\begin{proof}[Sketch of the proof]
+The skipless and the residual network have the same number of parameters. So the value of \cref{thm:resdepth} exceeds the bound of \cref{thm:skipless} by $L\,\dm^2$ without normalization, and by $L\,\dm(\dm-1)/2$ under pre-RMSNorm. The functional dimensions differ by at least this number, and by exactly this number where the bound of \cref{thm:skipless} is attained.
+\leanfiles{\lf{Residual/ExactGain.lean}, \lf{Residual/ExactGainRMS.lean} and \lf{Residual/ExactGainGelu.lean} for MLP layers; for attention layers, alone or with MLP layers, the files of \cref{app:prf-res} for these layers, and \lf{DepthMixed/Theorem.lean}, \lf{EqualRows/Theorem.lean} and \lf{PositionDepth/Theorem.lean} for the exact gain.}
+\end{proof}
+
+\begin{theorem}[One layer]\label{thm:oneblock}
+Let $L = 1$, with a $\tanh$, GELU, ReLU, ReLU$^2$, ReGLU, SwiGLU, GeGLU or attention layer. Here the layer symmetries also count the rescaling of each hidden unit of a ReLU or ReLU$^2$ layer, and of the gate and of the value of each hidden unit of a ReGLU layer (\cref{tab:layersym}).\\
+\textup{\textbf{(i)}} Without normalization and for almost all weights, the functional dimension is
+\begin{align*}
+&\Par \;-\; \dm^2 \;-\; \Lsym && \text{for the residual network},\\
+&\Par \;-\; 2\,\dm^2 \;-\; \Lsym && \text{for the skipless network},
+\end{align*}
+so the skip raises it by exactly $\dm^2$.\\
+\textup{\textbf{(ii)}} Under pre-RMSNorm and for almost all weights, the functional dimension of the residual network is $\Par - \dm(\dm-1)/2 - \Lsym$, and the skip raises the functional dimension by at least $\dm(\dm-1)/2$. A learned skip, full or upper triangular, raises it by exactly $\dm(\dm+1)/2$ more than an identity skip.
+\end{theorem}
+
+\phantomsection\label{app:prf-one}
+\begin{proof}[Sketch of the proof]
+By rank and nullity, the functional dimension at $\theta$ is $\Par$ minus the dimension of the space of flat directions: the directions $\eta$ of the weights along which the output does not change to first order at any input, or, for a ReLU, ReLU$^2$ or ReGLU layer, at any input at which no hidden unit sits at its kink. The directions of the symmetries are flat and, for almost all weights, independent (the upper bounds above). The proof shows that there are no others.
+
+\emph{$\tanh$, GELU, SwiGLU, GeGLU and attention layers, with an identity skip or none.} The residual network is the case $L = 1$ of \cref{thm:resdepth}, and the skipless network without normalization is the case $L = 1$ of \cref{thm:skipless} if every token attends to itself. If only one token attends to itself and to another token, the proof of \cref{thm:skipless} applies to the row of this token in the output alone, because the readout acts on every row by itself.
+
+\emph{ReLU, ReLU$^2$ and ReGLU layers without normalization.} Where what it reads is positive, a hidden unit adds to the output of the layer a product of one or two linear forms of the input and of its write row, and it adds nothing where what it reads is negative. Along a flat direction, the derivative of the output is a polynomial in the input on each region between the hyperplanes of the hidden units, so this polynomial vanishes. On the two sides of the hyperplane of a hidden unit it differs by the derivative of the product of this unit, which vanishes too. For ReLU this argument at the kinks follows \citet[Lemma~2]{petzka2020symmetries} and \citet[Theorem~6]{stock2021embedding}. The factors of the product are not proportional to each other, so each of them moves by a multiple of itself: a rescaling of the hidden unit. What is left of the direction keeps $E\,\Wread$, $\Wwrite D$ and, with the skip, $ED$ fixed. These are products of factors of rank $\dm$, so the direction is that of one change of basis at $h_0$ and one at $h_1$, which the skip ties into one.
+
+\emph{Part (ii), networks with a skip.} Let the skip be an invertible matrix $A$, the identity for an identity skip. On large inputs the output of the layer stays bounded, since the layer reads a normalized row, while $h_1$ grows with the input. Comparing the orders shows that a flat direction moves the readout by $-YD$ with an antisymmetric $Y$, the embedding by $EX$, and the skip by $AY - XA$. What is left is an identity for the layer alone. It says that the read and the write move along the changes of basis $X$ before the layer and $Y$ after it and along the symmetries inside the layer, and that $X$ is antisymmetric: for $\tanh$, GELU, SwiGLU, GeGLU and attention layers by the free variables above, as for skipless networks, and for ReLU, ReLU$^2$ and ReGLU layers by the kinks and by comparing degrees in the input.
+
+\emph{Counting.} With the identity skip, $X = Y$, and the flat directions have the dimension $\dm(\dm-1)/2 + \Lsym$. A skipless network of one layer has functional dimension at most $\Par - \dm(\dm-1) - \Lsym$ (the upper bounds above), so the skip raises the functional dimension by at least $\dm(\dm-1)/2$. With a full learned skip, $X$ and $Y$ are any two antisymmetric matrices: the skip adds $\dm^2$ parameters and $\dm(\dm-1)/2$ flat directions. With an upper triangular skip, the direction must keep the skip upper triangular, which determines $Y$ from $X$: the skip adds $\dm(\dm+1)/2$ parameters and no flat direction. In both cases the functional dimension is larger by $\dm(\dm+1)/2$ than with the identity skip.
+\leanfiles{in the folder \lf{OneBlock}.\\ Part (i): \lf{Residual.lean}, \lf{ResidualRescale.lean}, \lf{ReGLU.lean} and \lf{AttentionDim.lean}, with the skipless networks of the other MLP layers in \lf{Tanh.lean}, \lf{GELU.lean}, \lf{SwiGLU.lean}, \lf{GeGLU.lean} and \lf{Rescale.lean}.\\ Part (ii) with the identity skip: \lf{ResidualRMSMlp.lean}, \lf{ResidualRMSGated.lean}, \lf{ResidualRMSRescale.lean}, \lf{ResidualRMSReGLU.lean} and \lf{ResidualRMSGain.lean}, and for an attention layer \lf{DepthAttentionRMSDim.lean} of the folder \lf{Residual}, with $L = 1$.\\ Part (ii) with a learned skip: \lf{LearnedSkipKinds.lean}, \lf{LearnedSkipRescale.lean}, \lf{LearnedSkipReGLU.lean} and \lf{LearnedSkipAttention.lean} for a full skip, \lf{LearnedSkipTriangular.lean}, \lf{LearnedSkipTriangularSmooth.lean} and \lf{LearnedSkipTriangularRescale.lean} for an upper triangular one.\\ Attention with a position bias or rotary embeddings (\cref{app:setup}): \lf{AttentionRotary.lean}, with the layer of \lf{Network/AttentionPos.lean}.}
+\end{proof}
+
+\subsection{No lossless reduction goes further (step 3)}\label{app:prf-optimal}
+
+We write $F_\theta$ for the function that a network computes with the weights $\theta$. A \emph{lossless parameter reduction} is a map $\theta \mapsto \mathcal A(\theta)$ of the weights with $F_{\mathcal A(\theta)} = F_\theta$ for almost all $\theta$. It \emph{fixes} the entries of $\mathcal A(\theta)$ that are the same for all $\theta$. Ours give structured sparsity: they fix only zeros and ones, mainly in triangular and identity matrices.
+
+\begin{proposition}[No lossless reduction goes further]\label{prop:optimal}
+Consider a network of attention, $\tanh$, GELU, SwiGLU or GeGLU layers, with or without skips, without normalization or under pre-RMSNorm, and let $\operatorname{fd}$ be its functional dimension at almost all weights.\\
+\textup{\textbf{(i) The same architecture.}} A lossless parameter reduction $\theta \mapsto \mathcal A(\theta)$ fixes at most $\Par - \operatorname{fd}$ entries.\\
+\textup{\textbf{(ii) Any other model.}} Let $\tilde F_\beta$ be another model on the same inputs, with its own parameters $\beta \in \R^q$, and let $\tilde F_\beta(x)$ be locally Lipschitz in $\beta$ for every input $x$. If $q < \operatorname{fd}$, then for almost all weights $\theta \in \R^{\Par}$ of the network, no $\beta$ gives $\tilde F_\beta = F_\theta$.\\
+\textup{\textbf{(iii) Pruning.}} For almost all weights $\theta$, all weights that compute $F_\theta$ have at least $\operatorname{fd}$ nonzero entries.
+\end{proposition}
+
+\para{Remark.} Part (i) is about smaller versions of the same architecture, the networks $F_{\mathcal A(\theta)}$ with fixed entries. Part (ii) is about any other model: $\tilde F_\beta$ need not be the network at any weights, and it may be a smaller network or another architecture. The proposition makes no assumption on the algorithm that finds $\mathcal A(\theta)$ or $\beta$. It may be discontinuous or random, since for almost all $\theta$ no choice of $\beta$ works. The condition in part (ii) is on the other map, $\beta \mapsto \tilde F_\beta(x)$, from the parameters of the reduced model to its outputs.
+
+\begin{proof}[Sketch of the proof of \cref{prop:optimal}]
+A minor of the Jacobian on a batch is an analytic function of the weights, so the functional dimension takes its largest value at almost all weights, and $\operatorname{fd}$ is this value. \emph{Part (ii).} Let $\theta_0$ be weights with this value. On a suitable batch, $\operatorname{fd}$ of the outputs form an analytic map $\Phi$ of the weights into $\R^{\operatorname{fd}}$ whose derivative is onto near $\theta_0$. The same outputs of the functions $\tilde F_\beta$ form a locally Lipschitz map $\Psi$ of $\R^q$ into $\R^{\operatorname{fd}}$. As $q < \operatorname{fd}$, the image of $\Psi$ has measure zero. If $\tilde F_\beta = F_\theta$, then $\Phi(\theta) = \Psi(\beta)$. The derivative of $\Phi$ is onto, so by Fubini's theorem the weights $\theta$ near $\theta_0$ with $\Phi(\theta)$ in the image of $\Psi$ form a set of measure zero. Countably many such neighbourhoods cover almost all weights. \emph{Part (i).} Let a lossless parameter reduction fix $k$ entries. The networks with the fixed values at these entries are a family that depends analytically on $q = \Par - k$ numbers, the other entries, and it contains $F_{\mathcal A(\theta)} = F_\theta$ for almost all $\theta$, so $q \ge \operatorname{fd}$ by part (ii). \emph{Part (iii).} For a set $J$ of fewer than $\operatorname{fd}$ entries, the networks whose weights vanish outside $J$ are a family as in part (ii), and there are finitely many sets $J$.
+\leanfiles{in the folder \lf{Lossless}: \lf{Statement.lean} for the proposition, \lf{Family.lean} for part (ii) and any family of functions, \lf{Entries.lean} and \lf{Theorem.lean} for the entries of the weights and the three parts with any analytic layers.}
+\end{proof}
+
+\para{Explicit parameters.} A count of dimensions does not give a reduction. The functions $x \mapsto (\tanh a + \tanh b)\,x$ have two parameters and functional dimension $1$, but fixing $a$ or $b$ is not lossless: with $a$ fixed, the slopes fill an interval of length $2$, and with both parameters they fill $(-2, 2)$. The orthogonal $\dm\times\dm$ matrices form a manifold of dimension $\dm(\dm-1)/2$, but they span $\R^{\dm\times\dm}$: every matrix is $U\Sigma V^\top$ with $U$ and $V$ orthogonal, and the diagonal matrix $\Sigma$ is a combination of diagonal matrices with entries $\pm1$. So none of their entries is fixed, and none is a combination of the others. To store an orthogonal matrix with $\dm(\dm-1)/2$ numbers one needs a nonlinear map, such as the Cayley transform $Q = (I - S)(I + S)^{-1}$ of an antisymmetric matrix $S$, which gives the orthogonal matrices without the eigenvalue $-1$ and costs the solution of a linear system. The reductions of this paper are lossless because the symmetries can bring almost all weights to the fixed values. The parameters that remain are entries of the weight matrices themselves, and those that are removed are zeros and ones.
+
+\subsection{Statements and questions in the literature (step 3)}\label{app:lit}
+
+\begin{corollary}[Attention-only transformers]\label{cor:henry}
+Without normalization, consider a residual network of $L$ attention layers for almost all weights. Its layer symmetries are $2L\,\dm^2/H$.\\
+\textup{\textbf{(i)}} With an embedding and a readout, its functional dimension is $\Par - \dm^2 - 2L\,\dm^2/H$.\\
+\textup{\textbf{(ii)}} Without an embedding and a readout, so that $h_0 = x \in \R^{T\times\dm}$ and $y = h_L$, its functional dimension is $\Par - 2L\,\dm^2/H = L\,\big(4\,\dm^2 - 2\,\dm^2/H\big)$.
+\end{corollary}
+
+\begin{proof}[Sketch of the proof]
+A head of width $d_h = \dm/H$ has two changes of basis of dimension $d_h^2$ (\cref{tab:layersym}), so a layer of $H$ heads has $2\,\dm^2/H$ layer symmetries, and the network has $2L\,\dm^2/H$. Part (i) is \cref{thm:resdepth} for attention layers without normalization. For part (ii) the symmetries inside the heads give the upper bound. Without $E$ and $D$, the limit of small writes in the sketch of the proof of \cref{thm:resdepth} is the derivative of the wide layer alone. A direction along which it does not change, at any input, leaves the wide layer fixed, and the step for the heads leaves only the symmetries inside them. A layer has the four $\dm\times\dm$ matrices $W_Q$, $W_K$, $W_V$ and $W_O$ of all its heads, so $\Par = 4L\,\dm^2$.
+\leanfiles{\lf{Residual/DepthAttentionDim.lean} for part (i), \lf{Residual/BlocksAloneAttention.lean} for part (ii).}
+\end{proof}
+
+\citet{henry2026generic} conjectures that an attention-only transformer of $L$ layers with skip connections has $L$ times the redundancy of one layer, which is $2\dm^2/H$ (Corollary~2.3 and Conjecture~2.4 there). For the layers alone the count is the conjectured one (ii). With an embedding and a readout, the one change of basis of the whole network adds $\dm^2$ redundant dimensions (i).
+
+\citet[Theorem~7]{wang2025gauge} state that the symmetry group of a transformer is the product of the groups of its layers. Once the embedding and the readout are parameters, the one change of basis of \cref{thm:tie} is a symmetry that moves the embedding, which no symmetry of a single layer does. That paper allows LayerNorm before each layer, with gains and biases. There the same holds for every orthogonal $Q$ with $\mathbf 1^\top Q = \mathbf 1^\top$, where $\mathbf 1$ is the column of ones. The embedding, the writes and their biases are multiplied by $Q$ on the right, as in \cref{thm:tie}, and a read $W$ with the bias $b$ that follows a LayerNorm with the gain $\gamma$ and the bias $\beta$ becomes
+\[
+W' = \mathrm{diag}(\gamma)^{-1}Q^\top\mathrm{diag}(\gamma)\,W, \qquad b' = b + \beta\,(W - W') .
+\]
+
+\para{Questions in the literature.} Works that learn from weights note that skip connections complicate or change the symmetry group \citetext{\citealp{zhou2024universal,kofinas2024graph}; see also \citealp[Section~6.4]{gong2026aro}}, and \citet{dahlgren2026polynomial} ask, and answer for polynomial activations, which parameter symmetries survive the addition of skip connections. In our networks, the layer symmetries and one change of basis for the whole network survive (\cref{thm:tie,cor:localid}). The latter is a symmetry across non-adjacent layers, of the kind that \citet[Section~7.1]{zhao2025symmetry} propose to explore. By \cref{thm:resdepth}, it is the only continuous one at generic weights. The same section calls for a complete characterization of the symmetries that preserve the function, which \citet[Appendix~D]{zhang2025beyond} leave open for transformers, and \citet[Section~7]{zhao2026discovering} name the existence and the number of symmetries as open questions. For the continuous symmetries of our networks, at generic weights, \cref{thm:resdepth}, \cref{cor:localid} and the cases of equality of \cref{thm:skipless} answer these questions. \citet[Section~6]{nguyen2026symmetries} leave networks whose parts meet in a product of matrices to future work, and \cref{thm:skipless} treats an instance. \citet{orhan2018skip} argue that skip connections reduce the degeneracy of a network, and \citet[Section~7]{shahverdi2026equivariant} write that they reduce its identifiability. At generic weights, the skips of our networks leave one change of basis in place of $L+1$. \citet[Section~3.2.1]{theus2025glmc} and \citet[Lemma~29]{wang2025gauge} state that a GELU layer has only permutation symmetries, and \cref{thm:resdepth,thm:skipless,thm:oneblock} prove that it has no continuous symmetry at generic weights. \citet{graef2024tricks} proposes to study whether removing $W_O$ and $W_Q$ also helps in transformers with skip connections and normalization; with skips, the exact removal applies to one such matrix in the whole network (\cref{prop:count}(ii)).
+
+\section{The count for a ViT-B}\label{app:vitb}
+
+LayerNorm is RMSNorm after a projection that removes the mean of each row, followed by a gain $\gamma$ and a bias $\beta$. The gain and the bias fold into the read that follows, which becomes $\mathrm{diag}(\gamma)\,\Wread$ with the bias $\beta\,\Wread$. The centering folds into the adjacent weights \citep{elhage2021circuits}, and centering every write gives a pre-RMSNorm network whose hidden states are mean-free \citep{ashkboos2024slicegpt,theus2025glmc}. So every pre-RMSNorm count holds for pre-LayerNorm networks with $\dm - 1$ in place of $\dm$. We count attention and MLP layers separately, so a ViT-B, with $12$ of each, has $24$ layers. The skipless ViT-B \citep{dosovitskiy2021an} of \citet{ji2026cutting} has $\dm = 768$ and $25$ hidden states. One triangular $767\times767$ submatrix of a read per hidden state removes $25\cdot767\cdot766/2 = 7{,}344{,}025$ parameters, the $7.3$M of \cref{sec:step2}, which is $8.5$ percent of the $86.6$M parameters of the model. The reduction inside the layers adds the heads. A ViT-B has $144$ heads of width $d_h = 64$, which fix $144\cdot2\cdot64^2 = 1{,}179{,}648$ entries, with or without skips. So the skipless ViT-B reaches $8{,}523{,}673$ fixed entries, $9.8$ percent of the model. A residual ViT-B has one triangular submatrix, $767\cdot766/2 = 293{,}761$ parameters, and reaches $1{,}473{,}409$, which is $1.7$ percent. This is the number of \citet{vannierop2024gauge} for GPT-2, a model with the same $\dm$, depth and heads.
+
+
+\section{Formalization in Lean, and the record of the use of LLMs}\label{app:lean}
+
+\para{What is formalized.} The numbered statements of this paper, and its proposition without a number (\cref{app:inside}), are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. \Cref{app:statements} names the Lean files of each statement. The library calls a layer a block. The library is public, and its address is withheld for the anonymous review.
+
+{\raggedright\para{Paragraphs of the appendices.} The claims below, which have no sketch in \cref{app:statements}, are formalized as well. The examples on explicit parameters (\cref{app:prf-optimal}) are in \lf{Lossless/Examples.lean}, the rotation under LayerNorm (\cref{app:lit}) and the numbers for the ViT-B (\cref{app:vitb}) in \lf{Symmetry/LayerNormRotation.lean}, and the maps that act on each channel (\cref{app:conv}) in \lf{Symmetry/OtherReads.lean}.\par}
+
+\para{How the proofs were produced.} Claude and ChatGPT were used to generate the proofs and their formalization in Lean. The questions and the reductions came from the author. Whether anything else is redundant was asked by the author, and the proof that nothing else is was generated by LLMs.
+
+\para{The record in the repository.} The folder of the Lean library keeps the technical notes that Claude wrote during the proving runs.
+\begin{itemize}
+\item The rules for the proving agents. The definitions and the statements of the theorems are fixed, and an agent does not change a definition, a statement or a hypothesis. If a statement looks false or cannot be proved as written, the agent stops and reports the smallest counterexample or the exact obstacle. A proof counts only when its file compiles, without a placeholder for a missing proof and without a new axiom.
+\item Numerical checks of statements, run before the statements were stated in Lean.
+\item The reports of the readers who compared the Lean statements with the paper, statement by statement. These readers did not write the statements.
+\item Remarks on the steps that the formalization had to spell out.
+\item The output of the axiom check after the last full build.
+\end{itemize}
+The index of the library puts each statement of the paper beside its Lean statement and lists where the two differ.
+
+\para{Four AI models and the question of the example.} On 5 November 2026, four AI models were asked the same question, once and without web search: ``Why do skip connections improve neural networks? Give me all the reasons. Provide a long elaborate answer. No online searching.'' The repository names them as Claude Opus 5.5 at max effort, ChatGPT with Thinking, Argon High and DeepSeek with DeepThink, and it holds the four answers with their hashes. None of the four answers mentions a change of basis at the hidden states, the dimensions of symmetry that the skips remove, or functional dimension. Their reasons concern optimization (gradient paths, conditioning, the loss landscape), information flow, implicit ensembles, the ODE view and engineering. The closest statements are in two answers, which say after \citet{orhan2018skip} that skips break symmetries: the symmetry between interchangeable hidden units in one answer, and structural symmetries of the weight space in the other. A third answer says that parameter count and functional capacity are not the same thing. These four models answered this one question; the record says nothing about other questions or other days.
+
+
+
+\section{Numerical estimates of the functional dimension}\label{app:numerics}
+
+\para{The networks of \cref{fig:three}.} The networks have $L = 3$ GELU MLP layers with $\dm = 4$ and $8$ hidden units, and the Jacobian is taken on $4000$ inputs in $\R^6$. We take $20$ draws. In each, every entry of a weight matrix with $n$ rows is independent $\mathcal N(0, 1/n)$, every entry of the inputs is independent $\mathcal N(0, 1)$, and the three networks share the weights and the inputs. Lines: the median over the draws; bands: from the smallest to the largest value.
+
+\para{The estimate.} The ranks of \cref{fig:three} and of the trained networks below are ranks of the Jacobian of the map from the parameters to the outputs on a batch of inputs, computed in double precision and read at the largest gap between consecutive singular values. The rank on a batch is a lower bound on the functional dimension.
+
+\para{Its cost.} The estimate is expensive for three reasons, and this is why the networks of \cref{fig:three} and the trained networks below are small. The first is computation: the singular values of a Jacobian with $\Par$ columns and at least as many rows take of the order of $\Par^3$ operations. The second is memory: such a Jacobian has at least $\Par^2$ entries, which in double precision is $6\cdot10^{16}$ bytes for the $86.6$M parameters of a ViT-B. The third is data: the output is a bottleneck. An input gives only $d_{\mathrm{out}}$ rows of the Jacobian, or $T d_{\mathrm{out}}$ for a sequence of $T$ tokens, so the batch needs at least $\Par/d_{\mathrm{out}}$ inputs, and more in practice, because a batch that does not fill the input space gives a lower rank. \Cref{fig:three} uses $4000$ inputs for $240$ parameters, $288$ with learned skips, and $6$ outputs.
+
+\para{Trained networks.} The theorems hold for almost all weights, and trained weights could be exceptional. We train networks with $L = 3$ layers, $\dm = 4$ and $8$ hidden units per layer, with $\tanh$, GELU, ReGLU and SwiGLU layers, without normalization and under pre-RMSNorm, in three forms: with identity skips, without skips, and without skips with two to six more hidden units. The data are four classification datasets with at least four classes: two generated with scikit-learn, and satimage and segmentation from the Penn Machine Learning Benchmarks, with the features as inputs and one output per class. Training uses AdamW in single precision, a learning rate chosen on a validation set, early stopping and five seeds. A network counts as trained when it beats logistic regression with a tuned penalty on the test set, as $436$ of $480$ do. On $1000$ inputs of the dataset and on $1000$ Gaussian inputs alike, the rank equals $\Par$ minus the dimension of the symmetries (\cref{tab:summary,tab:layersym}), which is the bound of \cref{thm:skipless} for the networks without skips, in $398$ of the $436$, and the identity skips increase the functional dimension by $48$ and by $18$. Of the $38$ exceptions, $36$ are skipless ReGLU networks under pre-RMSNorm, in which some singular values fall below double precision; one residual GELU network is $8$ below the value and one residual $\tanh$ network $1$ below.
+
+\section{Convolutional networks}\label{app:conv}
+
+What a skip connection unlocks is decided by the map that reads the hidden state. A change of basis is redundant only if that map can undo it. A full matrix undoes every invertible matrix, which gives $\dm^2$ dimensions. A map that acts on each channel separately, such as a ReLU or a depthwise convolution with generic kernels, undoes only rescalings and permutations of the channels, which gives $\dm$. In the networks of \citet{he2016resnet}, where a skip goes around a block of convolutions, a ReLU follows every convolution, so the plain and the residual network differ by $\dm$ dimensions of symmetry per block, less than $0.1$ percent of the weights of a block for $\dm \ge 64$. ConvNeXt \citep{liu2022convnet} has the MLP of a transformer in every block and the same count, because a depthwise convolution reads the hidden state before the MLP does. MobileNetV2 places the depthwise convolution inside the MLP, so the write of one block meets the read of the next, and the count is $\dm^2$ per block: $2.5$ percent of the model between the two networks of its ablation with and without shortcuts. These are counts of symmetries. On small networks of the last two kinds the rank of the Jacobian agrees with them. The ResNets and MobileNetV2 use BatchNorm, which does not change these counts.
+
+\end{document}
