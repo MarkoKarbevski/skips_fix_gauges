@@ -10,7 +10,7 @@ from the timestep. It treats the image models Qwen-Image-2.1 and Qwen-Image and 
 | Change of basis, without skips | one orthogonal matrix for every hidden state | signed permutations |
 | What `L` skips unlock | `L d_model (d_model - 1) / 2` parameters | nothing |
 
-- `diffusion_abstract.pdf`, `diffusion_abstract.tex`, `refs.bib`: the draft. Appendix F lists what we believe without a proof, our concerns, and what is to do.
+- `diffusion_abstract.pdf`, `diffusion_abstract.tex`, `refs.bib`: the draft. Appendix F says what is formalized in Lean (the library `lean/Diffusion`), and Appendix G lists what we believe without a proof, our concerns, and what is to do.
 - `figs/`: the figures. The computation graphs of the models (Figures 2 and 3) are `model_graphs` and `qwen_image_21_graph`, with their TikZ sources.
 - `checks/`: the scripts behind every computed number, with their outputs and a README of their own.
 

@@ -206,7 +206,7 @@ We apply the counts to Qwen-Image-2.1, the newest image model of the Qwen family
 \end{figure}
 
 \begin{theorem}[Qwen-Image-2.1]\label{thm:qwen}
-Let the design of Qwen-Image-2.1 have $L/2$ blocks, $H \ge 2$ heads, $\dm \ge 16$, texts of width $\dctx \ge \dm$, and images of width $\din, \dout \ge 3$ (\cref{app:setup}). For almost all weights its functional dimension, at all timesteps, is
+Let the design of Qwen-Image-2.1 have $L/2$ blocks, $H \ge 2$ heads, $\dm \ge 10$, texts of width $\dctx \ge \dm$, and images of width $\din \ge 2$ and $\dout \ge 3$ (\cref{app:setup}). For almost all weights its functional dimension, at all timesteps, is
 \[
 \Par - \tfrac L2\,\big(H\,d_h^2 + d_h/2 + \dhid\big) - \big(\dctx + \dm + \din\big).
 \]
@@ -306,7 +306,7 @@ with RMSNorm $\nu$ and a gain $\gamma$. An image token $x \in \R^{1\times\din}$ 
 \label{fig:full}
 \end{figure}
 
-\para{The scope of \cref{thm:qwen}.} The theorem is about this design at any sizes with $Hd_h = d$, $d_h$ even, $\dhid \ge d$ and $d_c = d$, and with $\din, \dout \ge 3$ in the place of the condition above. All normalizations have $\varepsilon > 0$, and the rotation planes of one axis have different frequencies between $0$ and $\pi$. The inputs range over all sequences with at least two text tokens and with target images that vary in height and in width, and over the timesteps of an interval. The count depends on this set. Without text and condition images, for instance, nothing rotates the planes of the frame axis, and each of them has one more redundant parameter in every attention layer.
+\para{The scope of \cref{thm:qwen}.} The theorem is about this design at any sizes with $Hd_h = d$, $d_h$ even, $\dhid \ge 3$ and $d_c = d$, and with $\din \ge 2$ and $\dout \ge 3$ in the place of the condition above. All normalizations have $\varepsilon > 0$, and the rotation planes of one axis have different frequencies between $0$ and $\pi$. The inputs range over all sequences with at least two text tokens and with target images that vary in height and in width, and over the timesteps of an interval. The count depends on this set. Without text and condition images, for instance, nothing rotates the planes of the frame axis, and each of them has one more redundant parameter in every attention layer.
 
 \para{Qwen-Image.} The transformer has $60$ blocks with $d = 3072$ and $H = 24$ heads of width $128$. An image stream and a text stream each have query, key, value and output matrices with biases, query-key gains, and GELU layers of $12288$ hidden units. The attention runs over the tokens of both streams together. Every block computes from $\varphi(t)$, with weights and biases, a scale, a gate and a vector that is added after the scale, the \emph{shift}, for each layer of each stream. The readout has a scale and a shift. The text enters through an RMSNorm with a gain and a linear map $T$. The output is that of the image stream. \Cref{fig:graphs} leaves out the shifts and biases of Qwen-Image and Wan and the gains of their normalizations.
 
@@ -319,7 +319,7 @@ with RMSNorm $\nu$ and a gain $\gamma$. An image token $x \in \R^{1\times\din}$ 
 Under LayerNorm a layer sees a hidden state only through $hP$, so a change of basis is an orthogonal $Q$ with $Q\one = \pm\one$, which commutes with $P$. At timestep $j$ the equation is now $P\,Q^\top\dg{s_j}\,W = P\dg{s'_j}\,W'$.
 
 \begin{proposition}[LayerNorm]\label{prop:lnbasis}
-Let $Q$ be orthogonal with $Q\one = \pm\one$, let $d \ge 4$, let $W$ have $d$ rows and rank $d$, and let the scales $s_1, s_2, s_3$ be such that any three of the vectors $\sigma_i = (s_{1,i}, s_{2,i}, s_{3,i})$, $i = 1, \dots, d$, are linearly independent. If $P\,Q^\top\dg{s_j}\,W = P\dg{s'_j}\,W'$ for $j = 1, 2, 3$, with scales $s'_j$ without zero entries, then there are a permutation matrix $\Pi$ and a sign with $PQ = \pm P\,\Pi$.
+Let $Q$ be orthogonal with $Q\one = \pm\one$, let $d \ge 4$, let $W$ have $d$ rows and rank $d$, and let the scales $s_1, s_2, s_3$ be such that any three of the vectors $\sigma_i = (s_{1,i}, s_{2,i}, s_{3,i})$, $i = 1, \dots, d$, are linearly independent. If $P\,Q^\top\dg{s_j}\,W = P\dg{s'_j}\,W'$ for $j = 1, 2, 3$, with scales $s'_j$ and a matrix $W'$, then there are a permutation matrix $\Pi$ and a sign with $PQ = \pm P\,\Pi$.
 \end{proposition}
 
 \begin{proof}
@@ -351,7 +351,11 @@ Put $xa$ and $yb$ in the place of $a$ and $b$. The terms in $xy$ are $\varepsilo
 \begin{equation}\label{eq:bilinear}
 \dot q\,Gk^\top + qG\dot k^\top + q\dot Gk^\top = 0 .
 \end{equation}
-Subtracting it leaves $\big(q\dot q^\top\varrho_k^2 + k\dot k^\top\varrho_q^2\big)\,qGk^\top = 0$. On a subspace of $\mathcal A$ on which $q$ is not identically zero, neither is $qGk^\top$, so the bracket vanishes, and its terms in $x^2$ and in $y^2$ are $\varepsilon\,q\dot q^\top = 0$ and $\varepsilon\,k\dot k^\top = 0$. There is such a subspace, and on the others $q\dot q^\top = 0$ as well.
+Subtracting it leaves $\big(q\dot q^\top\varrho_k^2 + k\dot k^\top\varrho_q^2\big)\,qGk^\top = 0$, whose terms in $x^3y$ and in $xy^3$ say that
+\[
+(q\dot q^\top)\,(qGk^\top) = 0, \qquad (k\dot k^\top)\,(qGk^\top) = 0 .
+\]
+For every $q \neq 0$ there is a $k$ with $qGk^\top \neq 0$, and for every $k \neq 0$ there is such a $q$, since $\mathcal A$ spans $\R^{1\times d}$. So $q\dot q^\top = 0$ for all $a \in \mathcal A$ and $k\dot k^\top = 0$ for all $b \in \mathcal B$.
 
 Equation \eqref{eq:bilinear} is linear in $a$, so it holds for all $a \in \R^{1\times d}$. If $aW_Q = 0$, it gives $a\dot W_QGk^\top = 0$ for all $k \in \R^{1\times d_h}$, so $a\dot W_Q = 0$. Hence $\dot W_Q = W_QX$ with a matrix $X$, and in the same way $\dot W_K = W_KX'$ on $\mathcal B$. Then \eqref{eq:bilinear} is $XG + GX'^\top + \dot G = 0$. With $Y = \dg{\gamma_Q}^{-1}(X\dg{\gamma_Q} + \dg{\dot\gamma_Q})$ and $Y' = (\dg{\gamma_K}X'^\top + \dg{\dot\gamma_K})\,\dg{\gamma_K}^{-1}$ this reads $Y\mathcal R + \mathcal RY' = 0$ for all $\mathcal R$ in the set. So $Y'$ commutes with all $\mathcal R'^{-1}\mathcal R$, and it is a multiple of a rotation on every plane and zero between the planes. From $kX'k^\top = k\dot k^\top = 0$ for all $k$, $X'$ is antisymmetric. As $Y'_{ce} = \gamma_{K,c}\,X'_{ec}/\gamma_{K,e}$ for $c \neq e$, $X'$ vanishes between the planes, and in a plane $\{c, e\}$ the equation $Y'_{ce} = -Y'_{ec}$ gives $X'_{ec}\,(\gamma_{K,c}^2 - \gamma_{K,e}^2) = 0$. So $X' = 0$, and $\dot\gamma_K = \alpha\gamma_K$ with one $\alpha$ for each plane. Now $Y = -Y'$ is diagonal, so $X$ is diagonal, and $qXq^\top = q\dot q^\top = 0$ on $\mathcal AW_Q$ gives $X = 0$ and $\dot\gamma_Q = -\alpha\gamma_Q$.
 
@@ -437,7 +441,7 @@ In the form of Qwen-Image-2.1 the upper bound is that of the layer symmetries. T
 
 \prfanchor{prf:qwen}The listed symmetries are flat: those of the heads and of \cref{lem:scores}, the rescaling of each hidden unit, $\gamma \mapsto \gamma\odot\lambda$ with $T_1 \mapsto \dg\lambda^{-1}T_1$, and $T_2 \mapsto T_2 + v\one^\top$ and $E \mapsto E + v\one^\top$ with columns $v$, since $\one^\top P = 0$ and every matrix that reads the hidden states sees them through $P$. They are independent. It remains to show, at one choice of the weights, that there are no other flat directions. As the outputs are analytic in the weights, the rank of the Jacobian is then at least as large for almost all weights.
 
-\para{Notation.} At the timestep $t$ let $s$ and $g$ be the scale and the gate of the attention layers, $s'$ and $g'$ those of the MLP layers and $s''$ the scale of the readout, and let $s_0 = s(0)$. We choose finitely many timesteps, $0$ and at most $d - 1$ others, and call the set of the latter $\mathcal T$. The modulations at these timesteps take all values in an open set, as in the proof of \cref{thm:pathway}(ii). \emph{Generic} refers to the modulations and to all weights. Let $C_i = W_{V,i}W_{O,i}$ for the heads of the first layer, and $C = \sum_iC_i$. As every hidden state is read through $P$, we may work with its part $hP$. We use the following fact several times.
+\para{Notation.} At the timestep $t$ let $s$ and $g$ be the scale and the gate of the attention layers, $s'$ and $g'$ those of the MLP layers and $s''$ the scale of the readout, and let $s_0 = s(0)$. We choose $d$ timesteps, $0$ and $d - 1$ others, and call the set of the latter $\mathcal T$. The modulations at these timesteps take all values in an open set, as in the proof of \cref{thm:pathway}(ii). \emph{Generic} refers to the modulations and to all weights. Let $C_i = W_{V,i}W_{O,i}$ for the heads of the first layer, and $C = \sum_iC_i$. As every hidden state is read through $P$, we may work with its part $hP$. We use the following fact several times.
 
 \begin{lemma}[Diagonals]\label{lem:diagonals}
 Let $Z$ be a matrix with $d \ge 4$ rows, any three of which are linearly independent, let $u_1, u_2$ be rows without zero entries whose ratios $u_{2,i}/u_{1,i}$ are pairwise different, and let $P\big(\dg{\dot u_j}Z + \dg{u_j}\dot Z\big) = 0$ for $j = 1, 2$. Then $\dot u_1 = \lambda\odot u_1$, $\dot u_2 = \lambda\odot u_2$ and $\dot Z = -\dg\lambda Z$ with one row $\lambda$.
@@ -457,102 +461,84 @@ We treat the attention weights of all layers, and the numbers $y_j = 1/(1 + e^{-
 
 Step~1 also uses that the states of two tokens after the first layer fill an open set, for two target tokens and for a target token and a text token. They do for suitable weights: if all heads of one token give almost all their weight to one text token, and all heads of the other to another text token, the two states move with the states of these two text tokens. The state of a text token contains its own embedded row, so it moves independently of the state of a target token that gives almost all its weight to another text token.
 
-\para{Step 1: the later layers.} Let $\varrho^2 = \norm{hP}^2 + d\varepsilon$ and $D_t = P\dg{s''}D$. Up to a positive factor, $\Der N(hP)[p]\,\dg{s''}D$ is $\varrho^2pD_t - (hp^\top)\,hD_t$ for a row $p = pP$. We use two consequences. If this vanishes for one $p$ and all $hP$ in an open set, then $p = 0$: the terms of degree $0$ and $2$ in $hP$ are $pD_t = 0$ and $(hp^\top)\,hD_t = 0$. If it vanishes for $p = hPRP$ with a matrix $R = PRP$, then $RD_t = 0$ and $hRh^\top = 0$, so $R$ is antisymmetric.
+\para{Step 1: the later layers.} Let $h$ be the row of a target token after the first layer, $\varrho^2 = \norm{hP}^2 + d\varepsilon$ and $D_t = P\dg{s''}D$. Up to a positive factor, $\Der N(hP)[p]\,\dg{s''}D$ is $\varrho^2pD_t - (hp^\top)\,hD_t$ for a row $p = pP$. If this vanishes for one $p$ and all $hP$ in an open set, then $p = 0$: the terms of degree $0$ and $2$ in $hP$ are $pD_t = 0$ and $(hp^\top)\,hD_t = 0$.
 
-\emph{Hidden units.} Let $c_j^t = P\dg{s'}c_j$, $e_j^t = P\dg{s'}e_j$ and $a_j^t = a_j\dg{g'}P$. The coefficient of $y_j^2$ in \eqref{eq:limit} is a multiple of the above expression at $p = a_j^t$ by the number $(hc_j^t)(h\dot c_j^t)(he_j^t)$, so $\dot c_j^t = 0$. The coefficient of $y_j$ then has $p = hR$ with $R = \dot e_j^ta_j^t + e_j^t\dot a_j^t$. This $R$ is antisymmetric with $RD_t = 0$. If it were not zero, its rank would be two and its row space would contain $a_j^t$, but $a_j^tD_t \neq 0$. So $R = 0$, and $\dot e_j^t = \mu_je_j^t$ and $\dot a_j^t = -\mu_ja_j^t$ with a number $\mu_j$, which may depend on $t$. Now compare two timesteps. \Cref{lem:diagonals} for the matrix of all $c_j$ gives $\dot s' = \lambda'\odot s'$ and $\dot c_j = -\dg{\lambda'}c_j$. Then $(\lambda' - \mu_j)\odot e_j + \dot e_j$ is a multiple of the vector $1/s'$ at each timestep, so $(\mu_j(t) - \mu_j(t'))\,e_j$ lies in the span of two such vectors. For generic $e_j$ this forces $\mu_j(t) = \mu_j(t')$, and then $\dot e_j = (\mu_j - \lambda')\odot e_j$. \Cref{lem:diagonals} for the transpose of $\Wwrite$ gives $\dot g' = \kappa'\odot g'$ and $\dot a_j = -\mu_ja_j - \kappa'\odot a_j$. So the direction at the MLP layers is a rescaling of $s'$ and one of $g'$, together with rescalings of the hidden units.
+\emph{Hidden units.} Let $c_j^t = P\dg{s'}c_j$, $e_j^t = P\dg{s'}e_j$ and $a_j^t = a_j\dg{g'}P$. The coefficient of $y_j^2$ in \eqref{eq:limit} is a multiple of the above expression at $p = a_j^t$ by the number $(hc_j^t)(h\dot c_j^t)(he_j^t)$, so $\dot c_j^t = 0$. The coefficient of $y_j$ then has $p = (h\dot e_j^t)\,a_j^t + (he_j^t)\,\dot a_j^t$. Its terms of lowest degree in $hP$ are $pD_t = 0$. As $a_j^tD_t \neq 0$, this gives $\dot e_j^t = \mu_je_j^t$ with a number $\mu_j$, which may depend on $t$, and $p = (he_j^t)\,(\mu_ja_j^t + \dot a_j^t)$. What is left is $hp^\top = 0$, so $\dot a_j^t = -\mu_ja_j^t$. Now compare two timesteps. \Cref{lem:diagonals} for the matrix of all $c_j$ gives $\dot s' = \lambda'\odot s'$ and $\dot c_j = -\dg{\lambda'}c_j$. Then $(\lambda' - \mu_j)\odot e_j + \dot e_j$ is a multiple of the vector $1/s'$ at each timestep, so $(\mu_j(t) - \mu_j(t'))\,e_j$ lies in the span of two such vectors. For generic $e_j$ this forces $\mu_j(t) = \mu_j(t')$, and then $\dot e_j = (\mu_j - \lambda')\odot e_j$. \Cref{lem:diagonals} for the transpose of $\Wwrite$ gives $\dot g' = \kappa'\odot g'$ and $\dot a_j = -\mu_ja_j - \kappa'\odot a_j$. So the direction at the MLP layers is a rescaling of $s'$ and one of $g'$, together with rescalings of the hidden units.
 
-\emph{Heads.} Let head $i$ of a later attention layer give the weight $\omega$ to another target token with the row $n_q$ of $N(hP)$, and $1 - \omega$ to the token itself, with the row $n_r$. The terms in $\omega^2$ have $p = (n_q - n_r)\dg sC_i\dg gP$ times a number, and for generic $n_q$ the above expression is not zero at this $p$, since $C_i\dg gD_t$ has rank at least two. So $\dot\sigma(n_r\dg s, n_q\dg s) = \dot\sigma(n_r\dg s, n_r\dg s)$ for the score $\sigma$ of the head, and the part that is odd in $n_q$ gives $\dot\sigma(n_r\dg s, n_q\dg s) = 0$. In the same way $\dot\sigma(n_r\dg s, n_q\dg{s_0}) = 0$ for text tokens. The rows $n\dg s$ with $n\one = 0$ form a hyperplane for every timestep, and generic hyperplanes of this kind span $\R^{1\times d}$. So \cref{lem:scores} applies with the union of these hyperplanes for $t \in \mathcal T$ as $\mathcal A$, the hyperplane for $s_0$ as $\mathcal B$, the rotations between target and text tokens, which separate the planes (Step~4), and the rows of a second target token outside of $\mathcal B$. Only the gains move. The terms in $\omega$ have $p = (n_q - n_r)\dg s\,\dot C_i\dg gP$ with $\dot C_i$ the derivative of $W_{V,i}W_{O,i}$, so $P\dg s\,\dot C_i\dg gP = 0$ for all $t \in \mathcal T$. Hence $\dot C_i = (1/s)^\top\alpha + \beta\,(1/g)$ with a row $\alpha$ and a column $\beta$ that depend on $t$. If $\dot C_i$ had rank two, its column space would contain $(1/s)^\top$ for every $t$, and if it had rank one, its column space or its row space would be spanned by this vector or by $1/g$. For three generic timesteps neither is possible. So $\dot C_i = 0$, and only the symmetry of the head is left.
+\emph{Heads.} Let head $i$ of a later attention layer give the weight $\omega$ to another token, a target token or a text token, and $1 - \omega$ to the token itself. Let $n_q$ and $n_r$ be the rows of $N(hP)$ at the two tokens, and let $s_q$ be the scale at the first one, which is $s$ or $s_0$. The terms in $\omega^2$ have $p = (n_q\dg{s_q} - n_r\dg s)\,C_i\dg gP$ times a number, and for generic $n_q$ the above expression is not zero at this $p$, since $C_i\dg gD_t$ has rank at least two. So $\dot\sigma(n_r\dg s, n_q\dg{s_q}) = \dot\sigma(n_r\dg s, n_r\dg s)$ for the score $\sigma$ of the head, and the part that is odd in $n_q$ gives $\dot\sigma(n_r\dg s, n_q\dg{s_q}) = 0$. The rows $n\dg s$ with $n\one = 0$ form a hyperplane for every timestep, and generic hyperplanes of this kind span $\R^{1\times d}$. So \cref{lem:scores} applies with the union of these hyperplanes for $t \in \mathcal T$ as $\mathcal A$, the hyperplane for $s_0$ as $\mathcal B$, the rotations between target and text tokens, which separate the planes (Step~4), and the rows of a second target token outside of $\mathcal B$. Only the gains move. The terms in $\omega$ now have $p = (n_q\dg{s_q} - n_r\dg s)\,\dot C_i\dg gP$, with $\dot C_i$ the derivative of $W_{V,i}W_{O,i}$. The difference of two such $p$, for two rows $n_q$, does not depend on $n_r$, so it is zero, and $P\dg{s_q}\,\dot C_i\dg gP = 0$. The columns of $\dot C_i\dg gP$ are therefore multiples of the vector $1/s$ and also of $1/s_0$, so they are zero. Then the rows of $\dot C_i$ are multiples of $1/g$ for every $t \in \mathcal T$, so $\dot C_i = 0$, and only the symmetry of the head is left.
 
-\para{Step 2: the first layer at one timestep.} Now $\dot\Lambda = 0$. Fix $t \in \mathcal T$. Let $x$ be the row of a target token, and let $a = N(xEP)\dg s$ be what the first layer reads at it. Let $b = N(cP)\dg{s_0}$ be the same for a text token whose embedded row \eqref{eq:text} is $c$. The rows $b$ fill an open subset of the hyperplane $\mathcal H_0 = \{b : bv_0 = 0\}$ with $v_0 = (1/s_0)^\top$. Let head $i$ give the weight $\omega_i$ to the text token and $1 - \omega_i$ to the target token itself. With $\hat C_i = C_i\dg gP$ and $\hat C = \sum_i\hat C_i$,
+\para{Step 2: the first layer at one timestep.} Now $\dot\Lambda = 0$. Fix $t \in \mathcal T$. Let $x$ be the row of a target token, and let $a = N(xEP)\dg s$ be what the first layer reads at it. Let $b = N(cP)\dg{s_0}$ be the same for a text token whose embedded row \eqref{eq:text} is $c$. The rows $b$ fill an open subset of the hyperplane $\mathcal H_0 = \{b : bv_0 = 0\}$ with $v_0 = (1/s_0)^\top$. Let $\hat C_i = C_i\dg gP$ and $\hat C = \sum_i\hat C_i$. Head $i$ gives the weights $\omega_{i1}$ and $\omega_{i2}$ to two text tokens with the rows $b_1$ and $b_2$, and the rest to the target token itself. Then
 \[
-hP = \alpha + \textstyle\sum_i\omega_i\Delta_i, \qquad \alpha = xEP + a\hat C, \qquad \Delta_i = (b - a)\,\hat C_i,
+hP = \alpha + \textstyle\sum_{i,k}\omega_{ik}\Delta_{ik}, \qquad \alpha = xEP + a\hat C, \qquad \Delta_{ik} = (b_k - a)\,\hat C_i .
 \]
-and $\Phi = \dot hP = \dot\alpha + \sum_i\omega_i\dot\Delta_i + \sum_i\omega_i(1 - \omega_i)\,\kappa_i\Delta_i$, where $\kappa_i$ is the derivative of the score of the text token minus that of the target token for itself. With $\dot D_t = P(\dg{\dot s''}D + \dg{s''}\dot D)$, \eqref{eq:limit} is
+With $\Phi = \dot hP$ and $\dot D_t = P(\dg{\dot s''}D + \dg{s''}\dot D)$, \eqref{eq:limit} is
 \begin{equation}\label{eq:poly}
 \varrho^2\,(\Phi D_t + hP\dot D_t) = \big(hP\,\Phi^\top\big)\,hD_t, \qquad \varrho^2 = \norm{hP}^2 + d\varepsilon,
 \end{equation}
-an identity between polynomials in $\omega = (\omega_1, \dots, \omega_H)$.
+an identity between polynomials in the weights $\omega_{ik}$.
 
-\emph{The normalization.} The polynomial $\varrho^2$ has degree two and is positive on $\R^H$, so it is irreducible over $\R$. The entries of $hD_t$ have degree one. Hence $\varrho^2$ divides $hP\Phi^\top$, and
+\emph{The scores.} First let all $\omega_{i2}$ be zero, and write $\omega_i$ and $\Delta_i$ for $\omega_{i1}$ and $\Delta_{i1}$. Then $\Phi = \dot\alpha + \sum_i\omega_i\dot\Delta_i + \sum_i\omega_i(1 - \omega_i)\,\chi_i\Delta_i$, where $\chi_i$ is the derivative of the score of the text token minus that of the target token for itself. The polynomial $\varrho^2$ has degree two and is positive on $\R^H$, so it is irreducible over $\R$. The entries of $hD_t$ have degree one. Hence $\varrho^2$ divides $hP\Phi^\top$, and
 \begin{equation}\label{eq:split}
 hP\,\Phi^\top = \varrho^2\,l, \qquad \Phi D_t + hP\dot D_t = l\,hD_t,
 \end{equation}
-where $l = l_0 + \sum_il_i\omega_i$. The terms of degree two in the second equation are $-\kappa_i\Delta_iD_t = l_i\Delta_iD_t$ and $l_i\Delta_jD_t + l_j\Delta_iD_t = 0$ for $i \neq j$. For generic $b$ the rows $\Delta_iD_t$ and $\Delta_jD_t$ are linearly independent, so $l_i = 0$ and $\kappa_i = 0$ for all $i$. The terms of degree zero in the first equation are $\alpha\dot\alpha^\top = l_0\,(\norm\alpha^2 + d\varepsilon)$, so $l_0$ does not depend on $b$.
+where $l = l_0 + \sum_il_i\omega_i$. The terms of degree two in the second equation are $-\chi_i\Delta_iD_t = l_i\Delta_iD_t$ and $l_i\Delta_jD_t + l_j\Delta_iD_t = 0$ for $i \neq j$. For generic $b$ the rows $\Delta_iD_t$ and $\Delta_jD_t$ are linearly independent, so $l_i = 0$ and $\chi_i = 0$ for all $i$.
 
-\emph{The text token.} The terms in $\omega_i$ of the second equation are
-\begin{equation}\label{eq:linear}
-\big[(\dot b - \dot a)\,\hat C_i + (b - a)\,\dot{\hat C}_i\big]D_t + (b - a)\,\hat C_i\dot D_t = l_0\,(b - a)\,\hat C_iD_t .
+\emph{Pairs of text rows.} So with both text tokens $\Phi = \dot\alpha + \sum_{i,k}\omega_{ik}\dot\Delta_{ik}$, and in the same way \eqref{eq:split} holds with a number $l = l_0$. The coefficients of its first equation are
+\begin{equation}\label{eq:pairs}
+\Delta\dot\Delta'^\top + \Delta'\dot\Delta^\top = 2l_0\,\Delta\Delta'^\top, \qquad
+\alpha\dot\Delta^\top + \Delta\dot\alpha^\top = 2l_0\,\alpha\Delta^\top, \qquad
+\alpha\dot\alpha^\top = l_0\big(\norm\alpha^2 + d\varepsilon\big)
 \end{equation}
-So $\dot b\,\hat C_iD_t$ is an affine function of $b$, for every $i$ and $t$. The columns of the matrices $\hat C_iD_t$, for all heads and generic timesteps, span $\R^d$. Therefore $\dot b = b\mathcal M + m$ on $\mathcal H_0$, with a matrix $\mathcal M$ and a row $m$ that do not depend on $t$. The matrix $\mathcal M$ may be changed by $v_0w$ with any row $w$. The part of \eqref{eq:linear} that is linear in $b$ shows that $l_0$ does not depend on $x$.
+for any two $\Delta$, $\Delta'$ of the rows $\Delta_{ik}$. By the third equation $l_0$ depends on $x$ only.
 
-\emph{The target token.} Let $r = m + a\mathcal M - \dot a$ and $B_i = \mathcal M\hat C_i + \dot{\hat C}_i - l_0\hat C_i$. For $\Delta = b - a$ we have $\dot\Delta_i - l_0\Delta_i = \Delta B_i + r\hat C_i$. The terms in $\omega_i\omega_j$ of the first equation in \eqref{eq:split} are
-\begin{equation}\label{eq:quadratic}
-\Delta\,\hat C_i\,(\Delta B_j + r\hat C_j)^\top + \Delta\,\hat C_j\,(\Delta B_i + r\hat C_i)^\top = 0
+\emph{One rotation.} Fix $x$. For all heads and all text rows, the rows $\Delta$ span $\R^{1\times d}P$. Let $f(\Delta) = \dot\Delta - l_0\Delta$. The first equation in \eqref{eq:pairs} says that $f(\Delta)\,\Delta'^\top = -\Delta\,f(\Delta')^\top$. The right side is linear in $\Delta$, and $\Delta'$ runs through a basis of $\R^{1\times d}P$. So $f$ is the restriction of a linear map, which is antisymmetric: $\dot\Delta = \Delta\,(Y_t + l_0)$ with a matrix $Y_t = PY_tP$ and $Y_t^\top = -Y_t$. Now the second equation is $\Delta\big(\dot\alpha - \alpha(Y_t + l_0)\big)^\top = 0$, so $\dot\alpha = \alpha\,(Y_t + l_0)$ and $\alpha\dot\alpha^\top = l_0\norm\alpha^2$. The third one leaves $l_0d\varepsilon = 0$, so $l_0 = 0$. The difference of the equations $\dot\Delta = \Delta Y_t$ for two text rows $b, b'$ and one head does not contain $x$, and the rows $(b - b')\,\hat C_i$ span $\R^{1\times d}P$ as well, so $Y_t$ does not depend on $x$. As $hP$ takes all directions, the second equation in \eqref{eq:split} gives $\dot D_t = -Y_tD_t$. Together,
+\begin{equation}\label{eq:onet}
+\dot\Delta_{ik} = \Delta_{ik}Y_t, \qquad \dot\alpha = \alpha Y_t, \qquad \dot D_t = -Y_tD_t .
 \end{equation}
-for all $i$ and $j$. For a fixed $x$ this holds on the affine hyperplane $\Delta v_0 = -av_0$, and $av_0 \neq 0$ for generic $x$. A polynomial that vanishes there is a multiple of $\Delta v_0 + av_0$. The one in \eqref{eq:quadratic} has no constant term, so it is $(\Delta v_0 + av_0)\,\Delta p_{ij}$ with a column $p_{ij}$, and its quadratic part shows that $p_{ij}$ does not depend on $x$. The linear part is
-\begin{equation}\label{eq:rpart}
-\big(\hat C_i\hat C_j^\top + \hat C_j\hat C_i^\top\big)\,r^\top = (av_0)\,p_{ij} .
-\end{equation}
-The left kernel of $\hat C = C\dg gP$ is spanned by one row $k$. The sum of \eqref{eq:rpart} over all $i$ and $j$ determines $r$ up to multiples of $k$, so $r = (av_0)\,r_0 + \beta k$ with a fixed row $r_0$ and a number $\beta$ that depends on $x$. As $k\hat C_i\hat C_i^\top k^\top \neq 0$, \eqref{eq:rpart} for $i = j$ gives $\beta = \beta_0\,(av_0)$ with a fixed $\beta_0$. So $r = (av_0)\,r_1$ with a row $r_1$ that depends only on $t$. Put $\mathcal M_t = \mathcal M - v_0r_1$. Then
-\begin{equation}\label{eq:ab}
-\dot b = b\mathcal M_t + m \ \text{ on } \mathcal H_0, \qquad \dot a = a\mathcal M_t + m .
-\end{equation}
-With $\mathcal M_t$ in the place of $\mathcal M$, $r$ vanishes, and \eqref{eq:quadratic} says that $\Delta\hat C_iB_j^\top\Delta^\top + \Delta\hat C_jB_i^\top\Delta^\top = 0$. As $x$ varies, these $\Delta$ fill an open subset of $\R^{1\times d}$, so $\hat C_iB_j^\top + \hat C_jB_i^\top$ is antisymmetric for all $i$ and $j$.
 
-\emph{One rotation.} We claim that $B_i = \hat C_iY_t$ with one antisymmetric matrix $Y_t = PY_tP$. Write $\hat C_i = W_{V,i}O_i$ with $O_i = W_{O,i}\dg gP$, which has rank $d_h$. By its definition, $B_i$ is a matrix times $O_i$, plus $W_{V,i}$ times a matrix. Let $W_V = [W_{V,1} \mid \dots \mid W_{V,H}]$, which is invertible, and let $B_{ki}$ be the $k$-th block of $d_h$ rows of $W_V^{-1}B_i$. For $k \neq i$, $B_{ki} = F_{ki}O_i$ with a $d_h\times d_h$ matrix $F_{ki}$. Multiply $\hat C_iB_i^\top$ by $W_V^{-1}$ from the left and by its transpose from the right. The result is antisymmetric, and its blocks in the rows $k \neq i$ vanish, so $O_iB_{ki}^\top = O_iO_i^\top F_{ki}^\top = 0$ and $F_{ki} = 0$. So $B_i = W_{V,i}G_i$ with $G_i = B_{ii}$, and the same step for $i$ and $j$ gives $O_iG_j^\top + G_iO_j^\top = 0$. For the matrices $O$ and $G$ of all blocks, $OG^\top + GO^\top = 0$. The matrix $O = W_O\dg gP$ is injective on $P\R^d$, and $O^\top$ maps $\R^d$ onto $P\R^d$, so the column space of $G$, which is that of $GO^\top = -OG^\top$, lies in the one of $O$. Hence $G = OY_t$ with $Y_t = PY_tP$, and $O(Y_t + Y_t^\top)O^\top = 0$ makes $Y_t$ antisymmetric.
-
-\emph{Consequences.} Now $\dot\Delta_i = \Delta_i(Y_t + l_0)$. The terms in $\omega_i$ of the first equation in \eqref{eq:split} are $\alpha\dot\Delta_i^\top + \Delta_i\dot\alpha^\top = 2l_0\,\alpha\Delta_i^\top$, so $\Delta_i\big(\dot\alpha - \alpha(Y_t + l_0)\big)^\top = 0$. The rows $\Delta_i$ span those of $P$, so $\dot\alpha = \alpha(Y_t + l_0)$. With this, $\alpha\dot\alpha^\top = l_0\norm\alpha^2$, and the terms of degree zero give $l_0d\varepsilon = 0$. So $l_0 = 0$, and \eqref{eq:linear} becomes $\Delta_i(Y_tD_t + \dot D_t) = 0$, that is
-\begin{equation}\label{eq:Dt}
-\dot D_t = -Y_tD_t .
+\para{Step 3: several timesteps, $Y_t = 0$.} Let $\dot{\hat C}_i$ be the derivative of $\hat C_i$. The first equation in \eqref{eq:onet} is
+\begin{equation}\label{eq:ri}
+\dot b\,\hat C_i + b\,\big(\dot{\hat C}_i - \hat C_iY_t\big) = \dot a\,\hat C_i + a\,\big(\dot{\hat C}_i - \hat C_iY_t\big) .
 \end{equation}
-By \eqref{eq:ab} and $\sum_iB_i = \hat CY_t$, $\dot\alpha = x\dot EP + m\hat C + a\hat CY_t$, and this equals $\alpha Y_t = xEY_t + a\hat CY_t$ for all $x$. So
+The left side depends on the text token only, and the right side on $x$ only. So both are a row $r_i$ that depends on $t$ alone. The second equation in \eqref{eq:onet} is $x\,(\dot EP - EY_t) + \sum_ir_i = 0$ for all $x$, hence
 \begin{equation}\label{eq:Et}
-\dot EP = EY_t, \qquad m\hat C = 0 .
+\dot EP = EY_t, \qquad \textstyle\sum_ir_i = 0 .
 \end{equation}
-The second equation says that $mC$ is a multiple of $1/g$, for every $t \in \mathcal T$, so $m = 0$.
 
-\para{Step 3: several timesteps, $Y_t = 0$.} Sum $B_i = \hat C_iY_t$ over $i$ and multiply by $C^{-1}$. With $Z = C^{-1}(\mathcal MC + \dot C)$, which does not depend on $t$, $p = C^{-1}v_0$ and $q_t = -r_1C$,
+\emph{The text rows.} The sum of \eqref{eq:ri} over $i$ shows that $\dot b\,C\dg gP$ is a linear function of $b$, for every $t \in \mathcal T$. So $\dot bC$ is a linear function of $b$ plus a multiple of the row $1/g$. As the rows $1/g$ at two timesteps are not parallel, this multiple is linear in $b$ as well, so $\dot b = b\mathcal M$ on $\mathcal H_0$ with a matrix $\mathcal M$ that does not depend on $t$. The left side of \eqref{eq:ri} is now linear in $b$ and constant, so $r_i = 0$, and the matrix $\mathcal M\hat C_i + \dot{\hat C}_i - \hat C_iY_t$ vanishes on $\mathcal H_0$. With rows $w_i$ that may depend on $t$,
+\begin{equation}\label{eq:star}
+\hat C_iY_t = \mathcal M\hat C_i + \dot{\hat C}_i + v_0w_i .
+\end{equation}
+
+\emph{One matrix for all timesteps.} Let $W_V = [W_{V,1} \mid \dots \mid W_{V,H}]$, which is invertible, and let $U_k$ be the $k$-th block of $d_h$ rows of $W_V^{-1}$, so that $U_kW_{V,i}$ is $I$ for $k = i$ and $0$ for $k \neq i$. For $k \neq i$, \eqref{eq:star} multiplied by $U_k$ is
 \[
-(Z + pq_t)\,\dg g + \dg{\dot g} - \dg gY_t = c_t\one^\top
+0 = U_k\big(\mathcal MW_{V,i} + \dot W_{V,i}\big)\,W_{O,i}\dg gP + (U_kv_0)\,w_i .
 \]
-with a column $c_t$. Let $\xi = q_t\odot g$. The entry $(i, j)$, $i \neq j$, is $g_i(Y_t)_{ij} = Z_{ij}g_j + p_i\xi_j - c_{t,i}$. As $Y_t$ is antisymmetric,
-\begin{equation}\label{eq:five}
-Z_{ij}\,g_j^2 + Z_{ji}\,g_i^2 = g_i\,(c_{t,j} - p_j\xi_i) + g_j\,(c_{t,i} - p_i\xi_j) \qquad (i \neq j).
+Generically $U_kv_0 \neq 0$, so $w_i = f_iW_{O,i}\dg gP$ with a row $f_i$ that does not depend on $t$. Now multiply \eqref{eq:star} by $U_i$, put the results for all $i$ below each other, and multiply by the inverse of the matrix $W_O$ with the blocks $W_{O,i}$. This gives
+\begin{equation}\label{eq:gY}
+\dg gY_t = \big(Z\dg g + \dg{\dot g}\big)P
 \end{equation}
-Put $G_i = g_i/p_i$, $z_{ij} = Z_{ij}\,p_j/p_i$, $\zeta_i = c_{t,i}/p_i$ and $\eta_i = G_i\xi_i$, and divide by $p_ip_j$. Then
-\begin{equation}\label{eq:G}
-z_{ij}\,G_j^2 + z_{ji}\,G_i^2 = \zeta_iG_j + \zeta_jG_i - \eta_i - \eta_j \qquad (i \neq j).
+with a matrix $Z$ that does not depend on $t$.
+
+\emph{Eight monomials.} For $i \neq j$ the entry $(i, j)$ of \eqref{eq:gY} is $g_i(Y_t)_{ij} = Z_{ij}g_j - c_i$, with a column $c$ that depends on $t$. As $Y_t$ is antisymmetric,
+\begin{equation}\label{eq:laurent}
+Z_{ij}\,\frac{g_j}{g_i} + Z_{ji}\,\frac{g_i}{g_j} = \zeta_i + \zeta_j \qquad (i \neq j), \qquad \zeta_i = \frac{c_i}{g_i} .
 \end{equation}
+For four different indices, the equations for the pairs $\{i, j\}$ and $\{k, l\}$ have the same sum of right sides as those for $\{i, k\}$ and $\{j, l\}$. The difference of the left sides is a linear relation between eight different monomials in the numbers $g_i$ and their inverses, with coefficients $\pm Z_{ij}, \dots$ that do not depend on $t$. At eight generic timesteps it has only the zero solution, and $\mathcal T$ has $d - 1 \ge 8$ of them. So $Z_{ij} = 0$ for all $i \neq j$. Then $\zeta_i + \zeta_j = 0$ for all $i \neq j$, so $\zeta = 0$ and $Y_t = 0$. The diagonal entries of \eqref{eq:gY} give $\dot g = \kappa\odot g$ with $\kappa_i = -Z_{ii}$, which does not depend on $t$.
 
-\begin{lemma}[Five coordinates]\label{lem:five}
-Let numbers $z_{ij}$, $1 \le i \neq j \le 5$, be such that for all $G$ in an open subset of $\R^5$ there are $\zeta_i$ and $\eta_i$ with \eqref{eq:G}. Then $z_{ij}$ does not depend on $i$.
-\end{lemma}
+\para{Step 4: the first layer, the embeddings and the readout.} Now $\dot EP = 0$ by \eqref{eq:Et}, so $E$ moves by a matrix $v\one^\top$. By \eqref{eq:onet} $\dot D_t = 0$, and \cref{lem:diagonals} for $D$, whose rows are generic in $\R^{1\times\dout}$ with $\dout \ge 3$, shows that $s''$ and $D$ move by a rescaling.
 
-\begin{proof}
-Let $\mu_i = \prod_{k\neq i}(G_i - G_k)^{-1}$. For every polynomial $f$ of degree at most three, $\sum_i\mu_if(G_i) = 0$. So the symmetric matrix $\mu_i\mu_j(G_i - G_j)^2$ is orthogonal to the right side of \eqref{eq:G}, and
-\begin{equation}\label{eq:dual}
-\sum_{i\neq j}z_{ij}\,\mu_i\mu_j\,(G_i - G_j)^2\,G_j^2 = 0
+\emph{The scale.} By \eqref{eq:star} the matrix $\big(\mathcal MC_i + \dot C_i + C_i\dg\kappa + v_0f_iW_{O,i}\big)\dg gP$ is zero. The rows of the matrix in brackets are multiples of $1/g$ for every $t \in \mathcal T$, so they vanish, and
+\begin{equation}\label{eq:Cdot}
+\dot C_i = -\mathcal MC_i - v_0f_iW_{O,i} - C_i\dg\kappa .
 \end{equation}
-for all $G$. Let $G_1$ and $G_2$ tend to the same number $G$. The terms with $\{i, j\} = \{1, 2\}$ stay bounded, and $\mu_1$ and $\mu_2$ have simple poles with opposite residues. The pole of \eqref{eq:dual} vanishes, so
-\[
-\sum_{j=3}^5\frac{(z_{1j} - z_{2j})\,G_j^2 + (z_{j1} - z_{j2})\,G^2}{\prod_{k\in\{3,4,5\}\setminus\{j\}}(G_j - G_k)} = 0 .
-\]
-The part without $G$, multiplied by $(G_3 - G_4)(G_4 - G_5)(G_5 - G_3)$, is a combination of the monomials $G_j^2G_k$, each with the coefficient $\pm(z_{1j} - z_{2j})$. So $z_{1j} = z_{2j}$ for $j = 3, 4, 5$, and by symmetry $z_{ij} = z_{kj}$ for all pairwise different $i, j, k$.
-\end{proof}
+The right side of \eqref{eq:ri} is zero as well. With \eqref{eq:Cdot} this says that $\dot aC_i - a\mathcal MC_i - (av_0)\,f_iW_{O,i}$ is a multiple of $1/g$. It lies in the row space of $W_{O,i}$, which does not contain $1/g$, so it is zero, and $(\dot a - a\mathcal M)\,W_{V,i} = (av_0)\,f_i$. For all heads together this is $\dot a = a\mathcal M'$ with $\mathcal M' = \mathcal M + v_0f$ and $f = [f_1 \mid \dots \mid f_H]\,W_V^{-1}$. As $bv_0 = 0$, also $\dot b = b\mathcal M'$, and \eqref{eq:Cdot} is $\dot C_i = -\mathcal M'C_i - C_i\dg\kappa$.
 
-The numbers $z_{ij}$ with \eqref{eq:G} at given $G$ form a linear space, so for each five coordinates $15$ generic timesteps leave only the solutions of \cref{lem:five}. As $d - 1 \ge 15$, we have enough of them. So $Z_{ij} = p_i\beta_j$ for all $i \neq j$, with a row $\beta$. We change $\mathcal M$ by $-v_0\beta C^{-1}$, which changes $Z$ by $-p\beta$, and have $Z_{ij} = 0$ for $i \neq j$. Then \eqref{eq:G} is $\zeta_iG_j + \zeta_jG_i = \eta_i + \eta_j$. The difference of this equation for $(i, j)$ and $(i, k)$, and then of two such differences, gives $(\zeta_i - \zeta_l)(G_j - G_k) + (G_i - G_l)(\zeta_j - \zeta_k) = 0$ for pairwise different $i, l, j, k$. So the quotients $(\zeta_i - \zeta_l)/(G_i - G_l)$ of two disjoint pairs of indices are opposite to each other. With five indices, two pairs that share an index are both disjoint from a third one, so their quotients are equal, and then all quotients are equal and zero. Hence $\zeta_i = \theta_t$ for all $i$, and $\eta_i + \eta_j = \theta_t(G_i + G_j)$ gives $\eta_i = \theta_tG_i$. So $c_t = \theta_tp$ and $\xi = \theta_t\one^\top$, and $g_i(Y_t)_{ij} = p_i\xi_j - c_{t,i} = 0$. This proves $Y_t = 0$ for all $t \in \mathcal T$. The diagonal entries give $\dot g = \kappa\odot g$ with $\kappa_i = -Z_{ii}$, which does not depend on $t$, and $\mathcal M_t = \mathcal M + \theta_tv_0\,(1/g)\,C^{-1}$.
+As $N(xEP)$ does not move, $\dot a = N(xEP)\dg{\dot s}$, so $EP\big(\dg{\dot s} - \dg s\mathcal M'\big) = 0$ for all $t \in \mathcal T$. Let $\bar E_k$ be the columns of $EP$. Column $j$ of this equation is $\sum_ks_k\mathcal M'_{kj}\bar E_k = \dot s_j\bar E_j$. As $\din \ge 2$, there is a row $y$ with $y\bar E_j = 0$ and $y\bar E_k \neq 0$ for all $k \neq j$. So the $d - 1$ numbers $(y\bar E_k)\,\mathcal M'_{kj}$ with $k \neq j$ solve $d - 1$ linear equations, one for each $t \in \mathcal T$, with the coefficients $s_k$. For generic scales they are zero. Hence $\mathcal M' = \dg\lambda$ is diagonal, $\dot s = \lambda\odot s$, and $\dot a = a\dg\lambda$, $\dot b = b\dg\lambda$.
 
-\para{Step 4: the first layer, the embeddings and the readout.} Now $\dot EP = 0$ by \eqref{eq:Et}, so $E$ moves by a matrix $v\one^\top$. By \eqref{eq:Dt} $\dot D_t = 0$, and \cref{lem:diagonals} for $D$, whose rows are generic in $\R^{1\times\dout}$ with $\dout \ge 3$, shows that $s''$ and $D$ move by a rescaling.
+\emph{Values and outputs.} Now $\dot C_i = -\dg\lambda C_i - C_i\dg\kappa$. So $W_{V,i}$ and $W_{O,i}$ move by the rescalings of $s$ and $g$ and by a symmetry of the head.
 
-\emph{The scale.} As $N(xEP)$ does not move, $\dot a = N(xEP)\dg{\dot s}$, and \eqref{eq:ab} with $m = 0$ gives $EP\big(\dg{\dot s} - \dg s\mathcal M_t\big) = 0$. Let $\bar E = EP$ have the columns $\bar E_j$. Column $j$ of this equation says that
-\begin{equation}\label{eq:column}
-\bar E\,\dg{\mathcal M_{\cdot j}}\,s^\top = \dot s_j\bar E_j - \theta_t\big((1/g)\,C^{-1}\big)_j\,\bar E\,\dg{v_0}\,s^\top .
-\end{equation}
-Let $\mathcal X$ be the space of all $y \in \R^d$ such that $\bar E\dg ys^\top$ lies in the span of $\bar E_j$ and $\bar E\dg{v_0}s^\top$ for every row $s$. Modulo $\bar E_j$, the linear maps $s^\top \mapsto \bar E\dg ys^\top$ and $s^\top \mapsto \bar E\dg{v_0}s^\top$ then have parallel values at every $s$. The second one has rank at least two, since $\din \ge 3$, so the first is a multiple of it. As the columns $\bar E_k$ with $k \neq j$ are not multiples of $\bar E_j$, $y$ is a combination of $v_0$ and the unit vector $u_j$. Finitely many generic rows $s$, at most $d - 2$, already cut out this space. So $\mathcal M_{\cdot j} = \lambda_ju_j + \beta'_jv_0$ with numbers $\lambda_j$ and $\beta'_j$. Inserted in \eqref{eq:column}, where $\bar E_j$ and $\bar E\dg{v_0}s^\top$ are independent, this gives $\dot s_j = \lambda_js_j$ and $\beta' = -\theta_t\,(1/g)\,C^{-1}$ for every $t \in \mathcal T$. The rows $1/g$ at two timesteps are not parallel, so $\beta' = 0$ and $\theta_t = 0$. Hence $\mathcal M_t = \mathcal M = \dg\lambda$, $\dot s = \lambda\odot s$, and $\dot a = a\dg\lambda$, $\dot b = b\dg\lambda$.
-
-\emph{Values and outputs.} From $B_i = 0$ we have $\big(\dg\lambda C_i + \dot C_i + C_i\dg\kappa\big)\dg gP = 0$ for every $t \in \mathcal T$, so the matrix in brackets is a column times $1/g$ for two rows $1/g$ that are not parallel, and it is zero. So $W_{V,i}$ and $W_{O,i}$ move by the rescalings of $s$ and $g$ and by a symmetry of the head.
-
-\emph{Queries and keys.} From $\kappa_i = 0$, and from the part that is odd in $b$, the derivative of the score of a text token for a target token vanishes. Here $a$ and $b$ move by $a\dg\lambda$ and $b\dg\lambda$, so $\dot\sigma(a, b) = 0$ along the direction with $\dot W_Q + \dg\lambda W_Q$ and $\dot W_K + \dg\lambda W_K$ in the place of $\dot W_Q$ and $\dot W_K$, for all rows $a$ in the row spaces of $\bar E\dg s$, $t \in \mathcal T$, and all $b \in \mathcal H_0$. The same argument with a second target token in the place of the text token gives $\dot\sigma(a, a') = 0$ for two rows of the same timestep, and generically $a'v_0 \neq 0$. For generic scales the row spaces span $\R^{1\times d}$, and no diagonal matrix $\Xi \neq 0$ has $q\,\Xi\,q^\top = 0$ on their images under $W_Q$: with $a = w\bar E\dg s$ the entries of $aW_Q$ are $d_h$ generic linear forms in $s$, whose squares are linearly independent. The set in the lemma consists of the rotations between a target token and a text token. Their products $\mathcal R\,\mathcal R'^{-1}$ contain the rotations by the difference of two target positions, on the height axis alone and on the width axis alone, and those by the difference of two text positions, on all three axes at once. So the set separates the planes. \Cref{lem:scores} then gives $\dot W_Q = -\dg\lambda W_Q$ and $\dot W_K = -\dg\lambda W_K$, and one scaling of the gains for each plane, which the heads share.
+\emph{Queries and keys.} From $\chi_i = 0$, and from the part that is odd in $b$, the derivative of the score of a text token for a target token vanishes. Here $a$ and $b$ move by $a\dg\lambda$ and $b\dg\lambda$, so $\dot\sigma(a, b) = 0$ along the direction with $\dot W_Q + \dg\lambda W_Q$ and $\dot W_K + \dg\lambda W_K$ in the place of $\dot W_Q$ and $\dot W_K$, for all rows $a$ in the row spaces of $EP\dg s$, $t \in \mathcal T$, and all $b \in \mathcal H_0$. The same argument with a second target token in the place of the text token gives $\dot\sigma(a, a') = 0$ for two rows of the same timestep, and generically $a'v_0 \neq 0$. For generic scales the row spaces span $\R^{1\times d}$, and no diagonal matrix $\Xi \neq 0$ has $q\,\Xi\,q^\top = 0$ on their images under $W_Q$: with $a = wEP\dg s$ the entries of $aW_Q$ are $d_h$ generic linear forms in $s$, whose squares are linearly independent. The set in the lemma consists of the rotations between a target token and a text token. Their products $\mathcal R\,\mathcal R'^{-1}$ contain the rotations by the difference of two target positions, on the height axis alone and on the width axis alone, and those by the difference of two text positions, on all three axes at once. So the set separates the planes. \Cref{lem:scores} then gives $\dot W_Q = -\dg\lambda W_Q$ and $\dot W_K = -\dg\lambda W_K$, and one scaling of the gains for each plane, which the heads share.
 
 \emph{The text projection.} By $b = N(cP)\dg{s_0}$, the equation $\dot b = b\dg\lambda$ says that $\Der N(cP)[\dot cP] = N(cP)\dg\theta$ with $\theta = \lambda - \dot s_0/s_0$. The left side is orthogonal to $\one$, so $N(cP)\,\theta^\top = 0$ for all $c$, and $\theta = \theta_0\one^\top$. Solving for $\dot c$ gives
 \begin{equation}\label{eq:cubic}
@@ -663,12 +649,20 @@ The rescalings, the layer symmetries and $E \mapsto E + v\one^\top$ are flat and
 
 \para{The hypotheses of \cref{thm:basis} and \cref{prop:lnbasis} in a released model.} We compute the scales and gates of Qwen-Image-2.1-Turbo from the released weights, at its eight timesteps and at $t = 0$. For each of the five rows and each of the $36$ pairs of timesteps, the absolute values of the $4096$ ratios of \cref{thm:basis} are pairwise different. The smallest difference between two of them is $2.7\cdot10^{-12}$, in double precision. Under LayerNorm \cref{prop:lnbasis} asks for three timesteps at which any three of the vectors $\sigma_i$ are linearly independent. This holds for the scale of the attention layers at the first, the fifth and the eighth timestep: the planes that one vector spans with the others differ by angles of at least $7\cdot10^{-12}$.
 
+\section{Formalization in Lean}\label{app:lean}
+
+{\emergencystretch=2em Most statements of this paper are formalized in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. The library is the folder \texttt{Diffusion} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}. It builds on the library of \citet{karbevski2026skips}, which contains (F2). Every proof in it is complete, and it uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Its file \texttt{STATUS.md} puts the statements beside their Lean names and says where the two differ.\par}
+
+\para{Stated and proved} are \cref{thm:basis,thm:qwen,prop:reduce,prop:lnbasis,lem:scores,lem:pathway,lem:diagonals}, with the numbers of parameters and of redundant ones for the released sizes, and \cref{thm:fd,cor:gain,thm:pathway} for plain queries and keys.
+
+\para{In work} are \cref{thm:fd,thm:pathway} for normalized queries and keys, and \cref{prop:lnfd}. The other claims of \cref{app:further} and the numerical checks are not formalized.
+
 \section{Open points of this draft}\label{app:open}
 
 \para{What we believe and do not prove.}
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
 \item The counts of \cref{prop:reduce} for Qwen-Image and Wan are exact for almost all weights. In all $24$ runs on small networks of these designs the rank of the Jacobian equals the count (\cref{tab:checks}).
-\item \Cref{thm:qwen} holds for smaller $d$, for one head, for $\dctx < d$, and for $\din = 2$ or $\dout = 2$. The bound $d \ge 16$ only comes from the $15$ timesteps that we use for five coordinates in \cref{lem:five}. In small networks with $d = 4$ and $d = 8$ the rank agrees with the formula in all these cases. For $\din = 1$ or $\dout = 1$ more parameters are redundant.
+\item \Cref{thm:qwen} holds for smaller $d$, for one head, for $\dctx < d$, and for $\dout = 2$. The bound $d \ge 10$ only comes from the eight timesteps that separate the monomials of \eqref{eq:laurent}. In small networks with $d = 4$ and $d = 8$ the rank agrees with the formula in all these cases. For $\din = 1$ or $\dout = 1$ more parameters are redundant.
 \item On a fixed list of timesteps the exact designs behave as \cref{thm:pathway}(ii) says, with LayerNorm from the second timestep on. \Cref{prop:lnfd} asks for three timesteps, and the runs at two agree with the same formula.
 \item With shifts and biases, and with learned skips, the formulas of \cref{app:further} hold for almost all weights.
 \end{itemize}
@@ -677,13 +671,13 @@ The rescalings, the layer symmetries and $E \mapsto E + v\one^\top$ are flat and
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
 \item The theorems are about exact symmetries. If the scales at two timesteps are almost proportional, a rotation changes the function only a little. How far trained modulations are from proportional decides how much \cref{thm:basis} matters in practice, for instance for quantization, and we have not measured it yet.
 \item ``Almost all weights'' says nothing about one trained network. For Qwen-Image-2.1-Turbo we check the hypothesis of \cref{thm:basis}, but not the rank of the Jacobian, which is out of reach at this size.
-\item The proof of \cref{thm:qwen} is the longest one, and it relies on a lemma of the companion paper for free attention weights. It is the part to check first.
+\item The proof of \cref{thm:qwen} is the longest one. Lean checks it (\cref{app:lean}), but a second reader has not yet compared the formal statements with the text.
 \item The statement numbers of \citet{karbevski2026skips} are those of its draft of 24 December 2026.
 \end{itemize}
 
 \para{To do.}
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item Formalize the results in Lean, in a library of its own beside the one of the companion paper.
+\item Finish the formalization (\cref{app:lean}).
 \item Prove equality for Qwen-Image and Wan, and \cref{thm:qwen} on finite lists of timesteps.
 \item Measure how far the modulations of the released models are from proportional, and prove a version of \cref{thm:basis} for matrices that are almost diagonal.
 \item Train diffusion transformers with and without skips at the same size, where the functional dimensions agree.
