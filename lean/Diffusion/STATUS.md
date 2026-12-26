@@ -6,46 +6,55 @@ Files in this folder have no `sorry`. What is not proved is not stated in a file
 
 | Paper | Lean | File |
 |---|---|---|
-| Theorem 1, scales | `isSignedPerm_of_scales`, for one matrix `isSignedPerm_of_scales_eq`, the converse `exists_scales_of_isSignedPerm` | `Basis/TwoTimesteps.lean` |
+| **Theorem 1**, scales | `isSignedPerm_of_scales`, for one matrix `isSignedPerm_of_scales_eq`, the converse `exists_scales_of_isSignedPerm` | `Basis/TwoTimesteps.lean` |
 | Theorem 1, gates | `isSignedPerm_of_gates`, `isSignedPerm_of_gates_eq`, `exists_gates_of_isSignedPerm` | `Basis/TwoTimesteps.lean` |
+| **Theorem 2**, two or more timesteps; one timestep | `Design.theorem2`; `Design.theorem2_one` | `Main.lean` |
+| **Corollary 3** | `Design.corollary3_one`, `Design.corollary3_two`, `Design.corollary3_second` | `Main.lean` |
+| the networks and the scope of Theorem 2, with all widths as numbers | `Design`, `Design.InScope`, `Design.sym`, `Design.params` | `Main.lean` |
 | the network (2), "at a single timestep (2) is a network (1)" | `modEval`, `modFam`, `modEval_eq` | `Modulated/Defs.lean` |
-| Theorem 2, two or more timesteps, for any layers with the properties below | `ae_funDimOn_modFam_skipless`, `ae_funDimOn_modFam_residual` | `Modulated/Theorem.lean` |
-| Theorem 2, one timestep, for any layers | `ae_funDimOn_modFam_one` | `Modulated/Theorem.lean` |
-| its linear algebra: a matrix of rank `d` behind two scales; equation (11) | `rigid_of_rank`; `eq_zero_of_gates` | `Modulated/Compare.lean` |
+| Theorem 2 for any position kernel, any index types, widths that differ between the layers | `ae_funDimOn_mlp`, `ae_funDimOn_gated`, `ae_funDimOn_mlp_one`, `ae_funDimOn_gated_one` | `Modulated/Transformer.lean` |
+| Theorem 2 for any layers with three properties | `ae_funDimOn_modFam`, `ae_funDimOn_modFam_one` | `Modulated/Transformer.lean`, `Modulated/Theorem.lean` |
+| **Proposition 7**, Theorem 1 under LayerNorm | `exists_perm_of_scales_layerNorm` | `Basis/LayerNorm.lean` |
+| **Lemma 9** (iv), one choice of the weights | `exists_linearIndependent_pathway` | `Pathway/Timesteps.lean` |
+| **Lemma 10** | `diagonals` | `Basis/LayerNorm.lean` |
+| **Lemma 11** | `five_coordinates` | `Design/FiveCoordinates.lean` |
 
 The theorems for any layers ask three things of the architecture: the functional dimension of the
 network without conditioning at almost all weights (F2), the linear spaces of the layer symmetries
 (`LayerSyms`), and one choice of the matrix that reads and of two scales at which equation (8) has only
-the trivial solution (`Rigid`).
+the trivial solution (`Rigid`). (F2) is in `SkipsLean`, with and without skips. The other two are in
+`Modulated/Kinds.lean`, for attention with any position kernel and for the four kinds of MLP layers.
 
-## In work
+Every statement uses only the three axioms of Lean's standard library (`checks/Axioms.lean`).
 
-Theorem 2 for the layers of the paper: attention, plain or with rotary embeddings, `tanh`, GELU, SwiGLU
-and GeGLU layers. (F2) for them is in `SkipsLean`, with and without skips. What is left is `LayerSyms`
-and `Rigid` for each kind.
+## Where the Lean differs from the paper
+
+- **Theorem 2 leaves out layers with normalized queries and keys.** (F2) for them is not in `SkipsLean`.
+- Theorem 2 allows `d_h ≤ d ≤ H d_h` in the place of `H d_h = d`.
+- Proposition 7 does not ask that the entries of the scales `s_j'` are not zero. The proof does not use it.
 
 ## Plan
 
-1. **Theorem 2 and Corollary 3** in the form of the paper.
-2. **Theorem 4.** Part (ii) from Lemma 9 (iv), part (i) from Lemma 9 (i) to (iii).
-3. **Proposition 7, Lemmas 8, 10 and 11, Proposition 12.**
+1. **Theorem 4.** Part (ii) from Lemma 9 (iv), part (i) from Lemma 9 (i) to (iii).
+2. **Theorem 2 with normalized queries and keys,** Lemma 8.
+3. **Proposition 12.**
 4. **The counts** of Theorem 5 and Proposition 6, then the reductions of Proposition 6 as maps that
    keep the function, then Theorem 5.
+5. A second reader compares the statements with the paper.
 
 ## What we believe
 
 - Lemma 9 is a statement for almost all weights and analytic in them, so one choice of the weights is
   enough. With `z_j = 2^j cos(ω₁ t)` and `e_k = 2^k e` all poles are explicit, and Rouché's theorem is
   not needed.
-- Lemma 9 (iv) has a proof without complex numbers: `ψ(sy)` differs from `max(sy, 0)` by
-  `s|y| / (1 + exp(s|y|))`, and these functions of `s` are linearly independent for different `|y|`.
+- Theorem 4 needs Lemma 9 (iii) only for almost all weights and almost all `w`, and in this form it
+  follows from (i) and from a count of dimensions, without complex numbers.
 
 ## Concerns
 
 - Theorem 5 is the longest proof of the paper. It needs free attention weights for scores with
   normalized queries and keys, which `SkipsLean` does not have. The library `HyperLatent` has a form for
   any analytic scores that may serve.
-- The scope of Theorem 2 in the paper includes layers with normalized queries and keys. For these (F2) is
-  not in `SkipsLean`, so the first version leaves them out. `HyperLatent` has (F2) for residual networks
-  of any layers with two properties, one of them for any analytic scores, so with skips it should
-  follow from there. Without skips the proof of Theorem 5 of the companion paper has to be redone.
+- For layers with normalized queries and keys, `HyperLatent` has (F2) for residual networks of any layers
+  with two properties, one of them for any analytic scores, so with skips it should follow from there.
+  Without skips the proof of Theorem 5 of the companion paper has to be redone.

@@ -1,0 +1,26 @@
+import Diffusion
+
+/-!
+# The axioms behind the main statements
+
+Run `lake env lean Diffusion/checks/Axioms.lean` after `lake build Diffusion`. Every line must show
+only `propext`, `Classical.choice` and `Quot.sound`.
+-/
+
+#print axioms Diffusion.isSignedPerm_of_scales
+#print axioms Diffusion.isSignedPerm_of_scales_eq
+#print axioms Diffusion.exists_scales_of_isSignedPerm
+#print axioms Diffusion.isSignedPerm_of_gates
+#print axioms Diffusion.isSignedPerm_of_gates_eq
+#print axioms Diffusion.exists_gates_of_isSignedPerm
+#print axioms Diffusion.exists_perm_of_scales_layerNorm
+#print axioms Diffusion.diagonals
+#print axioms Diffusion.modEval_eq
+#print axioms Diffusion.Design.finrank_params
+#print axioms Diffusion.Design.theorem2
+#print axioms Diffusion.Design.theorem2_one
+#print axioms Diffusion.Design.corollary3_one
+#print axioms Diffusion.Design.corollary3_two
+#print axioms Diffusion.Design.corollary3_second
+#print axioms Diffusion.exists_linearIndependent_pathway
+#print axioms Diffusion.five_coordinates

@@ -1,12 +1,19 @@
+import Diffusion.Basis.LayerNorm
 import Diffusion.Basis.TwoTimesteps
+import Diffusion.Design.FiveCoordinates
 import Diffusion.General.FunDim
 import Diffusion.General.Generic
+import Diffusion.Main
 import Diffusion.Modulated.Compare
 import Diffusion.Modulated.Defs
 import Diffusion.Modulated.Fold
 import Diffusion.Modulated.Generic
+import Diffusion.Modulated.Kinds
 import Diffusion.Modulated.Layers
 import Diffusion.Modulated.Theorem
+import Diffusion.Modulated.Transformer
+import Diffusion.Pathway.Defs
+import Diffusion.Pathway.Timesteps
 
 /-!
 # Diffusion transformers
