@@ -75,7 +75,7 @@ Recent language models change two parts of the transformer: manifold-constrained
 \begin{figure}[!h]
 \centering
 \includegraphics[width=\linewidth]{figs/spectra_three_designs.pdf}
-\caption{\textbf{Functional dimension at the same number of parameters.} Singular values $s_i$ of the Jacobian of the parameter-to-output map of small networks (\cref{app:numerics}), median and range of $20$ draws. Vertical lines: the functional dimension predicted by \cref{thm:mla,thm:static,thm:mhc} or, for standard transformers, by (F3). Static: one mixing matrix for all tokens.}
+\caption{\textbf{Functional dimension at the same number of parameters.} Every network has an embedding, four layers (attention, GELU, attention, GELU) and a readout, with $\dm = 4$ and pre-RMSNorm (\cref{app:numerics}). Curves: singular values $s_i$ of the Jacobian of its outputs in all its parameters, median and range of $20$ draws. Vertical lines: the functional dimension predicted by \cref{thm:mla,thm:static,thm:mhc} or, for standard transformers, by (F3). Static: one mixing matrix for all tokens.}
 \label{fig:spectra}
 \end{figure}
 \vspace{-1.0\baselineskip}
@@ -86,7 +86,7 @@ In a residual transformer, few parameters are redundant: one change of basis for
 
 Hyper-connections \citep{zhu2025hyper} widen the residual stream to $n$ streams. Every layer reads a combination of the streams, mixes the streams, and writes its output into all of them. In manifold-constrained hyper-connections (mHC) \citep{xie2025mhc}, the weights of these steps are computed from the token, and the mixing matrices are doubly stochastic. DeepSeek-V4 uses mHC with $n = 4$ and another kind of attention \citep{deepseek2026v4}. Multi-head latent attention (MLA) \citep{deepseek2024v2,deepseek2024v3} computes the queries, keys and values of all heads from two compressed vectors, the latents. The models of \citet{xie2025mhc} combine both designs.
 
-Which parameters are redundant in these designs, and can they be removed? We answer this at any depth and generic weights. \Cref{tab:compare} compares the answers, and \cref{fig:spectra} compares small networks with standard transformers that have the same number of parameters.
+Which parameters are redundant in these designs, and can they be removed? We answer this at any depth and generic weights. \Cref{tab:compare} compares the answers, and \cref{fig:spectra} compares networks of four layers with standard transformers that have the same number of parameters.
 
 \begin{itemize}
 \item \textbf{One change of basis for the whole network survives} in both designs, as in a residual transformer.
@@ -756,9 +756,33 @@ We measured the functional dimension of small networks and compared it with the 
 \label{tab:numerics}
 \end{table}
 
-\para{Setting.} The networks have $\dm$ between $2$ and $7$, four tokens and a causal mask. Their layers are MLA with and without RMSNorm on the latents and with and without query compression, attention with and without rotary embeddings, and $\tanh$, GELU, SwiGLU and GeGLU layers, alone and mixed. RMSNorm has $\varepsilon = 0.1$ on hidden states and $\varepsilon = 0.05$ on latents and on the input of the gates, except in the row with $\varepsilon = 0$. Weights and inputs are independent normal numbers. We compute the exact Jacobian in double precision on a batch with at least twice as many outputs as the network has parameters, divide its columns by their norms, and take as the rank the place of the largest gap between consecutive singular values. In all $129$ networks this place is the predicted number. There the singular values fall by a factor of at least $10^6$, to at most $6\cdot10^{-15}$ of the largest one.
+\para{Setting.} Every network has an embedding and a readout. The networks have $\dm$ between $2$ and $7$, one or two more inputs and one more output per token, four tokens and a causal mask. Their layers are MLA with and without RMSNorm on the latents and with and without query compression, attention with and without rotary embeddings, and $\tanh$, GELU, SwiGLU and GeGLU layers, alone and mixed. RMSNorm has $\varepsilon = 0.1$ on hidden states and $\varepsilon = 0.05$ on latents and on the input of the gates, except in the row with $\varepsilon = 0$. Weights and inputs are independent normal numbers. We compute the exact Jacobian in double precision on a batch with at least twice as many outputs as the network has parameters, divide its columns by their norms, and take as the rank the place of the largest gap between consecutive singular values. In all $129$ networks this place is the predicted number. There the singular values fall by a factor of at least $10^6$, to at most $6\cdot10^{-15}$ of the largest one.
 
-\para{\Cref{fig:spectra}.} All networks have $\dm = 4$ and two blocks, each with an attention layer and a GELU layer, under pre-RMSNorm. The attention layers have two heads of width $2$ and, in the standard transformers and with hyper-connections, rotary embeddings. The networks of the three designs have four hidden units in every GELU layer. Left: MLA with $d_c = 2$, $d_c' = 3$, $d_R = 2$ and normalized latents. Middle and right: two streams. The standard transformers have the same number of parameters because their two GELU layers have $13$, $12$ and $45$ hidden units together, and the last one has one more input. Of the $264$, $256$ and $524$ parameters, $50$, $53$ and $184$ are redundant in the three designs, and $30$ in every standard transformer: $6$ for the change of basis and $24$ in the heads. We draw weights and inputs $20$ times and do not rescale the columns of the Jacobian. In all $120$ draws the largest gap is at the predicted number.
+\para{\Cref{fig:spectra}.} Every network has an embedding $E$, $L = 4$ layers and a readout $D$, as in \eqref{eq:res} or \eqref{eq:hc}, with $\dm = 4$, four tokens and four outputs per token. The layers are attention, GELU, attention and GELU. Under pre-RMSNorm, the RMSNorm $N$ stands before each of them and before $D$. All weights count as parameters, those of $E$ and $D$ included (\cref{tab:figure}).
+
+The attention layers have two heads of width $2$. In the standard transformers and with hyper-connections they have rotary embeddings. The MLA layers have $d_c = 2$, $d_c' = 3$, $d_R = 2$ and normalized latents, and with hyper-connections there are two streams. Each GELU layer of the three designs has four hidden units. The two GELU layers of the standard transformers have $13$, $12$ and $45$ hidden units together, so that each has as many parameters as the design beside it, and the last one has one more input. In every standard transformer $30$ parameters are redundant, $6$ for the change of basis and $24$ in the heads. We draw weights and inputs $20$ times and do not rescale the columns of the Jacobian. In all $120$ draws the largest gap is at the predicted number.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Two layers each}} & & & & \\
+\textbf{Network} & $E$ & \textbf{Attention} & \textbf{GELU} & \textbf{Connections} & $D$ & \textbf{Parameters} & \textbf{Redundant} \\
+\midrule
+With MLA & $16$ & $168$ & $64$ & $0$ & $16$ & $264$ & $50$ \\
+Standard & $16$ & $128$ & $104$ & $0$ & $16$ & $264$ & $30$ \\
+\addlinespace[2pt]
+Static hyper-connections & $16$ & $128$ & $64$ & $32$ & $16$ & $256$ & $53$ \\
+Standard & $16$ & $128$ & $96$ & $0$ & $16$ & $256$ & $30$ \\
+\addlinespace[2pt]
+mHC & $16$ & $128$ & $64$ & $300$ & $16$ & $524$ & $184$ \\
+Standard & $20$ & $128$ & $360$ & $0$ & $16$ & $524$ & $30$ \\
+\bottomrule
+\end{tabular}
+\caption{The parameters of the six networks of \cref{fig:spectra}, by part. Each design stands above the standard transformer with the same number of parameters.}
+\label{tab:figure}
+\end{table}
 
 \para{Reductions.} We applied the reductions of \cref{app:reach} to the networks of the first, second and fourth row of \cref{tab:numerics}. In all $64$ they fix exactly as many entries as $\Par$ exceeds the measured rank, and the outputs change by at most $3\cdot10^{-13}$ of the largest output. We also turned $24$ networks with static hyper-connections into networks with fixed weights as in \cref{cor:either}, with changes below $10^{-9}$.
 
