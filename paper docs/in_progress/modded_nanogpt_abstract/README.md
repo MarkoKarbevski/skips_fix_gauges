@@ -59,11 +59,9 @@ Formalized in Lean 4 (`lean/NanoRecord` of the repository, a library of its own 
 - the nine lemmas on matrices, except part (iv) of the lemma on rows with signs and the statements that a set of
   matrices is a manifold (their dimensions are formalized as dimensions of linear spaces).
 
-A second reader has compared the Lean statements with the text of the draft, except the statements on the five
-items alone and on the open set of positive measure, which `STATEMENTS.md` lists as not yet compared.
+A second reader has compared the Lean statements with the text of the draft.
 
 To do:
 - reader pass of the whole text;
 - the full singular values of the copies 3 and 4 (about an hour each on two cores), to make the table uniform:
-  the computation is running;
-- Lean: the second reading of the statements named above.
+  the computation is running.
