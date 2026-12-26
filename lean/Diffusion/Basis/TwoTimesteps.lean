@@ -120,7 +120,8 @@ theorem isSignedPerm_of_scales {s₁ s₂ s₁' s₂' : d → ℝ} (h₁ : ∀ i
   have key : ∀ i k, Q₂ i k * r i = ρ k * Q₁ i k := ratio_equation h₁ h₁' hW e₁ e₂
   have hr0 : ∀ i, r i ≠ 0 := fun i => div_ne_zero (h₂ i) (h₁ i)
   have hρ0 : ∀ k, ρ k ≠ 0 := fun k => div_ne_zero (h₂' k) (h₁' k)
-  -- "Multiply each side by its transpose": `Q₂^⊤ diag(r)² Q₂ = diag(ρ)²`, so `diag(r)² Q₂ = Q₂ diag(ρ)²`
+  -- "Multiply each side by its transpose": `Q₂^⊤ diag(r)² Q₂ = diag(ρ)²`, so `diag(r)² Q₂ = Q₂
+  -- diag(ρ)²`
   have m : diagonal r * Q₂ = Q₁ * diagonal ρ := by
     ext i k
     rw [Matrix.diagonal_mul, Matrix.mul_diagonal, mul_comm, key i k, mul_comm]
