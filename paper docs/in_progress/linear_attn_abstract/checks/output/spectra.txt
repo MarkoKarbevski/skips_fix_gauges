@@ -1,6 +1,4 @@
-Gated DeltaNet         hybrid    Params 1524, 110 sequences, predicted functional dimension 1361, largest gap there in 20 of 20 draws, s_r >= 3.3e-07, s_(r+1) <= 1.0e-16
-Gated DeltaNet         standard  Params 1524, 110 sequences, predicted functional dimension 1253, largest gap there in 20 of 20 draws, s_r >= 5.5e-06, s_(r+1) <= 1.6e-16
-Kimi Delta Attention   hybrid    Params 2052, 148 sequences, predicted functional dimension 1743, largest gap there in 20 of 20 draws, s_r >= 1.9e-08, s_(r+1) <= 1.1e-16
-Kimi Delta Attention   standard  Params 2052, 148 sequences, predicted functional dimension 1461, largest gap there in 20 of 20 draws, s_r >= 5.6e-08, s_(r+1) <= 2.0e-16
-Mamba-3                hybrid    Params 1716, 124 sequences, predicted functional dimension 1512, largest gap there in 20 of 20 draws, s_r >= 3.3e-06, s_(r+1) <= 8.4e-17
-Mamba-3                standard  Params 1716, 124 sequences, predicted functional dimension 1125, largest gap there in 20 of 20 draws, s_r >= 1.5e-07, s_(r+1) <= 2.0e-16
+Standard               Params 2052, 148 sequences, predicted functional dimension 1461, largest gap there in 20 of 20 draws, s_r >= 5.6e-08, s_(r+1) <= 2.0e-16
+Kimi Delta Attention   Params 2052, 148 sequences, predicted functional dimension 1743, largest gap there in 20 of 20 draws, s_r >= 1.9e-08, s_(r+1) <= 1.1e-16
+Gated DeltaNet         Params 2052, 148 sequences, predicted functional dimension 1809, largest gap there in 20 of 20 draws, s_r >= 3.5e-07, s_(r+1) <= 1.0e-16
+Mamba-3                Params 2052, 148 sequences, predicted functional dimension 1848, largest gap there in 20 of 20 draws, s_r >= 7.0e-07, s_(r+1) <= 9.9e-17
