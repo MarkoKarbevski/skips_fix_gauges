@@ -1,0 +1,781 @@
+\documentclass[10pt]{article}
+% Layout of the companion extended abstract: single column, 10pt Times, 5.5in x 9in text block.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements: Proposition 1, Theorem 2, ...
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Wread}{W_{\mathrm{read}}}
+\newcommand{\Wwrite}{W_{\mathrm{write}}}
+\newcommand{\dm}{d_{\mathrm{model}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\newcommand{\Par}{\mathrm{Params}}
+\newcommand{\Lsym}{\textnormal{layer symmetries}}
+\newcommand{\Der}{\mathrm{D}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sk}{\mathcal S}
+\newcommand{\mat}{\operatorname{mat}}
+\newcommand{\pre}{\mathrm{pre}}
+\newcommand{\post}{\mathrm{post}}
+\newcommand{\res}{\mathrm{res}}
+% Matrices of latent attention
+\newcommand{\Wdkv}{W_{\mathrm{DKV}}}
+\newcommand{\Wdq}{W_{\mathrm{DQ}}}
+\newcommand{\Wuq}[1]{W_{\mathrm{UQ},#1}}
+\newcommand{\Wuk}[1]{W_{\mathrm{UK},#1}}
+\newcommand{\Wuv}[1]{W_{\mathrm{UV},#1}}
+\newcommand{\Wqr}[1]{W_{\mathrm{QR},#1}}
+\newcommand{\Wkr}{W_{\mathrm{KR}}}
+\newcommand{\Wo}[1]{W_{\mathrm{O},#1}}
+
+% At the end of a statement: a link to its proof.
+\newcommand{\prf}[2]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil{\normalfont\small[\hyperref[#1]{Proof: App.~\ref*{#2}}]}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newcommand{\prfanchor}[1]{\phantomsection\label{#1}}
+
+\title{\Large\bfseries Which Parameters of Hyper-Connections and\\ Latent Attention Are Redundant?\\[2pt]{\normalsize\mdseries Draft of 26 December 2026}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}
+\and Antonij Mijoski\\
+Independent researcher\\
+{\small\texttt{antonijmijo@gmail.com}}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+Recent language models change two parts of the transformer: manifold-constrained hyper-connections (mHC) replace the residual stream by several streams that every layer mixes, and multi-head latent attention (MLA) computes queries, keys and values from two compressed vectors. In a residual transformer, one change of basis for the whole network and the symmetries inside the layers account for all redundant parameters. We ask what is redundant after these two changes. Here we find all redundant parameters of both designs at generic weights. The one change of basis survives. In MLA, each compressed vector adds a change of basis of its own. Matrices that mix the streams in the same way for every token reduce to the identity. In mHC the mixing depends on the token, and $7$ of the $16$ numbers behind a mixing matrix of four streams are redundant. We remove all these parameters without changing the function. They are $2.9$ percent of an attention layer of DeepSeek-V3, against $0.45$ percent for standard attention of the same size, and $29$ percent of the connection parameters of mHC.
+\end{abstract}
+\vspace{-0.6\baselineskip}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/spectra_three_designs.pdf}
+\caption{\textbf{Functional dimension at the same number of parameters.} Singular values $s_i$ of the Jacobian of the parameter-to-output map of small networks (\cref{app:numerics}), median and range of $20$ draws. Vertical lines: the functional dimension predicted by \cref{thm:mla,thm:static,thm:mhc} or, for standard transformers, by (F3). Static: one mixing matrix for all tokens.}
+\label{fig:spectra}
+\end{figure}
+\vspace{-1.0\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+In a residual transformer, few parameters are redundant: one change of basis for the whole network and the symmetries inside the layers account for all of them at generic weights. Once these are used up, no further parameter can be removed without changing the function \citep{karbevski2026skips}. Two designs of recent language models change what this count rests on: the skip connections and the attention layers.
+
+Hyper-connections \citep{zhu2025hyper} widen the residual stream to $n$ streams. Every layer reads a combination of the streams, mixes the streams, and writes its output into all of them. In manifold-constrained hyper-connections (mHC) \citep{xie2025mhc}, the weights of these steps are computed from the token, and the mixing matrices are doubly stochastic. DeepSeek-V4 uses mHC with $n = 4$ and another kind of attention \citep{deepseek2026v4}. Multi-head latent attention (MLA) \citep{deepseek2024v2,deepseek2024v3} computes the queries, keys and values of all heads from two compressed vectors, the latents. The models of \citet{xie2025mhc} combine both designs.
+
+Which parameters are redundant in these designs, and can they be removed? We answer this at any depth and generic weights. \Cref{tab:compare} compares the answers, and \cref{fig:spectra} compares small networks with standard transformers that have the same number of parameters.
+
+\begin{itemize}
+\item \textbf{One change of basis for the whole network survives} in both designs, as in a residual transformer.
+\item \textbf{Latent attention adds changes of basis:} one for each latent, two for every head, and one for the rotary keys that the heads share (\cref{prop:mla}). Nothing else is redundant (\cref{thm:mla}).
+\item \textbf{Mixing that is the same for every token is redundant.} The mixing matrices reduce to the identity, also under pre-RMSNorm, where learned skips reduce only to triangular matrices (\cref{thm:telescope}). Under pre-RMSNorm, $2n - 1$ of the $n^2 + 2n$ connection parameters of a layer count at large depth (\cref{thm:static}).
+\item \textbf{Mixing that depends on the token is not,} but $2n - 1$ of the $n^2$ logits that give a mixing matrix are redundant. We prove the exact count for mHC (\cref{thm:mhc}).
+\item \textbf{The reductions are explicit and optimal.} They fix zeros and ones, and no reduction that keeps the function goes further (\cref{sec:consequences}).
+\end{itemize}
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.95in}>{\raggedright\arraybackslash}p{1.02in}>{\raggedright\arraybackslash}p{1.06in}>{\raggedright\arraybackslash}p{1.02in}>{\raggedright\arraybackslash}p{1.06in}@{}}
+\toprule
+ & \textbf{Residual transformer} & \textbf{With MLA} & \textbf{Static hyper-connections} & \textbf{mHC} \\
+\midrule
+Change of basis of $\R^{\dm}$ & one for the network & one for the network & one for the network & one for the network \\
+\addlinespace[2pt]
+Other changes of basis & two per head & two per head, one per latent, one for the rotary keys & two per head, and one per hidden state between the streams & two per head \\
+\addlinespace[2pt]
+A learned skip or mixing reduces to & the identity; under pre-RMSNorm, a triangular matrix & as in a residual transformer & the identity, also under pre-RMSNorm & logits whose last row and column are zero \\
+\addlinespace[2pt]
+Redundant parameters of a layer & $2\,d_h^2$ per head, or $d_h^2 + d_h$ with rotary embeddings & $2\,d_h^2$ per head, $\binom{d_c}{2} + \binom{d_c'}{2} + d_R$ per layer & besides those of the heads, $n^2 + 1$ of $n^2 + 2n$ connections & besides those of the heads, $(2n-1)\cdot(n\dm+1) + 3$ \\
+\addlinespace[2pt]
+Functional dimension & \citet{karbevski2026skips} & \cref{thm:mla} & \cref{thm:static} & \cref{thm:mhc} \\
+\bottomrule
+\end{tabular}
+\caption{How the designs differ, under pre-RMSNorm and far from both ends of the network. The latents of MLA have the widths $d_c$ and $d_c'$ and are normalized; $d_h$ and $d_R$ are the widths of a head and of its rotary part. Static: the connection weights do not depend on the token.}
+\label{tab:compare}
+\end{table}
+
+\section{Three facts on residual transformers}\label{sec:facts}
+
+A layer of a transformer, an attention layer or an MLP layer, reads a matrix $v$ with one row for every token through a matrix $\Wread$, applies a nonlinear map $f$, and writes through a matrix $\Wwrite$: it is the map $\mathcal L(v) = f(v\Wread)\,\Wwrite$. We count attention and MLP layers separately. A residual network of $L$ layers maps $x$ to $y$ by
+\begin{equation}\label{eq:res}
+h_0 = xE, \qquad h_\ell = h_{\ell-1} + \mathcal L_\ell\big(\chi(h_{\ell-1})\big), \qquad y = \chi(h_L)\,D,
+\end{equation}
+with a linear embedding $E$ and a linear readout $D$. Here $\chi$ is the identity in a network without normalization. In a \emph{pre-RMSNorm} network it is $N$, which divides every row by its root mean square (\cref{app:setup}).
+
+The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its $\Par$ parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}. The number of \emph{redundant} parameters is $\Par$ minus this dimension: a reduction that keeps the function can fix at most so many \citep[Proposition~7]{karbevski2026skips}. We use three results of that paper.
+
+\para{(F1) A hidden state without a skip has its own change of basis.} Where a matrix $\Wwrite$ writes a hidden state and only $\Wread$ reads it, $(\Wwrite G)(G^{-1}\Wread) = \Wwrite\Wread$ for every invertible $G$. If a normalization $N$ stands between them, the same holds for orthogonal $G$, since $N(hG) = N(h)\,G$. This turns $\dm$ columns of $\Wread$, or $\dm$ rows of $\Wwrite$, into the identity, or into a triangular matrix behind a normalization, and so removes $\dm^2$, or $\dm(\dm-1)/2$, parameters.
+
+\para{(F2) Identity skips tie these changes of basis.} A residual network keeps one of them \citep{ashkboos2024slicegpt,theus2025glmc},
+\begin{equation}\label{eq:frame}
+E \mapsto EG, \qquad \Wread^{\ell} \mapsto G^{-1}\Wread^{\ell}, \qquad \Wwrite^{\ell} \mapsto \Wwrite^{\ell}G, \qquad D \mapsto G^{-1}D,
+\end{equation}
+with the same $G$ for all layers, and $G$ orthogonal under pre-RMSNorm.
+
+\para{(F3) Nothing else is redundant.} The \emph{\Lsym} change the matrices of one layer and leave its map unchanged \citep{wang2025gauge,theus2025glmc}. We use the same words for their total dimension: $2\,d_h^2$ for an attention head of width $d_h$, or $d_h^2 + d_h$ with rotary embeddings, and $1$ for a hidden unit of a SwiGLU or GeGLU layer. For attention, $\tanh$, GELU, SwiGLU and GeGLU layers in any number and order, and for almost all weights, the functional dimension of a residual network is $\Par - \dm^2 - \Lsym$ without normalization, and $\Par - \dm(\dm-1)/2 - \Lsym$ under pre-RMSNorm.
+
+\section{Latent attention}\label{sec:mla}
+
+\para{The layer.} An MLA layer computes from its input $v$ two \emph{latents}, one for the keys and values and one for the queries,
+\begin{equation}\label{eq:latents}
+c = \nu(v\,\Wdkv) \in \R^{T\times d_c}, \qquad c' = \nu(v\,\Wdq) \in \R^{T\times d_c'},
+\end{equation}
+where $T$ is the number of tokens and $\nu$ is the identity or RMSNorm. DeepSeek-V2 and DeepSeek-V3 use RMSNorm. Head $i$, for $i = 1, \dots, H$, has the queries $q_i = c'\,\Wuq{i}$, the keys $k_i = c\,\Wuk{i}$ and the values $c\,\Wuv{i}$, all of width $d_h$. Positions enter through a separate part of width $d_R$, with the rotary queries $q^{\mathrm R}_i = c'\,\Wqr{i}$ and the rotary keys $k^{\mathrm R} = v\,\Wkr$, which all heads share. Token $t$ gives token $s$ the score
+\begin{equation}\label{eq:score}
+\big(q_{i,t}\,k_{i,s}^\top + q^{\mathrm R}_{i,t}\,\mathcal R^{\,t-s}\,(k^{\mathrm R}_s)^\top\big)\big/\sqrt{d_h + d_R},
+\end{equation}
+with a fixed rotation $\mathcal R$ \citep{su2021roformer}, and the head writes the values, weighted by the softmax of its scores, through $\Wo{i} \in \R^{d_h\times\dm}$. So the layer reads $v$ through $\Wread = [\Wdkv \mid \Wdq \mid \Wkr]$.
+
+A latent is a hidden state without a skip, inside the layer: $\Wdkv$ writes $c$, and only the matrices $\Wuk{i}$ and $\Wuv{i}$ read it. So fact (F1) applies to both latents.
+
+\begin{proposition}[Symmetries and exact reduction of latent attention]\label{prop:mla}
+The following maps leave an MLA layer unchanged. The matrices $G$, $G'$, $K_i$, $K'_i$ and $Z$ are invertible, $G$ and $G'$ are orthogonal if $\nu$ is RMSNorm, and $Z\mathcal R = \mathcal RZ$. The maps (i) to (iii) act on all heads $i$ together.
+\begin{align*}
+&\text{\textup{(i)}} & \Wdkv &\mapsto \Wdkv G, & \Wuk{i} &\mapsto G^{-1}\Wuk{i}, & \Wuv{i} &\mapsto G^{-1}\Wuv{i};\\
+&\text{\textup{(ii)}} & \Wdq &\mapsto \Wdq G', & \Wuq{i} &\mapsto G'^{-1}\Wuq{i}, & \Wqr{i} &\mapsto G'^{-1}\Wqr{i};\\
+&\text{\textup{(iii)}} & \Wkr &\mapsto \Wkr Z, & \Wqr{i} &\mapsto \Wqr{i}Z^{-\top};\\
+&\text{\textup{(iv)}} & \Wuq{i} &\mapsto \Wuq{i}K_i, & \Wuk{i} &\mapsto \Wuk{i}K_i^{-\top};\\
+&\text{\textup{(v)}} & \Wuv{i} &\mapsto \Wuv{i}K'_i, & \Wo{i} &\mapsto K_i'^{-1}\Wo{i}.
+\end{align*}
+For almost all weights they can turn the first $d_c$ rows of $\Wdkv$, the first $d_c'$ rows of $\Wdq$ and the first $d_h$ rows of every $\Wuq{i}$ and $\Wuv{i}$ into the identity, or into a lower triangular matrix in the first two cases if $\nu$ is RMSNorm, and the first row of $\Wkr$ into $(1, 0, \dots, 1, 0)$. The number of entries that this fixes is
+\begin{align*}
+& d_c^2 + d_c'^2 + 2H\,d_h^2 + d_R && \text{for latents without normalization},\\
+& d_c(d_c-1)/2 + d_c'(d_c'-1)/2 + 2H\,d_h^2 + d_R && \text{for latents with RMSNorm}.
+\end{align*}
+\prf{prf:mla}{app:mla-sym}
+\end{proposition}
+
+We call these numbers the \Lsym{} of an MLA layer. \Citet{deepseek2024v2} note that $\Wuk{i}$ can be absorbed into the queries and $\Wuv{i}$ into $\Wo{i}$, and \citet{klein2026tucker} absorb $\Wuq{i}$ and $\Wuk{i}$ into one tensor with fewer parameters.
+
+\begin{theorem}[Nothing else is redundant in latent attention]\label{thm:mla}
+Let the layers of a residual network be MLA, attention, $\tanh$, GELU, SwiGLU or GeGLU layers, in any number and order (scope in \cref{app:setup}). For almost all weights, its functional dimension is $\Par - \dm^2 - \Lsym$ without normalization and $\Par - \dm(\dm-1)/2 - \Lsym$ under pre-RMSNorm. \prf{prf:thmmla}{app:mla-fd}
+\end{theorem}
+
+For the proof, let all writes tend to zero. To first order the network is then the sum of its layers, read at $xE$. The attention weights can be treated as independent variables, and each term of the scores and of the values fixes its factors up to the maps of \cref{prop:mla}.
+
+Three things differ from standard attention with rotary embeddings.
+
+\para{The heads keep their full changes of basis.} A rotation between queries and keys leaves a standard head with $d_h^2 + d_h$ symmetries, since $K_i$ has to commute with it \citep{wang2025gauge,tran2026equivalence}. In MLA the rotation acts on the separate part only, which \citet{deepseek2024v2} introduce so that $\Wuk{i}$ can still be absorbed. So a head keeps $2\,d_h^2$, and the shared rotary keys leave one matrix $Z$ for the layer.
+
+\para{More of the layer is redundant.} In DeepSeek-V3, $5.5$M of the $187.1$M weights of every attention layer are redundant, $2.9$ percent. For standard rotary attention with heads of the same width it is $0.45$ percent for any number of heads, so also at the same number of parameters (\cref{tab:models}).
+
+\para{The layer reads few directions.} The matrix $\Wread$ of an MLA layer has only $r = d_c + d_c' + d_R$ columns, $2112$ in DeepSeek-V3, where $\dm = 7168$. So without skips and normalization, more than the $\dm^2$ parameters of (F1) are redundant at a hidden state that it reads: $(m - \dm)(\dm - r)$ more, if a matrix with $m \ge \dm$ rows writes the state (\cref{app:further}).
+
+\section{Hyper-connections}\label{sec:hc}
+
+\subsection{Mixing that is the same for every token}\label{sec:static}
+
+With $n$ streams, the hidden state of a token is a matrix $h_\ell \in \R^{n\times\dm}$ with one row per stream. Layer $\ell$ reads one combination of the streams, with weights $a_\ell \in \R^{1\times n}$, mixes the streams with a matrix $A_\ell \in \R^{n\times n}$, and writes with weights $b_\ell \in \R^{n\times 1}$:
+\begin{equation}\label{eq:hc}
+h_0 = \one\,xE, \qquad h_\ell = A_\ell\,h_{\ell-1} + b_\ell\,\mathcal L_\ell\big(\chi(a_\ell h_{\ell-1})\big), \qquad y = \chi(\one^\top h_L)\,D,
+\end{equation}
+at every token, where $\one \in \R^{n\times 1}$ is the column of ones. The streams start as $n$ copies of $xE$, and their sum is read out. In \emph{static} hyper-connections the $n^2 + 2n$ numbers $a_\ell$, $A_\ell$ and $b_\ell$ are parameters, the same for every token.
+
+The streams have changes of basis of their own. For invertible $n\times n$ matrices $M_0, \dots, M_L$ with $M_0\one = \one$ and $\one^\top M_L = \one^\top$, the hidden states $M_\ell h_\ell$ are those of the network \eqref{eq:hc} with the connections
+\begin{equation}\label{eq:streams}
+a_\ell \mapsto a_\ell M_{\ell-1}^{-1}, \qquad A_\ell \mapsto M_\ell A_\ell M_{\ell-1}^{-1}, \qquad b_\ell \mapsto M_\ell b_\ell .
+\end{equation}
+
+\begin{theorem}[Static mixing reduces to the identity]\label{thm:telescope}
+Let every $A_\ell$ be invertible, and let $\kappa = \one^\top A_L\cdots A_1\one/n$ not be zero. With or without pre-RMSNorm, the network \eqref{eq:hc} computes the same function as a network \eqref{eq:hc} with $A_\ell = I$ for all $\ell$, with the embedding $\kappa E$, and with the same reads, writes and readout. \prf{prf:telescope}{app:static-tel}
+\end{theorem}
+
+For the proof choose $M_{\ell-1} = M_\ell A_\ell$, from the last layer to the first. The changes of basis then telescope, as they do for learned skips. There the normalization reads the hidden state itself, so under pre-RMSNorm only orthogonal changes of basis pass, and a learned skip reduces to a triangular matrix \citep[Theorem~2]{karbevski2026skips}. Here the normalization reads the combination $a_\ell h_{\ell-1} = (a_\ell M_{\ell-1}^{-1})(M_{\ell-1}h_{\ell-1})$, which no change of basis between the streams moves.
+
+After this reduction, layer $k$, and for $k = L+1$ the readout, reads $\sum_{j<k}C_{kj}\,o_j$. Here $o_0 = xE$, $o_j$ is the output of layer $j$, and $C_{kj} = a_kb_j$ with $b_0 = \one$ and $a_{L+1} = \one^\top$. The numbers $C_{kj}$ form the \emph{connection matrix} of \citet{zhu2025hyper}. It is the part below the diagonal of a matrix of rank at most $n$, a \emph{semiseparable} matrix, as \citet{kimi2026attnres} remark. The function depends on the connections only through it. The next theorem counts its free entries, less the rescalings that the layers can absorb.
+
+\begin{theorem}[Functional dimension with static hyper-connections]\label{thm:static}
+Let the layers be those of \cref{thm:mla}. For almost all weights, static hyper-connections with $n$ streams raise the functional dimension of the residual network \eqref{eq:res} with the same layers by
+\[
+e(n, L) = \begin{cases}(n-1)(2L - 2n + 1) & \text{if } 2n \le L + 1,\\ L(L-1)/2 & \text{if } 2n \ge L + 1,\end{cases}
+\]
+without normalization, and by $e(n, L) + L$ under pre-RMSNorm. The same holds if the $A_\ell$ are doubly stochastic matrices with positive entries, $a_\ell \in (0,1)^{1\times n}$ and $b_\ell \in (0,2)^{n\times 1}$. \prf{prf:static}{app:static-fd}
+\end{theorem}
+
+At large depth, a layer thus gains $2n - 2$ degrees of freedom from its $n^2 + 2n$ connection parameters, and $2n - 1$ under pre-RMSNorm: $7$ from $24$ for $n = 4$. The constraint to doubly stochastic matrices costs none. With $n \ge (L+1)/2$ streams all connections $C_{kj}$ are free, and more streams add nothing.
+
+Trained mixing can also take the place of the trained weights. At generic weights, static hyper-connections with $a_\ell = \one^\top/n$ and $b_\ell = \one$ fixed and $A_\ell$ trained compute the same functions as those with $A_\ell = I$ fixed and $a_\ell$ and $b_\ell$ trained (\cref{cor:either}). In language models whose connections depend on the token, \citet{zhang2026simplehc} find that each of these two reaches about the quality of mHC, ``an empirical finding rather than a consequence of equivalent expressivity''. For static connections the expressivity is the same.
+
+\subsection{Mixing that depends on the token}\label{sec:mhc}
+
+In mHC, a token computes its connections from its own hidden state. Let $\hat h_\ell \in \R^{1\times n\dm}$ be the $n$ rows of $h_\ell$, written one after the other and normalized by RMSNorm. With trainable matrices $\varphi^{\pre}, \varphi^{\post} \in \R^{n\dm\times n}$ and $\varphi^{\res} \in \R^{n\dm\times n^2}$, biases $\beta$ and scales $\alpha$ for every layer,
+\begin{equation}\label{eq:mhc}
+\begin{aligned}
+a_\ell &= \sigma\big(\alpha^{\pre}\,\hat h_{\ell-1}\varphi^{\pre} + \beta^{\pre}\big), \qquad b_\ell^\top = 2\,\sigma\big(\alpha^{\post}\,\hat h_{\ell-1}\varphi^{\post} + \beta^{\post}\big),\\
+A_\ell &= \sk(\Omega_\ell), \qquad\ \Omega_\ell = \alpha^{\res}\mat\big(\hat h_{\ell-1}\varphi^{\res}\big) + \beta^{\res} \in \R^{n\times n},
+\end{aligned}
+\end{equation}
+where $\sigma$ is the sigmoid and $\mat$ arranges $n^2$ numbers in a matrix. The map $\sk$ rescales the rows and columns of the entrywise exponential $e^{\Omega}$ to a doubly stochastic matrix $\Lambda e^{\Omega}\Lambda'$, with positive diagonal matrices $\Lambda$ and $\Lambda'$. The iteration of \citet{sinkhorn1967concerning} converges to it, and the models use its first $20$ steps.
+
+Two facts are known. As $\one^\top A_\ell = \one^\top$, the sum of the streams obeys $\one^\top h_\ell = \one^\top h_{\ell-1} + (\one^\top b_\ell)\,\mathcal L_\ell(\cdot)$, the recursion of a residual network \citep{guo2026ohc,li2026birkhoff}. And adding $\mu\one^\top + \one\mu'^\top$ to the logits $\Omega$, for any columns $\mu, \mu' \in \R^{n\times 1}$, only changes $\Lambda$ and $\Lambda'$, so $2n - 1$ of the $n^2$ logits are redundant \citep[Lemma~4.1]{li2026birkhoff}. The next theorem says what this and the rest of the design leave.
+
+\begin{theorem}[Functional dimension of mHC]\label{thm:mhc}
+Let the layers be those of \cref{thm:mla}, under pre-RMSNorm, with $L \ge 2$ and the connections \eqref{eq:mhc}. For almost all weights, the functional dimension is $\Par - \dm(\dm-1)/2 - \Lsym - R$, where $R$ is the number of redundant connection parameters,
+\begin{align*}
+R \;=\; {}&(L-2)\big[(2n-1)(n\dm+1) + 3\big] && \text{layers } 2, \dots, L-1\\
+&{}+ n^2(n\dm+1) + 2n(n-1)\,\dm + 3 && \text{first layer}\\
+&{}+ n^2(n\dm+1) + 3 && \text{last layer}.
+\end{align*}
+\prf{prf:mhc}{app:mhc}
+\end{theorem}
+
+For the proof, let the writes tend to zero again. The streams then differ only to first order, so the connection parameters act at different orders in the size of the writes, up to the third for the differences between the streams in $\varphi^{\res}$. The gates can be treated as independent variables, as the attention weights before, and this isolates the parameters of one layer after the other, from the last to the first.
+
+The terms of $R$ are easy to name. Each scale $\alpha$ can be absorbed into its $\varphi$ \citep[noted for $\alpha^{\res}$ by][]{guo2026ohc}, and each logit is an affine function of $\hat h_{\ell-1}$ with $n\dm + 1$ coefficients. In an inner layer $2n - 1$ logits are redundant. In the first layer all $n^2$ are, since the streams are still equal, and in the last layer as well, since only the sum of the streams is read after it. In the first layer, $\varphi^{\pre}$ and $\varphi^{\post}$ also act only through the sums of their $n$ blocks, one per stream. The change of basis of the whole network is \eqref{eq:frame} with an orthogonal $G$, together with $\varphi \mapsto (I_n\otimes G^{\top})\,\varphi$ for all $\varphi$.
+
+So the exact reduction of $\varphi^{\res}$ deletes the $2n - 1$ columns that give the last row and the last column of $\Omega_\ell$ and keeps the other $(n-1)^2$, $9$ of $16$ for $n = 4$. The changes of basis \eqref{eq:streams} between the streams are gone: they would have to turn a matrix $\sk(\Omega_\ell)$, for all tokens at once, into another one of this form. Permutations of the streams do \citep{alimaskina2026collapse}, and by the theorem no continuous family does at generic weights.
+
+\section{Consequences}\label{sec:consequences}
+
+\para{No lossless reduction goes further.} The maps above can be applied together. They fix exactly as many entries as the theorems call redundant, all but the triangular blocks to zeros and ones (\cref{app:reach}). By \citet[Proposition~7]{karbevski2026skips}, whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the function can fix more entries. Nor can any other model with fewer parameters than the functional dimension compute the same functions, if its outputs are locally Lipschitz in its parameters. The networks are also locally identifiable: nearby weights with the same function differ only by the changes that we have named (\cref{app:reach}). For residual decoders with standard rotary attention and SwiGLU layers, \citet{konda2026llama} proves this globally.
+
+\para{Trained models.} \Cref{tab:models} evaluates the counts at the sizes of published models. For MLA we count the gains of the RMSNorms on the latents, and for the mHC model we assume queries from $v$ itself (\cref{app:setup}). The heads hold most of the redundancy, $4.2$M of $5.5$M in DeepSeek-V3. In mHC the redundant part is a fixed fraction of the connections. For $n = 4$ and one of the inner layers it is $28\,\dm + 10$ of $96\,\dm + 27$ parameters, $29$ percent, all but the three scales in $\varphi^{\res}$ and $\beta^{\res}$.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Part, per layer} & \textbf{Parameters} & \textbf{Redundant} & \textbf{Percent} & \textbf{Standard} \\
+\midrule
+DeepSeek-V3 \citep{deepseek2024v3} & MLA & $187{,}107{,}328$ & $5{,}506{,}112$ & $2.9$ & $0.45$ \\
+mHC $27$B \citep{xie2025mhc} & MLA & $31{,}883{,}776$ & $1{,}179{,}968$ & $3.7$ & $1.3$ \\
+ & connections & $245{,}787$ & $71{,}690$ & $29.2$ & $0$ \\
+DeepSeek-V4-Pro \citep{deepseek2026v4} & connections & $688{,}155$ & $200{,}714$ & $29.2$ & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{Redundant parameters of one layer, from the published sizes. \emph{Standard}: the percentage when as many parameters are spent on standard rotary attention with heads of the same width or, for the connections, on GELU layers. The connections are those of an inner layer with $n = 4$ and exact $\sk$.}
+\label{tab:models}
+\end{table}
+
+\para{At the same number of parameters, a standard transformer has a larger functional dimension} (\cref{fig:spectra}). Its redundant parameters come from $\dm$ and the heads alone, so all parameters of a wider GELU layer count. With the same $\dm$, heads and number of parameters, its functional dimension exceeds that of mHC by $R$, that of static hyper-connections by $n^2+1$ per layer at large depth, and that of MLA by the difference of the \Lsym.
+
+\para{What the streams add.} Under pre-RMSNorm, an identity skip adds $\dm(\dm-1)/2$ degrees of freedom per layer to a skipless network \citep[Corollary~6]{karbevski2026skips}. On top of this, far from the ends of the network, static hyper-connections add $2n-1$ and mHC adds $(n^2+1)(n\dm+1)$. In the $27$B model of \citet{xie2025mhc} these are $3.3$M, $7$ and $174$ thousand. In all its layers mHC adds $10.2$M degrees of freedom, $0.04$ percent of the parameters.
+
+\section{Discussion}\label{sec:discussion}
+
+All three networks have the structure that (F1) and (F2) describe. A change of basis is free where nothing passes by the hidden state, and tied where a skip does. The latents of MLA are of the first kind. The streams of static hyper-connections are between the two: a skip passes by, but its matrix $A_\ell$ is trainable, and it absorbs the change of basis. In mHC the matrix is computed from the token, and nothing absorbs it.
+
+For mHC the theorem assumes the doubly stochastic matrix itself. With the finite number of Sinkhorn steps of the deployed models, one of the two shifts, $\one\mu'^\top$, stays exact: $n$ of the $2n-1$ logits are exactly redundant, and the others up to the error of the iteration (\cref{app:further}). The count of \cref{thm:mhc} is for streams that are summed at the end. DeepSeek-V4 ends with one more token-dependent combination, which \cref{app:further} treats numerically. Mixture-of-experts layers are outside our scope: \cref{prop:mla,thm:telescope} hold next to them, but the functional dimension is not proven for such networks.
+
+In DeepSeek-V4-Flash, \citet{zhao2026mhcstreams} replace each mixing matrix of the first half of the layers by its mean over tokens, at a cost of $0.2$ percent in perplexity. Such a matrix no longer depends on the token. If it is invertible, \eqref{eq:streams} removes it exactly: the weights $a_\ell$ and $b_\ell$ absorb it, and so do the matrices $\varphi$, but the norm in $\hat h_\ell$ still has to be taken of the old hidden state.
+
+\para{Future work.}
+\begin{itemize}
+\item The $2n - 1$ redundant columns of $\varphi^{\res}$ can be left out from the start of training. The optimizer then follows another path to the same set of functions, and the two can be compared.
+\item Designs are usually compared at the same number of parameters. With our counts they can be compared at the same functional dimension, for instance MLA with wider latents in the place of its redundant parameters.
+\item We do not prove the count for one-hot inputs and a softmax output, as \citet{karbevski2026skips} do for language models with standard attention.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{Setup and scope}\label{app:setup}
+
+In the appendix we write $d$ for $\dm$. A dot marks the component of a direction at a weight, such as $\dot E$ at $E$, and the derivative of a quantity along the direction. In \cref{app:mla,app:static}, $a$ and $b$ without an index are rows of tokens, and the connection weights are always written $a_\ell$ and $b_\ell$ with an index.
+
+\para{Normalization.} For $\varepsilon > 0$, RMSNorm divides every row $h_t$ of $h$ by $\sqrt{\norm{h_t}^2/d + \varepsilon}$, with the width of the row in the place of $d$ if it is another one. We write $N$ for all RMSNorms, on hidden states, on latents and on the input of the gates in \eqref{eq:mhc}; each may have its own $\varepsilon > 0$. Then $N(hG) = N(h)\,G$ for every orthogonal $G$. The derivative at $h$ along $p$ has the rows
+\begin{equation}\label{eq:dN}
+\Der N(h)[p]_t = \frac{p_t - (v_tp_t^\top/d)\,v_t}{\sqrt{\norm{h_t}^2/d + \varepsilon}}, \qquad v = N(h).
+\end{equation}
+As $\norm{v_t}^2 < d$, the map $\Der N(h)$ is injective, and $\Der N(h)[h]_t = (1 - \norm{v_t}^2/d)\,v_t$.
+
+\para{Layers.} MLP layers are $\tanh$ and GELU layers, $\rho(v\Wread)\,\Wwrite$ with $\rho = \tanh$ or GELU, and the gated layers SwiGLU and GeGLU, $\big(\rho(vW_g)\odot vW_v\big)\Wwrite$ with $\rho = \mathrm{SiLU}$ or GELU, where $\odot$ is the entrywise product. We describe a head $i$ of an attention or MLA layer by two maps. The row $\operatorname{val}_i(b)$ is what the head writes for a token whose row in $v$ is $b$, and the number $\operatorname{sc}_i(a, b, \delta)$ is the score that a token with the row $a$ gives to a token with the row $b$ that stands $\delta$ places before it. For an attention head with the matrices $W_{\mathrm{Q},i}, W_{\mathrm{K},i}, W_{\mathrm{V},i} \in \R^{d\times d_h}$ and $W_{\mathrm{O},i} \in \R^{d_h\times d}$,
+\[
+\operatorname{val}_i(b) = b\,W_{\mathrm{V},i}W_{\mathrm{O},i}, \qquad \operatorname{sc}_i(a, b, \delta) = a\,W_{\mathrm{Q},i}\,\mathcal R^{\delta}\,W_{\mathrm{K},i}^\top b^\top/\sqrt{d_h},
+\]
+with $\mathcal R = I$ without rotary embeddings. For an MLA head,
+\begin{align*}
+\operatorname{val}_i(b) &= \nu(b\Wdkv)\,\Wuv{i}\Wo{i},\\
+\operatorname{sc}_i(a, b, \delta) &= \nu(a\Wdq)\,\big(\Wuq{i}\Wuk{i}^\top\,\nu(b\Wdkv)^\top + \Wqr{i}\,\mathcal R^{\delta}\,\Wkr^\top b^\top\big)/\sqrt{d_h + d_R}.
+\end{align*}
+Both maps are odd in $a$ and in $b$. We write $\partial\!\operatorname{val}_i$ and $\partial\!\operatorname{sc}_i$ for their derivatives along a direction of the weights, at fixed rows $a$ and $b$. Token $t$ receives $\sum_i\sum_s\pi^i_{ts}\operatorname{val}_i(v_s)$, where the attention weights $\pi^i_{ts}$ are the softmax of its scores over the tokens $s$ that the mask allows. The matrices $\Wo{i}$ are the writes of the layer.
+
+\para{Scope.} Layers have no biases, all MLP layers of a network are of one kind and have at least $d$ hidden units, and $d_{\mathrm{in}}, d_{\mathrm{out}} \ge d \ge 2$. The inputs range over all of $\R^{T\times d_{\mathrm{in}}}$. The heads of an attention or MLA layer satisfy $d_h \le d \le Hd_h$. The mask is the same in all these layers. It is arbitrary as long as some token $t$ attends to itself and to another token, and with rotary embeddings and in MLA to itself and to the two tokens before it. Every rotation $\mathcal R$ turns disjoint pairs of coordinates by distinct angles in $(0, \pi)$, as the usual ones do. So $I - \mathcal R$ is invertible, and the matrices that commute with $\mathcal R$ form a space whose dimension is the width of $\mathcal R$: $d_R$ in MLA, and $d_h$ in an attention head with rotary embeddings. The widths of MLA satisfy
+\[
+2 \le d_c, \qquad d_h \le \min(d_c, d_c'), \qquad 2 \le d_R \le d_c' \le d, \qquad d_c + d_R \le d .
+\]
+The models of \cref{tab:models} meet these conditions. The functional dimension is the number of parameters minus the dimension of the space of \emph{flat} directions, those along which the output does not change to first order at any input. As the outputs are analytic in the weights, it has the same value at almost all weights, and this is its largest value \citep[Appendix~F]{karbevski2026skips}.
+
+\para{Without query compression.} DeepSeek-V2-Lite computes the queries from $v$ itself \citep{deepseek2024v2}. \Citet{xie2025mhc} list a rank for the keys and values but none for the queries, so we assume the same for their models. This is the case $d_c' = d$ with the fixed matrix $\Wdq = I$ and without RMSNorm on the queries. The map (ii) of \cref{prop:mla} and the terms with $d_c'$ in the counts are then absent. The matrices $\Wuq{i}$ and $\Wqr{i}$ now multiply $v$, so they belong to $\Wread$ in \eqref{eq:frame}, and in the proof of \cref{thm:mla} we have $S = I$ and $\gamma' = 0$.
+
+\section{Proofs for latent attention}\label{app:mla}
+
+\subsection{The symmetries (Proposition~\ref*{prop:mla})}\label{app:mla-sym}
+
+\begin{proof}[Proof of \cref{prop:mla}]\prfanchor{prf:mla}
+As $\nu(cG) = \nu(c)\,G$ for the matrices $G$ of the proposition, (i) turns the latent $c$ into $cG$ and the matrices that read it undo $G$. The same holds for (ii). For (iii), $Z^\top$ commutes with $\mathcal R$ as $Z$ does, so $\Wqr{i}Z^{-\top}\mathcal R^{\delta}Z^\top\Wkr^\top = \Wqr{i}\,\mathcal R^{\delta}\,\Wkr^\top$. The maps (iv) and (v) keep the products $\Wuq{i}\Wuk{i}^\top$ and $\Wuv{i}\Wo{i}$. So all scores and values stay the same.
+
+For almost all weights the first $d_c$ rows of $\Wdkv$ form an invertible matrix $X$. Without normalization take $G = X^{-1}$, and with RMSNorm write $X = JG^\top$ with $J$ lower triangular and $G$ orthogonal, so that $XG = J$. Do the same with $G'$ and the first $d_c'$ rows of $\Wdq$. Then let $K_i^{-1}$ and $K_i'^{-1}$ be the first $d_h$ rows of $\Wuq{i}$ and of $\Wuv{i}$. This does not move $\Wdkv$ and $\Wdq$. Finally, $Z$ can turn each pair of coordinates that $\mathcal R$ turns by any angle and multiply it by any positive number, and this takes a nonzero pair of entries of the first row of $\Wkr$ to $(1, 0)$. An identity block of width $d_c$ fixes $d_c^2$ entries and a triangular one $d_c(d_c-1)/2$.
+\end{proof}
+
+If the RMSNorms of the latents have trainable gains, these $d_c + d_c'$ numbers can be moved into the matrices that read the latents. They are then redundant as well, and we count them as \Lsym.
+
+\subsection{Free variables}\label{app:free}
+
+When the reads of a layer grow, its attention weights and the outputs of its hidden units approach their limits at rates that tell them apart. An identity that holds for all inputs then holds with independent numbers in their place. This is the lemma ``Free variables'' of \citet[Appendix~C.3]{karbevski2026skips}. We need it for all layers of a network together, with further variables, and for the gates of mHC.
+
+Let $u$ have the rows $u_1, \dots, u_T \in \R^{1\times d}$, and let layer $k$ read the rows $v_k(u_t)$, where $v_k(u_t)$ is a positive multiple of $u_t$, analytic in $u_t$, and $\Der v_k(0)$ is invertible. Hidden unit $j$ of an MLP layer has the column $g_j$ of $\Wread$ or $W_g$, the column $e_j$ of $W_v$ in a gated layer, and the row $\omega_j$ of the write. We consider three groups of numbers:
+\begin{enumerate}
+\item[(a)] the attention weights of all heads of all layers;
+\item[(b)] for all hidden units of all layers and all $t$, with $z = v_k(u_t)\,g_j$, the number $\varkappa = \tanh(z)$ for $\tanh$ layers, $\varkappa = \sigma(z)$ for SwiGLU layers, and the values $\varkappa$ and $\varkappa'$ at $z$ of the distribution function and of the density of the normal law for GELU and GeGLU layers;
+\item[(c)] the sigmoids $\sigma\big(N(u_t)f + \beta\big)$ for finitely many columns $f$ and numbers $\beta$, and all $t$.
+\end{enumerate}
+We scale a group by a number $\lambda > 0$ when we multiply the matrices $W_{\mathrm{Q},i}$, $\Wuq{i}$ and $\Wqr{i}$ in (a), the columns $g_j$ in (b), or the columns $f$ in (c) by $\lambda$. For GELU, SwiGLU and GeGLU layers we also multiply the rows $\omega_j$ by $1/\lambda$. The outputs of the layers and all their derivatives are then polynomials in $\lambda$ and $1/\lambda$ whose coefficients are analytic in $u$ and in the numbers of the group.
+
+\begin{lemma}[Free variables]\label{lem:free}
+Let $w_\lambda(u)$ be the numbers of one of the groups at the scale $\lambda$. Let $\mathcal T_\lambda(u, w)$ be linear maps on a space of finite dimension that are polynomial in $\lambda$ and $1/\lambda$, with coefficients that are analytic in $u$, in $w$ and in further variables. In \textup{(b)} and \textup{(c)}, let there be a row $u^\circ$ with $u^\circ g_j > 0$, or $u^\circ f > 0$, for all columns. For almost all such weights and for arbitrarily large rational numbers $\lambda$, the common kernel of all maps $\mathcal T_\lambda(u, w_\lambda(u))$ has at most the dimension of the common kernel of all maps $\mathcal T_1(u, w)$, where $u$, $w$ and the further variables are independent.
+\end{lemma}
+
+\begin{proof}
+As in the proof cited above, $u$ ranges over a small ball around a state whose rows are all equal, in (b) and (c) to $u^\circ$. The numbers $w_\lambda(u)$ are analytic functions of terms that vanish as $\lambda \to \infty$. In (c) these are the terms $e^{-\lambda N(u_t)f}$, as for SwiGLU layers. The cited proof applies, with the further variables kept fixed, if the rates of decay of these terms are linearly independent over the rational numbers for almost all $u$, also the rates at several values of $u$ together. It uses a determinant that is continuous in $\lambda$, so $\lambda$ can be rational.
+
+The rates are the differences of two scores of a token in one head in (a), the numbers $z$ in (b), or $z^2$ for GELU and GeGLU, and the numbers $N(u_t)f$ in (c). They are analytic in $u$ and vanish at $u = 0$. So a relation between the rates at several values of $u$, if it holds for all these values, splits into one relation for each value. It is therefore enough to show for almost all weights that no combination of the rates with integer coefficients, not all zero, vanishes for all $u$. There are countably many combinations, so we fix one.
+
+In (b), set all rows of $u$ but one to zero. The combination is linear in the columns $g_j$, or quadratic for GELU and GeGLU. It does not vanish for all $u$ if exactly one column with a nonzero coefficient is not zero. So it vanishes for all $u$ only if the columns lie in a set of measure zero. The same holds in (c).
+
+In (a), the combination is $\sum_{i,r,s}m_{irs}\operatorname{sc}_i(v_r, v_s, r-s)$ with $\sum_sm_{irs} = 0$ for all $i$ and $r$, where $v_r$ stands for $v_k(u_r)$ in the layer $k$ of head $i$. It is linear in the scaled matrices, so it suffices that it does not vanish for all of them. Suppose it does. Let the scaled matrices of all heads vanish but those of a head $i$ with some $m_{irs} \neq 0$. The rows $v_1, \dots, v_T$ of this layer take all values near zero, so by analyticity the sum vanishes for all rows. For $r \neq s$, its part that is odd in $v_r$ and in $v_s$ is
+\[
+m_{irs}\operatorname{sc}_i(v_r, v_s, r-s) + m_{isr}\operatorname{sc}_i(v_s, v_r, s-r) = 0 .
+\]
+The first term multiplies the scaled matrices on the left by $v_r$ or $\nu(v_r\Wdq)$, the second by $v_s$ or $\nu(v_s\Wdq)$, and these rows are not parallel for almost all $v_r$ and $v_s$, as $d \ge 2$ and $d_c' \ge d_R \ge 2$. As the keys do not vanish, $m_{irs} = m_{isr} = 0$. The sums over $s$ then give $m_{irr} = 0$.
+\end{proof}
+
+We apply the lemma to one group after the other, the attention weights first, then the hidden units, then the gates, and choose the scales in the opposite order. Through the maps $v_k$, the weights that the lemma excludes for one group may depend on the scale of the gates. As the scales are rational, the excluded weights still form a set of measure zero. After this the following numbers are independent of $u$ and of each other, and by analyticity they take all values:
+\begin{enumerate}
+\item[(A)] the attention weights of every token in every head, with sum $1$ over the tokens that the mask allows. If the scores move by $\dot s_{ts}$, the weights move by $\pi_{ts}\big(\dot s_{ts} - \sum_r\pi_{tr}\,\dot s_{tr}\big)$;
+\item[(U)] the numbers $\varkappa$ and $\varkappa'$ of every hidden unit and token. They give the value $\rho_j$ and the derivative $\rho'_j$ of the activation at $z$: $(\rho_j, \rho_j')$ is $(\varkappa,\, 1 - \varkappa^2)$ for $\tanh$, $(z\varkappa,\, \varkappa + z\varkappa(1-\varkappa))$ for SiLU, and $(z\varkappa,\, \varkappa + z\varkappa')$ for GELU. So for fixed $z \neq 0$ the functions $1$, $\rho_j$ and $\rho'_j$ of the free numbers are linearly independent;
+\item[(G)] the gates.
+\end{enumerate}
+We write $\mathcal L(v; w)$ for the output of a layer at free numbers $w$, and $\Der\mathcal L(v; w)[p]$ for its derivative at $v$ along $p$, which is a polynomial in $w$.
+
+\subsection{The functional dimension (Theorem~\ref*{thm:mla})}\label{app:mla-fd}
+
+Write (id) for networks without normalization, $\chi(h) = h$, and (N) for pre-RMSNorm, $\chi = N$. Let $\mathfrak g$ be the space of all $d\times d$ matrices in the case (id) and of the antisymmetric ones in the case (N). Its dimension is $d^2$ and $d(d-1)/2$.
+
+\begin{lemma}[The ends]\label{lem:ends}
+Let $E$ and $D$ have rank $d$, let $m > 0$, and let $\Psi$ be a map of $\R^{T\times d}$ to itself, bounded in the case \textup{(N)}. If
+\[
+\Der\chi(mu)\big[m\,x\dot E + \Psi(u)\big]D + \chi(mu)\,\dot D = 0 \qquad\text{for all inputs } x \text{ and } u = xE,
+\]
+then $\dot E = E\Xi$ and $\dot D = -\Xi'D$ with two $d\times d$ matrices. In the case \textup{(id)}, $\Psi(u) = m\,u\,(\Xi' - \Xi)$. In the case \textup{(N)}, $\Xi = \Xi'$ is antisymmetric and $\Psi = 0$.
+\end{lemma}
+
+\begin{proof}
+This is a step of the proof of Theorem~4 of \citet{karbevski2026skips}. The rows of $\chi(mu)$ span $\R^{1\times d}$, so $\dot D = -\Xi'D$, and $\Der\chi(mu)[m\,x\dot E + \Psi(u)] = \chi(mu)\,\Xi'$. If $x'E = 0$, the identities at $x$ and $x + x'$ give $\Der\chi(mu)[m\,x'\dot E] = 0$, so $x'\dot E = 0$. Hence $\dot E = E\Xi$, which proves the case (id). In the case (N) put $su$ in the place of $u$ and let $s \to \infty$. Then $\Der N(msu)[\Psi(su)] \to 0$, and \eqref{eq:dN} gives $a\Xi - (a\Xi a^\top/d)\,a = a\Xi'$ for all rows $a$ with $\norm{a}^2 = d$. So every row is an eigenvector of $\Xi - \Xi'$, which is therefore a multiple $\vartheta I$ of the identity, and $a\Xi'a^\top = a\Xi a^\top - \vartheta d = 0$: the matrix $\Xi'$ is antisymmetric. Then $\Der N(h)[h\Xi'] = N(h)\,\Xi'$, and $\Der N(mu)[\vartheta\,mu + \Psi(u)] = 0$ is left. So $\Psi(u) = -\vartheta\,mu$, and as $\Psi$ is bounded, $\vartheta = 0$ and $\Psi = 0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:mla}]\prfanchor{prf:thmmla}
+\emph{Upper bound.} The change of basis \eqref{eq:frame}, the maps of \cref{prop:mla} and the symmetries inside the other layers preserve the function, so their directions are flat. For almost all weights they are independent. Indeed, if a combination of them moves no weight, the change of basis is trivial because $E$ has rank $d$. Then the maps (i) to (iii) are trivial because $\Wdkv$, $\Wdq$ and $\Wkr$ have independent columns, and so are (iv) and (v) because $\Wuq{i}$ and $\Wuv{i}$ have independent columns. The other layers are treated by \citet[Appendix~C.2]{karbevski2026skips}. So the functional dimension is at most $\Par - \dim\mathfrak g - \Lsym$.
+
+\emph{Small writes.} We find weights at which the flat directions form a space of dimension at most $\dim\mathfrak g + \Lsym$. As the outputs are analytic in the weights, the same bound then holds for almost all weights. Replace every write by $\tau$ times itself, and divide the columns of the Jacobian at the other weights of the layers by $\tau$, which does not change its rank. The skips keep every hidden state within $O(\tau)$ of $u = xE$. As $\tau \to 0$, the derivative of the output converges to the expression of \cref{lem:ends} with $m = 1$ and $\Psi(u) = \sum_k\dot{\mathcal L}_k(v)$, where $v = \chi(u)$ and $\dot{\mathcal L}_k(v)$ is the derivative of the output of layer $k$ at fixed $v$. In the case (N) $\Psi$ is bounded, as $v$ is. The rank is lower semicontinuous, so it suffices to study the directions for which this limit vanishes for all $x$. By \cref{lem:ends} they are given by a matrix $\Xi \in \mathfrak g$ and by a solution of
+\begin{equation}\label{eq:wide}
+\sum_k\dot{\mathcal L}_k(v) = v\,\Xi'' \quad\text{for all } v \in \R^{T\times d}, \qquad \Xi'' = 0 \text{ in the case (N)},
+\end{equation}
+where the unknowns are the components of the direction at the layers and the $d\times d$ matrix $\Xi''$. In the case (N) the equation holds first for the values $v$ of $N$ and then, by analyticity, for all $v$. It is left to choose the layers such that the solutions form a space of dimension at most \Lsym. By \cref{lem:free}, used first for the attention weights and then for the hidden units of all layers together, this is possible if it holds for free numbers. So from now on the numbers (A) and (U) are independent of $v$.
+
+\emph{Hidden units.} Let all rows of $v$ be equal to a row $a$. Every head then writes $\operatorname{val}_i(a)$ whatever its attention weights are, so the heads add to \eqref{eq:wide} only a function of $a$. With $z_j = ag_j$ and $z'_j = ae_j$, hidden unit $j$ adds
+\[
+\rho'_j\,(a\dot g_j)\,\omega_j + \rho_j\,\dot\omega_j \qquad\text{or, in a gated layer,}\qquad \rho'_j\,(a\dot g_j)\,z'_j\,\omega_j + \rho_j\,a\,(\dot e_j\omega_j + e_j\dot\omega_j) .
+\]
+By (U) the coefficients of $\rho_j'$ and $\rho_j$ vanish for almost all $a$, hence for all. So $\dot g_j = 0$, and $\dot\omega_j = 0$ or $\dot e_j\omega_j = -e_j\dot\omega_j$. The last equation is the direction of the rescaling $(e_j, \omega_j) \mapsto (\lambda e_j, \lambda^{-1}\omega_j)$. So the hidden units move along their symmetries and add nothing to \eqref{eq:wide}, for any $v$.
+
+\emph{Heads.} Let $t$ be the token of the scope, and let another token to which it attends stand $\delta$ places before it, where $\delta \in \{1, 2\}$ with rotary embeddings and in MLA. Let $a$ and $b$ be the rows of these tokens in $v$. In one head $i$ let $t$ give the weight $\pi$ to the other token and $1 - \pi$ to itself, and in all other heads the weight $1$ to itself. Row $t$ of \eqref{eq:wide} is then
+\begin{align*}
+&\sum_j\partial\!\operatorname{val}_j(a) + \pi\,\big(\partial\!\operatorname{val}_i(b) - \partial\!\operatorname{val}_i(a)\big)\\
+&\qquad{}+ \pi(1-\pi)\,\big(\partial\!\operatorname{sc}_i(a, b, \delta) - \partial\!\operatorname{sc}_i(a, a, 0)\big)\big(\operatorname{val}_i(b) - \operatorname{val}_i(a)\big) = a\,\Xi'' .
+\end{align*}
+The coefficient of $\pi^2$ gives $\partial\!\operatorname{sc}_i(a, b, \delta) = \partial\!\operatorname{sc}_i(a, a, 0)$ for almost all $a$ and $b$, hence for all. The left side is odd in $b$ and the right side does not depend on $b$, so both vanish. The coefficient of $\pi$ gives $\partial\!\operatorname{val}_i(b) = \partial\!\operatorname{val}_i(a)$, and as $\partial\!\operatorname{val}_i$ is odd, it vanishes. So for every head
+\begin{equation}\label{eq:heads}
+\partial\!\operatorname{val}_i = 0 \qquad\text{and}\qquad \partial\!\operatorname{sc}_i(\cdot, \cdot, \delta) = 0 \quad\text{for these } \delta .
+\end{equation}
+For attention heads this leaves only their symmetries \citep[Appendix~C.3]{karbevski2026skips}.
+
+\emph{One MLA layer.} It is left to solve \eqref{eq:heads} for an MLA layer. We write $P$, $S$, $Y$ and $Q_i$ for $\Wdkv$, $\Wdq$, $\Wkr$ and $\Wqr{i}$, and
+\[
+V_i = \Wuv{i}\Wo{i} \in \R^{d_c\times d}, \qquad F_i = \Wuq{i}\Wuk{i}^\top \in \R^{d_c'\times d_c} .
+\]
+By the scope, for almost all weights $S$, $Q_i$ and $[P \mid Y]$ have independent columns, $[V_1 \mid \dots \mid V_H]$ has rank $d_c$, and the columns of $F_1, \dots, F_H$ span $\R^{d_c'\times1}$.
+
+\emph{The values.} Let $\nu$ be RMSNorm, and let $\varsigma(b) = \norm{bP}^2/d_c + \varepsilon$. Then $\operatorname{val}_i(b) = bPV_i/\sqrt{\varsigma(b)}$, and $\partial\!\operatorname{val}_i = 0$ says
+\begin{equation}\label{eq:values}
+\varsigma(b)\,b\,(\dot PV_i + P\dot V_i) = \big(b\,P\dot P^\top b^\top/d_c\big)\,b\,PV_i \qquad\text{for all } b .
+\end{equation}
+The polynomial $\varsigma$ has degree two and no real zero, so it is irreducible, since a product of two real polynomials of degree one has real zeros. It does not divide the nonzero linear forms in $b\,PV_i$, so it divides $b\,P\dot P^\top b^\top$. The quotient is a number, and it is zero because $\varsigma(0) \neq 0$. So both sides of \eqref{eq:values} vanish: $P\dot P^\top$ is antisymmetric, and $\dot PV_i = -P\dot V_i$. Without normalization the last equation holds as well. A row $p$ with $pP = 0$ satisfies $p\dot PV_i = 0$ for all $i$, hence $p\dot P = 0$. So $\dot P = P\gamma$ with a $d_c\times d_c$ matrix $\gamma$, which is antisymmetric if $\nu$ is RMSNorm, and $\dot V_i = -\gamma V_i$. In both cases $\nu(bP)$ moves by $\nu(bP)\,\gamma$.
+
+\emph{The queries.} Up to a constant factor, $\operatorname{sc}_i(a, b, \delta) = \nu(aS)\,k_i(b, \delta)$ with the column
+\[
+k_i(b, \delta) = F_i\,\nu(bP)^\top + Q_i\,\mathcal R^\delta\,Y^\top b^\top .
+\]
+For fixed $\delta$ these columns span $\R^{d_c'\times1}$. Indeed, on the rows $b$ with $bP = 0$ the row $bY$ takes all values, which gives the columns of $Q_i$, and then all $b$ give those of $F_i$. The argument for the values, with $S$ and $k_i(b, \delta)$ in the place of $P$ and $V_i$, gives $\dot S = S\gamma'$, with $\gamma'$ antisymmetric if $\nu$ is RMSNorm, and $\dot k_i(b, \delta) = -\gamma'k_i(b, \delta)$. In full, for all $b$ and for $\delta = 1, 2$,
+\begin{equation}\label{eq:keys}
+(\dot F_i + F_i\gamma^\top + \gamma'F_i)\,\nu(bP)^\top + (\dot Q_i + \gamma'Q_i)\,\mathcal R^\delta\,Y^\top b^\top + Q_i\,\mathcal R^\delta\,\dot Y^\top b^\top = 0 .
+\end{equation}
+
+\emph{The rotary part.} First let $bP = 0$. If also $bY = 0$, then $Q_i\mathcal R^\delta(b\dot Y)^\top = 0$ and $b\dot Y = 0$. So $b\dot Y = bY\zeta$ on the rows with $bP = 0$, with a $d_R\times d_R$ matrix $\zeta$, and as $bY$ takes all values, $(\dot Q_i + \gamma'Q_i)\,\mathcal R^\delta = -Q_i\,\mathcal R^\delta\,\zeta^\top$ for $\delta = 1, 2$. The case $\delta = 1$ times $\mathcal R$ and the case $\delta = 2$ give $Q_i\,\mathcal R\,\zeta^\top\mathcal R = Q_i\,\mathcal R^2\,\zeta^\top$, so $\zeta$ commutes with $\mathcal R$, and $\dot Q_i = -\gamma'Q_i - Q_i\zeta^\top$. The matrix $\dot Y - Y\zeta$ is annihilated by all rows $b$ with $bP = 0$, so it is $P\zeta'$ with a matrix $\zeta'$. For all $b$, what is left of \eqref{eq:keys} is
+\[
+(\dot F_i + F_i\gamma^\top + \gamma'F_i)\,\nu(bP)^\top + Q_i\,\mathcal R^\delta\,\zeta'^\top(bP)^\top = 0 .
+\]
+The difference of the cases $\delta = 2$ and $\delta = 1$ is $Q_i\mathcal R\,(\mathcal R - I)\,\zeta'^\top(bP)^\top = 0$. So $\zeta' = 0$, because $\mathcal R - I$ is invertible, and $\dot F_i = -F_i\gamma^\top - \gamma'F_i$.
+
+\emph{Conclusion.} Subtract the directions of the maps (i), (ii) and (iii) with $G = I + \gamma$, $G' = I + \gamma'$ and $Z = I + \zeta$, to first order. Then $P$, $S$, $Y$, $Q_i$, $V_i$ and $F_i$ do not move. As $\Wuq{i}$, $\Wuk{i}$, $\Wuv{i}$ and $\Wo{i}$ have rank $d_h$, the direction is one of (iv) and (v). So for free numbers the solutions of \eqref{eq:wide} are the directions of the \Lsym, with $\Xi'' = 0$.
+\end{proof}
+
+\section{Proofs for static hyper-connections}\label{app:static}
+
+\subsection{Mixing reduces to the identity (Theorem~\ref*{thm:telescope})}\label{app:static-tel}
+
+\begin{proof}[Proof of \cref{thm:telescope}]\prfanchor{prf:telescope}
+Let $\varpi = A_L\cdots A_1\one$, so that $\one^\top\varpi = n\kappa \neq 0$, and let
+\[
+M_L = I + \tfrac1n\big(\one - \varpi/\kappa\big)\one^\top, \qquad M_{\ell-1} = M_\ell A_\ell \quad\text{for } \ell = L, \dots, 1 .
+\]
+Then $\one^\top M_L = \one^\top$, $M_L\varpi = \kappa\one$ and $\det M_L = 1 + \one^\top(\one - \varpi/\kappa)/n = 1$, so all $M_\ell$ are invertible. The changes of basis \eqref{eq:streams} with these matrices turn the hidden states into $h'_\ell = M_\ell h_\ell$, the mixing matrices into $M_\ell A_\ell M_{\ell-1}^{-1} = I$, and the weights into $a'_\ell = a_\ell M_{\ell-1}^{-1}$ and $b'_\ell = M_\ell b_\ell$. Every layer reads $a'_\ell h'_{\ell-1} = a_\ell h_{\ell-1}$ as before, with or without a normalization after it. The network starts with $M_0\one\,xE = M_L\varpi\,xE = \one\,x(\kappa E)$ and ends with $\one^\top h'_L = \one^\top M_Lh_L = \one^\top h_L$.
+\end{proof}
+
+For doubly stochastic matrices $\varpi = \one$ and $\kappa = 1$, so $M_L = I$, and $E$ does not change.
+
+\subsection{The connection matrix}\label{app:conn}
+
+Write $a_{L+1} = \one^\top$ and $b_0 = \one$. By \eqref{eq:hc}, layer $k$, and for $k = L+1$ the readout, read
+\begin{equation}\label{eq:conn}
+\sum_{j<k}C_{kj}\,o_j, \qquad C_{kj} = a_kA_{k-1}\cdots A_{j+1}b_j \quad (0 \le j < k \le L+1),
+\end{equation}
+where $o_j$ is the output of layer $j$ and $o_0 = xE$. So the function depends on the connections only through the family $C = (C_{kj})$. By \cref{thm:telescope}, $C_{kj} = a'_kb'_j$ with $b'_0 = \kappa\one$ and $a'_{L+1} = \one^\top$. Let $\mathcal C_n$ be the set of all families $C_{kj} = a_kb_j$, $j < k$, with any rows $a_1, \dots, a_{L+1} \in \R^{1\times n}$ and columns $b_0, \dots, b_L \in \R^{n\times1}$.
+
+\begin{lemma}[Dimension of the connection matrices]\label{lem:conn}
+For almost all $a_1, \dots, a_{L+1}$ and $b_0, \dots, b_L$, the derivative of the map that takes them to $C$ has the rank
+\[
+\dim\mathcal C_n = \begin{cases}n\,(2L + 3 - 2n) & \text{if } 2n \le L + 2,\\ (L+1)(L+2)/2 & \text{if } 2n \ge L + 1.\end{cases}
+\]
+With $b_0 = \one$ and $a_{L+1} = \one^\top$ fixed, the rank is smaller by one, and the image of the map is the part of $\mathcal C_n$ with $C_{L+1,0} = n$.
+\end{lemma}
+
+\begin{proof}
+Let $2n \le L + 2$, and call the entries with $j < n$ or $k > L + 1 - n$ the border. The entries with both form an $n\times n$ matrix $X$, which lies in the range $j < k$ because $n - 1 < L + 2 - n$. The first $n$ columns and the last $n$ rows have $n(L+1) - n(n-1)/2$ entries in this range each, so the border has $2n(L+1) - n(n-1) - n^2 = n(2L + 3 - 2n)$ entries. If $X$ is invertible, the border determines the rest: for $n \le j < k \le L+1-n$,
+\[
+C_{kj} = (C_{k0}, \dots, C_{k,n-1})\,X^{-1}\,(C_{L+2-n,j}, \dots, C_{L+1,j})^\top .
+\]
+All values of the border with invertible $X$ occur: take the unit vectors for $b_0, \dots, b_{n-1}$, then $a_k = (C_{k0}, \dots, C_{k,n-1})$ with any numbers in the places $j \ge k$, and $b_j = X^{-1}(C_{L+2-n,j}, \dots, C_{L+1,j})^\top$ for $j \ge n$ with any numbers in the places $k \le j$. So the border gives coordinates on $\mathcal C_n$ where $X$ is invertible. By Sard's theorem and analyticity, the rank is their number at almost all $a_k$ and $b_j$. If $2n > L + 2$, the same holds with $n' = \lfloor(L+2)/2\rfloor$ in the place of $n$, and as $2n' \ge L + 1$, every entry lies in the border. The two formulas agree for $2n = L+1$ and $2n = L+2$.
+
+For an invertible $M$, the map $a_k \mapsto a_kM^{-1}$, $b_j \mapsto Mb_j$ keeps $C$. If $a_{L+1}b_0 = n$, choose $M$ with $Mb_0 = \one$ that maps the kernel of $a_{L+1}$ onto that of $\one^\top$. Then $\one^\top M$ is a multiple of $a_{L+1}$, and it is $a_{L+1}$ because both give $n$ at $b_0$. So the families with $C_{L+1,0} = n$ are those with $b_0 = \one$ and $a_{L+1} = \one^\top$. As $C_{L+1,0}$ is one of the coordinates, the rank drops by one.
+\end{proof}
+
+\begin{corollary}[Trained mixing with fixed weights]\label{cor:either}
+For almost all weights, static hyper-connections also compute the same function as a network \eqref{eq:hc} with the fixed weights $a_\ell = \one^\top/n$ and $b_\ell = \one$ in every layer, with other mixing matrices $A_\ell$, with the same reads and readout, and with $E$ and every write multiplied by a number.
+\end{corollary}
+
+\begin{proof}
+For almost all connections, no $C_{\ell+1,\ell}$ vanishes. Multiplying $E$ and the writes by numbers rescales the columns of $C$, so we may assume $C_{\ell+1,\ell} = 1$ for $\ell < L$ and $C_{L+1,L} = n$. By \cref{thm:telescope}, $C_{kj} = a'_kb'_j$. As in the last proof, there are invertible matrices $M_0, \dots, M_L$ with
+\[
+M_\ell\one = b'_\ell, \qquad a'_{\ell+1}M_\ell = \one^\top/n \ \text{ for } \ell < L, \qquad a'_{L+1}M_L = \one^\top,
+\]
+because $a'_{\ell+1}b'_\ell = C_{\ell+1,\ell}$ has the value that these equations need. With $A_\ell = M_\ell^{-1}M_{\ell-1}$, $a_k = \one^\top/n$, $a_{L+1} = \one^\top$ and $b_j = \one$, the numbers \eqref{eq:conn} are $a_kM_{k-1}^{-1}M_jb_j = a'_kb'_j$.
+\end{proof}
+
+\subsection{What a layer sees and reaches}\label{app:sees}
+
+For a layer let $B$ be the matrix with the columns $g_j$ of all hidden units, $[W_{\mathrm{V},1} \mid \dots \mid W_{\mathrm{V},H}]$ for an attention layer, and $\Wdkv$ for an MLA layer. In the scope, $B$ has rank $d$ or, for MLA, $d_c$, so its rank is at least two.
+
+\begin{lemma}[What a layer sees]\label{lem:sees}
+Let $t$ be a token, and the token of the scope in an attention or MLA layer. For almost all weights of the layer and almost all $v$ the following holds. Let all rows of $p$ but the row $p_t$ be zero, let $\vartheta$ be a number, and suppose that
+\[
+\Der\mathcal L(v; w)[p]_t + \vartheta\,\mathcal L(v; w)_t
+\]
+does not depend on the free numbers $w$. If $\vartheta$ is not known to vanish, suppose this, with the same $p_t$ and $\vartheta$, also when the rows $v_s$, $s \neq t$, are multiplied by positive numbers near $1$. Then $\vartheta = 0$ and $p_tB = 0$.
+\end{lemma}
+
+\begin{proof}
+In an MLP layer let $z_j = v_tg_j$ and $z'_j = v_te_j$, which are not zero for almost all $v$. The expression is the sum over $j$ of
+\[
+\big(\rho'_j\,(p_tg_j) + \vartheta\rho_j\big)\,\omega_j \qquad\text{or, in a gated layer,}\qquad \big(\rho'_j\,(p_tg_j)\,z'_j + \rho_j\,(p_te_j + \vartheta z'_j)\big)\,\omega_j .
+\]
+By (U), $p_tg_j = 0$ for all $j$, so $p_tB = 0$ and, as $B$ has rank $d$, $p_t = 0$. Then $\vartheta = 0$.
+
+In an attention or MLA layer distribute the attention of $t$ as in the step ``Heads'' above. With $a = v_t$ and the row $b$ of the other token, the part that depends on $\pi$ is
+\[
+\pi\,\big(\vartheta\,(\operatorname{val}_i(b) - \operatorname{val}_i(a)) - \Der\!\operatorname{val}_i(a)[p_t]\big) + \pi(1-\pi)\,\dot s\,\big(\operatorname{val}_i(b) - \operatorname{val}_i(a)\big),
+\]
+where the number $\dot s$ is the derivative of $\operatorname{sc}_i(a, b, \delta) - \operatorname{sc}_i(a, a, 0)$ in $a$ along $p_t$. For almost all $a$ and $b$ the last factor is not zero, so $\dot s = 0$ and $\vartheta\,(\operatorname{val}_i(b) - \operatorname{val}_i(a)) = \Der\!\operatorname{val}_i(a)[p_t]$. If $\vartheta$ is not known to vanish, this also holds when $b$ is multiplied by positive numbers near $1$. As this changes $\operatorname{val}_i(b)$, $\vartheta = 0$. So $\Der\!\operatorname{val}_i(a)[p_t] = 0$ for every head. For an attention head this is $p_tW_{\mathrm{V},i}W_{\mathrm{O},i} = 0$, so $p_tW_{\mathrm{V},i} = 0$. In an MLA layer it is $\Der\nu(aP)[p_tP]\,V_i = 0$ for all $i$. As $[V_1 \mid \dots \mid V_H]$ has rank $d_c$ and $\Der\nu(aP)$ is injective, $p_tP = 0$.
+\end{proof}
+
+\begin{lemma}[What a layer reaches]\label{lem:reach}
+Let $t$ be as in \cref{lem:sees}. For almost all weights of the layer and almost every fixed row $v_t$, the differences $\mathcal L(v; w)_t - \mathcal L(v; w')_t$ span $\R^{1\times d}$, where $w$ and $w'$ are free numbers that differ at token $t$ only and the other rows of $v$ are arbitrary. So the rows $\mathcal L(v; w)_t$ span $\R^{1\times d}$ as well.
+\end{lemma}
+
+\begin{proof}
+In an MLP layer the differences contain multiples of all rows $\omega_j$, and these span $\R^{1\times d}$. In an attention or MLA layer they contain multiples of all rows $\operatorname{val}_i(b) - \operatorname{val}_i(v_t)$, so their span contains all rows $\operatorname{val}_i(b) - \operatorname{val}_i(-b) = 2\operatorname{val}_i(b)$. For a head $i$ these span the row space of $\Wo{i}$, and the row spaces of all heads together span $\R^{1\times d}$, as $Hd_h \ge d$.
+\end{proof}
+
+\subsection{The functional dimension (Theorem~\ref*{thm:static})}\label{app:static-fd}
+
+Consider the network in which layer $k$, and for $k = L+1$ the readout, reads $\sum_{j<k}C_{kj}\,o_j$ with arbitrary numbers $C_{kj}$, as in \eqref{eq:conn}. We call it the \emph{dense} network. If all $C_{kj} = 1$, it is the residual network \eqref{eq:res}. The dense network keeps the symmetries of the residual network, and it can be rescaled: for nonzero numbers $\lambda_0, \dots, \lambda_L$, the map $C_{kj} \mapsto \lambda_jC_{kj}$, $E \mapsto E/\lambda_0$, $\Wwrite^j \mapsto \Wwrite^j/\lambda_j$ preserves the function. Without normalization, so does $C_{kj} \mapsto C_{kj}/\lambda'_k$, $\Wread^k \mapsto \lambda'_k\Wread^k$, $D \mapsto \lambda'_{L+1}D$ for nonzero $\lambda'_1, \dots, \lambda'_{L+1}$. If $\lambda_j = \lambda'_k$ for all $j$ and $k$, this is a change of basis \eqref{eq:frame} with a multiple of $I$. So the rescalings add
+\[
+\varrho = 2L + 1 \ \text{ in the case (id)}, \qquad \varrho = L + 1 \ \text{ in the case (N)}
+\]
+to the dimension of the symmetries, if no $C_{kj}$ vanishes.
+
+\begin{lemma}[Dense connections]\label{lem:dense}
+There are weights of the layers, of $E$ and of $D$ such that the flat directions of the dense network at $C = (1, \dots, 1)$ form a space of dimension at most $\dim\mathfrak g + \Lsym + \varrho$.
+\end{lemma}
+
+\begin{proof}
+It suffices to show that the flat directions with
+\[
+\dot C_{L+1,j} = 0 \ \text{ for all } j, \qquad\text{and in the case (id) also}\qquad \dot C_{k0} = 0 \ \text{ for } 1 \le k \le L,
+\]
+form a space of dimension at most $\dim\mathfrak g + \Lsym$, because these are $\varrho$ conditions.
+
+\emph{Small writes.} Replace every write by $\tau$ times itself. We write the components of a direction at the other weights of the layers as $\tau^{-1}$ times new ones, and $\dot C_{k0} = \tau^{-1}\xi_k$ and $\dot C_{kj} = \tau^{-2}\xi_{kj}$ for $1 \le j < k \le L$, which rescales columns of the Jacobian. The layers and the readout read $u + O(\tau)$ with $u = xE$, and the output of layer $j \ge 1$ is $O(\tau)$. As $\tau \to 0$, the derivative of the output converges to the expression of \cref{lem:ends} with $m = 1$, $v = \chi(u)$ and
+\[
+\Psi(u) = \sum_{k=1}^L\Big(\dot{\mathcal L}_k(v) + \xi_k\,\Der\mathcal L_k(v)\big[\Der\chi(u)[u]\big]\Big) + \sum_{1\le j<k\le L}\xi_{kj}\,\Der\mathcal L_k(v)\big[\Der\chi(u)[\mathcal L_j(v)]\big],
+\]
+where $\xi_k = 0$ in the case (id). In the case (N) $\Psi$ is bounded. As in the proof of \cref{thm:mla}, it suffices to study the directions for which the limit vanishes. By \cref{lem:ends} they are given by a matrix $\Xi \in \mathfrak g$ and by a solution of
+\begin{equation}\label{eq:dense}
+\Psi(u) = u\,\Xi'' \quad\text{for all } u, \qquad \Xi'' = 0 \text{ in the case (N)},
+\end{equation}
+and by \cref{lem:free} it suffices to show for free numbers $w_k$ in all layers that the solutions form a space of dimension at most \Lsym.
+
+\emph{All $\xi_{kj}$ vanish.} Fix $1 \le j < k \le L$, and let $t$ be the token of the scope, or any token if there are only MLP layers. Replace $w_j$ by numbers $w'_j$ that differ from it at token $t$ only and $w_k$ by $w'_k$, and take the mixed difference of \eqref{eq:dense}. Only one term contains $w_j$ and $w_k$, so
+\[
+\xi_{kj}\,\big(\Der\mathcal L_k(v; w_k)[p] - \Der\mathcal L_k(v; w'_k)[p]\big) = 0, \qquad p = \Der\chi(u)\big[\mathcal L_j(v; w_j) - \mathcal L_j(v; w'_j)\big] .
+\]
+All rows of $p$ but $p_t$ vanish, and by \cref{lem:reach} the rows $p_t$ span $\R^{1\times d}$, as $\Der\chi(u)$ is invertible on each row. If $\xi_{kj} \neq 0$, \cref{lem:sees} with $\vartheta = 0$ gives $p_tB = 0$ for almost all $v$, which contradicts $B \neq 0$.
+
+\emph{All $\xi_k$ vanish.} This concerns the case (N), where $\Der\chi(u)[u]$ has the rows $(1 - \norm{v_t}^2/d)\,v_t$. The steps ``Hidden units'' and ``Heads'' in the proof of \cref{thm:mla} apply to \eqref{eq:dense} when each derivative along the direction is replaced by the sum of this derivative and of $\xi_k$ times the derivative along these rows. Nothing else changes, since the sums are again odd in the rows. For a hidden unit they give $a\,\dot g_j + \xi_k\,(1 - \norm{a}^2/d)\,ag_j = 0$ for all $a$, and the part of degree three gives $\xi_k = 0$. For a head they give
+\[
+\partial\!\operatorname{val}_i(b) + \xi_k\,(1 - \norm{b}^2/d)\,\Der\!\operatorname{val}_i(b)[b] = 0 \qquad\text{for all } b .
+\]
+If $\operatorname{val}_i$ is linear, the part of degree three gives $\xi_k = 0$. If the latent has an RMSNorm, then $\Der\!\operatorname{val}_i(b)[b] = \varepsilon\,b\,PV_i/\varsigma(b)^{3/2}$ in the notation of \eqref{eq:values}, and
+\[
+\varsigma(b)\,b\,(\dot PV_i + P\dot V_i) = \big(b\,P\dot P^\top b^\top/d_c - \xi_k\,\varepsilon\,(1 - \norm{b}^2/d)\big)\,b\,PV_i .
+\]
+As before, $\varsigma$ divides the polynomial in the brackets on the right. The quotient is a number, and at $b = 0$ it is $-\xi_k$. For a row $b \neq 0$ with $bP = 0$, which exists as $d_c < d$, this says $-\xi_k\varepsilon\,(1 - \norm{b}^2/d) = -\xi_k\varepsilon$. So $\xi_k = 0$.
+
+Now \eqref{eq:dense} is \eqref{eq:wide} for free numbers, and by the proof of \cref{thm:mla} its solutions are the directions of the \Lsym.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:static}]\prfanchor{prf:static}
+Let $\theta$ stand for the weights of the layers, $E$ and $D$, and let $C(\mathfrak p)$ be the family \eqref{eq:conn} of the connections $\mathfrak p = (A_\ell, a_\ell, b_\ell)_{\ell\le L}$. For $A_\ell = I$ and $b_\ell = \one$ if $\ell < L$, $A_L = I/n$, $b_L = \one/n$ and $a_\ell = \one^\top/n$, all entries of $C$ are $1$. So by \cref{lem:dense} and analyticity, for almost all $(\theta, \mathfrak p)$ the flat directions of the dense network at $(\theta, C(\mathfrak p))$ are exactly those of its symmetries, of dimension $\dim\mathfrak g + \Lsym + \varrho$. These are tangent to $\mathcal C_n$, since rescaling the rows and columns keeps the rank.
+
+A direction $(\dot\theta, \dot{\mathfrak p})$ of the network with hyper-connections is flat if and only if $(\dot\theta, \Der C(\mathfrak p)[\dot{\mathfrak p}])$ is flat for the dense network. By \cref{thm:telescope}, almost all $\mathfrak p$ give a family $C_{kj} = a'_kb'_j$ with $b'_0 = \kappa\one$, $\kappa \neq 0$, and $a'_{L+1} = \one^\top$. All these families occur, with $A_1 = \kappa I$ and $a_1 = \kappa a'_1$, with $A_\ell = I$ and $a_\ell = a'_\ell$ for $\ell > 1$, and with $b_\ell = b'_\ell$. As in the proof of \cref{lem:conn}, they are the families in $\mathcal C_n$ with $C_{L+1,0} \neq 0$. By Sard's theorem and analyticity, the image of $\Der C(\mathfrak p)$ is therefore the tangent space of $\mathcal C_n$ for almost all $\mathfrak p$. So the flat directions have the dimension $\dim\mathfrak p - \dim\mathcal C_n + \dim\mathfrak g + \Lsym + \varrho$, and the functional dimension is
+\[
+\big(\dim\theta - \dim\mathfrak g - \Lsym\big) + \dim\mathcal C_n - \varrho .
+\]
+The bracket is the functional dimension of the residual network (\cref{thm:mla}), and $\dim\mathcal C_n - \varrho$ is $e(n, L)$ in the case (id) and $e(n, L) + L$ in the case (N).
+
+Now let every $A_\ell$ be doubly stochastic, $a_\ell \in (0, 1)^{1\times n}$ and $b_\ell \in (0, 2)^{n\times1}$. Then $C_{L+1,0} = n$. For fixed invertible $A_\ell$, \cref{thm:telescope} gives $C_{kj} = a'_kb'_j$ with $b'_0 = \one$ and $a'_{L+1} = \one^\top$, and as the $a_\ell$ and $b_\ell$ vary, the other $a'_k$ and $b'_j$ fill open sets. So by \cref{lem:conn} the image of the derivative of $C$ is, at almost all parameters, the tangent space of $\mathcal C_n \cap \{C_{L+1,0} = n\}$, of dimension $\dim\mathcal C_n - 1$. For almost all $a'_k$, $b'_j$ and $\theta$ the flat directions of the dense network are again exactly those of its symmetries: they are at $a'_k = \one^\top$, $b'_j = \one/n$, where $C$ is the family $(1, \dots, 1)$ rescaled by $\lambda_0 = n$. The symmetries tangent to $C_{L+1,0} = n$ have one dimension less. So the functional dimension is the same.
+\end{proof}
+
+\section{Proofs for mHC}\label{app:mhc}
+
+Let $\mathcal K$ be the space of the $n\times n$ matrices $\mu\one^\top + \one\mu'^\top$ with columns $\mu, \mu' \in \R^{n\times1}$. Its dimension is $2n - 1$, and it is the kernel of the derivative $\Der\sk(\Omega)$ at every $\Omega$ \citep[Section~4]{li2026birkhoff}. By the implicit function theorem $\sk$ is analytic. The matrix $\varphi^{\pre}$, $\varphi^{\post}$ or $\varphi^{\res}$ of a layer consists of $n$ blocks $\varphi_{(1)}, \dots, \varphi_{(n)}$ of $d$ rows, one per stream. Let $\bar\varphi = \sum_i\varphi_{(i)}$, and let $\psi_{(i)} = \varphi_{(i)} - \bar\varphi/n$ be the block differences, with $\sum_i\psi_{(i)} = 0$. For $h \in \R^{n\times d}$ with the rows $h_{(i)}$, let $\operatorname{vec}(h)$ be these rows written one after the other, so that $\operatorname{vec}(h)\,\varphi = \sum_ih_{(i)}\varphi_{(i)}$.
+
+\begin{proof}[Proof of \cref{thm:mhc}]\prfanchor{prf:mhc}
+\emph{Upper bound.} The change of basis \eqref{eq:frame} with an orthogonal $G$, together with $\varphi_{(i)} \mapsto G^\top\varphi_{(i)}$ for all blocks, preserves the function. So do the \Lsym{}. The following directions of the connection parameters are flat.
+\begin{enumerate}
+\item[(R1)] In every layer, each of the three scales $\alpha$ can be absorbed into its matrix: $3$ dimensions.
+\item[(R2)] In the layers $2, \dots, L-1$, a direction in which every row of $\dot\varphi^{\res}$, arranged in a matrix by $\mat$, and $\dot\beta^{\res}$ lie in $\mathcal K$ does not move $A_\ell$: $(2n-1)(nd+1)$ dimensions.
+\item[(R3)] In the first layer $h_0 = \one\,xE$, so $A_1h_0 = h_0$ whatever $\varphi^{\res}$ and $\beta^{\res}$ are, and $\hat h_0\varphi = N(xE)\,\bar\varphi$, so the block differences of $\varphi^{\pre}$ and $\varphi^{\post}$ do not act: $n^2(nd+1) + 2n(n-1)d$ dimensions.
+\item[(R4)] In the last layer $\one^\top A_L = \one^\top$, and only $\one^\top h_L$ is read: $n^2(nd+1)$ dimensions.
+\end{enumerate}
+Together these are $R$ dimensions. For almost all weights all these directions are independent: the change of basis is seen at $E$ and (R1) at the scales, and the other directions move different matrices.
+
+\emph{The directions that are left.} Fix a complement $\mathcal K'$ of $\mathcal K$ in $\R^{n\times n}$. Let $\mathcal P$ be the space of the directions with $\dot\alpha = 0$ for all scales, $\dot\varphi^{\res} = 0$ and $\dot\beta^{\res} = 0$ in the layers $1$ and $L$, $\dot\psi^{\pre} = 0$ and $\dot\psi^{\post} = 0$ in layer $1$, and the rows of $\dot\varphi^{\res}$ and $\dot\beta^{\res}$ in $\mathcal K'$ in the layers $2, \dots, L-1$. It has codimension $R$. So it suffices to find weights at which the flat directions in $\mathcal P$ form a space of dimension at most $d(d-1)/2 + \Lsym$. We take weights with all scales $\alpha = 1$.
+
+\emph{Small writes.} Replace every write by $\tau$ times itself. Let $u = xE$. For a row $u$ of a token let $\varsigma(u) = \norm{u}^2/d + \varepsilon$, with the $\varepsilon$ of the gates, and $\hat u = N(u) = u/\sqrt{\varsigma(u)}$. If $\varepsilon$ differs between the layers, $\varsigma$ and $\hat u$ depend on the layer, and nothing else changes. From now on $a_\ell$, $b_\ell$, $A_\ell$ and $\Omega_\ell$ are the gates \eqref{eq:mhc} at $\hat h_{\ell-1} = (\hat u, \dots, \hat u)$, where $\hat h_{\ell-1}\varphi = \hat u\bar\varphi$. We write $\bar a_\ell = a_\ell\one$ and $\bar b_\ell = \one^\top b_\ell$ for their sums. As $A_\ell\one = \one$, the hidden states are
+\[
+h_\ell = \one u + \tau\Delta_\ell + O(\tau^2), \qquad \Delta_\ell = A_\ell\Delta_{\ell-1} + b_\ell o_\ell, \quad \Delta_0 = 0, \quad o_\ell = \mathcal L_\ell(v_\ell), \quad v_\ell = N(\bar a_\ell u).
+\]
+We rescale columns of the Jacobian: we write the components of a direction in $\mathcal P$ as
+\begin{align*}
+&\tau^{-1} \text{ times new ones} && \text{at } \bar\varphi^{\pre}, \bar\varphi^{\post}, \beta^{\pre}, \beta^{\post} \text{ and at the weights of the layers but the writes},\\
+&\tau^{-2} \text{ times new ones} && \text{at } \psi^{\pre}, \psi^{\post}, \bar\varphi^{\res}, \beta^{\res},\\
+&\tau^{-3} \text{ times new ones} && \text{at } \psi^{\res},
+\end{align*}
+and leave those at $E$, $D$ and the writes unchanged. Then $A_\ell$ moves by $\tau^{-2}\dot A_\ell + O(\tau^{-1})$, where $\dot A_1 = \dot A_L = 0$ and
+\begin{equation}\label{eq:Adot}
+\dot A_\ell = \Der\sk(\Omega_\ell)\Big[\mat\big(\hat u\,\dot{\bar\varphi}^{\res}_\ell + \varsigma(u)^{-1/2}\operatorname{vec}(\Delta_{\ell-1})\,\dot\psi^{\res}_\ell\big) + \dot\beta^{\res}_\ell\Big] \qquad (2 \le \ell \le L-1).
+\end{equation}
+As doubly stochastic matrices remain doubly stochastic, $\dot A_\ell\one = 0$ and $\one^\top\dot A_\ell = 0$. So the hidden state $h_\ell$ moves by $\tau^{-1}\Gamma_\ell + O(1)$ with $\Gamma_0 = 0$ and $\Gamma_\ell = A_\ell\Gamma_{\ell-1} + \dot A_\ell\Delta_{\ell-1}$, and $\one^\top\Gamma_\ell = 0$. Therefore $\operatorname{vec}(\one u)$ is orthogonal to $\operatorname{vec}(\Gamma_\ell)$, the norm of $\operatorname{vec}(h_\ell)$ does not move to this order, and the gates $a_k$ and $b_k$ move by $\tau^{-1}\dot a_k + O(1)$ and $\tau^{-1}\dot b_k + O(1)$ with
+\begin{equation}\label{eq:gates}
+\begin{aligned}
+\dot a_k &= a_k\odot(1 - a_k)\odot\Big(\hat u\,\dot{\bar\varphi}^{\pre}_k + \dot\beta^{\pre}_k + \varsigma(u)^{-1/2}\big(\operatorname{vec}(\Delta_{k-1})\,\dot\psi^{\pre}_k + \operatorname{vec}(\Gamma_{k-1})\,\varphi^{\pre}_k\big)\Big),\\
+\dot b_k^\top &= b_k^\top\odot(1 - \tfrac12b_k^\top)\odot\Big(\hat u\,\dot{\bar\varphi}^{\post}_k + \dot\beta^{\post}_k + \varsigma(u)^{-1/2}\big(\operatorname{vec}(\Delta_{k-1})\,\dot\psi^{\post}_k + \operatorname{vec}(\Gamma_{k-1})\,\varphi^{\post}_k\big)\Big).
+\end{aligned}
+\end{equation}
+With the gates at the true hidden states, the sum of the streams satisfies $\one^\top h_\ell = \one^\top h_{\ell-1} + (\one^\top b_\ell)\,\tau\mathcal L_\ell(\cdot)$. So $A_\ell$ acts on the output only through what the later layers and their gates read. As $\tau \to 0$, the derivative of the output converges to the expression of \cref{lem:ends} with $m = n$ and $\Psi = \sum_{k=1}^L\Psi_k$,
+\begin{equation}\label{eq:Psi}
+\Psi_k = \bar b_k\Big(\dot{\mathcal L}_k(v_k) + \Der\mathcal L_k(v_k)\big[\Der N(\bar a_ku)[\,\dot{\bar a}_k\,u + a_k\Gamma_{k-1}]\big]\Big) + \dot{\bar b}_k\,o_k .
+\end{equation}
+Here all gates and their sums belong to a token, and they multiply its row. The map $\Psi$ is bounded, because $\hat u$, $1/\varsigma(u)$, all gates and $1/\bar a_k$ are. So by \cref{lem:ends}, $\dot E = E\Xi$ and $\dot D = -\Xi D$ with $\Xi$ antisymmetric, and $\Psi(u) = 0$ for all $u$. It is left to show that the solutions of $\Psi = 0$ in $\mathcal P$ form a space of dimension at most \Lsym.
+
+\emph{Free variables.} By \cref{lem:free} it suffices to show this for independent $u$, $w_k$, $a_k$ and $b_k$, for all $k$. For the gates we use group (c) with the columns of $\bar\varphi^{\pre}_k$ and $\bar\varphi^{\post}_k$, scaling $\varphi^{\pre}_k$ and $\varphi^{\post}_k$ by $\lambda$. The rows $v_k = N(\bar a_ku)$ satisfy the assumptions of the lemma, since $\bar a_k > 0$. The matrices $A_\ell$ remain functions of $u$. The rates of decay in the lemma do not depend on $\varphi^{\res}_\ell$ and $\beta^{\res}_\ell$, so we may choose these: let $\beta^{\res}_\ell = 0$, and let $\bar\varphi^{\res}_\ell$ be such that $\Omega_\ell = \mat(\hat u\bar\varphi^{\res}_\ell) = (\hat uf_\ell)\,\Phi$, with a column $f_\ell \neq 0$ and the matrix $\Phi$ of \cref{lem:trivial} below.
+
+\emph{Induction.} We show for $k = L, L-1, \dots, 2$:
+\begin{equation}\label{eq:claim}
+\dot\psi^{\pre}_k = 0, \qquad \dot\psi^{\post}_k = 0, \qquad\text{and, if } k \ge 3,\quad \dot\psi^{\res}_{k-1} = 0, \quad \dot{\bar\varphi}^{\res}_{k-1} = 0, \quad \dot\beta^{\res}_{k-1} = 0 .
+\end{equation}
+Let this hold for all larger indices. Then $\dot A_\ell = 0$ for $\ell \ge k$. So for $k' > k$ the matrix $\Gamma_{k'-1} = A_{k'-1}\cdots A_k\Gamma_{k-1}$ depends only on the layers up to $k - 2$, and $\Psi_{k'}$ does not contain the free numbers of the layers $k - 1$ and $k$. Hence $\Psi_k$ is the only term with the numbers $a_k$, $b_k$ and $w_k$, and as $\Psi = 0$, $\Psi_k$ does not depend on them. Let $t$ be the token of the scope, or any token if there are only MLP layers. We now change free numbers of an earlier layer at token $t$ only, and in this proof $\delta$ stands for the difference that this makes. The term $\bar b_k\dot{\mathcal L}_k(v_k)$ cancels, so
+\[
+\bar b_k\,\Der\mathcal L_k(v_k; w_k)[p] + \delta\dot{\bar b}_k\,o_k, \qquad p = \Der N(\bar a_ku)\big[\delta\dot{\bar a}_k\,u + a_k\,\delta\Gamma_{k-1}\big],
+\]
+does not depend on $a_k$, $b_k$ and $w_k$ either. Only row $t$ of $p$ and the number $\delta\dot{\bar b}_k$ at token $t$ can differ from zero. When $a_k$ changes at the other tokens, the other rows of $v_k$ are multiplied by positive numbers. So \cref{lem:sees} gives, at token $t$,
+\begin{equation}\label{eq:sees}
+\delta\dot{\bar b}_k = 0 \qquad\text{and}\qquad pB_k = 0,
+\end{equation}
+with the matrix $B_k$ of layer $k$. All rows below are those of token $t$.
+
+\emph{Step 1: the gates of layer $k$.} Change $b_{k-1}$ by $\delta b$. This moves $\Delta_{k-1}$ by $\delta b\,o_{k-1}$ and leaves $\Gamma_{k-1}$, which depends on the layers up to $k-2$. By \eqref{eq:gates}, $\delta\dot{\bar b}_k = 0$ is a polynomial in the free numbers $b_{k,1}, \dots, b_{k,n}$ whose coefficients are multiples of the entries of $\sum_i\delta b_i\,o_{k-1}\,\dot\psi^{\post}_{k,(i)}$. So $o_{k-1}\,\dot\psi^{\post}_{k,(i)} = 0$ for every $i$, and as the outputs $o_{k-1}$ span $\R^{1\times d}$ by \cref{lem:reach}, $\dot\psi^{\post}_k = 0$. As $\Der N(\bar a_ku)[u]$ is a positive multiple of $u$ and $uB_k \neq 0$, $pB_k = 0$ gives $\delta\dot{\bar a}_k = 0$, and in the same way $\dot\psi^{\pre}_k = 0$.
+
+\emph{Step 2: the mixing in layer $\ell = k - 1 \ge 2$.} Change the free numbers of layer $\ell - 1$ at token $t$. By \eqref{eq:dN}, $pB_k = 0$ implies that $(\delta\dot{\bar a}_k\,u + a_k\,\delta\Gamma_\ell)B_k$ is a multiple of $uB_k$. So $a_k\,\delta\Gamma_\ell B_kq = 0$ for every column $q$ with $uB_kq = 0$, and as $a_k$ is free, $\delta\Gamma_\ell B_kq = 0$. We have $\Gamma_\ell = A_\ell\Gamma_{\ell-1} + \dot A_\ell\Delta_{\ell-1}$, where $\Gamma_{\ell-1}$ depends on the layers up to $\ell - 2$. Therefore
+\begin{equation}\label{eq:mix}
+\dot A_\ell\,\Delta_{\ell-1}B_kq \quad\text{does not depend on the free numbers of layer } \ell - 1 \text{ at token } t .
+\end{equation}
+Write $b = b_{\ell-1}$, $o = o_{\ell-1}$ and $\Delta_{\ell-1} = b\,o + \Delta'$, where $\Delta'$ depends on the layers before $\ell - 1$. By \eqref{eq:Adot},
+\[
+\dot A_\ell = \Der\sk(\Omega_\ell)\Big[\varsigma(u)^{-1/2}\sum_ib_iX_i(o) + X'\Big], \qquad X_i(o) = \mat\big(o\,\dot\psi^{\res}_{\ell,(i)}\big),
+\]
+with a matrix $X'$ that does not depend on $b$ and $o$. The part of \eqref{eq:mix} that is quadratic in $b$ is
+\[
+\Der\sk(\Omega_\ell)\Big[\sum_ib_iX_i(o)\Big]\,b\;(o\,B_kq) = 0 \qquad\text{for all } b \in \R^{n\times1}.
+\]
+As $B_k$ has rank at least two, there is a column $q$ with $uB_kq = 0$ and $B_kq \neq 0$. The outputs $o$ at a fixed row $u$ span $\R^{1\times d}$, so $o\,B_kq \neq 0$ for a dense set of them. Hence $\Der\sk(\Omega_\ell)[\sum_ib_iX_i(o)]\,b = 0$ for all outputs $o$ and, by linearity, for all $o \in \R^{1\times d}$. As $u$ varies, $\Omega_\ell = (\hat uf_\ell)\,\Phi$ takes all values $z\Phi$ with numbers $z$ near $0$, and by analyticity the equation holds for all $z$. By \cref{lem:trivial}, all $X_i(o)$ lie in $\mathcal K$. So the rows of $\dot\psi^{\res}_\ell$ lie in $\mathcal K$ and in $\mathcal K'$, and $\dot\psi^{\res}_\ell = 0$. Then $\dot A_\ell$ depends on $u$ only, and the part of \eqref{eq:mix} that is linear in $b$ is $\dot A_\ell\,b\,(o\,B_kq) = 0$. So $\dot A_\ell = 0$, which says $\mat(\hat u\,\dot{\bar\varphi}^{\res}_\ell) + \dot\beta^{\res}_\ell \in \mathcal K$ for all $u$. As $\hat u$ takes all values near zero, $\dot\beta^{\res}_\ell$ and the rows of $\dot{\bar\varphi}^{\res}_\ell$ lie in $\mathcal K$, hence vanish. This proves \eqref{eq:claim}.
+
+\emph{The other parameters.} Now all $\Gamma_\ell$ vanish, and each $\Psi_k$ depends only on $u$ and on the free numbers of layer $k$. As $\Psi = 0$, it does not depend on these numbers. In $b_k$, \eqref{eq:Psi} is the polynomial
+\[
+\Big(\sum_ib_{k,i}\Big)\,\Upsilon_k + \sum_ib_{k,i}\,(1 - \tfrac12b_{k,i})\,\big(\hat u\,\dot{\bar\varphi}^{\post}_k + \dot\beta^{\post}_k\big)_i\,o_k,
+\]
+where $\Upsilon_k$ stands for the outer bracket in \eqref{eq:Psi}. Its quadratic terms give $\dot{\bar\varphi}^{\post}_k = 0$ and $\dot\beta^{\post}_k = 0$, and then its linear terms give $\Upsilon_k = 0$. With the rows $\Theta = \hat u\,\dot{\bar\varphi}^{\pre}_k + \dot\beta^{\pre}_k$, this is
+\[
+\dot{\mathcal L}_k(v_k; w_k) + \Der\mathcal L_k(v_k; w_k)[p] = 0, \quad\ p_t = \xi\,\big(1 - \norm{v_{k,t}}^2/d\big)\,v_{k,t}, \quad\ \xi = \frac{\sum_ia_{k,i}(1 - a_{k,i})\,\Theta_i}{\sum_ia_{k,i}},
+\]
+with $\xi$ and $\Theta$ taken at token $t$. Compare two choices of $u$ and $a_k$ at token $t$ with the same row $\bar a_ku$, hence the same $v_k$. By \cref{lem:sees} the two values of $\xi$ agree, so $\xi$ is a function of the row $\bar a_ku$ alone. If $n \ge 2$, fix $u$ and $\bar a_k$: the numerator of $\xi$ depends only on the sum of the $a_{k,i}$, so $(1 - 2a_{k,i})\,\Theta_i = (1 - 2a_{k,j})\,\Theta_j$ for all values of $a_k$ and all $i \neq j$, and $\Theta = 0$. If $n = 1$, then $\xi = (1 - a_k)\,\Theta$, which vanishes at $a_k = 1$. Every row $\bar a_ku$ is also reached with $a_k = 1$, so $\xi = 0$ and $\Theta = 0$. In both cases $\dot{\bar\varphi}^{\pre}_k = 0$ and $\dot\beta^{\pre}_k = 0$, and $\dot{\mathcal L}_k(v; w_k) = 0$ is left for every layer. By the proof of \cref{thm:mla}, the solutions are the directions of the \Lsym.
+\end{proof}
+
+\begin{lemma}[Trivial logits]\label{lem:trivial}
+Let $\Phi_{rm} = \eta_r\eta'_m$ with $\sum_r\eta_r = \sum_m\eta'_m = 0$. If $n \ge 3$, let all $\eta_r \neq 0$, $\sum_r1/\eta_r \neq 0$, and let the $\eta'_m$ be distinct. Let $X_1, \dots, X_n \in \R^{n\times n}$ satisfy
+\begin{equation}\label{eq:trivial}
+\Der\sk(z\Phi)\Big[\sum_ib_iX_i\Big]\,b = 0 \qquad\text{for all } b \in \R^{n\times1} \text{ and all numbers } z .
+\end{equation}
+Then all $X_i$ lie in $\mathcal K$.
+\end{lemma}
+
+\begin{proof}
+For $n = 1$, $\mathcal K$ contains all matrices. Let $n \ge 2$, let $\Pi = I - \one\one^\top/n$, and for a matrix $X$ let $\tilde X = \Pi X\Pi$. Then $X - \tilde X \in \mathcal K$, so we may assume $X_i = \tilde X_i$, and we show $X_i = 0$. For $\tilde X = X$,
+\[
+\sk(zX) = \tfrac1n\Big(\one\one^\top + zX + \tfrac{z^2}{2}\,\Pi(X\odot X)\Pi\Big) + O(z^3),
+\]
+because the rows and columns of the right side add up to $1$, and up to $O(z^3)$ it differs from $e^{zX}/n$ by a matrix of $\mathcal K$ of size $O(z^2)$, that is, by a rescaling of rows and columns. As $\tilde\Phi = \Phi$, this gives
+\[
+\Der\sk(z\Phi)[X] = \tfrac1n\big(X + z\,\Pi(\Phi\odot X)\Pi\big) + O(z^2).
+\]
+Let $X_i^{(j)}$ be column $j$ of $X_i$. Its entries add up to zero, and $\sum_jX_i^{(j)} = 0$. At $z = 0$, \eqref{eq:trivial} says $\sum_{i,j}b_ib_jX_i^{(j)} = 0$, so $X_i^{(j)} = -X_j^{(i)}$ for all $i$ and $j$, and $X_i^{(i)} = 0$. For $n = 2$ this also gives $X_1^{(2)} = -X_1^{(1)} = 0$ and $X_2^{(1)} = 0$.
+
+Let $n \ge 3$, and let $\bar X_i = \frac1n\sum_m\eta'_mX_i^{(m)}$. Column $j$ of $(\Phi\odot X_i)\Pi$ is $\eta\odot(\eta'_jX_i^{(j)} - \bar X_i)$, where $\eta$ is the column of the $\eta_r$. So the terms of \eqref{eq:trivial} of order $z$ say
+\[
+\Pi\,\Big(\eta\odot\big((\eta'_j - \eta'_i)\,X_i^{(j)} - \bar X_i - \bar X_j\big)\Big) = 0 \qquad\text{for all } i, j .
+\]
+The case $i = j$ gives $\Pi(\eta\odot\bar X_i) = 0$, and then $\Pi(\eta\odot X_i^{(j)}) = 0$ for $i \neq j$. So all entries of $\eta\odot X_i^{(j)}$ are equal to one number, and the entries of $X_i^{(j)}$ are this number divided by the $\eta_r$. They add up to zero, and $\sum_r1/\eta_r \neq 0$. So the number is zero, and $X_i^{(j)} = 0$.
+\end{proof}
+
+For $n \ge 3$, $\eta = (1, \dots, 1, 1-n)$ satisfies the conditions. For $L = 1$ the proof gives the count with the terms (R1) and (R3) alone, $R = n^2(nd+1) + 2n(n-1)d + 3$.
+
+\section{Reductions that reach the bound}\label{app:reach}
+
+The maps of this paper can be applied together, and they fix as many entries as the theorems call redundant.
+
+\para{Latent attention.} First turn $d$ columns of $D$ into the identity by \eqref{eq:frame}, or into a triangular matrix under pre-RMSNorm. Then apply \cref{prop:mla} in every MLA layer and the reductions of \citet[Appendix~B]{karbevski2026skips} inside the other layers. These do not move $D$.
+
+\para{Static hyper-connections.} Before the steps above, apply \cref{thm:telescope}, which fixes $A_\ell = I$. Let first $2n \le L + 2$, and let $\iota_j \in \R^{n\times1}$ be the unit vectors.
+\begin{enumerate}
+\item Rescale the writes such that $\one^\top b_j = 1$ for $1 \le j < n$. For almost all connections there is one matrix $M$ with $M\one = \one$ and $Mb_j = \iota_j$ for $1 \le j < n$. It satisfies $\one^\top M = \one^\top$, so the changes of basis \eqref{eq:streams} with $M_\ell = M$ for all $\ell$ preserve the start, the sum at the end and $A_\ell = I$. They turn $b_j$ into $\iota_j$ for $1 \le j < n$.
+\item For $k < n$, the row $a_k$ acts only through $a_k\one$ and its first $k - 1$ entries. So all entries after the first $k$ can be made zero.
+\item For $j > L + 1 - n$, so $j \ge n$, the column $b_j$ acts only through the $L + 1 - j$ numbers $C_{kj}$, $k > j$. Step 2 does not move the rows $a_k$ with $k > j$, and for almost all connections their first $L + 1 - j$ entries form an invertible matrix. So all entries of $b_j$ after the first $L + 1 - j$ can be made zero.
+\item Rescale the writes such that the first entry of $b_j$ is $1$ for $n \le j \le L$ and, without normalization, the matrices $\Wread$ such that the first entry of $a_k$ is $1$ for $1 \le k \le L$.
+\end{enumerate}
+Besides the $A_\ell$ this fixes $n(n-1) + n(n-1)/2 + n(n-1)/2 + (L - n + 1) = (n-1)(2n-1) + L$ entries, and $L$ more without normalization, which is $2nL - e(n, L)$ or, under pre-RMSNorm, $2nL - e(n, L) - L$. If $2n > L + 2$, let $n' = \lfloor(L+2)/2\rfloor$, so that $2n' \ge L + 1$, and change the entry $C_{L+1,0} = n$ of $C$ to $n'$. By \cref{lem:conn} for $n'$ streams, the changed family has the form $a_kb_j$ with $n'$ streams for almost all connections. Fill up its rows $a_k$ and columns $b_j$, $1 \le j, k \le L$, with $n - n'$ zeros. With $n$ streams they give the original $C$, and the steps above apply to their first $n'$ entries. Together with the $2L(n - n')$ zeros this again fixes $2nL - e(n, L)$ or, under pre-RMSNorm, $2nL - e(n, L) - L$ entries, as $e(n', L) = e(n, L)$.
+
+\para{mHC.} First make $D$ triangular with an orthogonal $G$, which also acts on the matrices $\varphi$. Replace every $\varphi$ by $\alpha\varphi$ and $\alpha$ by $1$. In the layers $2, \dots, L-1$, replace every row of $\varphi^{\res}$, arranged as a matrix $X$, and $\beta^{\res}$ by the matrix with the entries $X_{rm} - X_{rn} - X_{nm} + X_{nn}$, whose last row and column are zero. Set $\varphi^{\res}$ and $\beta^{\res}$ to zero in the first and in the last layer, and in the first layer replace the first block of $\varphi^{\pre}$ and of $\varphi^{\post}$ by $\bar\varphi$ and the others by zero. This fixes $R + d(d-1)/2$ entries and, with the reductions inside the layers, as many as \cref{thm:mhc} subtracts.
+
+\para{Local identifiability.} By \citet[Appendix~F]{karbevski2026skips}, near almost all weights $\theta$ the weights with the function of $\theta$ form a submanifold whose dimension is $\Par$ minus the functional dimension. The maps of this paper near the identity, with all changes of the static connections that keep $C$, already give a submanifold of this dimension. So no other weights near $\theta$ have the same function.
+
+\section{Further results}\label{app:further}
+
+The counts of this section marked as measured are ranks of Jacobians of small networks (\cref{app:numerics}). We do not prove them here.
+
+\para{Hidden states that MLA reads.} Let a hidden state without a skip be written by a matrix $\Wwrite$ with $m$ rows and, without normalization, read by an MLA layer. The layer reads it through $\Wread = [\Wdkv \mid \Wdq \mid \Wkr]$, which has $r = d_c + d_c' + d_R$ columns. The function depends on the two matrices only through $\Wwrite\Wread$. If $r < d \le m$, these products are the $m\times r$ matrices, which have $mr$ entries, while $\Wwrite$ and $\Wread$ have $md + dr$. So at least $md + dr - mr = d^2 + (m - d)(d - r)$ parameters are redundant, where the change of basis alone gives $d^2$, and we measure exactly this number. The matrix $\Wread$ of a standard attention layer has rank $d$, so this does not happen there. Under pre-RMSNorm the normalization sees the whole state, and we measure $d(d-1)/2$ redundant parameters.
+
+\para{RMSNorm with $\varepsilon = 0$.} Let $\varepsilon = 0$ in all normalizations, also in those of the gates and latents. Then $N(\lambda h) = N(h)$ for $\lambda > 0$, and the counts change in the places where a scale becomes invisible. The change of basis of the whole network gains the scale, $d(d-1)/2 + 1$ in the place of $d(d-1)/2$ \citep[Appendix~B]{karbevski2026skips}. Each latent gains one, as $\Wdkv$ and $\Wdq$ can be rescaled. In static hyper-connections every row $a_\ell$ can be rescaled, and the $L$ extra degrees of freedom of \cref{thm:static} disappear. In mHC the first layer reads $N(\bar a_1\,xE) = N(xE)$, so $\varphi^{\pre}$ and $\beta^{\pre}$ of this layer are redundant, which adds $n(d+1)$ to $R$. For $n = 1$ this holds in every layer. So $\Par$ minus these larger numbers bounds the functional dimension from above, and the measured values agree with the bound. \Citet{xie2025mhc} use $\varepsilon = 10^{-20}$, for which these counts are the relevant ones in practice.
+
+\para{A finite number of Sinkhorn steps.} The models of \citet{xie2025mhc} and DeepSeek-V4 normalize the columns and the rows of $e^\Omega$ in turn, $20$ times, and end with the rows. The first step removes $\one\mu'^\top$ exactly, and the last one makes $A_\ell\one = \one$ exact. But $\mu\one^\top$ is removed, and $\one^\top A_\ell = \one^\top$ holds, only in the limit. The first layer then keeps its count of \cref{thm:mhc}, and every other layer has $n(nd+1) + 3$ redundant connection parameters. We measure this for $1$, $2$ and $3$ steps. With $20$ steps, making only the last row of $\Omega_\ell$ zero changes nothing. The normal form of \cref{app:reach}, which makes the last column zero as well, changes the outputs of our $18$ test networks by a relative $5\cdot10^{-4}$ in the median and by $6\cdot10^{-2}$ at most.
+
+\para{A learned end.} DeepSeek-V4 replaces the sum of the streams at the end by $a_{L+1}h_L$ with gates $a_{L+1} = \sigma(\alpha\,\hat h_L\varphi + \beta)$. Then $A_L$ acts on the output. For $L \ge 2$ we measure that the last layer has the count $(2n-1)(nd+1) + 3$ of an inner layer, and that one more parameter is redundant, the scale $\alpha$ of the new gates.
+
+\para{Dynamic hyper-connections.} In the dynamic hyper-connections of \citet{zhu2025hyper}, each stream computes its own column of $A_\ell$ and its own entries of $a_\ell$ and $b_\ell$ from its own normalized state, by a $\tanh$ layer to which trainable constants are added. Under pre-RMSNorm and for $L \ge 2$, $L + 2n(n-1) + 2(n-1)$ connection parameters are redundant: $b_\ell$ can be rescaled against the write of the layer, in the first layer the constants of $A_1$ and $a_1$ act only through sums over the equal streams, and in the last layer those of $A_L$ and $b_L$ act only through the sum of the streams. We measure that nothing else is redundant.
+
+\section{Numerical checks}\label{app:numerics}
+
+We measured the functional dimension of small networks and compared it with the formulas (\cref{tab:numerics}).
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llcccr@{}}
+\toprule
+\textbf{Networks} & \textbf{Formula} & \textbf{Streams} & \textbf{Layers} & \textbf{Parameters} & \textbf{Agree} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Proven counts}}\\
+\quad residual, with MLA & \cref{thm:mla} & $1$ & $1$ to $3$ & $122$ to $259$ & $20$ of $20$ \\
+\quad static hyper-connections & \cref{thm:static} & $1$ to $4$ & $2$ to $5$ & $42$ to $290$ & $26$ of $26$ \\
+\quad static, constrained as in mHC & \cref{thm:static} & $1$ to $4$ & $2$ to $5$ & $42$ to $290$ & $26$ of $26$ \\
+\quad mHC & \cref{thm:mhc} & $1$ to $4$ & $1$ to $4$ & $67$ to $844$ & $18$ of $18$ \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\emph{Counts of \cref{app:further}, not proven here}}\\
+\quad mHC with $1$, $2$ or $3$ Sinkhorn steps & & $2$, $3$ & $2$, $3$ & $190$ to $372$ & $9$ of $9$ \\
+\quad mHC with a learned end & & $1$ to $3$ & $2$, $3$ & $64$ to $394$ & $6$ of $6$ \\
+\quad dynamic hyper-connections with $\tanh$ & & $1$ to $3$ & $2$, $3$ & $58$ to $162$ & $6$ of $6$ \\
+\quad $\varepsilon = 0$ in all normalizations & & $1$ to $3$ & $1$ to $3$ & $52$ to $372$ & $10$ of $10$ \\
+\quad no skips, with MLA & & $1$ & $2$, $3$ & $407$ to $533$ & $8$ of $8$ \\
+\bottomrule
+\end{tabular}
+\caption{Networks whose measured functional dimension equals the predicted one. The first three kinds and the skipless networks are measured without normalization and under pre-RMSNorm, the others under pre-RMSNorm.}
+\label{tab:numerics}
+\end{table}
+
+\para{Setting.} The networks have $\dm$ between $2$ and $7$, four tokens and a causal mask. Their layers are MLA with and without RMSNorm on the latents and with and without query compression, attention with and without rotary embeddings, and $\tanh$, GELU, SwiGLU and GeGLU layers, alone and mixed. RMSNorm has $\varepsilon = 0.1$ on hidden states and $\varepsilon = 0.05$ on latents and on the input of the gates, except in the row with $\varepsilon = 0$. Weights and inputs are independent normal numbers. We compute the exact Jacobian in double precision on a batch with at least twice as many outputs as the network has parameters, divide its columns by their norms, and take as the rank the place of the largest gap between consecutive singular values. In all $129$ networks this place is the predicted number. There the singular values fall by a factor of at least $10^6$, to at most $6\cdot10^{-15}$ of the largest one.
+
+\para{\Cref{fig:spectra}.} All networks have $\dm = 4$ and two blocks, each with an attention layer and a GELU layer, under pre-RMSNorm. The attention layers have two heads of width $2$ and, in the standard transformers and with hyper-connections, rotary embeddings. The networks of the three designs have four hidden units in every GELU layer. Left: MLA with $d_c = 2$, $d_c' = 3$, $d_R = 2$ and normalized latents. Middle and right: two streams. The standard transformers have the same number of parameters because their two GELU layers have $13$, $12$ and $45$ hidden units together, and the last one has one more input. Of the $264$, $256$ and $524$ parameters, $50$, $53$ and $184$ are redundant in the three designs, and $30$ in every standard transformer: $6$ for the change of basis and $24$ in the heads. We draw weights and inputs $20$ times and do not rescale the columns of the Jacobian. In all $120$ draws the largest gap is at the predicted number.
+
+\para{Reductions.} We applied the reductions of \cref{app:reach} to the networks of the first, second and fourth row of \cref{tab:numerics}. In all $64$ they fix exactly as many entries as $\Par$ exceeds the measured rank, and the outputs change by at most $3\cdot10^{-13}$ of the largest output. We also turned $24$ networks with static hyper-connections into networks with fixed weights as in \cref{cor:either}, with changes below $10^{-9}$.
+
+\end{document}
