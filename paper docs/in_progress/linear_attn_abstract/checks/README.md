@@ -8,6 +8,7 @@ Run them from this folder. The files in `output/` are the outputs that the paper
 |---|---|---|
 | `layers.py` | defines the layers of Appendix A, the number of symmetries inside each of them, and the networks | |
 | `count_redundant.py` | measures the functional dimension of 134 networks (the rank of the Jacobian) and compares it with the formulas: the table of Appendix E | `output/count_redundant.txt` |
+| `language_models.py` | measures the functional dimension of the same architectures when they read words, without and with a softmax at the end (three minutes) | `output/language_models.txt` |
 | `reductions.py` | applies the reductions of Appendix C to 52 networks, counts the entries that they fix and compares the outputs before and after | `output/reductions.txt` |
 | `spectra.py` | the singular values of Figure 1, for 20 draws of each network | `output/spectra.txt`, `output/spectra.npz` |
 | `figures.py` | draws Figures 1 and 3 into `../figs/`, after `spectra.py` has written `output/spectra.npz` | |

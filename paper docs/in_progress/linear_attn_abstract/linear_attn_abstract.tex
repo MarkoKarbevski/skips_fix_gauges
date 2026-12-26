@@ -247,7 +247,7 @@ For these networks, identity skips raise the functional dimension by exactly $L\
 
 \begin{table}[t]
 \centering\footnotesize
-\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{3.3pt}
 \begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
  & & & \multicolumn{4}{c}{\textbf{One layer}} & \multicolumn{2}{c@{}}{\textbf{Entire model}} \\
@@ -259,7 +259,7 @@ Qwen3-Next-80B & Gated DeltaNet & $2048$ & $33{,}718{,}464$ & $8{,}320$ & $0.025
 Qwen3.5-397B & Gated DeltaNet & $4096$ & $118{,}014{,}208$ & $12{,}416$ & $0.011$ & $0.79$ & $45$ & $0.0001$ \\
 Kimi Linear 48B & Kimi Delta Att. & $2304$ & $39{,}514{,}272$ & $45{,}184$ & $0.114$ & $1.40$ & $20$ & $0.002$ \\
 Kimi K3 2.8T & Kimi Delta Att. & $7168$ & $443{,}740{,}384$ & $53{,}472$ & $0.012$ & $0.45$ & $69$ & $0.0001$ \\
-Nemotron 3 Nano 30B & Mamba-2 & $2688$ & $38{,}742{,}208$ & $10{,}240$ & $0.026$ & $1.20$ & $23$ & $0.0007$ \\
+Nemotron 3 Nano 31.6B & Mamba-2 & $2688$ & $38{,}742{,}208$ & $10{,}240$ & $0.026$ & $1.20$ & $23$ & $0.0007$ \\
 Mamba-3 SISO 1.5B & Mamba-3 & $2048$ & $26{,}165{,}632$ & $4{,}193$ & $0.016$ & $1.57$ & $24$ & $0.007$ \\
 \bottomrule
 \end{tabular}
@@ -277,13 +277,12 @@ A change of basis is free where two trained linear maps meet and nothing else se
 
 \para{Approximate reductions} go much further than exact ones. \Citet{nazari2026state} often remove half of the key channels of linear attention layers with a small increase in perplexity. By \cref{thm:residual} no such removal is exact at generic weights, because it leaves too few parameters.
 
-\para{Scope.} Our networks have linear attention, softmax attention and MLP layers around one stream of hidden states. All models of \cref{tab:models} but Mamba-3 also have mixture-of-experts layers. \Cref{prop:memory,prop:layers} hold next to them, but we do not prove the functional dimension of such networks. The softmax layers of Kimi Linear are latent attention, which has more redundant parameters than standard attention \citep{karbevski2026latent}, and in Kimi K3 every layer reads a combination of earlier hidden states. The published code of Mamba-3 replaces one softplus by another function (\cref{app:further}).
+\para{Scope.} Our networks have linear attention, softmax attention and MLP layers around one stream of hidden states. All models of \cref{tab:models} but Mamba-3 also have mixture-of-experts layers. \Cref{prop:memory,prop:layers} hold next to them, but we do not prove the functional dimension of such networks. The softmax layers of Kimi Linear are latent attention, which has more redundant parameters than standard attention \citep{karbevski2026latent}, and in Kimi K3 every layer reads a combination of earlier hidden states. The published code of Mamba-3 replaces one softplus by another function (\cref{app:further}). Language models read words and end with a softmax. For a large vocabulary and linear attention in the first layer, \cref{thm:residual} then holds with $\dm$ more redundant parameters (\cref{app:lm}).
 
 \para{Future work.}
 \begin{itemize}
 \item Hybrids and standard transformers are usually compared at the same number of parameters. With our counts they can be compared at the same functional dimension.
 \item The two low-rank products of Kimi Delta Attention can be trained with an identity block in $\Wd$. The optimizer then follows another path to the same functions, and the two can be compared.
-\item We do not prove the counts for one-hot inputs and a softmax output, as \citet{karbevski2026skips} do for language models with standard attention.
 \end{itemize}
 
 \bibliographystyle{plainnat}
@@ -345,7 +344,7 @@ Here $u_0 = 0$. The rotation $\Rot_t$ turns pair $m$ of the first $d_R$ channels
 
 \para{Networks.} We write (id) for networks without normalization, $\chi(h) = h$, and (N) for pre-RMSNorm, $\chi = N$. Let $\mathfrak g$ be the space of all $d\times d$ matrices in the case (id) and of the antisymmetric ones in the case (N). Its dimension is $d^2$ and $d(d-1)/2$. A \emph{flat} direction is one along which the output does not change to first order at any input. The functional dimension is $\Par$ minus the dimension of the space of flat directions. As the outputs are analytic in the weights, it has the same value at almost all weights, which is its largest value \citep[Appendix~F]{karbevski2026skips}.
 
-\para{Scope.} The inputs range over all of $\R^{T\times d_{\mathrm{in}}}$, and $d_{\mathrm{in}}, d_{\mathrm{out}} \ge d \ge 2$. Layers have no biases except those above. The softmax is causal: token $t$ attends to all tokens $s \le t$. The sequences have $T \ge \max(c, 2)$ tokens, because a tap acts on an earlier token and a forget gate on what earlier tokens have written, and $T \ge 3$ if softmax attention has rotary embeddings. Every fixed rotation $\Rot$ turns its pairs by distinct angles in $(0, \pi)$. The widths satisfy
+\para{Scope.} The inputs range over all of $\R^{T\times d_{\mathrm{in}}}$, except in \cref{app:lm}, and $d_{\mathrm{in}}, d_{\mathrm{out}} \ge d \ge 2$. Layers have no biases except those above. The softmax is causal: token $t$ attends to all tokens $s \le t$. The sequences have $T \ge \max(c, 2)$ tokens, because a tap acts on an earlier token and a forget gate on what earlier tokens have written, and $T \ge 3$ if softmax attention has rotary embeddings. Every fixed rotation $\Rot$ turns its pairs by distinct angles in $(0, \pi)$. The widths satisfy
 \begin{itemize}
 \item $r \le d$ and $r \le Hd_h$ for products of rank $r$;
 \item $d_v \le d$ and $d_k + d_R/2 \le d$ in Mamba-3, and $d_h \le d$ in softmax attention;
@@ -365,7 +364,7 @@ Qwen3-Next-80B \citep{qwen2025next} & Gated DeltaNet & $32$ & $16$ & $128$ & $12
 Qwen3.5-397B \citep{qwen2026qwen35} & Gated DeltaNet & $64$ & $16$ & $128$ & $128$ & $4$ & -- & -- \\
 Kimi Linear 48B \citep{kimi2025linear} & Kimi Delta Att. & $32$ & -- & $128$ & $128$ & $4$ & $128$ & -- \\
 Kimi K3 2.8T \citep{kimi2026k3} & Kimi Delta Att. & $96$ & -- & $128$ & $128$ & $4$ & $128$ & -- \\
-Nemotron 3 Nano 30B \citep{nvidia2025nemotron} & Mamba-2 & $64$ & $8$ & $128$ & $64$ & $4$ & -- & -- \\
+Nemotron 3 Nano 31.6B \citep{nvidia2025nemotron} & Mamba-2 & $64$ & $8$ & $128$ & $64$ & $4$ & -- & -- \\
 Mamba-3 SISO 1.5B \citep{lahoti2026mamba3} & Mamba-3 & $64$ & -- & $128$ & $64$ & -- & -- & $64$ \\
 \bottomrule
 \end{tabular}
@@ -607,8 +606,10 @@ We measured the functional dimension of small networks and compared it with the 
 \quad residual hybrids & \cref{thm:residual} & $1$ to $4$ & $142$ to $453$ & $34$ of $34$ \\
 \quad skipless hybrids & \cref{thm:skipless} & $2$ to $3$ & $226$ to $344$ & $18$ of $18$ \\
 \quad edges of the scope & \cref{thm:residual,thm:skipless} & $1$ to $2$ & $88$ to $268$ & $36$ of $36$ \\
+\quad residual hybrids on words & \cref{thm:onehot} & $1$ to $4$ & $154$ to $463$ & $68$ of $68$ \\
 \addlinespace[2pt]
 \multicolumn{5}{@{}l}{\emph{Counts of symmetries}}\\
+\quad skipless hybrids on words & \cref{app:lm} & $2$ to $3$ & $254$ to $372$ & $18$ of $18$ \\
 \quad one head, from softmax attention to Kimi Delta Attention & \cref{fig:head} & $1$ & $72$ to $267$ & $30$ of $30$ \\
 \quad linear attention, transition $I$ or trained & \cref{app:further} & $1$ & $72$ to $112$ & $12$ of $12$ \\
 \quad Gated DeltaNet-2, alone and in a hybrid & \cref{app:further} & $1$, $4$ & $121$, $305$ & $4$ of $4$ \\
@@ -618,9 +619,11 @@ We measured the functional dimension of small networks and compared it with the 
 \label{tab:numerics}
 \end{table}
 
-\para{Setting.} The networks have $\dm$ between $4$ and $6$, four tokens, and one to four heads of width $2$ or $3$, or one head of width $4$ in the fourth row of the table. The convolutions have two taps. The residual hybrids contain every kind of layer of \cref{thm:residual}: Gated DeltaNet with both output gates and with shared queries and keys, both forms of Kimi Delta Attention, Mamba-2 with one and two groups, Mamba-3 with and without output normalization, and gated softmax attention with rotary embeddings on all channels or some. Seven of the $17$ architectures have several layers, and five of these mix linear attention with softmax attention and MLP layers. The networks in the third row have the shortest sequences and the smallest sizes that the theorems allow: two or three tokens, queries, keys or values of width $1$, products of rank $1$ or $\dm$, $d_k + d_R/2 = \dm$ in Mamba-3, and without skips exactly $\dm$ channels.
+\para{Setting.} The networks have $\dm$ between $4$ and $6$, four tokens, and one to four heads of width $2$ or $3$, or one head of width $4$ in the sixth row of the table. The convolutions have two taps. The residual hybrids contain every kind of layer of \cref{thm:residual}: Gated DeltaNet with both output gates and with shared queries and keys, both forms of Kimi Delta Attention, Mamba-2 with one and two groups, Mamba-3 with and without output normalization, and gated softmax attention with rotary embeddings on all channels or some. Seven of the $17$ architectures have several layers, and five of these mix linear attention with softmax attention and MLP layers. The networks in the third row have the shortest sequences and the smallest sizes that the theorems allow: two or three tokens, queries, keys or values of width $1$, products of rank $1$ or $\dm$, $d_k + d_R/2 = \dm$ in Mamba-3, and without skips exactly $\dm$ channels.
 
-The normalizations have $\varepsilon = 0.1$ on hidden states, $0.05$ on queries and keys and $0.07$ after the memory. Weights and inputs are independent normal numbers. The gains, the first taps and the numbers $\delta$ and biases $\bQ, \bK$ of Mamba-3 are centered at $1$, and a trained transition at $I$. We compute the exact Jacobian in double precision on a batch with at least twice as many outputs as the network has parameters, and six times as many in the third row. We divide its columns by their norms, and take as the rank the place of the largest gap between consecutive singular values. The rank on a batch is at most the functional dimension. In all $134$ networks it is the predicted number. There the singular values fall by a factor of at least $10^8$, to at most $3.5\cdot10^{-16}$ of the largest one.
+The networks on words have the architectures of the first two rows and read sequences of three words. The residual networks have a vocabulary of $8$ words, and half of them end with a softmax. The skipless ones have $12$ words. The batch consists of different sequences, with at least four times as many outputs as parameters. With only $\dm + 1$ words, $14$ of the $34$ residual networks without a softmax have a smaller functional dimension, by $2$ to $8$.
+
+The normalizations have $\varepsilon = 0.1$ on hidden states, $0.05$ on queries and keys and $0.07$ after the memory. Weights and inputs are independent normal numbers. The gains, the first taps and the numbers $\delta$ and biases $\bQ, \bK$ of Mamba-3 are centered at $1$, and a trained transition at $I$. We compute the exact Jacobian in double precision. With real inputs, the batch has at least twice as many outputs as the network has parameters, and six times as many in the third row. We divide its columns by their norms, and take as the rank the place of the largest gap between consecutive singular values. The rank on a batch is at most the functional dimension. In all $220$ networks of the table it is the predicted number. There the singular values fall by a factor of at least $6\cdot10^7$, to at most $4\cdot10^{-16}$ of the largest one.
 
 \para{\Cref{fig:spectra}.} Every network maps sequences of $T = 4$ tokens, $x \in \R^{4\times7}$, to $y \in \R^{4\times7}$, and has $2052$ parameters. It has a linear embedding $E \in \R^{7\times6}$, eight layers under pre-RMSNorm, each with an identity skip, an RMSNorm $N$ after the last layer, and a linear readout $D \in \R^{6\times7}$, as in \eqref{eq:res}. All attention layers have two heads. A softmax attention layer has heads of width $6$, no output gate and no positional embedding. A hybrid has three linear attention layers and one softmax attention layer, each followed by a GELU layer: this is the pattern of \cref{fig:graph}a. The standard transformer has four softmax attention layers, each followed by a GELU layer. The linear attention layers have different numbers of weights, and the widths of the GELU layers make up for the difference. The other sizes are:
 \begin{itemize}
@@ -635,10 +638,72 @@ The batches have $148$ sequences, so at least twice as many outputs as the netwo
 
 \section{Formalization in Lean}\label{app:lean}
 
-{\emergencystretch=2em The numbered statements of this paper except \cref{lem:layer} are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library is the folder \texttt{LinearHybrid} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}, and it builds on the libraries of \citet{karbevski2026skips} and \citet{karbevski2026latent}. Its file \texttt{STATEMENTS.md} puts each statement of the paper beside its Lean name and says where the two differ in form or generality.\par}
+{\emergencystretch=2em The numbered statements of this paper except \cref{lem:layer} and those of \cref{app:lm} are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library is the folder \texttt{LinearHybrid} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}, and it builds on the libraries of \citet{karbevski2026skips} and \citet{karbevski2026latent}. Its file \texttt{STATEMENTS.md} puts each statement of the paper beside its Lean name and says where the two differ in form or generality.\par}
 
-\para{In the place of \cref{lem:layer}} the library has two properties of a single layer, one for the proof of \cref{thm:residual} and one for that of \cref{thm:skipless}, and it proves them for every layer of the paper. Its proofs let only the weights of the output gates grow. For the memory they fix the weights and let the inputs grow.
+\para{In the place of \cref{lem:layer}} the library has two properties of a single layer, one for the proof of \cref{thm:residual} and one for that of \cref{thm:skipless}, and it proves them for every layer of the paper. For the new layers its proofs let only the weights of the output gates grow. For the memory they fix the weights and let the inputs grow.
 
 \para{Beyond the numbered statements,} the library proves the claims of \cref{sec:consequences,app:reach}: the maps can be applied together and fix as many entries as the theorems call redundant, no reduction can fix more, smaller models compute the same function only on a set of weights of measure zero, and the networks are locally identifiable. It also contains the arithmetic of \cref{tab:models} and the conditions of \cref{app:setup} for the layers there. \Cref{app:further} and the numerical checks are not formalized.
+
+\section{Language models: softmax output and one-hot inputs}\label{app:lm}
+
+A language model reads one word of a vocabulary at every token, and turns every row of $y$ into probabilities with a softmax. \citet[Appendix~G]{karbevski2026skips} extend the counts for standard transformers to such networks. Here we do this for residual hybrids.
+
+\para{Softmax output.} The softmax of a row does not change when the same number is added to all its entries. So with a softmax at the end, $D \mapsto D + u\,\mathbf 1^\top$ preserves the function for every column $u \in \R^{d\times1}$, where $\mathbf 1$ is the column of ones.
+
+\begin{proposition}[Softmax output]\label{prop:softmax}
+For $d_{\mathrm{out}} \ge d + 1$, the values of \cref{thm:residual,thm:skipless} hold with a softmax at the end, with $\Par - d$ in the place of $\Par$.
+\end{proposition}
+
+\begin{proof}
+The proof of \citet[Proposition~34]{karbevski2026skips} uses only that the network ends with the readout. Let $D'$ have as columns the first $d_{\mathrm{out}} - 1$ columns of $D$, each minus the last one. The softmax of a row is a function of the differences between its entries and its last entry, and this function has a smooth left inverse. So on every batch, the Jacobian has the same rank as that of the network without the softmax and with the readout $D'$. This network has $\Par - d$ parameters, and for almost all $D$ the readout $D'$ is generic.
+\end{proof}
+
+\para{One-hot inputs.} Let the vocabulary have $n_{\mathrm{vocab}}$ words. A sequence of $T$ words is the input $x \in \{0,1\}^{T\times n_{\mathrm{vocab}}}$ with a single $1$ in every row, at the word of this token. So $d_{\mathrm{in}} = n_{\mathrm{vocab}}$, the embedding $E$ is a table with one row for each word, its \emph{word vector}, and the rows of $h_0 = xE$ are the word vectors of the sequence. The functional dimension \emph{on one-hot inputs} is the rank of the Jacobian on the batch of all sequences of words. It could be smaller than with real inputs, because a direction may move every word vector in its own way.
+
+\begin{theorem}[One-hot inputs]\label{thm:onehot}
+Let the first layer of a residual network of \cref{thm:residual} be a linear attention layer or a softmax attention layer with an output gate, whose values have at least $d$ channels, all heads together. If the vocabulary is large enough, with a bound that depends only on $T$, $d$ and the layers, then for almost all weights the functional dimension on one-hot inputs is the value of \cref{thm:residual}. With a softmax at the end and $d_{\mathrm{out}} \ge d + 1$, it is smaller by $d$.
+\end{theorem}
+
+All models of \cref{tab:models} start with a linear attention layer. MLP layers before the first attention layer would act on each token alone. On one-hot inputs they only replace the table by another one, so all their parameters would be redundant. The proof gives no bound on the size of the vocabulary. With only $d + 1$ words, we measure a smaller functional dimension in $14$ of $34$ networks (\cref{app:numerics}). We do not treat a readout that is tied to the embedding.
+
+\begin{proof}
+\emph{The bounds.} All sequences of words are one batch of real inputs, so the value of \cref{thm:residual} is an upper bound. By analyticity it is enough to find, for every large vocabulary, weights at which the directions that are flat on all sequences have dimension at most $\dim\mathfrak g + \Lsym$. The proof of \cref{prop:softmax} treats every batch by itself, which gives the claim with a softmax.
+
+\emph{The readout.} We may assume $d_{\mathrm{out}} = d$, so the bound on the vocabulary does not depend on $d_{\mathrm{out}}$. Indeed, let $D_1$ be the first $d$ columns of $D$. Where the network with the readout $D_1$ attains the value, its flat directions are those of the symmetries. None of them moves only $D_1$, so the rows of $\chi(h_L)$ on all sequences span $\R^{1\times d}$. Hence a flat direction of the whole network is determined by its components outside the other columns of $D$, and the dimension stays the same.
+
+\emph{The weights after the table.} As in \cref{app:prf-skipless}, let $\mathcal B_k(h)$ be the output of the residual network when its hidden state $h_k$ is set to $h$, and let $\mathcal F_0$ be the space of the pairs $(Z, \eta)$ with \eqref{eq:pairs} for $k = 0$. If a table $E$ has rank $d$, then $(Z, \eta) \mapsto (EZ, \eta)$ maps $\mathcal F_0$ injectively to directions that are flat on all real inputs. So $\dim\mathcal F_0 \le \dim\mathfrak g + \Lsym$ for almost all weights, by \cref{thm:residual}. If the writes of all layers but the first vanish, then $\mathcal B_1(h) = \chi(h)\,D$, and $\Der\mathcal B_1(h)$ is injective for all $h$. So we can choose the weights after the table such that $\dim\mathcal F_0 \le \dim\mathfrak g + \Lsym$ and that $\Der\mathcal B_1(h)$ is injective for all $h$ with rows near a ball $\mathcal Q \subset \R^{1\times d}$. Let $k$ run over the channels of the values of the first layer, in all heads. For a row $e$ of $h_0$, the output gate of channel $k$ has the argument $z_k = \chi(e)\,w_k$, with a column $w_k$ of $\Wg$ or of the product in its place. Let all $z_k$ be positive for $e \in \mathcal Q$, and in Mamba-2 let no $o_k$ vanish if the rows of $h_0$ lie in $\mathcal Q$. Apart from these open conditions, the weights are generic.
+
+\emph{Words with free numbers.} Multiply $\Wg$, or $\Wu'$, in the first layer by $\lambda$ and, for the SiLU gates of Gated DeltaNet and Mamba-3, $\Wo$ by $1/\lambda$. The number $\varsigma_k$ of a gate now belongs to a word, and the rates of \cref{app:free} are the $z_k$ of all words. As functions of the table they satisfy the assumption of \cref{lem:free}, because the $w_k$ are generic. We use part (a) with the table in the place of $x$ and a minor of the Jacobian on all sequences in the place of $F$. So it is enough to find a table and free numbers at which, for $\lambda = 1$, the flat directions have dimension at most $\dim\mathfrak g + \Lsym$. As the minor is analytic in the numbers, they can be any real numbers. From now on a \emph{word} is a pair $(e, \varsigma)$ of a row $e \in \mathcal Q$ and a row $\varsigma$ of small numbers $\varsigma_k$. If $\varsigma = 0$ at all words of a sequence, all gates are closed, the first layer writes nothing, and $h_1 = h_0$. So for small numbers, the motions of $h_1$ and of the weights determine the motions of the word vectors.
+
+\emph{From words to functions.} Let a direction be flat on all sequences of a finite set of words, and let $\eta$ be its component after the table. As $\Der\mathcal B_1(h_1)$ is injective, $\eta$ determines the motion of $h_1$ on every sequence, and hence the motions of the word vectors. So the space of the flat directions has the dimension of the space of their components $\eta$. This space can only shrink when words are added. Take a finite set of words for which its dimension is the smallest. Then adding words does not change it. So every $\eta$ in it determines a motion $\delta(e, \varsigma)$ of every word, and together with these motions it is flat on all sequences of words. A vocabulary that is large enough can contain this finite set. So it is enough to show that the pairs $(\delta, \eta)$ of a function $\delta$ and a direction $\eta$ that are flat on all sequences of words form a space of dimension at most $\dim\mathfrak g + \Lsym$. Let $(\delta, \eta)$ be such a pair.
+
+\emph{Closed gates.} Let $\delta_0(e) = \delta(e, 0)$. If all gates are closed, every row $e$ of $h_1 = h_0$ moves by $\delta_0(e)$. As $\Der\mathcal B_1$ is injective, $h_1$ determines its motion. So for all small numbers, every row $p$ of $h_1$ moves by $\delta_0(p)$. For the same reason $\delta_0$ is analytic.
+
+\emph{One open gate.} Let $P_k$ be the entry at channel $k$ of the row that the gates multiply, $o_t$ or $\gamma\odot N(o_t)$. In Mamba-2 let $P_k = \gamma_ko_k/\sqrt\varepsilon$. It depends on the word vectors up to token $t$, and it does not depend on the output gates. Let one gate of token $t \ge 2$ be open, that of channel $k$ with the number $\varsigma$, and let all other gates of the sequence be closed. Let $e$ be the word vector of token $t$ and $\omega_k$ the row of $\Wo$ for channel $k$. Row $t$ of $h_1$ is $e + f\omega_k$ with $f = \zeta\varsigma P_k$, up to $O(\varsigma^3)$ in Mamba-2, where $\zeta = z_k$ for a SiLU and $\zeta = 1$ for a sigmoid. The last step says
+\begin{equation}\label{eq:onegate}
+\delta(e, \varsigma) + \dot f\,\omega_k + f\,\dot\omega_k = \delta_0(e + f\,\omega_k) .
+\end{equation}
+This is a linear equation for $\delta(e, \varsigma)$ with a matrix close to $I$, so $\delta(e, \varsigma) = \delta_0(e) + \varsigma\,\delta_1(e) + \varsigma^2\delta_2(e) + \dots$ is analytic in $\varsigma$. Let $\dot z_k$ and $\dot P_k$ be the motions when all gates are closed, and let $\partial_k$ be the derivative in $e$ along $\omega_k$. By \eqref{eq:moves} the gate moves by $\varsigma\,(\theta - \zeta\varsigma)$ times the motion of its argument, with $\theta = 1 + z_k$ for a SiLU and $\theta = 1$ for a sigmoid. So the terms of degree one in $\varsigma$ are
+\begin{equation}\label{eq:gateone}
+\delta_1(e) + (\theta\dot z_kP_k + \zeta\dot P_k)\,\omega_k + \zeta P_k\,\dot\omega_k = \zeta P_k\,\partial_k\delta_0(e) .
+\end{equation}
+Fix $e$ and vary the earlier words. For almost all weights and $e$, the memory lets $P_k$ take infinitely many values. So $\delta_1(e)$ and $\partial_k\delta_0(e) - \dot\omega_k$ are multiples of $\omega_k$.
+
+We show that $\delta_1 = 0$. Let gate $k$ be open at a token $s$ and a gate $j$ at a later token $t$. The gate at $s$ does not change row $t$ of $h_1$, so it does not change the motion of this row either. By \eqref{eq:onegate} for token $t$, the motion of $P_j$ there is the same as if gate $k$ were closed. So $P_j$ does not change to first order when row $s$ of $h_0$ moves along $\delta_1(e_s)$, a multiple of $\omega_k$. The rows along which $P_j$ stays the same at every state form a space that does not depend on $\Wo$. It is not all of $\R^{1\times d}$, because $P_j$ depends on row $s$, so for almost all $\Wo$ it does not contain $\omega_k$. Hence $\delta_1 = 0$.
+
+So the motions of $z_k$ and $P_k$ have no terms of degree one in $\varsigma$, and the terms of degree two in \eqref{eq:onegate} are $\delta_2(e) - \zeta\dot z_kP_k\,\omega_k = \tfrac12\zeta^2P_k^2\,\partial_k^2\delta_0(e)$. They agree for infinitely many $P_k$, so $\delta_2 = 0$, $\dot z_k = 0$ and $\partial_k^2\delta_0 = 0$. By \eqref{eq:gateone}, $\partial_k\delta_0 = \dot\omega_k + \vartheta_k\omega_k$ with a function $\vartheta_k = \dot P_k/P_k$ of $e$. For $j \neq k$ the mixed derivative $\partial_j\partial_k\delta_0$ is a multiple of $\omega_k$ and of $\omega_j$, so it is zero. As the rows $\omega_k$ span $\R^{1\times d}$, all second derivatives of $\delta_0$ vanish. So the $\vartheta_k$ are constants, and with a row $c$ and a $d\times d$ matrix $Z$ we have
+\begin{equation}\label{eq:affine}
+\delta_0(e) = c + eZ, \qquad \omega_kZ = \dot\omega_k + \vartheta_k\omega_k, \qquad \dot z_k = 0, \qquad \dot P_k = \vartheta_kP_k .
+\end{equation}
+The last equation holds at the first token as well, by \eqref{eq:gateone} there.
+
+\emph{The constant $c$.} The equation $\dot z_k = 0$ says $\Der\chi(e)[c + eZ]\,w_k + \chi(e)\,\dot w_k = 0$. It is analytic in $e$, so it holds for all $e$, and at $e = 0$ it gives $cw_k = 0$. Except in Kimi Linear the columns $w_k$ span $\R^{d\times1}$, so $c = 0$. In Kimi Linear their span has dimension $r$, and we use the values. As in \cref{app:layer}, $\dot P_k = \vartheta_kP_k$ at the first token gives \eqref{eq:odot}, so $\dot o_1 = O(\norm{o_1})$. Let $v = \chi(e)$ tend to $0$. As $\SiLU(z) = z/2 + O(z^2)$, the entry of $o_1$ that belongs to a column $w$ of $\Wv$ is $\tau\,(vAv^\top)(vw) + O(\norm v^4)$ with a number $\tau \neq 0$ and $A = \Wq\Diag(\kq_0\odot\kk_0)\Wk^\top$. The row $v$ moves by a nonzero multiple of $c$, up to $O(\norm v)$. So the terms of degree two in $\dot o_1 = O(\norm v^3)$ say that the cubic form $(vAv^\top)(vw)$ has the derivative zero along $c$, for every $v$. It is thus constant on every line in this direction. For almost all weights it is not zero, so both factors are constant on almost all of these lines, and $cw = 0$. The columns $w$ of all heads span $\R^{d\times1}$, so $c = 0$.
+
+\emph{All gates.} Now $\delta_0(e) = eZ$. In Mamba-2 we need one more equation. There $\dot o_k = \vartheta'_ko_k$ with $\vartheta'_k = \vartheta_k - \dot\gamma_k/\gamma_k$. If $f_3$ is the term of degree three of $f$, a multiple of $\gamma_k(z_ko_k)^3$, the terms of degree three in \eqref{eq:onegate} are $\varsigma^3\delta_3(e) = -2\vartheta'_kf_3\,\omega_k$. The left side does not depend on the earlier words, so $\vartheta'_k = 0$ and $\dot o_k = 0$. In every layer it follows from \eqref{eq:affine}: if the word vectors move by $e \mapsto eZ$, the gates stand still for all numbers, the factor of $\omega_k$ in the output moves by $\vartheta_k$ times itself, and every row $p$ of $h_1$ moves by $pZ$. The motions $\delta(e, \varsigma)$ move $p$ by $\delta_0(p) = pZ$ as well. As the motion of $h_1$ determines the motions of the word vectors, $\delta(e, \varsigma) = eZ$ for all words.
+
+\emph{The count.} So $\eta$ and the motions $e \mapsto eZ$ are flat on all sequences of words. This is an equation between analytic functions of the word vectors and the numbers, so it holds for all rows $e$ and all numbers, in particular for the true numbers of the gates. It then says $(Z, \eta) \in \mathcal F_0$. As $\eta$ determines $\delta$, the pairs $(\delta, \eta)$ form a space of dimension at most $\dim\mathcal F_0 \le \dim\mathfrak g + \Lsym$.
+\end{proof}
+
+\para{Without skips} we measure the values that \citet[Theorem~35]{karbevski2026skips} prove for standard transformers, and we do not prove them for hybrids. They are $\Par - (L+1)\,d^2 - \Lsym$ without normalization and $\Par - d^2 - L\,d(d-1)/2 - \Lsym$ under pre-RMSNorm, where the table can undo every change of basis at $h_0$ close to the identity.
 
 \end{document}
