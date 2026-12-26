@@ -68,7 +68,7 @@ In Simplicity Technologies\\
 \vspace{-2.2em}
 
 \begin{abstract}
-Recent language models change two parts of the transformer: manifold-constrained hyper-connections (mHC) replace the residual stream by several streams that every layer mixes, and multi-head latent attention (MLA) computes queries, keys and values from two compressed vectors. In a residual transformer, one change of basis for the whole network and the symmetries inside the layers account for all redundant parameters. We ask what is redundant after these two changes. Here we find all redundant parameters of both designs at generic weights. The one change of basis survives. In MLA, each compressed vector adds a change of basis of its own. Matrices that mix the streams in the same way for every token reduce to the identity. In mHC the mixing depends on the token, and $7$ of the $16$ numbers behind a mixing matrix of four streams are redundant. We remove all these parameters without changing the function. They are $2.9$ percent of an attention layer of DeepSeek-V3, against $0.45$ percent for standard rotary attention of the same size, and $29$ percent of the connection parameters of an inner layer of mHC.
+Recent language models change two parts of the transformer: manifold-constrained hyper-connections (mHC) replace the residual stream by several streams that every layer mixes, and multi-head latent attention (MLA) computes queries, keys and values from two compressed vectors. In a residual transformer, one change of basis for the whole network and the symmetries inside the layers account for all redundant parameters. We ask what is redundant after these two changes, and find all redundant parameters at generic weights. The one change of basis survives. In MLA, each compressed vector adds a change of basis of its own. Matrices that mix the streams in the same way for every token reduce to the identity. In mHC the mixing depends on the token. Of the $16$ numbers behind a mixing matrix of four streams, $7$ are redundant if the matrix is exactly doubly stochastic, and $4$ if it comes from finitely many Sinkhorn steps, as in the deployed models. We remove all these parameters without changing the function. They are $2.9$ percent of an attention layer of DeepSeek-V3, against $0.45$ percent for standard rotary attention of the same size, and $0.05$ percent of the entire model. In mHC they are $29$ or $17$ percent of the connection parameters of an inner layer.
 \end{abstract}
 \vspace{-0.6\baselineskip}
 
@@ -92,7 +92,7 @@ Which parameters are redundant in these designs, and can they be removed? We ans
 \item \textbf{One change of basis for the whole network survives} in both designs, as in a residual transformer.
 \item \textbf{Latent attention adds changes of basis:} one for each latent, two for every head, and one for the rotary keys that the heads share (\cref{prop:mla}). Nothing else is redundant (\cref{thm:mla}).
 \item \textbf{Mixing that is the same for every token is redundant.} The mixing matrices reduce to the identity, also under pre-RMSNorm, where learned skips reduce only to triangular matrices (\cref{thm:telescope}). Under pre-RMSNorm, $2n - 1$ of the $n^2 + 2n$ connection parameters of a layer count at large depth (\cref{thm:static}).
-\item \textbf{Mixing that depends on the token is not,} but $2n - 1$ of the $n^2$ logits that give a mixing matrix are redundant. We prove the exact count for mHC (\cref{thm:mhc}).
+\item \textbf{Mixing that depends on the token is not,} but $2n - 1$ of the $n^2$ logits that give a doubly stochastic mixing matrix are redundant, and $n$ of them if the matrix comes from finitely many Sinkhorn steps. We prove the exact counts in both cases (\cref{thm:mhc,thm:deployed}).
 \item \textbf{The reductions are explicit and optimal.} They fix zeros and ones, and no reduction that keeps the function goes further (\cref{sec:consequences}).
 \item \textbf{The proofs are formalized in Lean~4} with Mathlib: all numbered statements (\cref{app:lean}).
 \end{itemize}
@@ -115,7 +115,7 @@ Redundant parameters of a layer & $2\,d_h^2$ per head, or $d_h^2 + d_h$ with rot
 Functional dimension & \citet{karbevski2026skips} & \cref{thm:mla} & \cref{thm:static} & \cref{thm:mhc} \\
 \bottomrule
 \end{tabular}
-\caption{How the designs differ, under pre-RMSNorm and far from both ends of the network. The latents of MLA have the widths $d_c$ and $d_c'$ and are normalized; $d_h$ and $d_R$ are the widths of a head and of its rotary part. Static: the connection weights do not depend on the token.}
+\caption{How the designs differ, under pre-RMSNorm and far from both ends of the network. The latents of MLA have the widths $d_c$ and $d_c'$ and are normalized; $d_h$ and $d_R$ are the widths of a head and of its rotary part. Static: the connection weights do not depend on the token. mHC: exactly doubly stochastic mixing.}
 \label{tab:compare}
 \end{table}
 
@@ -178,9 +178,7 @@ Let the layers of a residual network be MLA, attention, $\tanh$, GELU, SwiGLU or
 
 For the proof, let all writes tend to zero. To first order the network is then the sum of its layers, read at $xE$. The attention weights can be treated as independent variables, and each term of the scores and of the values fixes its factors up to the maps of \cref{prop:mla}.
 
-Three things differ from standard attention with rotary embeddings.
-
-\para{The heads keep their full changes of basis.} A rotation between queries and keys leaves a standard head with $d_h^2 + d_h$ symmetries, since $K_i$ has to commute with it \citep{wang2025gauge,tran2026equivalence}. In MLA the rotation acts on the separate part only, which \citet{deepseek2024v2} introduce so that $\Wuk{i}$ can still be absorbed. So a head keeps $2\,d_h^2$, and the shared rotary keys leave one matrix $Z$ for the layer.
+\para{The heads keep their full changes of basis.} A rotation between queries and keys leaves a standard head with $d_h^2 + d_h$ symmetries, since $K_i$ has to commute with it \citep{wang2025gauge,tran2026equivalence}. In MLA the rotation acts on the separate part only, which \citet{deepseek2024v2} introduce so that $\Wuk{i}$ can still be absorbed. So a head keeps $2\,d_h^2$, and the shared rotary keys have one matrix $Z$.
 
 \para{More of the layer is redundant.} In DeepSeek-V3, $5.5$M of the $187.1$M weights of every attention layer are redundant, $2.9$ percent. For standard rotary attention with heads of the same width it is $0.45$ percent for any number of heads, so also at the same number of parameters (\cref{tab:models}).
 
@@ -194,7 +192,7 @@ With $n$ streams, the hidden state of a token is a matrix $h_\ell \in \R^{n\time
 \begin{equation}\label{eq:hc}
 h_0 = \one\,xE, \qquad h_\ell = A_\ell\,h_{\ell-1} + b_\ell\,\mathcal L_\ell\big(\chi(a_\ell h_{\ell-1})\big), \qquad y = \chi(\one^\top h_L)\,D,
 \end{equation}
-at every token, where $\one \in \R^{n\times 1}$ is the column of ones. The streams start as $n$ copies of $xE$, and their sum is read out. In \emph{static} hyper-connections the $n^2 + 2n$ numbers $a_\ell$, $A_\ell$ and $b_\ell$ are parameters, the same for every token.
+at every token, where $\one \in \R^{n\times 1}$ is the column of ones. The streams start as $n$ copies of $xE$, and their sum is read out. In \emph{static} hyper-connections the $n^2 + 2n$ numbers in $a_\ell$, $A_\ell$ and $b_\ell$ are parameters.
 
 The streams have changes of basis of their own. For invertible $n\times n$ matrices $M_0, \dots, M_L$ with $M_0\one = \one$ and $\one^\top M_L = \one^\top$, the hidden states $M_\ell h_\ell$ are those of the network \eqref{eq:hc} with the connections
 \begin{equation}\label{eq:streams}
@@ -217,9 +215,9 @@ e(n, L) = \begin{cases}(n-1)(2L - 2n + 1) & \text{if } 2n \le L + 1,\\ L(L-1)/2 
 without normalization, and by $e(n, L) + L$ under pre-RMSNorm. The same holds if the $A_\ell$ are doubly stochastic matrices with positive entries, $a_\ell \in (0,1)^{1\times n}$ and $b_\ell \in (0,2)^{n\times 1}$. \prf{prf:static}{app:static-fd}
 \end{theorem}
 
-At large depth, a layer thus gains $2n - 2$ degrees of freedom from its $n^2 + 2n$ connection parameters, and $2n - 1$ under pre-RMSNorm: $7$ from $24$ for $n = 4$. The constraint to doubly stochastic matrices costs none. With $n \ge (L+1)/2$ streams all connections $C_{kj}$ are free, and more streams add nothing.
+At large depth a layer gains $2n - 2$ degrees of freedom from its $n^2 + 2n$ connection parameters, and $2n - 1$ under pre-RMSNorm: $7$ from $24$ for $n = 4$. The constraint to doubly stochastic matrices costs none. With $n \ge (L+1)/2$ all $C_{kj}$ are free, and more streams add nothing.
 
-Trained mixing can also take the place of the trained weights. At generic weights, static hyper-connections with $a_\ell = \one^\top/n$ and $b_\ell = \one$ fixed and $A_\ell$ trained compute the same functions as those with $A_\ell = I$ fixed and $a_\ell$ and $b_\ell$ trained (\cref{cor:either}). In language models whose connections depend on the token, \citet{zhang2026simplehc} find that each of these two reaches about the quality of mHC, ``an empirical finding rather than a consequence of equivalent expressivity''. For static connections the expressivity is the same.
+Trained mixing can also take the place of the trained weights. At generic weights, static hyper-connections with $a_\ell = \one^\top/n$ and $b_\ell = \one$ fixed and $A_\ell$ trained compute the same functions as those with $A_\ell = I$ fixed and $a_\ell$ and $b_\ell$ trained (\cref{cor:either}). \Citet{zhang2026simplehc} find that both variants reach about the quality of mHC in language models whose connections depend on the token. For static connections the two are equally expressive.
 
 \subsection{Mixing that depends on the token}\label{sec:mhc}
 
@@ -230,9 +228,9 @@ a_\ell &= \sigma\big(\alpha^{\pre}\,\hat h_{\ell-1}\varphi^{\pre} + \beta^{\pre}
 A_\ell &= \sk(\Omega_\ell), \qquad\ \Omega_\ell = \alpha^{\res}\mat\big(\hat h_{\ell-1}\varphi^{\res}\big) + \beta^{\res} \in \R^{n\times n},
 \end{aligned}
 \end{equation}
-where $\sigma$ is the sigmoid and $\mat$ arranges $n^2$ numbers in a matrix. The map $\sk$ rescales the rows and columns of the entrywise exponential $e^{\Omega}$ to a doubly stochastic matrix $\Lambda e^{\Omega}\Lambda'$, with positive diagonal matrices $\Lambda$ and $\Lambda'$. The iteration of \citet{sinkhorn1967concerning} converges to it, and the models use its first $20$ steps.
+where $\sigma$ is the sigmoid and $\mat$ arranges $n^2$ numbers in a matrix. The map $\sk$ rescales the rows and columns of the entrywise exponential $e^{\Omega}$ to a doubly stochastic matrix $\Lambda e^{\Omega}\Lambda'$, with positive diagonal $\Lambda$ and $\Lambda'$. The iteration of \citet{sinkhorn1967concerning} converges to it, and the models use $20$ steps.
 
-Two facts are known. As $\one^\top A_\ell = \one^\top$, the sum of the streams obeys $\one^\top h_\ell = \one^\top h_{\ell-1} + (\one^\top b_\ell)\,\mathcal L_\ell(\cdot)$, the recursion of a residual network \citep{guo2026ohc,li2026birkhoff}. And adding $\mu\one^\top + \one\mu'^\top$ to the logits $\Omega$, for any columns $\mu, \mu' \in \R^{n\times 1}$, only changes $\Lambda$ and $\Lambda'$, so $2n - 1$ of the $n^2$ logits are redundant \citep[Lemma~4.1]{li2026birkhoff}. The next theorem says what this and the rest of the design leave.
+Two facts are known. As $\one^\top A_\ell = \one^\top$, the sum of the streams obeys $\one^\top h_\ell = \one^\top h_{\ell-1} + (\one^\top b_\ell)\,\mathcal L_\ell(\cdot)$, the recursion of a residual network \citep{guo2026ohc,li2026birkhoff}. And adding $\mu\one^\top + \one\mu'^\top$ to the logits $\Omega$, for any columns $\mu, \mu' \in \R^{n\times 1}$, only changes $\Lambda$ and $\Lambda'$, so $2n - 1$ of the $n^2$ logits are redundant \citep[Lemma~4.1]{li2026birkhoff}. The next theorem counts what is left.
 
 \begin{theorem}[Functional dimension of mHC]\label{thm:mhc}
 Let the layers be those of \cref{thm:mla}, under pre-RMSNorm, with $L \ge 2$ and the connections \eqref{eq:mhc}. For almost all weights, the functional dimension is $\Par - \dm(\dm-1)/2 - \Lsym - R$, where $R$ is the number of redundant connection parameters,
@@ -241,55 +239,60 @@ R \;=\; {}&(L-2)\big[(2n-1)(n\dm+1) + 3\big] && \text{layers } 2, \dots, L-1\\
 &{}+ n^2(n\dm+1) + 2n(n-1)\,\dm + 3 && \text{first layer}\\
 &{}+ n^2(n\dm+1) + 3 && \text{last layer}.
 \end{align*}
-\prf{prf:mhc}{app:mhc}
+\prf{prf:mhc}{app:mhc-fd}
 \end{theorem}
 
-For the proof, let the writes tend to zero again. The streams then differ only to first order, so the connection parameters act at different orders in the size of the writes, up to the third for the differences between the streams in $\varphi^{\res}$. The gates can be treated as independent variables, as the attention weights before, and where the write gates of a layer vanish, the layer disappears. This isolates the parameters of each layer.
+For the proof, let the writes tend to zero again. The connection parameters then act at different orders in the size of the writes. The gates can be treated as independent variables, as the attention weights before, and a layer disappears where its write gates vanish, which isolates its parameters.
 
 The terms of $R$ are easy to name. Each scale $\alpha$ can be absorbed into its $\varphi$ \citep[noted for $\alpha^{\res}$ by][]{guo2026ohc}, and each logit is an affine function of $\hat h_{\ell-1}$ with $n\dm + 1$ coefficients. In an inner layer $2n - 1$ logits are redundant. In the first layer all $n^2$ are, since the streams are still equal, and in the last layer as well, since only the sum of the streams is read after it. In the first layer, $\varphi^{\pre}$ and $\varphi^{\post}$ also act only through the sums of their $n$ blocks, one per stream. The change of basis of the whole network is \eqref{eq:frame} with an orthogonal $G$, together with $\varphi \mapsto (I_n\otimes G^{\top})\,\varphi$ for all $\varphi$.
 
-So the exact reduction of $\varphi^{\res}$ deletes the $2n - 1$ columns that give the last row and the last column of $\Omega_\ell$ and keeps the other $(n-1)^2$, $9$ of $16$ for $n = 4$. The changes of basis \eqref{eq:streams} between the streams are gone: they would have to turn a matrix $\sk(\Omega_\ell)$, for all tokens at once, into another one of this form. Permutations of the streams do \citep{alimaskina2026collapse}, and by the theorem no continuous family does at generic weights.
+So the exact reduction of $\varphi^{\res}$ deletes the $2n - 1$ columns that give the last row and the last column of $\Omega_\ell$ and keeps the other $(n-1)^2$, $9$ of $16$ for $n = 4$. The changes of basis \eqref{eq:streams} between the streams are gone: they would have to turn a matrix $\sk(\Omega_\ell)$, for all tokens at once, into another one of this form. Permutations of the streams do \citep{alimaskina2026collapse}, and no continuous family does.
+
+The deployed models stop after $20$ Sinkhorn steps, and DeepSeek-V4 ends with one more token-dependent combination of the streams in the place of their sum. \Cref{thm:deployed} gives the exact count for either change and for both. After finitely many steps only the shift $\one\mu'^\top$ keeps the mixing matrix. So $n$ of the $n^2$ logits are redundant in every layer after the first, and $n - 1$ more are nearly so.
 
 \section{Consequences}\label{sec:consequences}
 
-\para{No lossless reduction goes further.} The maps above can be applied together. They fix exactly as many entries as the theorems call redundant, all but the triangular blocks to zeros and ones (\cref{app:reach}). By \citet[Proposition~7]{karbevski2026skips}, whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the function can fix more entries. Nor can any other model with fewer parameters than the functional dimension compute the same functions, if its outputs are locally Lipschitz in its parameters. The networks are also locally identifiable: nearby weights with the same function differ only by the changes that we have named (\cref{app:reach}). For residual decoders with standard rotary attention and SwiGLU layers, \citet{konda2026llama} proves this globally.
+\para{No lossless reduction goes further.} The maps above can be applied together. They fix exactly as many entries as the theorems call redundant, all but the triangular blocks to zeros and ones (\cref{app:reach}). By \citet[Proposition~7]{karbevski2026skips}, whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the function can fix more entries. Nor can any other model with fewer parameters than the functional dimension compute the same functions, if its outputs are locally Lipschitz in its parameters. The networks are also locally identifiable: nearby weights with the same function differ only by the changes that we have named (\cref{app:reach}). For residual decoders with rotary attention and SwiGLU layers, \citet{konda2026llama} proves this globally.
 
-\para{Trained models.} \Cref{tab:models} evaluates the counts at the sizes of published models. For MLA we count the gains of the RMSNorms on the latents, and for the mHC model we assume queries from $v$ itself (\cref{app:setup}). The heads hold most of the redundancy, $4.2$M of $5.5$M in DeepSeek-V3. In mHC the redundant part is a fixed fraction of the connections. For $n = 4$ and one of the inner layers it is $28\,\dm + 10$ of $96\,\dm + 27$ parameters, $29$ percent, all but the three scales in $\varphi^{\res}$ and $\beta^{\res}$.
+\para{Trained models.} \Cref{tab:models} evaluates the counts at the sizes of published models, for one layer and, summed over all layers, for the entire model. For MLA we count the gains of the RMSNorms on the latents, and for the mHC model we assume queries from $v$ itself (\cref{app:setup}). In MLA the heads hold most of the redundancy, $4.2$M of $5.5$M per layer in DeepSeek-V3. For $n = 4$ and exact $\sk$, $28\,\dm + 10$ of the $96\,\dm + 27$ connection parameters of an inner layer are redundant, $29$ percent. With the $20$ Sinkhorn steps of the models it is $16\,\dm + 7$, $17$ percent (\cref{thm:deployed}). Of the entire model these are small shares, as the experts of the MLP layers hold most of its parameters. Mixture-of-experts layers are outside our scope, but our reductions apply next to them.
 
 \begin{table}[t]
 \centering\footnotesize
-\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}llrrrr@{}}
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-\textbf{Model} & \textbf{Part, per layer} & \textbf{Parameters} & \textbf{Redundant} & \textbf{Percent} & \textbf{Standard} \\
+ & & \multicolumn{4}{c}{\textbf{The part, in one layer}} & \multicolumn{2}{c}{\textbf{The entire model}} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-8}
+ & & & & \textbf{Percent} & & & \textbf{Percent} \\
+\textbf{Model} & \textbf{Part} & \textbf{Parameters} & \textbf{Redundant} & \textbf{of part} & \textbf{Standard} & \textbf{Redundant} & \textbf{of model} \\
 \midrule
-DeepSeek-V3 \citep{deepseek2024v3} & MLA & $187{,}107{,}328$ & $5{,}506{,}112$ & $2.9$ & $0.45$ \\
-mHC $27$B \citep{xie2025mhc} & MLA & $31{,}883{,}776$ & $1{,}179{,}968$ & $3.7$ & $1.3$ \\
- & connections & $245{,}787$ & $71{,}690$ & $29.2$ & $0$ \\
-DeepSeek-V4-Pro \citep{deepseek2026v4} & connections & $688{,}155$ & $200{,}714$ & $29.2$ & $0$ \\
+DeepSeek-V3, $671$B & MLA, $61$ layers & $187.1$M & $5.51$M & $2.9$ & $0.45$ & $336$M & $0.050$ \\
+mHC, $27$B & MLA, $30$ layers & $31.9$M & $1.18$M & $3.7$ & $1.3$ & $35.4$M & $0.13$ \\
+ & connections, $60$ layers & $245.8$k & $41.0$k & $16.7$ & $0$ & $2.64$M & $0.010$ \\
+ & \quad with exact $\sk$ & $245.8$k & $71.7$k & $29.2$ & $0$ & $4.55$M & $0.017$ \\
+DeepSeek-V4-Pro, $1.6$T & connections, $122$ layers & $688.2$k & $114.7$k & $16.7$ & $0$ & $14.5$M & $0.0009$ \\
+ & \quad with exact $\sk$ & $688.2$k & $200.7$k & $29.2$ & $0$ & $24.9$M & $0.0016$ \\
 \bottomrule
 \end{tabular}
-\caption{Redundant parameters of one layer, from the published sizes. \emph{Standard}: the percentage when as many parameters are spent on standard rotary attention with heads of the same width or, for the connections, on GELU layers. The connections are those of an inner layer with $n = 4$ and exact $\sk$.}
+\caption{Redundant parameters of one part of a model, as a percentage of this part and of all parameters of the model. Sizes from \citet{deepseek2024v3}, \citet{xie2025mhc} and \citet{deepseek2026v4}. \emph{Standard}: the percentage of the part when as many parameters are spent on standard rotary attention with heads of the same width or, for the connections, on GELU layers. Connections: one inner layer, $n = 4$, $20$ Sinkhorn steps.}
 \label{tab:models}
 \end{table}
 
-\para{At the same number of parameters, a standard transformer has a larger functional dimension} (\cref{fig:spectra}). Its redundant parameters come from $\dm$ and the heads alone, so all parameters of a wider GELU layer count. With GELU layers, pre-RMSNorm and the same $\dm$, heads and number of parameters, its functional dimension exceeds that of mHC by $R$, that of static hyper-connections by $n^2+1$ per layer at large depth, and that of MLA by the difference of the \Lsym.
+\para{At the same number of parameters, a standard transformer has a larger functional dimension} (\cref{fig:spectra}). Its redundancy comes from $\dm$ and the heads alone, and wider GELU layers add none. With GELU layers, pre-RMSNorm and the same $\dm$, heads and number of parameters, its functional dimension exceeds that of mHC with exact $\sk$ by $R$, that of static hyper-connections by $n^2+1$ per layer at large depth, and that of MLA by the difference in \Lsym.
 
-\para{What the streams add.} Under pre-RMSNorm, an identity skip adds at least $\dm(\dm-1)/2$ degrees of freedom per layer to a skipless network \citep[Corollary~6]{karbevski2026skips}. On top of this, far from the ends of the network, static hyper-connections add $2n-1$ and mHC adds $(n^2+1)(n\dm+1)$. In the $27$B model of \citet{xie2025mhc} these are $3.3$M, $7$ and $174$ thousand. In all its $60$ layers mHC adds $10.2$M degrees of freedom, $0.04$ percent of the parameters.
+\para{What the streams add.} Under pre-RMSNorm, an identity skip adds at least $\dm(\dm-1)/2$ degrees of freedom per layer to a skipless network \citep[Corollary~6]{karbevski2026skips}. On top of this, far from the ends of the network, static hyper-connections add $2n-1$, and mHC adds ${(n^2+1)(n\dm+1)}$ with exact $\sk$ and ${(n^2+n)(n\dm+1)}$ with finitely many Sinkhorn steps. In the $27$B model of \citet{xie2025mhc} these are $3.3$M, $7$, $0.17$M and $0.20$M.
 
 \section{Discussion}\label{sec:discussion}
 
-All three networks have the structure that (F1) and (F2) describe. A change of basis is free where nothing passes by the hidden state, and tied where a skip does. The latents of MLA are of the first kind. The streams of static hyper-connections are between the two: a skip passes by, but its matrix $A_\ell$ is trainable, and it absorbs the change of basis. In mHC the matrix is computed from the token, and nothing absorbs it.
+All three networks have the structure that (F1) and (F2) describe. A change of basis is free where nothing passes by the hidden state, and tied where a skip does. MLA latents are of the first kind. The streams of static hyper-connections are between the two: a skip passes by, but its trainable matrix $A_\ell$ absorbs the change of basis. In mHC the matrix depends on the token, and nothing absorbs it.
 
-For mHC the theorem assumes the doubly stochastic matrix itself. With the finite number of Sinkhorn steps of the deployed models, one of the two shifts, $\one\mu'^\top$, stays exact: $n$ of the $2n-1$ logits are exactly redundant, and the others up to the error of the iteration (\cref{app:further}). The count of \cref{thm:mhc} is for streams that are summed at the end. DeepSeek-V4 ends with one more token-dependent combination, which \cref{app:further} treats numerically. Mixture-of-experts layers, as in DeepSeek-V3, are outside our scope: \cref{prop:mla,thm:telescope} hold next to them, so at least the parameters that we count are redundant, but the functional dimension is not proven for such networks.
-
-In DeepSeek-V4-Flash, \citet{zhao2026mhcstreams} replace each mixing matrix of the first half of the layers by its mean over tokens, at a cost of $0.2$ percent in perplexity. Such a matrix no longer depends on the token. If it is invertible, \eqref{eq:streams} turns it into the identity. Fixed matrices $M_{\ell-1}^{-1}$ and $M_\ell$ then multiply the gates $a_\ell$ and $b_\ell$, which are still computed from the old hidden state.
+In DeepSeek-V4-Flash, \citet{zhao2026mhcstreams} replace each mixing matrix of the first half of the layers by its mean over tokens, at a cost of $0.2$ percent in perplexity. If the mean is invertible, \eqref{eq:streams} turns it into the identity. Fixed matrices then multiply the gates, which still read the old hidden state.
 
 \para{Future work.}
 \begin{itemize}
-\item The $2n - 1$ redundant columns of $\varphi^{\res}$ can be left out from the start of training. The optimizer then follows another path to the same set of functions, and the two can be compared.
-\item Designs are usually compared at the same number of parameters. With our counts they can be compared at the same functional dimension, for instance MLA with wider latents in the place of its redundant parameters.
-\item We do not prove the count for one-hot inputs and a softmax output, as \citet{karbevski2026skips} do for language models with standard attention.
+\item The redundant columns of $\varphi^{\res}$ can be left out from the start of training. The optimizer then follows another path to the same set of functions, and the two can be compared.
+\item Designs are usually compared at the same number of parameters. Our counts allow a comparison at the same functional dimension, for instance of MLA with wider latents.
+\item The counts also hold with a softmax at the end (\cref{app:further}). We do not prove them for one-hot inputs, as \citet{karbevski2026skips} does for language models with standard attention.
 \end{itemize}
 
 \bibliographystyle{plainnat}
@@ -299,7 +302,7 @@ In DeepSeek-V4-Flash, \citet{zhao2026mhcstreams} replace each mixing matrix of t
 
 \section{Setup and scope}\label{app:setup}
 
-In the appendix we write $d$ for $\dm$. A dot marks the component of a direction at a weight, such as $\dot E$ at $E$, and the derivative of a quantity along the direction. In \cref{app:mla,app:static}, $a$ and $b$ without an index are rows of tokens, and the connection weights are always written $a_\ell$ and $b_\ell$ with an index.
+In the appendix we write $d$ for $\dm$. A dot marks the component of a direction at a weight, such as $\dot E$ at $E$, and the derivative of a quantity along the direction. The connection weights are written $a_\ell$ and $b_\ell$ with an index. Without an index, $a$ and $b$ are rows of tokens, but in \cref{app:mhc} $b$ is the column $b_{\ell-1}$.
 
 \para{Normalization.} For $\varepsilon > 0$, RMSNorm divides every row $h_t$ of $h$ by $\sqrt{\norm{h_t}^2/d + \varepsilon}$, with the width of the row in the place of $d$ if it is another one. We write $N$ for all RMSNorms, on hidden states, on latents and on the input of the gates in \eqref{eq:mhc}; each may have its own $\varepsilon > 0$. Then $N(hG) = N(h)\,G$ for every orthogonal $G$. The derivative at $h$ along $p$ has the rows
 \begin{equation}\label{eq:dN}
@@ -322,7 +325,7 @@ Both maps are odd in $a$ and in $b$. We write $\partial\!\operatorname{val}_i$ a
 \[
 d_h \le \min(d_c, d_c'), \qquad 2 \le d_R \le d_c' \le d, \qquad d_c + d_R \le d .
 \]
-The models of \cref{tab:models} meet these conditions. For (F3), \citet{karbevski2026skips} assume $Hd_h = d$ and MLP layers of one kind, and the proof of \cref{thm:mla} covers the wider case above. The functional dimension is the number of parameters minus the dimension of the space of \emph{flat} directions, those along which the output does not change to first order at any input. As the outputs are analytic in the weights, it has the same value at almost all weights, and this is its largest value \citep[Appendix~F]{karbevski2026skips}.
+The models of \cref{tab:models} meet these conditions. For (F3), \citet{karbevski2026skips} assumes $Hd_h = d$ and MLP layers of one kind, and the proof of \cref{thm:mla} covers the wider case above. The functional dimension is the number of parameters minus the dimension of the space of \emph{flat} directions, those along which the output does not change to first order at any input. As the outputs are analytic in the weights, it has the same value at almost all weights, and this is its largest value \citep[Appendix~F]{karbevski2026skips}.
 
 \para{Without query compression.} DeepSeek-V2-Lite computes the queries from $v$ itself \citep{deepseek2024v2}. \Citet{xie2025mhc} list a rank for the keys and values but none for the queries, so we assume the same for their models. This is the case $d_c' = d$ with the fixed matrix $\Wdq = I$ and without RMSNorm on the queries. The map (ii) of \cref{prop:mla} and the terms with $d_c'$ in the counts are then absent. The matrices $\Wuq{i}$ and $\Wqr{i}$ now multiply $v$, so they belong to $\Wread$ in \eqref{eq:frame}, and in the proof of \cref{thm:mla} we have $S = I$ and $\gamma' = 0$.
 
@@ -598,6 +601,8 @@ Now let every $A_\ell$ be doubly stochastic, $a_\ell \in (0, 1)^{1\times n}$ and
 
 Let $\mathcal K$ be the space of the $n\times n$ matrices $\mu\one^\top + \one\mu'^\top$ with columns $\mu, \mu' \in \R^{n\times1}$. Its dimension is $2n - 1$, and it is the kernel of the derivative $\Der\sk(\Omega)$ at every $\Omega$ \citep[Section~4]{li2026birkhoff}. By the implicit function theorem $\sk$ is analytic. The matrix $\varphi^{\pre}$, $\varphi^{\post}$ or $\varphi^{\res}$ of a layer consists of $n$ blocks $\varphi_{(1)}, \dots, \varphi_{(n)}$ of $d$ rows, one per stream. Let $\bar\varphi = \sum_i\varphi_{(i)}$, and let $\psi_{(i)} = \varphi_{(i)} - \bar\varphi/n$ be the block differences, with $\sum_i\psi_{(i)} = 0$. For $h \in \R^{n\times d}$ with the rows $h_{(i)}$, let $\operatorname{vec}(h)$ be these rows written one after the other, so that $\operatorname{vec}(h)\,\varphi = \sum_ih_{(i)}\varphi_{(i)}$.
 
+\subsection{The functional dimension (Theorem~\ref*{thm:mhc})}\label{app:mhc-fd}
+
 \begin{proof}[Proof of \cref{thm:mhc}]\prfanchor{prf:mhc}
 \emph{Upper bound.} The change of basis \eqref{eq:frame} with an orthogonal $G$, together with $\varphi_{(i)} \mapsto G^\top\varphi_{(i)}$ for all blocks, preserves the function. So do the \Lsym{}. The following directions of the connection parameters are flat.
 \begin{enumerate}
@@ -694,6 +699,119 @@ The case $i = j$ gives $\Pi(\eta\odot\bar X_i) = 0$, and then $\Pi(\eta\odot X_i
 
 For $n \ge 3$, $\eta = (1, \dots, 1, 1-n)$ and $\eta'_m = m - (n+1)/2$ satisfy the conditions. For $L = 1$ the proof gives the count with the terms (R1) and (R3) alone, $R = n^2(nd+1) + 2n(n-1)d + 3$.
 
+\subsection{mHC as deployed}\label{app:deployed}
+
+The models of \citet{xie2025mhc} and DeepSeek-V4 compute the mixing matrix with $20$ Sinkhorn steps. Each step normalizes the columns and then the rows of the matrix to sum one, starting from $e^\Omega$. Let $\sk_K(\Omega)$ be the matrix after $K$ steps, which converges to $\sk(\Omega)$ as $K \to \infty$. DeepSeek-V4 also replaces the sum of the streams at the end by $a_{L+1}h_L$, with the gates
+\begin{equation}\label{eq:end}
+a_{L+1} = \sigma\big(\alpha^{\mathrm{end}}\,\hat h_L\varphi^{\mathrm{end}} + \beta^{\mathrm{end}}\big) \in (0,1)^{1\times n}, \qquad \varphi^{\mathrm{end}} \in \R^{nd\times n} .
+\end{equation}
+
+\begin{theorem}[mHC as deployed]\label{thm:deployed}
+Let the layers be those of \cref{thm:mla}, under pre-RMSNorm, with $L \ge 1$ and the connections \eqref{eq:mhc}, but with $\sk_K$, $K \ge 1$, in the place of $\sk$, or with the gates \eqref{eq:end} in the place of the sum at the end, or with both changes. For almost all weights, the functional dimension is $\Par - d(d-1)/2 - \Lsym - R'$, where $R'$ is the sum of
+\begin{align*}
+&n^2(nd+1) + 2n(n-1)\,d + 3 && \text{for the first layer},\\
+&n\,(nd+1) + 3 && \text{for each of the layers } 2, \dots, L, \text{ if the mixing is } \sk_K,\\
+&(2n-1)(nd+1) + 3 && \text{for each of the layers } 2, \dots, L, \text{ if the mixing is } \sk,\\
+&1 && \text{for the gates at the end, if the network has them}.
+\end{align*}
+\prf{prf:deployed}{app:deployed}
+\end{theorem}
+
+For $n = 4$, an inner layer with $\sk_K$ thus has $16\,d + 7$ redundant parameters of $96\,d + 27$, $17$ percent. The first step removes a shift $\one\mu'^\top$ of the logits, and the last one makes $\sk_K(\Omega)\one = \one$ exact. But a shift $\mu\one^\top$ changes $\sk_K(\Omega)$, and $\one^\top\sk_K(\Omega)$ differs from $\one^\top$, both by the error of the iteration. So the mixing matrix of the last layer acts on the output, as it also does with gates at the end, and the last layer has the count of an inner one.
+
+The proof follows that of \cref{thm:mhc}. It needs a lemma for the gates at the end and one for $\sk_K$.
+
+\begin{lemma}[Gates at the end]\label{lem:gateend}
+Let $E$ and $D$ have rank $d$, let $f \in \R^{d\times1}$ not be zero, let $\upsilon_1, \dots, \upsilon_n$ be distinct positive numbers, and let $\Psi$ be a bounded map of $\R^{T\times d}$ to itself. Let every token with the row $u$ have the gates $\sigma(\upsilon_i\,\hat uf)$, $1 \le i \le n$, where $\hat u = N(u)$ with the $\varepsilon$ of these gates, and let $\bar a_{L+1}$ be their sum. Suppose that matrices $\dot E$ and $\dot D$, columns $\dot f_1, \dots, \dot f_n \in \R^{d\times1}$ and numbers $\dot\beta_1, \dots, \dot\beta_n$ satisfy $\Der N(\bar a_{L+1}u)[p]\,D + N(\bar a_{L+1}u)\,\dot D = 0$ for all inputs $x$ and $u = xE$, with
+\[
+p = \bar a_{L+1}\,x\dot E + \sum_i\sigma'(\upsilon_i\,\hat uf)\big(\hat u\dot f_i + \dot\beta_i + \upsilon_i\,\Der N(u)[x\dot E]\,f\big)\,u + \Psi(u)
+\]
+and $\Der N(u)$ also with the $\varepsilon$ of the gates. Then $\dot E = E\Xi$, $\dot D = -\Xi D$, $\dot f_i = -\upsilon_i\,\Xi f$ and $\dot\beta_i = 0$ with an antisymmetric matrix $\Xi$, and $\Psi = 0$.
+\end{lemma}
+
+\begin{proof}
+As in the proof of \cref{lem:ends}, $\dot D = -\Xi'D$ and $\Der N(h)[p] = N(h)\,\Xi'$ with $h = \bar a_{L+1}u$. By \eqref{eq:dN}, $p - h\Xi'$ is then a multiple of $h$ for every row, and the product with $h^\top$ gives the factor:
+\begin{equation}\label{eq:pform}
+p = h\,\Xi' + \frac{h\,\Xi'h^\top}{d\,\varepsilon}\,h ,
+\end{equation}
+with the $\varepsilon$ of the last normalization. If $x'E = 0$, then $u = 0$ for the inputs $0$ and $x'$. So $p = 0$ for both, and their difference is $\bar a_{L+1}\,x'\dot E = 0$. Hence $\dot E = E\Xi$.
+
+Let every row of $u$ be $sa$ with a row $a$ of norm $\norm a^2 = d$, and let $s \to \infty$. Then $\hat u \to a$. The left side of \eqref{eq:pform} is $O(s)$, so the terms of order $s^3$ on the right vanish: $a\Xi'a^\top = 0$ for all these $a$, and $\Xi'$ is antisymmetric. So $p = h\Xi'$. The terms of order $s$ of this equation are
+\[
+\sum_i\Big(\sigma(\upsilon_iaf)\,a\,(\Xi - \Xi') + \sigma'(\upsilon_iaf)\big(a\dot f_i + \dot\beta_i + \upsilon_i\,(a\Xi - (a\Xi a^\top/d)\,a)\,f\big)\,a\Big) = 0 .
+\]
+So $a\,(\Xi - \Xi')$ is a multiple of $a$ for all $a$, and $\Xi - \Xi' = \vartheta I$ with a number $\vartheta$. Then $a\Xi - (a\Xi a^\top/d)\,a = a\Xi'$, and with the columns $\dot f_i' = \dot f_i + \upsilon_i\,\Xi'f$ the equation says
+\[
+\vartheta\sum_i\sigma(\upsilon_iaf) + \sum_i\sigma'(\upsilon_iaf)\,(a\dot f_i' + \dot\beta_i) = 0 .
+\]
+We may assume $\norm f = 1$. Write $a = zf^\top + a'$ with a number $z$ and $a'f = 0$. As $d \ge 2$, for $|z| < \sqrt d$ the row $-a'$ occurs with $a'$. So the part that is linear in $a'$ vanishes by itself:
+\[
+\sum_i\sigma'(\upsilon_iz)\,a'\dot f_i' = 0, \qquad \vartheta\sum_i\sigma(\upsilon_iz) + \sum_i\sigma'(\upsilon_iz)\,(z\,f^\top\dot f_i' + \dot\beta_i) = 0 .
+\]
+Both equations are analytic in $z$, so they hold for all numbers $z$. As $z \to \infty$, the second one gives $n\vartheta = 0$. The functions $\sigma'(\upsilon_iz)$ and $z\,\sigma'(\upsilon_iz)$ decay like $e^{-\upsilon_iz}$ and $z\,e^{-\upsilon_iz}$ with distinct rates $\upsilon_i$, so they are linearly independent. Hence $\dot f_i' = 0$ and $\dot\beta_i = 0$. Now $\Xi = \Xi'$ and $\Der N(u)[u\Xi] = \hat u\Xi$, so the sum in $p$ vanishes, and $p = h\Xi + \Psi(u)$ equals $h\Xi'$. So $\Psi = 0$.
+\end{proof}
+
+\begin{lemma}[A column sum of $\sk_K$]\label{lem:colsum}
+Let $K \ge 1$, let $X \in \R^{n\times n}$, and let $\iota_j$ be a unit vector of $\R^{n\times1}$. If $\one^\top\,\Der\sk_K(\Omega)[X]\,\iota_j = 0$ for all $\Omega \in \R^{n\times n}$, then $X = \one\mu'^\top$ for some column $\mu'$.
+\end{lemma}
+
+\begin{proof}
+For a matrix $M$ with positive entries let $\Sigma(M)$ be the sum of column $j$ after $K$ steps that start from $M$. By assumption, $\Sigma(M\odot e^{sX}) = \Sigma(M)$ for all numbers $s$. The steps are continuous on the larger set of the matrices with entries $\ge 0$ and without a zero row or column, so this holds there as well. For $n = 1$ every $X$ has the form of the lemma. Let $n \ge 2$, and choose two rows $r \neq r'$ and a column $m \neq j$. Let $M$ have positive entries where one of these two rows meets one of the columns $j$ and $m$, and where another row meets another column, and zeros elsewhere. Then every step acts on the two blocks of $M$ separately. So $\Sigma(M)$ depends on the first block only, and it suffices to prove the lemma for $n = 2$: applied to these rows and columns it gives $X_{rj} = X_{r'j}$ and $X_{rm} = X_{r'm}$.
+
+Let $n = 2$. As the first step normalizes the columns, $\Sigma(e^\Omega)$ depends only on the two numbers $z_i = \Omega_{1i} - \Omega_{2i}$, and it is constant in the direction $(X_{11} - X_{21},\, X_{12} - X_{22})$ of the $(z_1, z_2)$-plane. After the first normalization, column $i$ is $(\sigma(z_i),\, 1 - \sigma(z_i))^\top$. If $z_1 = z_2$, the two columns are equal, and the next normalization makes all entries $\frac12$. If $z_1 = -z_2$, the matrix is already doubly stochastic. In both cases the later normalizations change nothing, and $\Sigma = 1$. Suppose that the direction is not zero. At least one of the two lines $z_1 = z_2$ and $z_1 = -z_2$ is not parallel to it and meets every line in this direction, so $\Sigma = 1$ everywhere. The rows of $\sk_K(\Omega)$ add up to one, so its other column adds up to one as well, and $\sk_K(\Omega)$ is doubly stochastic for all $\Omega$.
+
+Now let $z_1 \neq \pm z_2$. Then $e^\Omega$ is invertible, and so is the matrix $M'$ before the last normalization, which multiplies the rows of $M'$ by the entries of a diagonal matrix $\Lambda$. The columns of $M'$ and of $\Lambda M'$ add up to one, so $\one^\top(\Lambda - I)M' = 0$ and $\Lambda = I$. In the same way the normalizations before it change nothing, up to the first one. So the matrix after the first normalization is doubly stochastic, and $\sigma(z_1) + \sigma(z_2) = 1$. This contradicts $z_1 \neq -z_2$, so the direction is zero, which proves the lemma for $n = 2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:deployed}]\prfanchor{prf:deployed}
+We use the notation of the proof of \cref{thm:mhc}, and we write $a_{L+1} = \one^\top$ if the streams are summed at the end. Let $\sk_*$ be the map from the logits to the mixing matrix, $\sk$ or $\sk_K$. It is analytic, its values have positive entries, and $\sk_*(\Omega)\one = \one$. Let $\mathcal K_*$ be the space $\mathcal K$ for $\sk$ and the space of the matrices $\one\mu'^\top$ for $\sk_K$. Its dimension is $2n - 1$ or $n$, and $\sk_*(\Omega + X) = \sk_*(\Omega)$ for $X \in \mathcal K_*$.
+
+\emph{Upper bound.} The change of basis acts on $\varphi^{\mathrm{end}}$ as on the other matrices $\varphi$. The directions (R1) exist for $\alpha^{\mathrm{end}}$ too, (R2) exists in all layers $2, \dots, L$ with $\mathcal K_*$ in the place of $\mathcal K$, and (R3) exists as before. Together these are $R'$ dimensions, and as before they are independent for almost all weights.
+
+\emph{Small writes.} Let $\mathcal P$ now be the space of the directions with $\dot\alpha = 0$ for all scales, with $\dot\varphi^{\res} = 0$, $\dot\beta^{\res} = 0$, $\dot\psi^{\pre} = 0$ and $\dot\psi^{\post} = 0$ in the first layer, and with the rows of $\dot\varphi^{\res}$ and $\dot\beta^{\res}$ in a complement of $\mathcal K_*$ in the layers $2, \dots, L$. Again we take all scales equal to $1$ and replace every write by $\tau$ times itself. The three gates of a layer now get the same scaling. We write the components of a direction in $\mathcal P$ as $\tau^{-1}$ times new ones at $\bar\varphi^{\pre}$, $\bar\varphi^{\post}$, $\bar\varphi^{\res}$, at the biases of these gates, at $\psi^{\mathrm{end}}$ and at the weights of the layers but the writes, and as $\tau^{-2}$ times new ones at $\psi^{\pre}$, $\psi^{\post}$ and $\psi^{\res}$. The other components stay unchanged. Then $a_\ell$, $b_\ell$ and $A_\ell$ move by $\tau^{-1}\dot a_\ell$, $\tau^{-1}\dot b_\ell$ and $\tau^{-1}\dot A_\ell$, up to $O(1)$. Here $\dot A_1 = 0$, $\dot A_\ell$ is given by \eqref{eq:Adot} with $\sk_*$ in the place of $\sk$ for $2 \le \ell \le L$, and $\dot a_\ell$ and $\dot b_\ell$ are given by \eqref{eq:gates} without the terms with $\Gamma$. The hidden state $h_\ell$ moves by $\one\,x\dot E + \Gamma_\ell + O(\tau)$, where now $\Gamma_0 = 0$ and
+\begin{equation}\label{eq:Gamma}
+\Gamma_\ell = A_\ell\Gamma_{\ell-1} + \dot A_\ell\Delta_{\ell-1} + b_\ell\,\dot o_\ell + \dot b_\ell\,o_\ell, \qquad \dot o_\ell = \dot{\mathcal L}_\ell(v_\ell) + \Der\mathcal L_\ell(v_\ell)\big[\Der N(\bar a_\ell u)[\,\dot{\bar a}_\ell\,u\,]\big],
+\end{equation}
+because $\dot A_\ell\one = 0$. As all gates, $\hat u$, $1/\varsigma(u)$ and $1/\bar a_\ell$ are bounded, so is $\Gamma_\ell$ as a function of $u$.
+
+\emph{The end.} If the streams are summed at the end, the derivative of the output converges to the expression of \cref{lem:ends} with $m = n$ and $\Psi = \one^\top\Gamma_L$. With gates at the end, choose $\psi^{\mathrm{end}} = 0$, $\beta^{\mathrm{end}} = 0$ and $\bar\varphi^{\mathrm{end}} = (\upsilon_1f, \dots, \upsilon_nf)$ with a column $f$ of norm $1$ and positive numbers $\upsilon_i$ that are linearly independent over the rational numbers. As $\psi^{\mathrm{end}} = 0$, these gates read $\hat h_L$ only through the mean of its $n$ blocks, and by \eqref{eq:dN} this mean moves by $\Der N(u)[x\dot E + \one^\top\Gamma_L/n] + O(\tau)$. So the derivative of the output converges to the expression of \cref{lem:gateend}, where $\dot f_i$ and $\dot\beta_i$ are the columns and the entries of the components at $\bar\varphi^{\mathrm{end}}$ and $\beta^{\mathrm{end}}$, and
+\begin{align*}
+\Psi(u) &= a_{L+1}\Gamma_L + \sum_i\sigma'(\upsilon_i\,\hat uf)\,\Theta^{\mathrm{end}}_i\,u,\\
+\Theta^{\mathrm{end}} &= \varsigma(u)^{-1/2}\operatorname{vec}(\Delta_L)\,\dot\psi^{\mathrm{end}} + \Der N(u)\big[\one^\top\Gamma_L/n\big]\,\bar\varphi^{\mathrm{end}} .
+\end{align*}
+This map is bounded too, because $\varsigma(u)^{-1/2}u = \hat u$ is. So in both cases $\dot E$, $\dot D$, $\dot{\bar\varphi}^{\mathrm{end}}$ and $\dot\beta^{\mathrm{end}}$ are those of a change of basis of the whole network, and $\Psi(u) = 0$ for all $u$.
+
+\emph{Free variables.} As before, we may study $\Psi = 0$ for independent $u$, $w_k$, $a_k$ and $b_k$, for all $k$, and for free gates $a_{L+1}$ at the end. For these we use group (c) with the columns $\upsilon_if$. They are not generic, but the proof of \cref{lem:free} only uses that no combination of the columns with integer coefficients, not all zero, vanishes. With gates at the end, $\Psi = 0$ is
+\[
+a_{L+1}\Gamma_L + \sum_i(a_{L+1})_i\,\big(1 - (a_{L+1})_i\big)\,\Theta^{\mathrm{end}}_i\,u = 0 \qquad\text{for all rows } a_{L+1} .
+\]
+The part of degree two in $a_{L+1}$ gives $\Theta^{\mathrm{end}} = 0$, and the part of degree one then gives $\Gamma_L = 0$. So $\operatorname{vec}(\Delta_L)\,\dot\psi^{\mathrm{end}} = 0$, and for $b_L = \iota_i$ and $b_j = 0$ for $j < L$ this is $o_L\,\dot\psi^{\mathrm{end}}_{(i)} = 0$. By \cref{lem:reach}, $\dot\psi^{\mathrm{end}} = 0$. So in the following $a_{L+1}\Gamma_L = 0$, for $a_{L+1} = \one^\top$ and, with gates at the end, for all rows $a_{L+1}$.
+
+\emph{From the last layer to the first.} Let $\check a_L = a_{L+1}$ and $\check a_{\ell-1} = \check a_\ell A_\ell$. These rows do not depend on the numbers $w_k$, $a_k$ and $b_k$, $k \le L$, and for $a_{L+1} = \one^\top$ their entries are positive. We show for $\ell = L, \dots, 1$ that $\check a_\ell\Gamma_\ell = 0$ for all $u$ and all free numbers, and that the direction has no component at the connections of layer $\ell$. Suppose that $\check a_\ell\Gamma_\ell = 0$, and multiply \eqref{eq:Gamma} by $\check a_\ell$. Only the last two terms contain $b_\ell$, and they vanish for $b_\ell = 0$. So
+\begin{equation}\label{eq:split}
+(\check a_\ell b_\ell)\,\dot o_\ell + (\check a_\ell\dot b_\ell)\,o_\ell = 0 \qquad\text{and}\qquad \check a_{\ell-1}\Gamma_{\ell-1} + \check a_\ell\dot A_\ell\Delta_{\ell-1} = 0 .
+\end{equation}
+
+\emph{The gates of layer $\ell$.} In the first equation let $a_{L+1} = \one^\top$. For $b_\ell = 2\,\iota_i$ we have $\dot b_\ell = 0$, so $\dot o_\ell = 0$. For $b_\ell = \iota_i$ then $(\Theta'_\ell)_i\,o_\ell = 0$. These are the equations \eqref{eq:claim} without the terms with $\Gamma$. So the steps ``The write gates'' and ``The layer and the read gates'' show as before that the components at $\varphi^{\post}$, $\beta^{\post}$, $\varphi^{\pre}$ and $\beta^{\pre}$ of layer $\ell$ vanish and that $\dot{\mathcal L}_\ell(v; w_\ell) = 0$.
+
+\emph{The mixing.} For $\ell = 1$ nothing is left, as $\Gamma_0 = 0$. Let $\ell \ge 2$. In the second equation of \eqref{eq:split} take $b_j = 0$ for $j < \ell-1$, and write $b = b_{\ell-1}$, $o = o_{\ell-1}$, and $\dot o$ and $\Theta'$ for $\dot o_{\ell-1}$ and $\Theta'_{\ell-1}$ at these numbers. Then $\Delta_{\ell-1} = b\,o$ and $\Gamma_{\ell-1} = b\,\dot o + \dot b\,o$. With $X_i(o)$ and $X'$ as in the proof of \cref{thm:mhc}, the parts of degree two and one in $b$ are
+\begin{align*}
+\Big(\varsigma(u)^{-1/2}\,\check a_\ell\,\Der\sk_*(\Omega_\ell)\Big[\sum_ib_iX_i(o)\Big]\,b - \tfrac12\sum_i(\check a_{\ell-1})_i\,b_i^2\,(\Theta')_i\Big)\,o &= 0,\\
+(\check a_{\ell-1}b)\,\dot o + \Big(\sum_i(\check a_{\ell-1})_i\,b_i\,(\Theta')_i + \check a_\ell\,\Der\sk_*(\Omega_\ell)[X']\,b\Big)\,o &= 0 .
+\end{align*}
+As $o \neq 0$ for almost all numbers, the bracket in the first line vanishes. It is a constant plus a linear function of $o$. By \cref{lem:reach}, the differences of the values of $o$ at a fixed row $u_t$ span $\R^{1\times d}$. So the linear function vanishes for all rows $p \in \R^{1\times d}$ in the place of $o$, and the constant vanishes as well. For $a_{L+1} = \one^\top$ the latter gives $\Theta' = 0$. As $\Der\sk_*(\Omega_\ell)[X']\,\one = 0$, the second line with $b = \one$ and $a_{L+1} = \one^\top$ gives $\dot o = 0$. So for all $u$, $b$ and $p$
+\begin{equation}\label{eq:seen}
+\check a_\ell\,\Der\sk_*(\Omega_\ell)\Big[\sum_ib_iX_i(p)\Big]\,b = 0 \qquad\text{and}\qquad \check a_\ell\,\Der\sk_*(\Omega_\ell)[X'] = 0 .
+\end{equation}
+In the last two steps we choose the matrices $\bar\varphi^{\res}$ such that this implies $X_i(p) \in \mathcal K_*$ and $X' \in \mathcal K_*$. As at the end of the proof of \cref{thm:mhc}, the components at $\varphi^{\res}$ and $\beta^{\res}$ of layer $\ell$ then vanish. So $\dot A_\ell = 0$, and the second equation of \eqref{eq:split} is $\check a_{\ell-1}\Gamma_{\ell-1} = 0$, which completes the induction. As before, the solutions are then the directions of the \Lsym.
+
+\emph{The logits for $\sk$.} Here the end has gates, so \eqref{eq:seen} holds for all rows $a_{L+1}$. Let $\beta^{\res}_\ell = 0$ and $\Omega_\ell = (\hat uf)\,\Phi$ as in the proof of \cref{thm:mhc}, with the same column $f$, where $\Phi_{rm} = \eta_r\eta'_m$ satisfies the conditions of \cref{lem:trivial}, with $\eta'_m = m - (n+1)/2$ and distinct $\eta_r$, for example $\eta_r = r$ for $r < n$ and $\eta_n = -n(n-1)/2$. Row $r$ of $e^{z\Phi}$ is a multiple of the row of the powers $(e^{z\eta_r})^m$, $1 \le m \le n$. So for $z \neq 0$ this matrix is a Vandermonde matrix with distinct nodes, up to factors of the rows, and it is invertible. Hence all $A_\ell$ are invertible where $u_tf \neq 0$, the rows $\check a_\ell$ take all values, and \eqref{eq:seen} holds without $\check a_\ell$. These are the equations of the step ``The mixing'' in the proof of \cref{thm:mhc}, and they imply $X_i(p) \in \mathcal K$ and $X' \in \mathcal K$.
+
+\emph{The logits for $\sk_K$.} Here we only use $a_{L+1} = \one^\top$ and rows $u$ with $\norm u^2 = d$. For these $\hat u$ is a fixed multiple of $u$ in every layer, so we can choose $\beta^{\res}_\ell = 0$ and $\bar\varphi^{\res}_\ell$ with $\Omega_\ell = (uf)\,\Phi_\ell$, where $f$ is a column of norm $1$ and all entries of the matrices $\Phi_2, \dots, \Phi_L$ together are linearly independent over the rational numbers. Write $u = zf^\top + a'$ with $a'f = 0$ as in the proof of \cref{lem:gateend}. The matrix $X'$ is the sum of a part that is linear in $a'$, of $z$ times a fixed matrix, and of $\dot\beta^{\res}_\ell$. So the second equation of \eqref{eq:seen} splits into one for the first part and one for the sum of the other two. By analyticity both hold for all numbers $z$, and so does the first equation of \eqref{eq:seen}.
+
+The entries of $\sk_K(\Omega)$ and of its derivatives are quotients of polynomials in the numbers $e^{\Omega_{rm}}$ with positive denominators. So each of these equations has the form $\mathcal F_0(z\Phi_2, \dots, z\Phi_L) + z\,\mathcal F_1(z\Phi_2, \dots, z\Phi_L) = 0$ for all $z$, with such quotients $\mathcal F_0$ and $\mathcal F_1$ of $L-1$ matrices of logits. Multiplied by the denominators, the left side is a linear combination of functions $e^{cz}$ and $z\,e^{cz}$ with numbers $c$, and different monomials have different $c$, because the entries of the $\Phi_\ell$ are linearly independent over the rational numbers. These functions are linearly independent, so all coefficients vanish, and $\mathcal F_0 = \mathcal F_1 = 0$ for all logits. So \eqref{eq:seen} holds for independent matrices $\Omega_2, \dots, \Omega_L$, and for every part of $X'$. Put $\Omega_j = 0$ for all $j > \ell$. Then $A_j = \one\one^\top/n$ and $\check a_\ell = \one^\top$. With $b = \iota_i$ the first equation is $\one^\top\,\Der\sk_K(\Omega)[X_i(p)]\,\iota_i = 0$ for all $\Omega$, and the second one is $\one^\top\,\Der\sk_K(\Omega)[X] = 0$ for every part $X$ of $X'$. By \cref{lem:colsum}, all these matrices have the form $\one\mu'^\top$.
+\end{proof}
+
 \section{Reductions that reach the bound}\label{app:reach}
 
 The maps of this paper can be applied together, and they fix as many entries as the theorems call redundant.
@@ -711,25 +829,25 @@ Besides the $A_\ell$ this fixes $n(n-1) + n(n-1)/2 + n(n-1)/2 + (L - n + 1) = (n
 
 \para{mHC.} First make $D$ triangular with an orthogonal $G$, which also acts on the matrices $\varphi$. Replace every $\varphi$ by $\alpha\varphi$ and $\alpha$ by $1$. In the layers $2, \dots, L-1$, replace every row of $\varphi^{\res}$, arranged as a matrix $X$, and $\beta^{\res}$ by the matrix with the entries $X_{rm} - X_{rn} - X_{nm} + X_{nn}$, whose last row and column are zero. Set $\varphi^{\res}$ and $\beta^{\res}$ to zero in the first and in the last layer, and in the first layer replace the first block of $\varphi^{\pre}$ and of $\varphi^{\post}$ by $\bar\varphi$ and the others by zero. This fixes $R + d(d-1)/2$ entries and, with the reductions inside the layers, as many as \cref{thm:mhc} subtracts.
 
+With the changes of \cref{thm:deployed}, treat all layers $2, \dots, L$ alike. With $\sk_K$, replace $X$ in them by the matrix with the entries $X_{rm} - X_{nm}$, whose last row is zero. With gates at the end, $G$ also acts on $\varphi^{\mathrm{end}}$, and $\varphi^{\mathrm{end}}$ is replaced by $\alpha^{\mathrm{end}}\varphi^{\mathrm{end}}$ and $\alpha^{\mathrm{end}}$ by $1$. This fixes $R' + d(d-1)/2$ entries.
+
 \para{Local identifiability.} By \citet[Appendix~F]{karbevski2026skips}, near almost all weights $\theta$ the weights with the function of $\theta$ form a submanifold whose dimension is $\Par$ minus the functional dimension. The maps of this paper near the identity, with all changes of the static connections that keep $C$, already give a submanifold of this dimension. So no other weights near $\theta$ have the same function.
 
 \section{Further results}\label{app:further}
 
-The counts of this section marked as measured are ranks of Jacobians of small networks (\cref{app:numerics}). We do not prove them here.
+\para{A softmax at the end.} Let $d_{\mathrm{out}} \ge d + 1$, and let the softmax of every row of $y$ be the output. If one column is added to all columns of $D$, all entries of a row of $y$ grow by the same number and the softmax does not change, so $d$ more parameters are redundant. As in \citet[Proposition~34]{karbevski2026skips}, this is all that the softmax costs: the counts of \cref{thm:mla,thm:mhc,thm:deployed} hold with $\Par - d$ in the place of $\Par$, and the increase of \cref{thm:static} stays the same. Indeed, the softmax determines the differences between the entries of a row and its last entry, and depends only on them. These are the outputs of the same network with the $d_{\mathrm{out}} - 1 \ge d$ columns $D_j - D_{d_{\mathrm{out}}}$ as its readout, and the theorems apply to it.
+
+In the three cases below we prove that the parameters that we name are redundant. That no others are is measured on small networks (\cref{app:numerics}) and not proven here.
 
 \para{Hidden states that MLA reads.} Let a hidden state without a skip be written by a matrix $\Wwrite$ with $m$ rows and, without normalization, read by an MLA layer. The layer reads it through $\Wread = [\Wdkv \mid \Wdq \mid \Wkr]$, which has $r = d_c + d_c' + d_R$ columns. The function depends on the two matrices only through $\Wwrite\Wread$. If $r < d \le m$, these products are the $m\times r$ matrices, which have $mr$ entries, while $\Wwrite$ and $\Wread$ have $md + dr$. So at least $md + dr - mr = d^2 + (m - d)(d - r)$ parameters are redundant, where the change of basis alone gives $d^2$, and we measure exactly this number. The matrix $\Wread$ of a standard attention layer has rank $d$, so this does not happen there. Under pre-RMSNorm the normalization sees the whole state, and we measure $d(d-1)/2$ redundant parameters.
 
-\para{RMSNorm with $\varepsilon = 0$.} Let $\varepsilon = 0$ in all normalizations, also in those of the gates and latents. Then $N(\lambda h) = N(h)$ for $\lambda > 0$, and the counts change in the places where a scale becomes invisible. The change of basis of the whole network gains the scale, $d(d-1)/2 + 1$ in the place of $d(d-1)/2$ \citep[Appendix~B]{karbevski2026skips}. Each latent gains one, as $\Wdkv$ and $\Wdq$ can be rescaled. In static hyper-connections every row $a_\ell$ can be rescaled, and the $L$ extra degrees of freedom of \cref{thm:static} disappear. In mHC the first layer reads $N(\bar a_1\,xE) = N(xE)$, so $\varphi^{\pre}$ and $\beta^{\pre}$ of this layer are redundant, which adds $n(d+1)$ to $R$. For $n = 1$ this holds in every layer. So $\Par$ minus these larger numbers bounds the functional dimension from above, and the measured values agree with the bound. \Citet{xie2025mhc} use $\varepsilon = 10^{-20}$, so in practice these counts apply to their models. For $n \ge 2$ the count of an inner layer, and so \cref{tab:models}, stays the same.
+\para{RMSNorm with $\varepsilon = 0$.} Let $\varepsilon = 0$ in all normalizations, also in those of the gates and latents, and leave out inputs at which a normalized row is zero. Then $N(\lambda h) = N(h)$ for $\lambda > 0$, and the counts change in the places where a scale becomes invisible. The change of basis of the whole network gains the scale, $d(d-1)/2 + 1$ in the place of $d(d-1)/2$ \citep[Appendix~B]{karbevski2026skips}. Each latent gains one, as $\Wdkv$ and $\Wdq$ can be rescaled. In static hyper-connections every row $a_\ell$ can be rescaled, and the $L$ extra degrees of freedom of \cref{thm:static} disappear. In mHC the first layer reads $N(\bar a_1\,xE) = N(xE)$, so $\varphi^{\pre}$ and $\beta^{\pre}$ of this layer are redundant. This adds $n(d+1)$ to $R$ and, for $n \ge 2$, to $R'$ in \cref{thm:deployed}. For $n = 1$ every layer reads one stream, and $L(d+1)$ is added to $R$. So $\Par$ minus these larger numbers bounds the functional dimension from above, and the measured values agree with the bound. \Citet{xie2025mhc} use $\varepsilon = 10^{-20}$, so in practice these counts apply to their models. For $n \ge 2$ the count of the connections of an inner layer stays the same, and so does its percentage in \cref{tab:models}.
 
-\para{A finite number of Sinkhorn steps.} The models of \citet{xie2025mhc} and DeepSeek-V4 normalize the columns and the rows of $e^\Omega$ in turn, $20$ times, and end with the rows. The first step removes $\one\mu'^\top$ exactly, and the last one makes $A_\ell\one = \one$ exact. But $\mu\one^\top$ is removed, and $\one^\top A_\ell = \one^\top$ holds, only in the limit. The first layer then keeps its count of \cref{thm:mhc}, and every other layer has $n(nd+1) + 3$ redundant connection parameters. We measure this for $1$, $2$ and $3$ steps. With $20$ steps, making only the last row of $\Omega_\ell$ zero changes nothing. The normal form of \cref{app:reach}, which makes the last column zero as well, changes the outputs of our $18$ test networks by a relative $5\cdot10^{-4}$ in the median and by $6\cdot10^{-2}$ at most.
-
-\para{A learned end.} DeepSeek-V4 replaces the sum of the streams at the end by $a_{L+1}h_L$ with gates $a_{L+1} = \sigma(\alpha\,\hat h_L\varphi + \beta)$. Then $A_L$ acts on the output. For $L \ge 2$ we measure that the last layer has the count $(2n-1)(nd+1) + 3$ of an inner layer, and that one more parameter is redundant, the scale $\alpha$ of the new gates.
-
-\para{Dynamic hyper-connections.} In the dynamic hyper-connections of \citet{zhu2025hyper}, each stream computes its own column of $A_\ell$ and its own entries of $a_\ell$ and $b_\ell$ from its own normalized state, by a $\tanh$ layer to which trainable constants are added. Under pre-RMSNorm and for $L \ge 2$, $L + 2n(n-1) + 2(n-1)$ connection parameters are redundant: $b_\ell$ can be rescaled against the write of the layer, in the first layer the constants of $A_1$ and $a_1$ act only through sums over the equal streams, and in the last layer those of $A_L$ and $b_L$ act only through the sum of the streams. We measure that nothing else is redundant.
+\para{Dynamic hyper-connections.} In the dynamic hyper-connections of \citet{zhu2025hyper}, each stream computes its own column of $A_\ell$ and its own entries of $a_\ell$ and $b_\ell$ from its own normalized state: a linear map, the same for all streams, then $\tanh$, times a trainable scale, plus trainable constants. One scale serves $a_\ell$ and $A_\ell$, another one $b_\ell$. Under pre-RMSNorm and for $L \ge 2$, $L + 2n(n-1) + 2(n-1)$ connection parameters are redundant: $b_\ell$ can be rescaled against the write of the layer, in the first layer the constants of $A_1$ and $a_1$ act only through sums over the equal streams, and in the last layer those of $A_L$ and $b_L$ act only through the sum of the streams. We measure that nothing else is redundant.
 
 \section{Numerical checks}\label{app:numerics}
 
-We measured the functional dimension of small networks and compared it with the formulas (\cref{tab:numerics}).
+We measured the functional dimension of small networks and compared it with the formulas (\cref{tab:numerics}). The scripts and their outputs are in the folder \texttt{checks} beside the source of this paper, in the repository named in \cref{app:lean}.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -743,20 +861,21 @@ We measured the functional dimension of small networks and compared it with the 
 \quad static hyper-connections & \cref{thm:static} & $1$ to $4$ & $2$ to $5$ & $42$ to $290$ & $26$ of $26$ \\
 \quad static, constrained as in mHC & \cref{thm:static} & $1$ to $4$ & $2$ to $5$ & $42$ to $290$ & $26$ of $26$ \\
 \quad mHC & \cref{thm:mhc} & $1$ to $4$ & $1$ to $4$ & $67$ to $844$ & $18$ of $18$ \\
+\quad mHC with $1$, $2$ or $3$ Sinkhorn steps & \cref{thm:deployed} & $1$ to $3$ & $1$ to $3$ & $60$ to $372$ & $13$ of $13$ \\
+\quad mHC with gates at the end & \cref{thm:deployed} & $1$ to $3$ & $1$ to $3$ & $40$ to $394$ & $9$ of $9$ \\
+\quad mHC with both changes & \cref{thm:deployed} & $1$ to $3$ & $1$ to $3$ & $64$ to $274$ & $10$ of $10$ \\
 \addlinespace[2pt]
-\multicolumn{6}{@{}l}{\emph{Counts of \cref{app:further}, not proven here}}\\
-\quad mHC with $1$, $2$ or $3$ Sinkhorn steps & & $2$, $3$ & $2$, $3$ & $190$ to $372$ & $9$ of $9$ \\
-\quad mHC with a learned end & & $1$ to $3$ & $2$, $3$ & $64$ to $394$ & $6$ of $6$ \\
+\multicolumn{6}{@{}l}{\emph{Counts of \cref{app:further}, proven as lower bounds of the redundancy}}\\
 \quad dynamic hyper-connections with $\tanh$ & & $1$ to $3$ & $2$, $3$ & $58$ to $162$ & $6$ of $6$ \\
-\quad $\varepsilon = 0$ in all normalizations & & $1$ to $3$ & $1$ to $3$ & $52$ to $372$ & $10$ of $10$ \\
+\quad $\varepsilon = 0$ in all normalizations & & $1$ to $3$ & $1$ to $3$ & $52$ to $372$ & $14$ of $14$ \\
 \quad no skips, with MLA & & $1$ & $2$, $3$ & $407$ to $533$ & $8$ of $8$ \\
 \bottomrule
 \end{tabular}
-\caption{Networks whose measured functional dimension equals the predicted one. The first three kinds and the skipless networks are measured without normalization and under pre-RMSNorm, the others under pre-RMSNorm.}
+\caption{Networks whose measured functional dimension equals the predicted one. The first three kinds and the skipless networks are measured without normalization and under pre-RMSNorm, the others under pre-RMSNorm. For mHC with one layer the count is the one after \cref{lem:trivial}.}
 \label{tab:numerics}
 \end{table}
 
-\para{Setting.} Every network has an embedding and a readout. The networks have $\dm$ between $2$ and $7$, one or two more inputs and one more output per token, four tokens and a causal mask. Their layers are MLA with and without RMSNorm on the latents and with and without query compression, attention with and without rotary embeddings, and $\tanh$, GELU, SwiGLU and GeGLU layers, alone and mixed. RMSNorm has $\varepsilon = 0.1$ on hidden states and $\varepsilon = 0.05$ on latents and on the input of the gates, except in the row with $\varepsilon = 0$. Weights and inputs are independent normal numbers. We compute the exact Jacobian in double precision on a batch with at least twice as many outputs as the network has parameters, divide its columns by their norms, and take as the rank the place of the largest gap between consecutive singular values. In all $129$ networks this place is the predicted number. There the singular values fall by a factor of at least $10^6$, to at most $6\cdot10^{-15}$ of the largest one.
+\para{Setting.} Every network has an embedding and a readout. The networks have $\dm$ between $2$ and $7$, one or two more inputs and one more output per token, four tokens and a causal mask. Their layers are MLA with and without RMSNorm on the latents and with and without query compression, attention with and without rotary embeddings, and $\tanh$, GELU, SwiGLU and GeGLU layers, alone and mixed. RMSNorm has $\varepsilon = 0.1$ on hidden states and $\varepsilon = 0.05$ on latents and on the input of the gates, except in the row with $\varepsilon = 0$. Weights and inputs are independent normal numbers. We compute the exact Jacobian in double precision on a batch with at least twice as many outputs as the network has parameters, divide its columns by their norms, and take as the rank the place of the largest gap between consecutive singular values. In all $150$ networks this place is the predicted number. There the singular values fall by a factor of at least $10^6$, to at most $6\cdot10^{-15}$ of the largest one.
 
 \para{\Cref{fig:spectra}.} Every network has an embedding $E$, $L = 4$ layers and a readout $D$, as in \eqref{eq:res} or \eqref{eq:hc}, with $\dm = 4$, four tokens and four outputs per token. The layers are attention, GELU, attention and GELU. Under pre-RMSNorm, the RMSNorm $N$ stands before each of them and before $D$. All weights count as parameters, those of $E$ and $D$ included (\cref{tab:figure}).
 
@@ -784,12 +903,12 @@ Standard & $20$ & $128$ & $360$ & $0$ & $16$ & $524$ & $30$ \\
 \label{tab:figure}
 \end{table}
 
-\para{Reductions.} We applied the reductions of \cref{app:reach} to the networks of the first, second and fourth row of \cref{tab:numerics}. In all $64$ they fix exactly as many entries as $\Par$ exceeds the measured rank, and the outputs change by at most $3\cdot10^{-13}$ of the largest output. We also turned $24$ networks with static hyper-connections into networks with fixed weights as in \cref{cor:either}, with changes below $10^{-9}$.
+\para{Reductions.} We applied the reductions of \cref{app:reach} to all networks with a proven count in \cref{tab:numerics} but the constrained static ones. In all $96$ they fix exactly as many entries as $\Par$ exceeds the measured rank, and the outputs change by at most $3\cdot10^{-13}$ of the largest output. The reduction for exact $\sk$ also makes the last column of the logits zero. If the $18$ networks of \cref{thm:mhc} use $20$ Sinkhorn steps, it changes the outputs by a relative $5\cdot10^{-4}$ in the median and by $6\cdot10^{-2}$ at most. We also turned $24$ networks with static hyper-connections into networks with fixed weights as in \cref{cor:either}, with changes below $10^{-9}$.
 
 \section{Formalization in Lean}\label{app:lean}
 
 {\emergencystretch=2em The numbered statements of this paper are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library is the folder \texttt{HyperLatent} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}. Its file \texttt{STATEMENTS.md} puts each statement of the paper beside its Lean name and says where the two differ in form or generality.\par}
 
-\para{Beyond the numbered statements,} the library proves the claims of \cref{sec:consequences,app:reach} for the three designs: the reductions can be applied together and fix as many entries as the theorems call redundant, no reduction can fix more, no smaller model computes the same functions, and the networks are locally identifiable. It also contains the change of basis \eqref{eq:frame}, \cref{prop:mla} without query compression, the count for latents with trainable gains, the comparison with standard transformers and the arithmetic of \cref{tab:models}. \Cref{app:further} and the numerical checks are not formalized.
+\para{Beyond the numbered statements,} the library proves the claims of \cref{sec:consequences,app:reach}: the reductions can be applied together and fix as many entries as the theorems call redundant, no reduction can fix more, no smaller model computes the same functions, and the networks are locally identifiable. This includes the networks of \cref{thm:deployed}. It also contains the change of basis \eqref{eq:frame}, \cref{prop:mla} without query compression, the count for latents with trainable gains, the convergence of the Sinkhorn iteration, the comparison with standard transformers and the arithmetic of \cref{tab:models}. Of \cref{app:further} it proves the counts with a softmax and, in the other three cases, that the named parameters are redundant. The numerical checks are not formalized.
 
 \end{document}

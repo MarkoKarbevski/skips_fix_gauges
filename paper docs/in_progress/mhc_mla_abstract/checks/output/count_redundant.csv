@@ -1,0 +1,151 @@
+networks,layers,streams,d,norm,sinkhorn_steps,gates_at_the_end,parameters,predicted,measured,s_r,s_next
+"residual, with MLA",MLA (no latent norm),1,4,none,,0,124,77,77,7.6e-03,2.8e-16
+"residual, with MLA",MLA,1,4,none,,0,129,86,86,7.7e-04,1.5e-16
+"residual, with MLA",MLA (no query compression),1,4,none,,0,122,85,85,2.9e-03,1.1e-16
+"residual, with MLA",MLA,1,5,none,,0,211,139,139,4.4e-04,2.0e-16
+"residual, with MLA","MLA (no latent norm), gelu",1,4,none,,0,156,109,109,5.7e-03,2.2e-16
+"residual, with MLA","gelu, MLA",1,4,none,,0,161,118,118,1.8e-03,1.7e-16
+"residual, with MLA","MLA, swiglu",1,4,none,,0,177,130,130,4.0e-04,2.0e-16
+"residual, with MLA","MLA, MLA",1,4,none,,0,218,148,148,1.2e-03,1.9e-16
+"residual, with MLA","MLA (no latent norm), rotary attention, tanh",1,4,none,,0,220,161,161,4.0e-03,1.8e-16
+"residual, with MLA","MLA, geglu, MLA (no query compression)",1,4,none,,0,259,191,191,1.0e-03,9.5e-16
+static hyper-connections,"gelu, gelu",1,2,none,,0,42,32,32,1.1e-06,6.4e-17
+static hyper-connections,"tanh, tanh",2,2,none,,0,52,33,33,2.0e-05,5.3e-17
+static hyper-connections,"gelu, gelu, gelu",2,2,none,,0,72,47,47,1.1e-04,4.9e-17
+static hyper-connections,"swiglu, swiglu, swiglu, swiglu",2,2,none,,0,116,73,73,1.3e-08,4.5e-17
+static hyper-connections,"gelu, gelu",3,2,none,,0,66,33,33,4.9e-04,1.0e-16
+static hyper-connections,"swiglu, swiglu, swiglu",3,2,none,,0,111,56,56,2.3e-04,7.8e-17
+static hyper-connections,"gelu, gelu, gelu, gelu",3,2,none,,0,120,62,62,4.2e-06,7.1e-17
+static hyper-connections,"tanh, tanh, tanh, tanh, tanh",3,2,none,,0,147,78,78,1.4e-04,2.2e-16
+static hyper-connections,"geglu, geglu, geglu",4,2,none,,0,138,56,56,9.0e-07,3.5e-16
+static hyper-connections,"attention, gelu, rotary attention",2,4,none,,0,224,159,159,1.3e-03,2.5e-16
+static hyper-connections,"rotary attention, rotary attention, rotary attention",3,4,none,,0,277,183,183,2.1e-03,1.8e-16
+static hyper-connections,"MLA, swiglu, MLA (no latent norm)",2,4,none,,0,285,186,186,4.6e-04,1.7e-16
+static hyper-connections,"MLA (no latent norm), MLA, gelu",3,4,none,,0,290,174,174,2.7e-03,2.0e-16
+"static, constrained as in mHC","gelu, gelu",1,2,none,,0,42,32,32,2.3e-05,4.6e-17
+"static, constrained as in mHC","tanh, tanh",2,2,none,,0,52,33,33,4.5e-04,5.6e-17
+"static, constrained as in mHC","gelu, gelu, gelu",2,2,none,,0,72,47,47,1.6e-04,3.5e-16
+"static, constrained as in mHC","swiglu, swiglu, swiglu, swiglu",2,2,none,,0,116,73,73,2.0e-09,5.4e-17
+"static, constrained as in mHC","gelu, gelu",3,2,none,,0,66,33,33,2.6e-03,7.7e-17
+"static, constrained as in mHC","swiglu, swiglu, swiglu",3,2,none,,0,111,56,56,1.8e-07,6.3e-17
+"static, constrained as in mHC","gelu, gelu, gelu, gelu",3,2,none,,0,120,62,62,2.6e-04,5.5e-16
+"static, constrained as in mHC","tanh, tanh, tanh, tanh, tanh",3,2,none,,0,147,78,78,2.1e-05,5.1e-15
+"static, constrained as in mHC","geglu, geglu, geglu",4,2,none,,0,138,56,56,4.0e-10,3.0e-16
+"static, constrained as in mHC","attention, gelu, rotary attention",2,4,none,,0,224,159,159,2.3e-04,2.2e-16
+"static, constrained as in mHC","rotary attention, rotary attention, rotary attention",3,4,none,,0,277,183,183,3.6e-04,5.1e-16
+"static, constrained as in mHC","MLA, swiglu, MLA (no latent norm)",2,4,none,,0,285,186,186,6.0e-04,2.3e-16
+"static, constrained as in mHC","MLA (no latent norm), MLA, gelu",3,4,none,,0,290,174,174,4.7e-04,1.8e-16
+"residual, with MLA",MLA (no latent norm),1,4,pre-RMSNorm,,0,124,87,87,5.9e-03,8.2e-17
+"residual, with MLA",MLA,1,4,pre-RMSNorm,,0,129,96,96,2.9e-04,1.8e-16
+"residual, with MLA",MLA (no query compression),1,4,pre-RMSNorm,,0,122,95,95,1.3e-03,8.2e-17
+"residual, with MLA",MLA,1,5,pre-RMSNorm,,0,211,154,154,1.3e-04,2.1e-16
+"residual, with MLA","MLA (no latent norm), gelu",1,4,pre-RMSNorm,,0,156,119,119,2.9e-03,1.6e-16
+"residual, with MLA","gelu, MLA",1,4,pre-RMSNorm,,0,161,128,128,3.6e-04,1.4e-16
+"residual, with MLA","MLA, swiglu",1,4,pre-RMSNorm,,0,177,140,140,1.5e-04,1.6e-16
+"residual, with MLA","MLA, MLA",1,4,pre-RMSNorm,,0,218,158,158,2.0e-04,1.6e-16
+"residual, with MLA","MLA (no latent norm), rotary attention, tanh",1,4,pre-RMSNorm,,0,220,171,171,1.6e-03,1.4e-16
+"residual, with MLA","MLA, geglu, MLA (no query compression)",1,4,pre-RMSNorm,,0,259,201,201,1.6e-05,1.3e-16
+static hyper-connections,"gelu, gelu",1,2,pre-RMSNorm,,0,42,37,37,4.0e-05,9.6e-17
+static hyper-connections,"tanh, tanh",2,2,pre-RMSNorm,,0,52,38,38,2.2e-05,1.5e-16
+static hyper-connections,"gelu, gelu, gelu",2,2,pre-RMSNorm,,0,72,53,53,9.2e-05,6.8e-17
+static hyper-connections,"swiglu, swiglu, swiglu, swiglu",2,2,pre-RMSNorm,,0,116,80,80,6.2e-06,9.3e-17
+static hyper-connections,"gelu, gelu",3,2,pre-RMSNorm,,0,66,38,38,1.9e-04,1.4e-16
+static hyper-connections,"swiglu, swiglu, swiglu",3,2,pre-RMSNorm,,0,111,62,62,6.9e-05,8.2e-17
+static hyper-connections,"gelu, gelu, gelu, gelu",3,2,pre-RMSNorm,,0,120,69,69,8.2e-06,8.2e-17
+static hyper-connections,"tanh, tanh, tanh, tanh, tanh",3,2,pre-RMSNorm,,0,147,86,86,9.0e-08,2.2e-16
+static hyper-connections,"geglu, geglu, geglu",4,2,pre-RMSNorm,,0,138,62,62,6.3e-05,3.9e-16
+static hyper-connections,"attention, gelu, rotary attention",2,4,pre-RMSNorm,,0,224,172,172,2.3e-03,1.7e-16
+static hyper-connections,"rotary attention, rotary attention, rotary attention",3,4,pre-RMSNorm,,0,277,196,196,1.2e-03,2.0e-16
+static hyper-connections,"MLA, swiglu, MLA (no latent norm)",2,4,pre-RMSNorm,,0,285,199,199,2.2e-04,1.9e-16
+static hyper-connections,"MLA (no latent norm), MLA, gelu",3,4,pre-RMSNorm,,0,290,187,187,3.0e-04,1.8e-16
+"static, constrained as in mHC","gelu, gelu",1,2,pre-RMSNorm,,0,42,37,37,9.9e-05,5.5e-17
+"static, constrained as in mHC","tanh, tanh",2,2,pre-RMSNorm,,0,52,38,38,5.1e-05,6.9e-17
+"static, constrained as in mHC","gelu, gelu, gelu",2,2,pre-RMSNorm,,0,72,53,53,8.1e-05,2.4e-16
+"static, constrained as in mHC","swiglu, swiglu, swiglu, swiglu",2,2,pre-RMSNorm,,0,116,80,80,7.2e-06,6.4e-16
+"static, constrained as in mHC","gelu, gelu",3,2,pre-RMSNorm,,0,66,38,38,1.5e-04,7.2e-17
+"static, constrained as in mHC","swiglu, swiglu, swiglu",3,2,pre-RMSNorm,,0,111,62,62,8.0e-05,1.7e-16
+"static, constrained as in mHC","gelu, gelu, gelu, gelu",3,2,pre-RMSNorm,,0,120,69,69,3.2e-06,1.2e-16
+"static, constrained as in mHC","tanh, tanh, tanh, tanh, tanh",3,2,pre-RMSNorm,,0,147,86,86,5.8e-08,4.2e-16
+"static, constrained as in mHC","geglu, geglu, geglu",4,2,pre-RMSNorm,,0,138,62,62,5.1e-05,1.2e-15
+"static, constrained as in mHC","attention, gelu, rotary attention",2,4,pre-RMSNorm,,0,224,172,172,9.7e-04,2.0e-16
+"static, constrained as in mHC","rotary attention, rotary attention, rotary attention",3,4,pre-RMSNorm,,0,277,196,196,2.4e-04,2.0e-16
+"static, constrained as in mHC","MLA, swiglu, MLA (no latent norm)",2,4,pre-RMSNorm,,0,285,199,199,2.3e-04,2.0e-16
+"static, constrained as in mHC","MLA (no latent norm), MLA, gelu",3,4,pre-RMSNorm,,0,290,187,187,1.6e-04,2.4e-16
+mHC,"gelu, gelu, gelu",1,2,pre-RMSNorm,,0,84,65,65,5.9e-05,6.5e-17
+mHC,gelu,2,2,pre-RMSNorm,,0,67,35,35,1.9e-04,9.3e-17
+mHC,swiglu,3,2,pre-RMSNorm,,0,138,44,44,3.8e-04,2.1e-16
+mHC,"gelu, gelu",2,2,pre-RMSNorm,,0,122,67,67,7.0e-05,6.4e-17
+mHC,"gelu, gelu, gelu",2,3,pre-RMSNorm,,0,273,172,172,1.7e-04,2.5e-16
+mHC,"tanh, tanh, tanh, tanh",2,2,pre-RMSNorm,,0,232,141,141,6.1e-07,1.5e-16
+mHC,"swiglu, swiglu, swiglu",2,2,pre-RMSNorm,,0,195,113,113,1.9e-05,6.6e-16
+mHC,"gelu, gelu",3,2,pre-RMSNorm,,0,252,95,95,3.4e-05,1.0e-16
+mHC,"gelu, gelu, gelu",3,2,pre-RMSNorm,,0,372,177,177,2.2e-06,8.4e-16
+mHC,"geglu, geglu, geglu",3,2,pre-RMSNorm,,0,390,186,186,3.5e-06,2.8e-16
+mHC,"tanh, tanh, tanh",3,3,pre-RMSNorm,,0,555,277,277,4.7e-05,1.5e-16
+mHC,"gelu, gelu, gelu",4,2,pre-RMSNorm,,0,705,296,296,8.5e-08,7.0e-16
+mHC,"rotary attention, rotary attention",2,4,pre-RMSNorm,,0,318,194,194,3.9e-05,2.6e-16
+mHC,"attention, gelu, rotary attention",2,4,pre-RMSNorm,,0,425,267,267,9.7e-06,4.4e-16
+mHC,"MLA, MLA",2,4,pre-RMSNorm,,0,368,214,214,1.5e-04,2.2e-16
+mHC,"MLA, swiglu, MLA (no query compression)",2,4,pre-RMSNorm,,0,484,302,302,5.7e-05,3.4e-16
+mHC,"MLA (no latent norm), gelu, MLA",2,4,pre-RMSNorm,,0,470,282,282,1.6e-04,6.5e-16
+mHC,"MLA, gelu, MLA",3,4,pre-RMSNorm,,0,844,428,428,3.1e-05,2.5e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, gelu",2,3,pre-RMSNorm,1,0,190,127,127,1.7e-04,1.6e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, gelu, gelu",2,3,pre-RMSNorm,1,0,273,193,193,1.1e-04,1.3e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, gelu, gelu",3,2,pre-RMSNorm,1,0,372,233,233,4.5e-07,1.6e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, gelu",2,3,pre-RMSNorm,2,0,190,127,127,1.9e-04,1.5e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, gelu, gelu",2,3,pre-RMSNorm,2,0,273,193,193,6.5e-05,2.0e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, gelu, gelu",3,2,pre-RMSNorm,2,0,372,233,233,4.8e-07,1.6e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, gelu",2,3,pre-RMSNorm,3,0,190,127,127,1.8e-04,1.8e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, gelu, gelu",2,3,pre-RMSNorm,3,0,273,193,193,1.9e-05,4.0e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, gelu, gelu",3,2,pre-RMSNorm,3,0,372,233,233,4.2e-07,1.6e-16
+"mHC with 1, 2 or 3 Sinkhorn steps",gelu,2,2,pre-RMSNorm,2,0,67,35,35,1.9e-04,6.5e-17
+"mHC with 1, 2 or 3 Sinkhorn steps",tanh,3,2,pre-RMSNorm,2,0,132,41,41,1.2e-04,2.4e-16
+"mHC with 1, 2 or 3 Sinkhorn steps","gelu, tanh",1,2,pre-RMSNorm,2,0,60,47,47,1.4e-04,5.0e-17
+"mHC with 1, 2 or 3 Sinkhorn steps","tanh, tanh, tanh",3,2,pre-RMSNorm,1,0,372,233,233,5.5e-07,1.8e-16
+mHC with gates at the end,"gelu, gelu",1,2,pre-RMSNorm,,1,64,50,50,1.4e-04,5.2e-17
+mHC with gates at the end,"gelu, gelu",2,2,pre-RMSNorm,,1,133,82,82,6.9e-05,2.5e-16
+mHC with gates at the end,"gelu, gelu, gelu",2,3,pre-RMSNorm,,1,288,193,193,1.6e-04,2.6e-16
+mHC with gates at the end,"swiglu, swiglu, swiglu",2,2,pre-RMSNorm,,1,206,128,128,1.5e-05,1.1e-15
+mHC with gates at the end,"gelu, gelu, gelu",3,2,pre-RMSNorm,,1,394,226,226,3.3e-06,5.4e-16
+mHC with gates at the end,"MLA, gelu",2,4,pre-RMSNorm,,1,330,211,211,1.4e-04,2.3e-16
+mHC with gates at the end,gelu,2,2,pre-RMSNorm,,1,78,45,45,1.3e-04,8.8e-17
+mHC with gates at the end,gelu,1,2,pre-RMSNorm,,1,40,32,32,5.7e-04,9.1e-17
+mHC with gates at the end,"tanh, tanh, tanh",3,2,pre-RMSNorm,,1,394,226,226,1.6e-06,3.5e-16
+mHC with both changes,"gelu, tanh",2,2,pre-RMSNorm,1,1,133,87,87,6.5e-05,1.1e-16
+mHC with both changes,"tanh, swiglu",2,3,pre-RMSNorm,1,1,217,149,149,8.4e-04,1.6e-16
+mHC with both changes,"gelu, tanh",2,2,pre-RMSNorm,2,1,133,87,87,5.7e-05,1.2e-16
+mHC with both changes,"tanh, swiglu",2,3,pre-RMSNorm,2,1,217,149,149,9.5e-04,1.7e-16
+mHC with both changes,"gelu, tanh",2,2,pre-RMSNorm,3,1,133,87,87,5.3e-05,1.2e-16
+mHC with both changes,"tanh, swiglu",2,3,pre-RMSNorm,3,1,217,149,149,9.0e-04,1.5e-16
+mHC with both changes,"gelu, gelu",3,2,pre-RMSNorm,2,1,274,158,158,5.5e-06,1.4e-16
+mHC with both changes,"gelu, attention, gelu",2,2,pre-RMSNorm,2,1,192,129,129,1.1e-04,1.9e-16
+mHC with both changes,gelu,2,2,pre-RMSNorm,2,1,78,45,45,1.3e-04,8.4e-17
+mHC with both changes,"gelu, tanh",1,2,pre-RMSNorm,2,1,64,50,50,1.8e-04,6.2e-17
+dynamic hyper-connections with tanh,"gelu, gelu",1,2,pre-RMSNorm,,0,58,55,55,1.7e-05,4.4e-17
+dynamic hyper-connections with tanh,"gelu, gelu",2,2,pre-RMSNorm,,0,72,63,63,2.3e-05,4.4e-17
+dynamic hyper-connections with tanh,"gelu, gelu, gelu",2,3,pre-RMSNorm,,0,162,150,150,7.2e-05,1.2e-16
+dynamic hyper-connections with tanh,"gelu, gelu, gelu",3,2,pre-RMSNorm,,0,129,109,109,5.3e-08,7.2e-17
+dynamic hyper-connections with tanh,"tanh, tanh",3,2,pre-RMSNorm,,0,90,71,71,2.0e-05,5.5e-17
+dynamic hyper-connections with tanh,"swiglu, swiglu, swiglu",2,2,pre-RMSNorm,,0,120,101,101,3.2e-06,4.5e-17
+epsilon = 0 in all normalizations,MLA,1,4,"pre-RMSNorm, epsilon 0",,0,124,93,93,6.8e-04,8.3e-17
+epsilon = 0 in all normalizations,"gelu, MLA",1,4,"pre-RMSNorm, epsilon 0",,0,156,125,125,1.0e-03,1.7e-16
+epsilon = 0 in all normalizations,"MLA, MLA",1,4,"pre-RMSNorm, epsilon 0",,0,208,153,153,1.6e-03,1.4e-16
+epsilon = 0 in all normalizations,"gelu, gelu",2,2,"pre-RMSNorm, epsilon 0",,0,52,35,35,2.3e-04,8.0e-16
+epsilon = 0 in all normalizations,"gelu, gelu, gelu",2,2,"pre-RMSNorm, epsilon 0",,0,72,49,49,8.4e-06,1.1e-16
+epsilon = 0 in all normalizations,"swiglu, swiglu, swiglu",3,2,"pre-RMSNorm, epsilon 0",,0,111,58,58,3.3e-05,1.5e-16
+epsilon = 0 in all normalizations,"gelu, gelu, gelu",1,2,"pre-RMSNorm, epsilon 0",,0,84,55,55,1.8e-06,8.0e-17
+epsilon = 0 in all normalizations,"gelu, gelu",2,2,"pre-RMSNorm, epsilon 0",,0,122,60,60,7.0e-06,6.9e-17
+epsilon = 0 in all normalizations,"gelu, gelu, gelu",2,3,"pre-RMSNorm, epsilon 0",,0,273,163,163,1.4e-04,1.5e-16
+epsilon = 0 in all normalizations,"gelu, gelu, gelu",3,2,"pre-RMSNorm, epsilon 0",,0,372,167,167,3.7e-07,3.2e-16
+epsilon = 0 in all normalizations,"gelu, gelu",2,3,"pre-RMSNorm, epsilon 0",2,0,190,118,118,1.9e-04,1.9e-16
+epsilon = 0 in all normalizations,"gelu, gelu, gelu",3,2,"pre-RMSNorm, epsilon 0",2,0,372,223,223,8.4e-09,2.1e-16
+epsilon = 0 in all normalizations,"gelu, gelu, gelu",2,3,"pre-RMSNorm, epsilon 0",,1,288,184,184,9.9e-05,2.1e-16
+epsilon = 0 in all normalizations,"gelu, tanh",2,2,"pre-RMSNorm, epsilon 0",2,1,133,80,80,8.2e-07,1.9e-16
+"no skips, with MLA","gelu, MLA (no latent norm)",1,7,none,,0,421,229,229,6.4e-04,1.5e-16
+"no skips, with MLA","gelu, MLA",1,7,none,,0,407,222,222,7.5e-04,2.0e-16
+"no skips, with MLA","MLA, MLA (no latent norm)",1,7,none,,0,443,215,215,5.9e-04,3.2e-16
+"no skips, with MLA","gelu, MLA, gelu",1,7,none,,0,533,298,298,6.4e-04,1.8e-16
+"no skips, with MLA","gelu, MLA (no latent norm)",1,7,pre-RMSNorm,,0,421,316,316,1.6e-05,1.2e-16
+"no skips, with MLA","gelu, MLA",1,7,pre-RMSNorm,,0,407,308,308,3.2e-05,1.8e-16
+"no skips, with MLA","MLA, MLA (no latent norm)",1,7,pre-RMSNorm,,0,443,302,302,6.2e-06,1.7e-16
+"no skips, with MLA","gelu, MLA, gelu",1,7,pre-RMSNorm,,0,533,413,413,4.8e-06,1.4e-16

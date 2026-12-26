@@ -1,0 +1,8 @@
+The reductions: networks for which the number of fixed entries is the number of redundant parameters, and the largest relative change of the outputs
+residual, with MLA                         20 of 20   8.5e-14
+static hyper-connections                   26 of 26   2.4e-13
+mHC                                        18 of 18   1.0e-14   with 20 Sinkhorn steps: median 5.4e-04, largest 5.9e-02
+mHC with 1, 2 or 3 Sinkhorn steps          13 of 13   3.1e-15
+mHC with gates at the end                  9 of 9   7.6e-15
+mHC with both changes                      10 of 10   3.1e-15
+Fixed weights (Corollary 9): 24 networks, largest relative change of the outputs 3.6e-10

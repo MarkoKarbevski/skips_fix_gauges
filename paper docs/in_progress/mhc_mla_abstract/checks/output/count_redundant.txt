@@ -1,0 +1,11 @@
+residual, with MLA                         streams 1 to 1  layers 1 to 3  parameters 122 to 259   20 of 20 agree
+static hyper-connections                   streams 1 to 4  layers 2 to 5  parameters 42 to 290    26 of 26 agree
+static, constrained as in mHC              streams 1 to 4  layers 2 to 5  parameters 42 to 290    26 of 26 agree
+mHC                                        streams 1 to 4  layers 1 to 4  parameters 67 to 844    18 of 18 agree
+mHC with 1, 2 or 3 Sinkhorn steps          streams 1 to 3  layers 1 to 3  parameters 60 to 372    13 of 13 agree
+mHC with gates at the end                  streams 1 to 3  layers 1 to 3  parameters 40 to 394    9 of 9 agree
+mHC with both changes                      streams 1 to 3  layers 1 to 3  parameters 64 to 274    10 of 10 agree
+dynamic hyper-connections with tanh        streams 1 to 3  layers 2 to 3  parameters 58 to 162    6 of 6 agree
+epsilon = 0 in all normalizations          streams 1 to 3  layers 1 to 3  parameters 52 to 372    14 of 14 agree
+no skips, with MLA                         streams 1 to 1  layers 2 to 3  parameters 407 to 533   8 of 8 agree
+150 of 150 agree; smallest s_r 4.0e-10, largest s_(r+1) 5.1e-15, smallest ratio of the two 1.3e+06

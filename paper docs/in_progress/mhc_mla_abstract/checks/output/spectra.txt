@@ -1,0 +1,6 @@
+mla              264 parameters, predicted functional dimension 214, largest gap at [214] in 20 draws; smallest s_r 6.1e-06, largest s_(r+1) 1.2e-16
+mla_standard     264 parameters, predicted functional dimension 234, largest gap at [234] in 20 draws; smallest s_r 1.7e-05, largest s_(r+1) 1.9e-16
+static           256 parameters, predicted functional dimension 203, largest gap at [203] in 20 draws; smallest s_r 6.7e-10, largest s_(r+1) 2.2e-16
+static_standard  256 parameters, predicted functional dimension 226, largest gap at [226] in 20 draws; smallest s_r 4.8e-05, largest s_(r+1) 2.2e-16
+mhc              524 parameters, predicted functional dimension 340, largest gap at [340] in 20 draws; smallest s_r 8.1e-06, largest s_(r+1) 2.1e-16
+mhc_standard     524 parameters, predicted functional dimension 494, largest gap at [494] in 20 draws; smallest s_r 2.7e-07, largest s_(r+1) 1.4e-16

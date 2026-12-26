@@ -1,0 +1,23 @@
+Attention layers: weights, redundant weights, and the share for standard rotary attention with heads of the same width
+DeepSeek-V2  149,227,520  5,506,112   3.69%   (heads 4,194,304, latents 1,311,744, rotary 64)   standard 0.63%   the layer reads 2112 of 5120 directions
+DeepSeek-V3  187,107,328  5,506,112   2.94%   (heads 4,194,304, latents 1,311,744, rotary 64)   standard 0.45%   the layer reads 2112 of 7168 directions
+mHC 3B         9,388,544    655,680   6.98%   (heads 524,288, latents 131,328, rotary 64)   standard 2.52%
+mHC 9B        18,997,760    917,824   4.83%   (heads 786,432, latents 131,328, rotary 64)   standard 1.68%
+mHC 27B       31,883,776  1,179,968   3.70%   (heads 1,048,576, latents 131,328, rotary 64)   standard 1.26%
+
+Connections, n = 4, one inner layer: parameters, redundant with the doubly stochastic matrix, redundant with finitely many Sinkhorn steps
+mHC 3B              122,907    35,850  29.2%    20,487  16.7%
+mHC 9B              184,347    53,770  29.2%    30,727  16.7%
+mHC 27B             245,787    71,690  29.2%    40,967  16.7%
+DeepSeek-V4-Flash   393,243   114,698  29.2%    65,543  16.7%
+DeepSeek-V4-Pro     688,155   200,714  29.2%   114,695  16.7%
+
+Entire models: redundant parameters of the part in all layers, and their share of all parameters of the model
+DeepSeek-V3        of 671B   MLA, 61 layers: 335,872,832, 0.050%
+mHC 27B            of 27B   MLA, 30 layers: 35,399,040, 0.131%
+mHC 27B            of 27B   connections, 60 layers, 20 Sinkhorn steps: 2,642,352, 0.0098%
+mHC 27B            of 27B   connections, 60 layers, exact S: 4,547,178, 0.0168%
+DeepSeek-V4-Pro    of 1,600B   connections, 122 layers, gates at the end, 20 Sinkhorn steps: 14,508,899, 0.0009%
+DeepSeek-V4-Pro    of 1,600B   connections, 122 layers, gates at the end, exact S: 24,917,198, 0.0016%
+
+mHC 27B, degrees of freedom per inner layer: 3,275,520 from an identity skip, 7 from static hyper-connections, 174,097 from mHC with exact S, 204,820 with finitely many Sinkhorn steps
