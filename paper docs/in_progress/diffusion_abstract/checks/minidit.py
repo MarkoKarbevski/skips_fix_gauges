@@ -246,7 +246,7 @@ def rank_at(J, r):
     scaled to norm one, except those that are zero up to rounding (below 1e-13 of the largest), which are left out"""
     nrm = np.linalg.norm(J, axis=0); live = nrm > 1e-13 * nrm.max()
     sv = np.linalg.svd(J[:, live] / nrm[live], compute_uv=False); sv = np.append(sv / sv[0], np.zeros(J.shape[1] + 1 - live.sum()))
-    return dict(rank=int((sv > 1e-13).sum()), s_r=sv[r - 1], s_next=sv[r], live=int(live.sum()))
+    k = int((sv > 1e-13).sum()); return dict(rank=k, s_r=sv[r - 1], s_next=sv[r], live=int(live.sum()), at=sv[k - 1], next=sv[k])
 
 
 def single_count(c):

@@ -7,7 +7,7 @@ and, for the figure, `matplotlib`. The released weights are read over HTTP from 
 | Script | What it does | Output, in `output/` | Time on two cores |
 |---|---|---|---|
 | `campaign.py` | the rank of the parameter Jacobian of small networks against the counts of the paper (Table 4) | `campaign.csv` | half an hour |
-| `theorem5_scope.py` | the same for the design of Qwen-Image-2.1 at `d_model = 16`, the smallest width of Theorem 5 | `theorem5_scope.txt` | two minutes |
+| `theorem5_scope.py` | the same for the design of Qwen-Image-2.1 at `d_model = 16`, the smallest width of Theorem 5, and at `d_model = 8` with one hypothesis dropped at a time | `theorem5_scope.txt`, `theorem5_beyond.txt` | six minutes |
 | `figure1.py` | the singular values of Figure 1, and the figure | `figure1_singular_values.npz` and `../figs/spectra_timesteps.pdf` | twelve minutes |
 | `counts.py` | parameters, redundant parameters and timestep pathway of the released models, from the shapes of their weights (Theorem 5, Proposition 6, Tables 2 and 3) | `counts.txt` | two minutes |
 | `released_qwen21.py` | the reduction of Appendix C on the released Qwen-Image-2.1-Turbo, and the outputs before and after it | `released_qwen21.txt` | half an hour, 14 GB of downloads |

@@ -1,0 +1,16 @@
+d_model = 8                                                  parameters 1152, count 61, redundant 61   relative singular values at the rank 2.7e-05 1.5e-16
+d_model = 8                                                  parameters 1152, count 61, redundant 61   relative singular values at the rank 1.6e-05 1.6e-16
+one head                                                     parameters 1160, count 95, redundant 95   relative singular values at the rank 6.9e-05 2.7e-16
+one head                                                     parameters 1160, count 95, redundant 95   relative singular values at the rank 1.5e-05 2.5e-16
+text narrower than d_model                                   parameters 1134, count 59, redundant 59   relative singular values at the rank 2.8e-05 1.5e-16
+text narrower than d_model                                   parameters 1134, count 59, redundant 59   relative singular values at the rank 1.9e-05 2.1e-16
+d_in = 2                                                     parameters 1144, count 60, redundant 60   relative singular values at the rank 8.1e-05 1.5e-16
+d_in = 2                                                     parameters 1144, count 60, redundant 60   relative singular values at the rank 2.7e-05 1.5e-16
+d_out = 2                                                    parameters 1144, count 61, redundant 61   relative singular values at the rank 5.3e-05 2.4e-16
+d_out = 2                                                    parameters 1144, count 61, redundant 61   relative singular values at the rank 6.1e-05 1.8e-16
+d_in = 1                                                     parameters 1136, count 59, redundant 82   relative singular values at the rank 7.3e-06 2.3e-16
+d_in = 1                                                     parameters 1136, count 59, redundant 82   relative singular values at the rank 1.9e-05 1.9e-16
+d_out = 1                                                    parameters 1136, count 61, redundant 70   relative singular values at the rank 5.4e-06 1.2e-16
+d_out = 1                                                    parameters 1136, count 61, redundant 70   relative singular values at the rank 3.2e-05 2.1e-16
+no text and no condition image                               parameters 1016, count 45, redundant 46   relative singular values at the rank 1.3e-05 1.2e-16
+no text and no condition image                               parameters 1016, count 45, redundant 46   relative singular values at the rank 3.0e-06 1.0e-16
