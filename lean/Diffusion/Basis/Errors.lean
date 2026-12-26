@@ -4,7 +4,7 @@ import Diffusion.Basis.TwoTimesteps
 # Two timesteps fix the basis, with errors
 
 Paper, **Proposition 18** (Two timesteps, with errors): "Let `s_1, …, s_S` be scales, `W` a matrix
-with `d` rows whose smallest singular value is `ς > 0`, and `Q` an orthogonal matrix. For scales
+with `d` rows and rank `d` whose smallest singular value is `ς`, and `Q` an orthogonal matrix. For scales
 `s'_1, …, s'_S` and a matrix `W'` let `ε² = ∑_j ‖Q^⊤ diag(s_j) W - diag(s'_j) W'‖_F²`.
 (i) Let `θ_il` be the angle between the lines of `σ_i` and `σ_l`, and `‖σ_i‖ ≤ σ̄` for all `i`. Then
 `∑_k ∑_{i<l} Q_ik² Q_lk² ‖σ_i‖² ‖σ_l‖² sin² θ_il ≤ σ̄² ε² / ς²`.
@@ -16,6 +16,7 @@ Here `σ_i = (s_{1,i}, …, s_{S,i})`.
 * `wedgeSq x y = ‖x‖² ‖y‖² - ⟨x, y⟩²`, which is `‖x‖² ‖y‖² sin² θ` for the angle `θ` of the two
   lines.
 * `absorbError`: the number `ε²`.
+* The hypothesis on `W` is `ς² ‖v‖² ≤ ‖v W‖²` for all rows `v`, with `ς > 0`. It implies that `W` has rank `d`.
 * `sum_wedge_le`: part (i). The sum over `i < l` is one half of the sum over all pairs.
 * `exists_signedPerm_near`: part (ii).
 -/

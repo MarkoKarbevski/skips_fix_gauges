@@ -98,6 +98,10 @@ Theorems 2 and 4 are also proved once more for layers without gains, as `SkipsLe
   the activation of the text projection is any `GeluLike` function.
 - **The reductions of Theorem 6** hold at any sizes, for all numbers of tokens, with any positions and masks. In Wan the
   timesteps may differ between the tokens.
+- **Proposition 18.** The smallest singular value `ς` enters as `ς² ‖v‖² ≤ ‖v W‖²` for all rows `v`, which
+  implies that `W` has rank `d`. The numbers `‖σ_i‖² ‖σ_l‖² sin² θ_il` are written as
+  `‖σ_i‖² ‖σ_l‖² - ⟨σ_i, σ_l⟩²`, and the sum over `i < l` as half of the sum over all pairs. In (ii) `ε` may be
+  any upper bound of the error.
 - **(F2) for normalized queries and keys.** The paper goes through the proofs of the companion paper and
   changes them in four places (Appendix B.2). In Lean, networks with skips are networks of `HyperLatent`,
   which has (F2) for residual networks of any layers with two properties. Networks without skips have a proof
@@ -110,5 +114,6 @@ Theorems 2 and 4 are also proved once more for layers without gains, as `SkipsLe
 
 That no more parameters are redundant in Qwen-Image and Wan than the reductions of Theorem 6 fix, with Lemmas
 11 to 15; Proposition 17; the claims of Appendix D that have no number (shifts and biases, learned skips,
-the remarks on short lists of timesteps and on rotations of a few coordinates); and the numerical checks. Appendix G of the paper lists what is believed
-without a proof, and what is to do.
+the remarks on short lists of timesteps and on rotations of a few coordinates); the remarks of Appendix E on
+absorbed rotations; and the numerical checks. Appendix G of the paper lists what is believed without a proof,
+and what is to do.
