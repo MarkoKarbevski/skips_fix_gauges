@@ -98,6 +98,7 @@ Which parameters of a hybrid are redundant, and can they be removed? We answer t
 \item \textbf{The other components of these layers leave almost nothing.} Without low-rank factors, the symmetries of a head of width $128$ fall from dimension $32{,}768$ to $512$ (\cref{fig:head,prop:layers}).
 \item \textbf{Nothing else is redundant,} with skips and without (\cref{thm:residual,thm:skipless}).
 \item \textbf{The reductions are explicit and optimal.} They fix ones and zeros, and no reduction that keeps the function goes further (\cref{sec:consequences}).
+\item \textbf{The theorems are formalized in Lean~4} with Mathlib (\cref{app:lean}).
 \end{itemize}
 
 \begin{table}[t]
@@ -240,41 +241,43 @@ For these networks, identity skips raise the functional dimension by exactly $L\
 
 \section{Consequences}\label{sec:consequences}
 
-\para{No lossless reduction goes further.} The maps \eqref{eq:frame} and those of \cref{prop:layers} can be applied together, and fix as many entries as the theorems call redundant (\cref{app:reach}). By \citet[Proposition~7]{karbevski2026skips}, whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the function can fix more entries. For almost all weights, no model with fewer parameters than the functional dimension computes the same function, if its outputs are locally Lipschitz in its parameters. The networks are locally identifiable at almost all weights: nearby weights with the same function differ only by these changes (\cref{app:reach}). For residual decoders with rotary softmax attention and SwiGLU layers, \citet{konda2026llama} proves this globally, up to permutations.
+\para{No lossless reduction goes further.} The maps \eqref{eq:frame} and those of \cref{prop:layers} can be applied together, and fix as many entries as the theorems call redundant (\cref{app:reach}). By \citet[Proposition~7]{karbevski2026skips}, whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the function can fix more entries. A model with fewer parameters than the functional dimension, whose outputs are locally Lipschitz in its parameters, computes the function of the network only for a set of weights of measure zero. The networks are locally identifiable at almost all weights: nearby weights with the same function differ only by these changes (\cref{app:reach}). For residual decoders with rotary softmax attention and SwiGLU layers, \citet{konda2026llama} proves this globally, up to permutations.
 
-\para{Trained models.} \Cref{tab:models} evaluates the \Lsym{} at the sizes of published models. They are between $0.01$ and $0.11$ percent of the parameters of a linear attention layer, where standard softmax attention has between $0.45$ and $1.6$ percent. The largest share is that of Kimi Linear, and $2r^2 = 32{,}768$ of its $45{,}184$ redundant parameters come from the two low-rank products. The softmax layers of Qwen3-Next have an output gate and normalized queries and keys as well, and even fewer symmetries. So these components matter more for the count than whether a layer has a softmax.
+\para{Trained models.} \Cref{tab:models} evaluates the \Lsym{} at the sizes of published models. They are between $0.01$ and $0.11$ percent of the parameters of a linear attention layer, where standard softmax attention has between $0.45$ and $1.6$ percent. Summed over all linear attention layers, they are less than $0.01$ percent of the entire model. The largest share of a layer is that of Kimi Linear, and $2r^2 = 32{,}768$ of its $45{,}184$ redundant parameters come from the two low-rank products. The softmax layers of Qwen3-Next have an output gate and normalized queries and keys as well, and even fewer symmetries. So these components matter more for the count than whether a layer has a softmax.
 
 \begin{table}[t]
 \centering\footnotesize
-\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrrrrr@{}}
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
-\textbf{Model} & \textbf{Layer} & $\dm$ & \textbf{Parameters} & \textbf{Redundant} & \textbf{Percent} & \textbf{Standard} \\
+ & & & \multicolumn{4}{c}{\textbf{One layer}} & \multicolumn{2}{c@{}}{\textbf{Entire model}} \\
+\cmidrule(lr){4-7}\cmidrule(l){8-9}
+\textbf{Model} & \textbf{Layer} & $\dm$ & \textbf{Parameters} & \textbf{Redundant} & \textbf{Percent} & \textbf{Standard} & \textbf{Layers} & \textbf{Percent} \\
 \midrule
-Qwen3-Next-80B \citep{qwen2025next} & Gated DeltaNet & $2048$ & $33{,}718{,}464$ & $8{,}320$ & $0.025$ & $1.57$ \\
- & gated softmax & $2048$ & $27{,}263{,}488$ & $736$ & $0.003$ & $1.57$ \\
-Qwen3.5-397B \citep{qwen2026qwen35} & Gated DeltaNet & $4096$ & $118{,}014{,}208$ & $12{,}416$ & $0.011$ & $0.79$ \\
-Kimi Linear 48B \citep{kimi2025linear} & Kimi Delta Att. & $2304$ & $39{,}514{,}272$ & $45{,}184$ & $0.114$ & $1.40$ \\
-Kimi K3 \citep{kimi2026k3} & Kimi Delta Att. & $7168$ & $443{,}740{,}384$ & $53{,}472$ & $0.012$ & $0.45$ \\
-Nemotron 3 Nano \citep{nvidia2025nemotron} & Mamba-2 & $2688$ & $38{,}742{,}208$ & $10{,}240$ & $0.026$ & $1.20$ \\
-Mamba-3 SISO 1.5B \citep{lahoti2026mamba3} & Mamba-3 & $2048$ & $26{,}165{,}632$ & $4{,}193$ & $0.016$ & $1.57$ \\
+Qwen3-Next-80B & Gated DeltaNet & $2048$ & $33{,}718{,}464$ & $8{,}320$ & $0.025$ & $1.57$ & $36$ & $0.0004$ \\
+ & gated softmax & $2048$ & $27{,}263{,}488$ & $736$ & $0.003$ & $1.57$ & $12$ & $0.00001$ \\
+Qwen3.5-397B & Gated DeltaNet & $4096$ & $118{,}014{,}208$ & $12{,}416$ & $0.011$ & $0.79$ & $45$ & $0.0001$ \\
+Kimi Linear 48B & Kimi Delta Att. & $2304$ & $39{,}514{,}272$ & $45{,}184$ & $0.114$ & $1.40$ & $20$ & $0.002$ \\
+Kimi K3 2.8T & Kimi Delta Att. & $7168$ & $443{,}740{,}384$ & $53{,}472$ & $0.012$ & $0.45$ & $69$ & $0.0001$ \\
+Nemotron 3 Nano 30B & Mamba-2 & $2688$ & $38{,}742{,}208$ & $10{,}240$ & $0.026$ & $1.20$ & $23$ & $0.0007$ \\
+Mamba-3 SISO 1.5B & Mamba-3 & $2048$ & $26{,}165{,}632$ & $4{,}193$ & $0.016$ & $1.57$ & $24$ & $0.007$ \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Redundant parameters of one attention layer,} its \Lsym, at the sizes of the published configurations. \emph{Standard}: the percentage for softmax attention without output gate, with rotary embeddings and heads of width $128$, at the same $\dm$ and for any number of heads.}
+\caption{\textbf{Redundant parameters of attention layers,} the \Lsym, in percent of one layer and, for all layers of a kind together, of the entire model (sizes in \cref{tab:sizes}). \emph{Standard}: the percentage for any number of rotary softmax heads of width $128$ at the same $\dm$.}
 \label{tab:models}
 \end{table}
 
-\para{At the same number of parameters,} two networks with the same $\dm$ lose the same change of basis, and all parameters of a wider GELU layer count. So their functional dimensions differ by the \Lsym, and at the sizes of \cref{tab:models} that of a hybrid is larger. For one Gated DeltaNet layer of Qwen3-Next, in the place of standard softmax attention with as many parameters, the difference is $0.52$M. This is a quarter of the $\dm(\dm-1)/2 = 2.1$M that an identity skip adds.
+\para{At the same number of parameters,} two networks with the same $\dm$ lose the same change of basis, and all parameters of a wider GELU layer count. So their functional dimensions differ by the \Lsym, and at the sizes of \cref{tab:models} that of a hybrid is larger. For one Gated DeltaNet layer of Qwen3-Next, in the place of $32$ rotary softmax heads of width $128$ and a wider GELU layer, the difference is $0.52$M. This is a quarter of the $\dm(\dm-1)/2 = 2.1$M that an identity skip adds.
 
 \section{Discussion}\label{sec:discussion}
 
 A change of basis is free where two trained linear maps meet and nothing else sees the space between them. In a softmax head this happens twice, between queries and keys and between values and outputs. Linear attention, as such, keeps both. What removes them are the components that were added since. The delta rule and forget gates per channel act on the memory, and activations and output gates act on every channel by itself. Together they choose a basis, up to scales.
 
-\para{What the count does not say.} The functional dimension counts parameters that move the function. It does not measure quality. In the experiments of \citet{qiu2025gated}, an output gate with one number per head already lowers the perplexity, although it leaves every change of basis $K'$ of the values. So a gate can help without removing any redundancy.
+\para{What the count does not say.} The functional dimension does not measure quality. In the experiments of \citet{qiu2025gated}, an output gate with one number per head already lowers the perplexity, but it leaves every change of basis $K'$ of the values. So a gate can help without removing any redundancy.
 
 \para{Approximate reductions} go much further than exact ones. \Citet{nazari2026state} often remove half of the key channels of linear attention layers with a small increase in perplexity. By \cref{thm:residual} no such removal is exact at generic weights, because it leaves too few parameters.
 
-\para{Scope.} Our networks have linear attention, softmax attention and MLP layers around one stream of hidden states. The models of \cref{tab:models} also have mixture-of-experts layers. \Cref{prop:memory,prop:layers} hold next to them, but we do not prove the functional dimension of such networks. The softmax layers of Kimi Linear are latent attention, which has more redundant parameters than standard attention \citep{karbevski2026latent}, and in Kimi K3 every layer reads a combination of earlier hidden states. The published code of Mamba-3 replaces one softplus by another function (\cref{app:further}).
+\para{Scope.} Our networks have linear attention, softmax attention and MLP layers around one stream of hidden states. All models of \cref{tab:models} but Mamba-3 also have mixture-of-experts layers. \Cref{prop:memory,prop:layers} hold next to them, but we do not prove the functional dimension of such networks. The softmax layers of Kimi Linear are latent attention, which has more redundant parameters than standard attention \citep{karbevski2026latent}, and in Kimi K3 every layer reads a combination of earlier hidden states. The published code of Mamba-3 replaces one softplus by another function (\cref{app:further}).
 
 \para{Future work.}
 \begin{itemize}
@@ -348,7 +351,27 @@ Here $u_0 = 0$. The rotation $\Rot_t$ turns pair $m$ of the first $d_R$ channels
 \item $d_v \le d$ and $d_k + d_R/2 \le d$ in Mamba-3, and $d_h \le d$ in softmax attention;
 \item for the MLP layers and the softmax attention layers without an output gate, the conditions of \citet[Appendix~A]{karbevski2026skips}: all MLP layers are of one kind and have at least $d$ hidden units, and in \cref{thm:skipless} softmax heads have the total width $Hd_h = d$. The proof there for residual networks needs only $d_h \le d$.
 \end{itemize}
-The layers of \cref{tab:models} meet these conditions. Gains of the normalizations $\chi$ can be moved into $\Wread$, and we do not count them.
+The layers of \cref{tab:models} meet these conditions, with the sizes in \cref{tab:sizes}. Gains of the normalizations $\chi$ can be moved into $\Wread$, and we do not count them.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Layer} & $H$ & \textbf{Groups} & $d_k$ & $d_v$ & $c$ & $r$ & $d_R$ \\
+\midrule
+Qwen3-Next-80B \citep{qwen2025next} & Gated DeltaNet & $32$ & $16$ & $128$ & $128$ & $4$ & -- & -- \\
+ & gated softmax & $16$ & $2$ & $256$ & $256$ & -- & -- & $64$ \\
+Qwen3.5-397B \citep{qwen2026qwen35} & Gated DeltaNet & $64$ & $16$ & $128$ & $128$ & $4$ & -- & -- \\
+Kimi Linear 48B \citep{kimi2025linear} & Kimi Delta Att. & $32$ & -- & $128$ & $128$ & $4$ & $128$ & -- \\
+Kimi K3 2.8T \citep{kimi2026k3} & Kimi Delta Att. & $96$ & -- & $128$ & $128$ & $4$ & $128$ & -- \\
+Nemotron 3 Nano 30B \citep{nvidia2025nemotron} & Mamba-2 & $64$ & $8$ & $128$ & $64$ & $4$ & -- & -- \\
+Mamba-3 SISO 1.5B \citep{lahoti2026mamba3} & Mamba-3 & $64$ & -- & $128$ & $64$ & -- & -- & $64$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Sizes of the layers of \cref{tab:models},} from the published configurations: $H$ heads, groups that share queries and keys (in gated softmax attention keys and values), $c$ taps, rank $r$ and $d_R$ rotated channels. Mamba-3 has no output normalization.}
+\label{tab:sizes}
+\end{table}
 
 \section{Proofs}\label{app:proofs}
 
@@ -555,7 +578,7 @@ The maps of this paper can be applied together, and they fix as many entries as 
 \end{enumerate}
 For the other layers see \citet[Appendix~B]{karbevski2026skips}.
 
-\para{Skipless networks.} Turn the first $d$ rows of $E$ into the identity, or into a triangular matrix. Then, for $\ell = 1, \dots, L$ in this order, apply the steps above in layer $\ell$ and turn the first $d$ rows of its write into the identity, or into a triangular matrix. No step moves an entry that an earlier one has set to a fixed value.
+\para{Skipless networks.} Here the changes of basis of (F1) reduce the writes in the place of the reads. Turn the first $d$ rows of $E$ into the identity, or into a triangular matrix. Then, for $\ell = 1, \dots, L$ in this order, apply the steps above in layer $\ell$ and turn the first $d$ rows of its write into the identity, or into a triangular matrix. No step moves an entry that an earlier one has set to a fixed value.
 
 \para{Local identifiability.} By \citet[Appendix~F]{karbevski2026skips}, near almost all weights $\theta$ the weights with the function of $\theta$ form a submanifold whose dimension is $\Par$ minus the functional dimension. The maps of this paper near the identity already give a submanifold of this dimension. So no other weights near $\theta$ have the same function.
 
@@ -609,5 +632,13 @@ The normalizations have $\varepsilon = 0.1$ on hidden states, $0.05$ on queries 
 The batches have $148$ sequences, so at least twice as many outputs as the networks have parameters. We draw weights and inputs $20$ times and do not rescale the columns of the Jacobian. In all $80$ draws the largest gap is at the predicted number.
 
 \para{Reductions.} We applied the reductions of \cref{app:reach} to $52$ networks with the architectures of the first two rows of \cref{tab:numerics}. In all of them they fix exactly as many entries as the theorems call redundant, and the outputs change by at most $10^{-12}$ of the largest output.
+
+\section{Formalization in Lean}\label{app:lean}
+
+{\emergencystretch=2em The numbered statements of this paper except \cref{lem:layer} are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library is the folder \texttt{LinearHybrid} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}, and it builds on the libraries of \citet{karbevski2026skips} and \citet{karbevski2026latent}. Its file \texttt{STATEMENTS.md} puts each statement of the paper beside its Lean name and says where the two differ in form or generality.\par}
+
+\para{In the place of \cref{lem:layer}} the library has two properties of a single layer, one for the proof of \cref{thm:residual} and one for that of \cref{thm:skipless}, and it proves them for every layer of the paper. Its proofs let only the weights of the output gates grow. For the memory they fix the weights and let the inputs grow.
+
+\para{Beyond the numbered statements,} the library proves the claims of \cref{sec:consequences,app:reach}: the maps can be applied together and fix as many entries as the theorems call redundant, no reduction can fix more, smaller models compute the same function only on a set of weights of measure zero, and the networks are locally identifiable. It also contains the arithmetic of \cref{tab:models} and the conditions of \cref{app:setup} for the layers there. \Cref{app:further} and the numerical checks are not formalized.
 
 \end{document}
