@@ -10,11 +10,31 @@ updated with every commit.
 - **Proposition 1**, the equivalence and four of the five transitions
   (`Memory/ChangeOfBasis.lean`): `readout_changeOfBasis_iff`, `follows_scalar`,
   `follows_diagonal_iff`, `follows_delta_iff`, `follows_delta_diagonal_iff`.
+- **Lemma 6** (Free numbers), parts (a) and (b), as in the paper (`General/FreeNumbers.lean`):
+  `freeNumbers`, `finrank_iInf_ker_le_of_freeNumbers`. The sets `I` and `𝒱` need not be open there. The
+  same file has a form for fixed weights and inputs that grow along a line,
+  `eq_zero_of_freeNumbers_line`, which is not in the paper.
+- **Theorem 3 for abstract layers** (`General/Isolated.lean`): if every layer has at least `sym ℓ`
+  symmetries (`LayerSpec.HasSymmetries`, from `HyperLatent`) and the property `Isolated` below, the
+  functional dimension of the residual network is `Params - d² - ∑ sym ℓ`, or with `d (d - 1)/2`, at
+  almost all weights (`ae_funDimOf_residualFam_of_isolated`).
+- The softmax attention and MLP layers of `HyperLatent` have the property `Isolated`
+  (`isolated_of_freeForm`).
 
-## Not yet started, or in part
+None of these files has a `sorry`, and they use only the three standard axioms.
+
+## Stated, not proved yet
+
+- The memory of Gated DeltaNet and Kimi Delta Attention (`Layers/Delta.lean`) and of Mamba-2
+  (`Layers/Mamba2.lean`): definitions, and three theorems each with `sorry`. The first one is in work.
+- `Layers/Core.lean`, `Layers/Convolution.lean` and `Layers/Forget.lean` have only definitions and small
+  lemmas.
+
+## Not started
 
 - Proposition 1: the rotations of Mamba-3, and the dimensions of the last column.
-- Proposition 2, Theorems 3 and 4, Corollary 5, Lemmas 6 to 8, Appendix C.
+- Mamba-3, gated softmax attention, Lemma 8, the step "output gates".
+- Proposition 2 and Appendix C, Theorem 4, Corollary 5.
 
 ## Plan of the proof of Theorem 3 (a shorter way than in the paper)
 
@@ -28,7 +48,7 @@ one property for every layer, which can be proved layer by layer:
 > `layer symmetries + dim {u | R(h) u = 0 for all h}`.
 
 `R` stands for all other layers and for the matrix `Ξ` of equation (10). An induction over the layers
-gives the lower bound of Theorem 3. For the softmax and MLP layers of the paper by Karbevski and Mijoski
+gives the lower bound of Theorem 3. For the softmax and MLP layers of the companion paper
 the property follows from their `FreeForm`.
 
 For a new layer the output is `f_j = g_j p_j`, with the output gate `g_j` and a factor `p_j` that the
@@ -76,12 +96,12 @@ memory computes. The proof splits in two.
 
 ## To do, in this order
 
-1. Rotations and the dimensions in Proposition 1.
-2. The property `Isolated`, its induction over the layers, and Theorem 3 for abstract layers.
-3. Definitions of the five designs and of gated softmax attention; the step "output gates".
-4. The memories, one by one: Gated DeltaNet and Kimi Delta Attention, Mamba-2, Mamba-3 with Lemma 8,
-   gated softmax attention.
-5. Proposition 2 and the reductions of Appendix C.
-6. Theorem 4 and Corollary 5.
-7. `STATEMENTS.md`, which puts every statement of the paper beside its Lean statement, and the check of
+1. The step "output gates": a layer with output gates is `Isolated` if its memory has no other
+   symmetries (`Core.Rigid`, `Core.NormRigid` in `Layers/Core.lean`).
+2. The memories, one by one: Gated DeltaNet and Kimi Delta Attention, Mamba-2, Mamba-3 with Lemma 8,
+   gated softmax attention. Then Theorem 3 with all sizes written out.
+3. Rotations and the dimensions in Proposition 1.
+4. Proposition 2 and the reductions of Appendix C.
+5. Theorem 4 and Corollary 5.
+6. `STATEMENTS.md`, which puts every statement of the paper beside its Lean statement, and the check of
    the axioms.

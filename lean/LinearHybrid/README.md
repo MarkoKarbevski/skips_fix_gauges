@@ -13,3 +13,12 @@ was changed for it. Build it with `lake build LinearHybrid`.
 
 - `Memory/Defs.lean`: the memory of a head, equation (2).
 - `Memory/ChangeOfBasis.lean`: Proposition 1.
+- `General/Functions.lean`: sigmoid, SiLU, softplus and the normalizations.
+- `General/FreeNumbers.lean`: Lemma 6.
+- `General/Isolated.lean`: the property of one layer that Theorem 3 needs, and Theorem 3 for abstract
+  layers.
+- `Layers/Core.lean`: layers with output gates, split into the memory, the output normalization and the
+  gates.
+- `Layers/Convolution.lean`, `Layers/Forget.lean`: the short convolution and the forget gates.
+- `Layers/Delta.lean`, `Layers/Mamba2.lean`: the memories of Gated DeltaNet, Kimi Delta Attention and
+  Mamba-2 (in work).
