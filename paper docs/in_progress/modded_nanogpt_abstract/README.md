@@ -12,7 +12,8 @@ A short paper on the redundant parameters of the fastest accepted model of the N
   the runs of the copies under the rules of the record (`runrec.py`), the plain transformer with one design choice
   at a time (`abl.py`), the script that writes the appendix on numerical checks from the saved outputs
   (`gen_numerics.py`), and the scripts of the two figures (`fig_*.py`).
-- `checks/outputs/`: one JSON file per rank computation. `rec/`: the copies of the draft's table. `first_draws/`:
+- `checks/outputs/`: one JSON file per rank computation. `rec/`: the copies of the draft's table; in the file
+  names, `S1`, `S4`, `S3` and `S2` are the copies 1, 2, 3 and 4 of the table. `first_draws/`:
   earlier draws with smaller sign pools and weights that were not rescaled; `first_draws_explained.json` says what
   their two larger kernels were.
 
@@ -25,7 +26,12 @@ Proved (Appendix B and C of the draft, each proof checked by a second reader):
 
 Measured, on copies that follow the rules of the record (16 sign rows, reserved rows of the n-gram table, the three
 nets that read the stream without a normalization drawn at unit scale):
-- copy 1 and copy 2 (model dimension 8), two draws each: kernel of the Jacobian = span of the maps (249 and 279);
+- copy 1 and copy 2 (model dimension 8), two draws each: kernel of the Jacobian = span of the maps (249 and 279),
+  from all singular values of the Jacobian;
+- copy 3 and copy 4 (model dimension 16), one draw each: kernel of the Jacobian = span of the maps (518 and 411).
+  Here not all singular values were computed: the Jacobian, divided by its largest singular value, is stacked on
+  an orthonormal basis of the span, and the smallest singular value of this matrix is 2.4e-7 and 1.5e-7, where
+  the Jacobian sends the maps to zero up to 2e-17;
 - copy 1 with GELU (249 - 99), without the cap (249 + 8), with the normalization constant of the record
   (249, and 45 further singular values between 8e-14 and 3e-9 of the largest), with constant zero (249 + 45,
   spanned with the 45 further maps);
@@ -38,10 +44,11 @@ Explained (they were "not settled" in the first commit):
   final-mix net had arguments above 8 at every token and are ReLUs in double precision. The maps with these two
   rescalings span the kernel.
 
-Running:
-- copies 3 and 4 (model dimension 16) under the rules of the record.
+In work:
+- Lean formalization, in a library of its own beside `SkipsLean` (not yet in the repository): the lemmas on
+  matrices, the definition of the model, and the first sentence of the proposition (the maps keep the function).
 
 To do:
-- reader pass of the whole text once the table is complete;
-- Lean formalization, in a library of its own beside `SkipsLean` (lemmas on matrices first, then the model and
-  the proposition).
+- reader pass of the whole text;
+- the full singular values of the copies 3 and 4 (about an hour each on two cores), to make the table uniform;
+- Lean: the independence of the tangent directions.

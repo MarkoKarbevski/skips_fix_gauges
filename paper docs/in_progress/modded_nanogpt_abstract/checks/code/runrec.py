@@ -43,8 +43,12 @@ def kernel_is_span(name, seed=0, rows_factor=1.75, T=6, threads=None, svd=True, 
     Tg, owner = sym.tangents(p, check.all_maps(sz))
     Tn = Tg / np.linalg.norm(Tg, axis=0)
     sT = np.linalg.svd(Tn, compute_uv=False); rT = int((sT > 1e-9 * sT[0]).sum())
-    Q, _ = np.linalg.qr(Tn)
+    # an orthonormal basis of the span: the tangent directions of some maps are dependent, so the basis comes
+    # from the singular vectors of the nonzero singular values, and has as many columns as the span has dimensions
+    Uq, sq, _ = np.linalg.svd(Tn, full_matrices=False)
+    Q = Uq[:, sq > 1e-9 * sq[0]]
     n_map = Q.shape[1]
+    assert n_map == rT == check.predicted(sz)["total"], (n_map, rT)
     t0 = time.time(); A = rank.jacobian(fw, p, Z, extra_rows=n_map); tj = time.time() - t0
     rows = A.shape[0] - n_map; J = A[:rows]
     x = rng.standard_normal(P); x /= np.linalg.norm(x); smax = 0.0
@@ -55,7 +59,7 @@ def kernel_is_span(name, seed=0, rows_factor=1.75, T=6, threads=None, svd=True, 
         smax = s_new
     JT = np.linalg.norm(J @ Tn, axis=0) / smax
     base = dict(name=name, seed=seed, Params=P, sequences=int(nseq), T=T, rows=int(rows), predicted=check.predicted(sz),
-                map_columns=int(Tg.shape[1]), map_rank=rT, map_max_resid=float(JT.max()), pool=pool, calibration=cal,
+                map_columns=int(Tg.shape[1]), map_rank=rT, basis_columns=int(n_map), map_max_resid=float(JT.max()), pool=pool, calibration=cal,
                 S_pool=args["S_pool"], dedicated=args["dedicated"], eps=c["eps"], smax=float(smax), t_jac=round(tj, 1))
     J /= smax; A[rows:] = Q.T
     t0 = time.time()

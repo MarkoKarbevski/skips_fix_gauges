@@ -215,7 +215,7 @@ for the queries and keys, the values and outputs, the hidden units, the final mi
 
 As a count of symmetries, $\mathcal N$ is only a lower bound for the number of redundant parameters. We measure that it is attained. The code of the model fixes its sizes only through $\dm = Hd_h$ and a few widths, so we build copies with $\dm = 8$ and $16$ and all eleven layers (\cref{app:numerics}). For each copy, formula \eqref{eq:count} gives a number $\mathcal N$ of independent symmetries, and we compute the exact Jacobian of the map from its parameters to its outputs on random sequences of six tokens.
 \begin{itemize}
-\item In the two copies with $\dm = 8$, for two draws of the weights each, the rank of the Jacobian is $\Par - \mathcal N$, and its kernel is the span of the tangent directions of (S1) to (S5) (\cref{tab:copies}). The two copies with $\dm = 16$ are being computed.
+\item In all four copies the rank of the Jacobian is $\Par - \mathcal N$, and its kernel is the span of the tangent directions of (S1) to (S5) (\cref{tab:copies}).
 \item With GELU in the place of the squared ReLU, the rank rises by the number of hidden units, and without the cap it falls by $\dm$.
 \item Added one at a time to a plain transformer, the design choices change the count as \cref{tab:choices} says (\cref{tab:alone}).
 \end{itemize}
@@ -1384,6 +1384,8 @@ plain \eqref{eq:plain} & $28$ & $64$ & $64$ & $8$ & $0$ & $164$ & $164$ \\
 
 \para{The Jacobian.} We compute the Jacobian $J$ of the map from $\theta$ to the logarithms of all outputs $F_\theta(z)_t$ on these sequences, by reverse-mode automatic differentiation in double precision, and its singular values. The rank of $J$ is read at the largest ratio between two consecutive singular values; \cref{tab:copies} gives the two singular values at this gap. For every map of \cref{app:sym} we compute its tangent directions at $\theta$. In every copy, $J$ sends each of them to zero, up to $10^{-16}$ of its largest singular value, and their span has the dimension $\mathcal N$ of \eqref{eq:count}. So the kernel of $J$ is this span exactly when $\Par - \operatorname{rank}J = \mathcal N$.
 
+For the copies 3 and 4 we have not computed all singular values. Let the columns of $Q$ be an orthonormal basis of the span. We stack $J$, divided by its largest singular value, on $Q^\top$, and compute the smallest singular value of this matrix from its QR factorization. It is positive exactly when the kernel of $J$ meets the orthogonal complement of the span only in zero, and with $JQ = 0$ the kernel is then the span. \Cref{tab:copies} gives this singular value as the last one, and the largest $\norm{Jt}/\norm{t}$ over the tangent directions $t$ as the next.
+
 \begin{table}[t]
 \centering\footnotesize
 \renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{3.6pt}
@@ -1397,8 +1399,8 @@ plain \eqref{eq:plain} & $28$ & $64$ & $64$ & $8$ & $0$ & $164$ & $164$ \\
 1, second draw & $2$ & $4$ & $8$ & $9$ & $3$ & $10$ & $3{,}945$ & $249$ & $249$ & $3\cdot10^{-7}$ & $4\cdot10^{-17}$ \\
 2, first draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $279$ & $5\cdot10^{-9}$ & $2\cdot10^{-17}$ \\
 2, second draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $279$ & $3\cdot10^{-8}$ & $3\cdot10^{-17}$ \\
-3 & $2$ & $8$ & $16$ & $17$ & $4$ & $18$ & & $518$ & not computed & & \\
-4 & $4$ & $4$ & $16$ & $17$ & $3$ & $18$ & & $411$ & not computed & & \\
+3 & $2$ & $8$ & $16$ & $17$ & $4$ & $18$ & $14{,}026$ & $518$ & $518$\rlap{$^\ast$} & $2\cdot10^{-7}$ & $1\cdot10^{-17}$ \\
+4 & $4$ & $4$ & $16$ & $17$ & $3$ & $18$ & $14{,}029$ & $411$ & $411$\rlap{$^\ast$} & $1\cdot10^{-7}$ & $2\cdot10^{-17}$ \\
 \addlinespace[2pt]
 \multicolumn{12}{@{}l}{\emph{Variants of copy 1, first draw}}\\
 \multicolumn{7}{@{}l}{\quad GELU in the place of $\relu^2$} & $3{,}945$ & $150$ & $150$ & $7\cdot10^{-8}$ & $3\cdot10^{-17}$ \\
@@ -1407,7 +1409,7 @@ plain \eqref{eq:plain} & $28$ & $64$ & $64$ & $8$ & $0$ & $164$ & $164$ \\
 \multicolumn{7}{@{}l}{\quad $\varepsilon = 0$ in every normalization} & $3{,}945$ & $294$ & $294$ & $1\cdot10^{-7}$ & $4\cdot10^{-17}$ \\
 \bottomrule
 \end{tabular}
-\caption{Copies of the record model. $\mathcal N$: independent symmetries by \eqref{eq:count}, for the variants as the text says. At the gap: the last singular value of $J$ that counts for the rank and the next, relative to the largest.}
+\caption{Copies of the record model. $\mathcal N$: independent symmetries by \eqref{eq:count}, for the variants as the text says. At the gap: the last singular value of $J$ that counts for the rank and the next, relative to the largest. $^\ast$: by the test of the text, without all singular values.}
 \label{tab:copies}
 \end{table}
 
