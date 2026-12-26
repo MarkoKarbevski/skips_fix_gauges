@@ -109,7 +109,7 @@ order." It is formalized for the vectors that Step 5 of the proof lists, and for
 | Step 8, last claim: each of the five items alone | the parameters of one item: `Dirs.only`, `Dirs.onlyₗ`; their dimension: `finrank_range_only`; the claim: `finrank_tangent_item`, at almost all `θ`: `ae_finrank_tangent_item` | `Model/Items.lean` | proved |
 | Step 9: almost all `θ` lie in `𝒢` | `ae_generic` | `Model/GenericAE.lean` | proved, compared |
 | The second sentence, for the vectors of Step 5 and the total `𝒩` | `ae_tangent_injective` | `Model/IndependenceAE.lean` | proved, compared |
-| Step 10 and the third sentence, the bound on the functional dimension | the table of the third sentence below | `Model/Differentiable.lean`, `Model/Kernel.lean`, `Model/Bound.lean` | proved |
+| Step 10 and the third sentence, the bound on the functional dimension | the table of the third sentence below | `Model/Differentiable.lean`, `Model/Kernel.lean`, `Model/Bound.lean` | proved, compared |
 
 Where these Lean statements differ from the text:
 
@@ -216,36 +216,57 @@ Third sentence: "So the functional dimension of the record model is at most `Par
 all weights at which these values have `‖v‖² > 10⁻⁸` on the inputs." Its proof is Step 10.
 
 The parameters are read in a linear chart `e : E ≃ₗ[ℝ] Params` from a normed space `E` of finite
-dimension. The inputs are sequences `z_k` for `k` in a finite set, each with its constants `c k`.
+dimension. The inputs are sequences `z_k` for `k` in a finite set, each with its constants `c k`
+and its length.
 The Jacobian at `θ = e x` is the Fréchet derivative at `x` of
 `y ↦ (forward (c k) (e y) (z k))_k`, and its rank is the dimension of the range of this
 derivative.
 
 | Paper (Appendix B.1, Step 10) | Lean | File | State |
 |---|---|---|---|
-| "Differentiability": on `U_Z` the function is differentiable in `θ` | `differentiableAt_forward`; for finitely many sequences `differentiableAt_forward_batch` | `Model/Differentiable.lean` | proved |
-| "Directions in the kernel": the chain rule; for `θ ∈ U_Z` the tangent directions of all families lie in the kernel | `Params.HasVelocity.hasDerivAt_chart`; `fderiv_tangent_eq_zero` | `Model/Kernel.lean` | proved |
-| "Directions in the kernel", without the condition on the values: (S2)(b) with `K̇ ∈ so(d_h)`, and without S2d(1) | `fderiv_tangent_eq_zero_of_orthogonal` | `Model/Kernel.lean` | proved |
-| "Conclusion", first half: the rank is at most `Par − 𝒩 + H + 1` | `finrank_range_fderiv_add_le_of_differentiable`, at the `θ ∈ 𝒢` at which the function is differentiable | `Model/Kernel.lean` | proved |
-| "Conclusion", second half: for `θ ∈ U_Z ∩ 𝒢` the rank is at most `Par − 𝒩` | `finrank_range_fderiv_add_le`; at almost all `θ`: `ae_finrank_range_fderiv_add_le` | `Model/Kernel.lean` | proved |
-| The third sentence | `ae_rank_jacobian_le`; at the sizes of the record, with `𝒩 = 204,027`: `ae_rank_jacobian_le_record` | `Model/Bound.lean` | proved |
-| "The set `U_Z` is not empty"; `U_Z` is open | not stated | | |
+| "Differentiability": on `U_Z` the function is differentiable in `θ` | `differentiableAt_forward`; for finitely many sequences `differentiableAt_forward_batch` | `Model/Differentiable.lean` | proved, compared |
+| "Differentiability": `F_θ(z)` is locally Lipschitz and differentiable at almost all `θ` (Rademacher's theorem); the derivative is continuous on `U_Z` | not stated | | |
+| A curve with a velocity entry by entry has this velocity in the chart | `Params.HasVelocity.hasDerivAt_chart` | `Model/Kernel.lean` | proved, compared |
+| "Directions in the kernel": for one sequence, `b_ν[3] ≠ 0` and a `θ ∈ U_Z` at which the function is differentiable, the derivative vanishes on the tangent directions of all families | `fderiv_tangent_eq_zero` | `Model/Kernel.lean` | proved, compared |
+| "Directions in the kernel", without the condition on the values: (S2)(b) with `K̇ ∈ so(d_h)`, and without S2d(1) | `fderiv_tangent_eq_zero_of_orthogonal`, with the other hypotheses of the row above | `Model/Kernel.lean` | proved, compared |
+| "Conclusion", first half: the rank is at most `Par − 𝒩 + H + 1` | `finrank_range_fderiv_add_le_of_differentiable`, at the `θ ∈ 𝒢` at which the function is differentiable; the "almost all" of the paper is not stated | `Model/Kernel.lean` | proved, compared |
+| "Conclusion", second half: for `θ ∈ U_Z ∩ 𝒢` the rank is at most `Par − 𝒩` | `finrank_range_fderiv_add_le`, where the function is differentiable at `θ`; at almost all `θ`, with the same hypothesis: `ae_finrank_range_fderiv_add_le`. `ae_rank_jacobian_le` has the hypothesis as a conclusion | `Model/Kernel.lean` | proved, compared |
+| The third sentence | `ae_rank_jacobian_le`; at the sizes of the record, with `𝒩 = 204,027`: `ae_rank_jacobian_le_record` | `Model/Bound.lean` | proved, compared |
+| `U_Z` is open; "The set `U_Z` is not empty"; so `U_Z` has positive measure | `isOpen_valuesAbove`; `exists_valuesAbove`; `measure_valuesAbove_pos` | `Model/Differentiable.lean`; `Model/Nonempty.lean` | proved |
 
-These statements have not yet been compared with the paper by a second reader.
+A second reader has compared these statements with Step 10 and with the third sentence. The
+reader found no statement that says something else than the paper. The three statements of the
+last row were written after this reading and have not yet been compared.
 
 Where these Lean statements differ from the text:
 
 - **`Par`.** The space of `Params` has ten entries that `forward` does not read
   (`forward_unread`), and `finrank ℝ E` counts them. So the `Par` of the paper is
   `finrank ℝ E − 10`, and the bound `rank ≤ Par − 𝒩` is written `rank + 𝒩 + 10 ≤ finrank ℝ E`.
-  No Lean statement gives `finrank ℝ E` as a formula in the sizes.
+  That `forward` reads every other entry is no Lean statement; the second reader has compared
+  the fields of `Params` with Appendix A. No Lean statement gives `finrank ℝ E` as a formula in
+  the sizes.
 - **What the paper has through its model** is a hypothesis in Lean: `ε > 0`, a differentiable
   activation of the small nets (GELU in the record), and gates that read leading channels in
   first groups (the channels 1 to 6, in the group 0).
 - **The inputs.** Every sequence of the finite set may have its own constants and its own
   length; the paper has one model.
 - **"Almost all weights at which …"** is `∀ᵐ x, (the values are above the threshold at e x on
-  all z_k) → …`: outside a set of measure zero, the bound holds at every `θ` of `U_Z`.
+  all z_k) → …`: outside a set of measure zero, the bound holds at every `θ` of `U_Z`. The
+  measure is an additive Haar measure on `E`. The set of sequences is fixed before "almost
+  all"; in the proof the set of measure zero is the complement of `𝒢`, the same for all sets of
+  sequences, which `finrank_range_fderiv_add_le` with `ae_generic` says and the statement
+  `ae_rank_jacobian_le` does not.
+- **Sizes.** The statements `ae_…` ask that the index types are finite and that there is a pair
+  of heads, a plane of the rotation, a token and a hidden feature of the small nets.
+  `ae_rank_jacobian_le_record` fixes the pairs of heads, the planes, the hidden units and the
+  features of the small nets; the vocabulary (with a token), the rows of the n-gram table, the
+  leading channels and all constants stay general.
+- **Small sets of sequences.** The bound holds for every finite set of sequences. For a set
+  that leaves `𝒩` or more entries of the tables unread, it follows from these entries alone;
+  the sentence of the paper has the same property. What has content for every set of sequences
+  is `fderiv_tangent_eq_zero` with `tangent_injective`: the `𝒩` independent tangent directions
+  lie in the kernel of the Jacobian.
 - **Differentiability.** Lean states that the derivative exists at every `θ` of `U_Z`. That it
   is continuous there is not stated, and neither is the claim that `F_θ(z)` is locally Lipschitz
   and differentiable at almost all `θ` (Rademacher's theorem). So the first half of the

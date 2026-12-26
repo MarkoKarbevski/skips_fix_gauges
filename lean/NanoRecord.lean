@@ -32,3 +32,4 @@ import NanoRecord.Model.Kernel
 import NanoRecord.Model.Differentiable
 import NanoRecord.Model.Bound
 import NanoRecord.Model.Items
+import NanoRecord.Model.Nonempty

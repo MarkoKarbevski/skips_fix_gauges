@@ -21,13 +21,15 @@ derivative.
   parameters of the paper, so the number `Par` of the paper is `finrank ℝ E − 10`.
 * `Params.HasVelocity.hasDerivAt_chart`: a curve with a velocity entry by entry has this
   velocity in the chart.
-* `fderiv_tangent_eq_zero`: where `F_θ(z)` is differentiable in `θ` and every value of the
-  layers 1 and 3 has `‖v‖² > 10⁻⁸`, the derivative vanishes on all tangent directions of
-  Step 5. `fderiv_tangent_eq_zero_of_orthogonal`: without the condition on the values, for the
+* `fderiv_tangent_eq_zero`: for `b_ν[3] ≠ 0` and gates that read leading channels in first
+  groups, where `F_θ(z)` is differentiable in `θ` and every value of the layers 1 and 3 has
+  `‖v‖² > 10⁻⁸`, the derivative vanishes on all tangent directions of Step 5.
+  `fderiv_tangent_eq_zero_of_orthogonal`: without the condition on the values, for the
   directions with `K̇ ∈ so(d_h)` in (S2)(b) and without the family (S2)(d) of layer 1.
-* `finrank_range_fderiv_add_le`: for `θ ∈ 𝒢`, the rank of the Jacobian is at most
-  `Par − 𝒩`. `finrank_range_fderiv_add_le_of_differentiable`: at most `Par − 𝒩 + H + 1` without
-  the condition on the values.
+* `finrank_range_fderiv_add_le`: for `θ ∈ 𝒢` at which the function is differentiable and the
+  values of the layers 1 and 3 are above the threshold on the sequences, the rank of the
+  Jacobian is at most `Par − 𝒩`. `finrank_range_fderiv_add_le_of_differentiable`: at most
+  `Par − 𝒩 + H + 1` without the condition on the values, where the function is differentiable.
 * `ae_finrank_range_fderiv_add_le`: the bound `Par − 𝒩` at almost all `θ` at which the values
   are above the threshold and the function is differentiable.
 

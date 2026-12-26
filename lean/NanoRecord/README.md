@@ -43,6 +43,7 @@ proved, what is in work and what is not stated.
   Proposition 1 (Step 10). The function is differentiable in the parameters where the values
   under the projection are above the threshold, the tangent directions lie in the kernel of its
   Jacobian, and at almost all such parameters the rank of the Jacobian is at most `Par − 𝒩`.
+  `Model/Nonempty.lean`: these parameters form a set of positive measure.
 - `checks/Axioms.lean`: the axioms behind every declaration of the library.
 
 ## Sizes and index types

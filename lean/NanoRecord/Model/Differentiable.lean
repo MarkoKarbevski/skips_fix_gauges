@@ -23,6 +23,9 @@ dimension, as in `Model/GenericAE.lean`.
   (GELU in the record), `θ ↦ F_θ(z)` is differentiable at every `θ` at which every value of the
   layers 1 and 3 has `‖v‖² > 10⁻⁸` on `z`.
 * `differentiableAt_forward_batch`: the same for finitely many sequences.
+* `isOpen_valuesAbove`: these `θ` form an open set, the set `U_Z` of the paper ("The rows
+  `v_{t,i}` are continuous functions of `θ`, and there are finitely many of them, so `U_Z` is
+  open.").
 
 Lean states that the derivative exists at each such `θ`; that it is continuous in `θ` is not
 stated.
@@ -873,5 +876,37 @@ theorem differentiableAt_forward_batch (e : E ≃ₗ[ℝ] Params P pl hid V NB F
   rw [differentiableAt_pi]
   intro k
   exact differentiableAt_forward e (c k) (hε k) (hact k) (z k) x (hv1 k) (hv3 k)
+
+/-- If the entries of a row are differentiable at `x` and its squared norm is above the bound of
+the maximum at `x`, then it is above this bound near `x`. -/
+private lemma eventually_above {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] {x : Y}
+    {ι : Type*} [Fintype ι] {f : Y → ι → ℝ}
+    (hf : ∀ i, DifferentiableAt ℝ (fun y => f y i) x) (h : (1e-8 : ℝ) < f x ⬝ᵥ f x) :
+    ∀ᶠ y in nhds x, (1e-8 : ℝ) < f y ⬝ᵥ f y :=
+  (d_dot hf hf).continuousAt.eventually (lt_mem_nhds h)
+
+omit [DecidableEq P] [Fintype V] [Fintype NB] in
+/-- **Step 10, the set `U_Z` is open.** Let `ε > 0` and let the activation of the small nets be
+differentiable. For finitely many sequences `z_k`, the `θ = e x` at which every value of the
+layers 1 and 3 has `‖v‖² > 10⁻⁸` on all `z_k` form an open set. -/
+theorem isOpen_valuesAbove (e : E ≃ₗ[ℝ] Params P pl hid V NB F cs cg)
+    {ι : Type*} [Fintype ι] {n : ι → ℕ} (c : ∀ k, Consts (n k) P pl V NB cs cg)
+    (hε : ∀ k, 0 < (c k).ε) (hact : ∀ k, Differentiable ℝ (c k).act)
+    (z : ∀ k, Fin (n k) → V) :
+    IsOpen {x : E | ∀ k, ValuesAbove1 (c k) (e x) (z k) ∧ ValuesAbove3 (c k) (e x) (z k)} := by
+  rw [isOpen_iff_mem_nhds]
+  intro x hx
+  refine Filter.eventually_all.mpr fun k => ?_
+  have H : Hyps (c k) (fun y => e y) (z k) x :=
+    ⟨dParams_chart e x, hε k, hact k, (hx k).1, (hx k).2⟩
+  have hh0 := d_h0 (z := z k) H.par H.eps H.act
+  refine Filter.Eventually.and ?_ ?_
+  · refine Filter.eventually_all.mpr fun t => Filter.eventually_all.mpr fun i => ?_
+    exact eventually_above (d_val H.par.a1 (d_normS H.eps hh0) (fun t i s =>
+      d_gatedVE H.eps (H.par.Γs 0) (H.par.Γu 0) hh0 (fun t => H.par.Ev1 (z k t)) t
+        (i, (0, s))) t i) (H.v1 t i)
+  · refine Filter.eventually_all.mpr fun t => Filter.eventually_all.mpr fun i => ?_
+    exact eventually_above (d_val H.par.a3 (d_normS H.eps (d_h2 H))
+      (fun _ _ _ => differentiableAt_const _) t i) (H.v3 t i)
 
 end NanoRecord

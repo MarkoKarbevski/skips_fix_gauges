@@ -187,3 +187,6 @@ run_cmd do
 #print axioms NanoRecord.finrank_range_only
 #print axioms NanoRecord.finrank_tangent_item
 #print axioms NanoRecord.ae_finrank_tangent_item
+#print axioms NanoRecord.isOpen_valuesAbove
+#print axioms NanoRecord.exists_valuesAbove
+#print axioms NanoRecord.measure_valuesAbove_pos
