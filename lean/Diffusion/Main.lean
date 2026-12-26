@@ -1,28 +1,28 @@
-import Diffusion.Pathway.Theorem
+import Diffusion.Gains.Admissible
 import SkipsLean.PositionDepth.Rotary
 import SkipsLean.PositionDepth.Bias
 import SkipsLean.Dimension.ParameterCount
 
 /-!
-# Theorem 2, Corollary 3 and Theorem 4 with the widths and counts of the paper
+# Theorem 2, Corollary 3, Theorem 4 and Proposition 11 with the widths and counts of the paper
 
-The theorems of `Diffusion/Modulated/Transformer.lean` and `Diffusion/Pathway/Theorem.lean` are for
-any position kernel, for index types in the place of widths, and for widths that differ between the
-layers. Here are the same theorems for the networks of the paper: all widths are numbers, the tokens
-are `0, …, T - 1`, and the scope, the layer symmetries and the numbers of parameters are written
-out. To read the statements it is enough to know the definitions of this file, `modEval` and
-`modFam` (`Diffusion/Modulated/Defs.lean`), `funDimOn` (`Diffusion/General/FunDim.lean`), and for
-Theorem 4 `pathway` (`Diffusion/Pathway/Defs.lean`), `adaMod` and `qwenMod`
-(`Diffusion/Pathway/Theorem.lean`).
+The theorems of `Diffusion/Gains/` are for any position kernel, for index types in the place of
+widths, and for layers that differ in kind and in their widths. Here are the same theorems for the
+networks of the paper: all widths are numbers, the tokens are `0, …, T - 1`, and the scope, the
+layer symmetries and the numbers of parameters are written out. To read the statements it is enough
+to know the definitions of this file, `GainArch`, `gainEval`, `gainFam` and `GainKind.f`
+(`Diffusion/Gains/Defs.lean`), `Sharing` (`Diffusion/Modulated/Defs.lean`), `funDimOn`
+(`Diffusion/General/FunDim.lean`), and for Theorem 4 `pathway` (`Diffusion/Pathway/Defs.lean`),
+`adaMod` and `qwenMod` (`Diffusion/Pathway/Theorem.lean`).
 
-* `Design`: a transformer of Theorem 2; `Design.InScope`: the scope of Appendix A.
+* `Design`: a transformer of Theorem 2, with plain or with normalized queries and keys;
+  `Design.InScope`: the scope of Appendix A.
 * `Design.sym`: the *layer symmetries*; `Design.params`: the number of weights; `Design.K`.
 * `theorem2`: Theorem 2 at two or more timesteps; `theorem2_one`: at one timestep.
 * `corollary3_one`, `corollary3_two`, `corollary3_second`: Corollary 3.
 * `theorem4_one`, `theorem4_one_qwen`: Theorem 4 (i), for the modulation (12) and in the form of
   Qwen-Image-2.1; `theorem4_two`, `theorem4_two_qwen`: Theorem 4 (ii).
-
-Layers with normalized queries and keys, which the paper also allows, are not among these.
+* `proposition11`: Proposition 11, free modulation under LayerNorm.
 -/
 
 namespace Diffusion
@@ -54,6 +54,12 @@ def sym (h : Heads) : ℕ :=
   | plain _ => 2 * h.width ^ 2
   | rotary _ => h.width ^ 2 + h.width
 
+/-- The symmetries of the gains of a layer with normalized queries and keys: one number for each
+coordinate, and with rotary embeddings one for each rotation plane (Lemma 8). -/
+def gainSym : Heads → ℕ
+  | plain dh => dh
+  | rotary p => p
+
 /-- The indices of the coordinates of a head; with rotary embeddings they come in `p` pairs. -/
 def Idx : Heads → Type
   | plain dh => Fin dh
@@ -74,6 +80,11 @@ theorem card_idx (h : Heads) : Fintype.card h.Idx = h.width := by
     show Fintype.card (Fin p × Fin 2) = 2 * p
     rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, mul_comm]
 
+/-- The rotation `𝓡` by one position, or the identity. -/
+noncomputable def rot : (h : Heads) → Matrix h.Idx h.Idx ℝ
+  | plain _ => (1 : Matrix (Fin _) (Fin _) ℝ)
+  | rotary p => rotaryPow (standardAngle p) 1
+
 /-- **The position kernel** in the score `v_t W_Q 𝓡_{t,s} W_K^⊤ v_s^⊤ / √d_h`: "`𝓡_{t,s}` is the
 identity or, with rotary embeddings, a rotation that depends on the difference of the positions."
 The rotation is `𝓡^t (𝓡^s)^⊤`, where `𝓡` turns the `j`-th pair of coordinates by the angle
@@ -91,11 +102,15 @@ def SeesBefore {T : ℕ} (sees : Fin T → Fin T → Prop) (t : Fin T) : Heads �
 end Heads
 
 /-- **A transformer of Theorem 2,** with `L` layers in any order. Layer `ℓ` is an attention layer
-with `H` heads if `attn ℓ` is true, and an MLP layer with `dhid` hidden units otherwise. `T` is the
-number of tokens, `sees` the mask, and `ε` the constant of the RMSNorm. -/
+with `H` heads if `attn ℓ` is true, and an MLP layer with `dhid` hidden units otherwise. With `qk =
+none` the scores are `v_t W_Q 𝓡_{t,s} W_K^⊤ v_s^⊤ / √d_h`. With `qk = some ν` queries and keys are
+normalized: they pass through an RMSNorm with the constant `ν` and are multiplied by gains, which
+the heads of a layer share. `T` is the number of tokens, `sees` the mask, and `ε` the constant of
+the RMSNorm (or LayerNorm) of the hidden states. -/
 structure Design (L : ℕ) where
   attn : Fin L → Bool
   heads : Heads
+  qk : Option ℝ
   mlp : MlpKind
   T : ℕ
   d : ℕ
@@ -113,43 +128,50 @@ variable {L : ℕ} (N : Design L)
 
 instance : DecidableRel N.sees := N.dec
 
-/-- The number of heads of layer `ℓ`; an MLP layer has none. -/
-def headsAt (ℓ : Fin L) : ℕ := if N.attn ℓ then N.H else 0
+/-- The attention layers of the network, without a bias on the scores. -/
+noncomputable def attnKind : GainKind (Fin N.T) :=
+  match N.qk with
+  | none => .plain (.attention N.sees (Fin N.H) N.heads.Idx N.heads.kernel (fun _ _ _ => 0)
+      N.heads.rot)
+  | some ν => .normalized N.sees (Fin N.H) N.heads.Idx N.heads.kernel (fun _ _ _ => 0) N.heads.rot ν
 
-/-- The number of hidden units of layer `ℓ`; an attention layer has none. -/
-def unitsAt (ℓ : Fin L) : ℕ := if N.attn ℓ then 0 else N.dhid
-
-/-- **The layers of the network:** attention layers and layers `f(z) = σ(z)` with `σ = tanh` or
-GELU, or `f(z, w) = σ(z) w` with `σ` SiLU (SwiGLU) or GELU (GeGLU), behind an RMSNorm. -/
-noncomputable abbrev arch : Arch (Fin N.T) (Fin N.d) L :=
+/-- The MLP layers of the network: `f(z) = σ(z)` with `σ = tanh` or GELU, or `f(z, w) = σ(z) w` with
+`σ` SiLU (SwiGLU) or GELU (GeGLU). -/
+def mlpKind : GainKind (Fin N.T) :=
   match N.mlp with
-  | .tanh => Arch.attentionPosMlp N.sees Real.tanh (rmsNorm N.ε) (fun ℓ => Fin (N.headsAt ℓ))
-      (fun _ => N.heads.Idx) (fun ℓ => Fin (N.unitsAt ℓ)) (fun _ => N.heads.kernel) fun _ _ _ _ => 0
-  | .gelu => Arch.attentionPosMlp N.sees gelu (rmsNorm N.ε) (fun ℓ => Fin (N.headsAt ℓ))
-      (fun _ => N.heads.Idx) (fun ℓ => Fin (N.unitsAt ℓ)) (fun _ => N.heads.kernel) fun _ _ _ _ => 0
-  | .swiglu => Arch.attentionPosGated N.sees silu (rmsNorm N.ε) (fun ℓ => Fin (N.headsAt ℓ))
-      (fun _ => N.heads.Idx) (fun ℓ => Fin (N.unitsAt ℓ)) (fun _ => N.heads.kernel) fun _ _ _ _ => 0
-  | .geglu => Arch.attentionPosGated N.sees gelu (rmsNorm N.ε) (fun ℓ => Fin (N.headsAt ℓ))
-      (fun _ => N.heads.Idx) (fun ℓ => Fin (N.unitsAt ℓ)) (fun _ => N.heads.kernel) fun _ _ _ _ => 0
+  | .tanh => .plain (.tanh (Fin N.dhid))
+  | .gelu => .plain (.gelu (Fin N.dhid))
+  | .swiglu => .plain (.swiglu (Fin N.dhid))
+  | .geglu => .plain (.geglu (Fin N.dhid))
+
+/-- **The layer `ℓ`.** -/
+noncomputable def kind (ℓ : Fin L) : GainKind (Fin N.T) :=
+  if N.attn ℓ then N.attnKind else N.mlpKind
+
+/-- **The network without conditioning,** pre-RMSNorm. Its weights are the matrices `E`, `W_read`,
+`W_write` and `D` and the gains; layers with plain scores and MLP layers have no gains. -/
+noncomputable abbrev arch : GainArch (Fin N.T) (Fin N.d) L := .ofKinds (rmsNorm N.ε) N.kind
 
 /-- **The network (2) at `S` timesteps** with free modulations, as a family of functions of its
 parameters; `skips` says whether it has skip connections, and `c` which layers share a scale or a
 gate. -/
 noncomputable def fam (skips : Bool) {I G : Type*} (c : Sharing L I G) {S : ℕ}
-    (p : ModParams N.arch I G S (Fin N.dIn) (Fin N.dOut)) :
+    (p : GainModParams N.arch I G S (Fin N.dIn) (Fin N.dOut)) :
     Fin S × Matrix (Fin N.T) (Fin N.dIn) ℝ → Matrix (Fin N.T) (Fin N.dOut) ℝ :=
-  modFam N.arch (stream L (Fin N.d) skips) c p
+  gainFam N.arch (stream L (Fin N.d) skips) c p
 
 /-- **The scope of Appendix A.** "All MLP layers […] have `d_hidden ≥ d` hidden units"; all
 attention layers have `H` heads of width `d_h`, where the paper has `H d_h = d` and it is enough
-that `d_h ≤ d ≤ H d_h`; "let `d ≥ 2` and `d_in, d_out ≥ d`"; `ε > 0`; "some token attends to itself
-and to another token. With rotary embeddings, at the standard angles, some token attends to itself
-and to the two tokens before it. Without skips, every token attends to itself." -/
+that `d_h ≤ d ≤ H d_h`; "let `d ≥ 2` and `d_in, d_out ≥ d`"; `ε > 0`, for the RMSNorm of queries and
+keys as well; "some token attends to itself and to another token. With rotary embeddings, at the
+standard angles, some token attends to itself and to the two tokens before it. Without skips, every
+token attends to itself." -/
 structure InScope (skips : Bool) : Prop where
   two_le : 2 ≤ N.d
   le_dIn : N.d ≤ N.dIn
   le_dOut : N.d ≤ N.dOut
   eps_pos : 0 < N.ε
+  qk_pos : ∀ ν, N.qk = some ν → 0 < ν
   width_le : N.heads.width ≤ N.d
   le_width : N.d ≤ N.H * N.heads.width
   le_units : N.d ≤ N.dhid
@@ -160,37 +182,49 @@ structure InScope (skips : Bool) : Prop where
 numbered by `I`, and of the gates, numbered by `G`. -/
 def K (I G : Type*) [Fintype I] [Fintype G] : ℕ := N.d * (Fintype.card I + Fintype.card G)
 
-/-- **The layer symmetries:** those of the heads, "and `1` for a hidden unit of a SwiGLU or GeGLU
-layer". -/
-def sym : ℕ :=
-  ∑ ℓ, if N.attn ℓ then N.H * N.heads.sym
-    else match N.mlp with
-      | .tanh => 0
-      | .gelu => 0
-      | .swiglu => N.dhid
-      | .geglu => N.dhid
+/-- **The layer symmetries** of an attention layer: those of its heads, or with normalized queries
+and keys "`H d_h² + d_h/2` for an attention layer with rotary embeddings, and `H d_h² + d_h`
+without". -/
+def attnSym : ℕ :=
+  match N.qk with
+  | none => N.H * N.heads.sym
+  | some _ => N.H * N.heads.width ^ 2 + N.heads.gainSym
 
-/-- **The number of weights:** `E`, for an attention layer the matrices `W_Q`, `W_K`, `W_V` and
-`W_O` of `H` heads, for an MLP layer two or three rows of `d` numbers for each hidden unit, and `D`.
--/
+/-- The layer symmetries of an MLP layer: "`1` for a hidden unit of a SwiGLU or GeGLU layer". -/
+def mlpSym : ℕ :=
+  match N.mlp with
+  | .tanh => 0
+  | .gelu => 0
+  | .swiglu => N.dhid
+  | .geglu => N.dhid
+
+/-- **The layer symmetries** of the network. -/
+def sym : ℕ := ∑ ℓ, if N.attn ℓ then N.attnSym else N.mlpSym
+
+/-- The weights of an attention layer: the matrices `W_Q`, `W_K`, `W_V` and `W_O` of `H` heads, and
+with normalized queries and keys the gains `γ_Q` and `γ_K`. -/
+def attnParams : ℕ :=
+  4 * (N.H * (N.d * N.heads.width)) + match N.qk with
+    | none => 0
+    | some _ => 2 * N.heads.width
+
+/-- The weights of an MLP layer: two or three rows of `d` numbers for each hidden unit. -/
+def mlpParams : ℕ :=
+  match N.mlp with
+  | .tanh => 2 * (N.d * N.dhid)
+  | .gelu => 2 * (N.d * N.dhid)
+  | .swiglu => 3 * (N.d * N.dhid)
+  | .geglu => 3 * (N.d * N.dhid)
+
+/-- **The number of weights:** `E`, the weights of the layers, and `D`. -/
 def params : ℕ :=
-  N.dIn * N.d + (∑ ℓ, if N.attn ℓ then 4 * (N.H * (N.d * N.heads.width))
-    else match N.mlp with
-      | .tanh => 2 * (N.d * N.dhid)
-      | .gelu => 2 * (N.d * N.dhid)
-      | .swiglu => 3 * (N.d * N.dhid)
-      | .geglu => 3 * (N.d * N.dhid)) + N.d * N.dOut
+  N.dIn * N.d + (∑ ℓ, if N.attn ℓ then N.attnParams else N.mlpParams) + N.d * N.dOut
 
 end Design
 
 /-! ### The general theorems apply -/
 
 namespace Heads
-
-/-- The rotation `𝓡` by one position, or the identity. -/
-noncomputable def rot : (h : Heads) → Matrix h.Idx h.Idx ℝ
-  | plain _ => (1 : Matrix (Fin _) (Fin _) ℝ)
-  | rotary p => rotaryPow (standardAngle p) 1
 
 /-- The position kernels satisfy the conditions of the general theorems. -/
 theorem exists_kernelAt {L T : ℕ} (h : Heads) {sees : Fin T → Fin T → Prop} {t : Fin T}
@@ -226,169 +260,164 @@ theorem finrank_commutant_rot (h : Heads) :
     show 2 * p + (2 * p) ^ 2 = (2 * p) ^ 2 + 2 * p
     ring
 
+/-- The symmetries of the gains: the diagonal matrices that commute with the rotation. -/
+theorem finrank_diagCommutant_rot (h : Heads) :
+    Module.finrank ℝ (diagCommutant h.rot) = h.gainSym := by
+  cases h with
+  | plain dh => exact (finrank_diagCommutant_one (Fin dh)).trans (Fintype.card_fin dh)
+  | rotary p => exact finrank_diagCommutant_rotaryPow p
+
 end Heads
+
+/-! ### The numbers of parameters -/
+
+section Counts
+
+variable {T d dIn dOut : Type*} {L : ℕ} [Fintype d] [Fintype dIn] [Fintype dOut]
+
+/-- **The number of weights of a network with gains.** -/
+theorem finrank_gainParams (A : GainArch T d L) : Module.finrank ℝ (GainParams A dIn dOut)
+    = Fintype.card dIn * Fintype.card d
+      + (∑ ℓ, (Fintype.card d * Fintype.card (A.r ℓ) + Fintype.card (A.w ℓ) * Fintype.card d
+        + Fintype.card (A.Γ ℓ))) + Fintype.card d * Fintype.card dOut := by
+  have h1 : Module.finrank ℝ (∀ ℓ, A.Γ ℓ → ℝ) = ∑ ℓ, Fintype.card (A.Γ ℓ) :=
+    (Module.finrank_pi_fintype ℝ).trans
+      (Finset.sum_congr rfl fun ℓ _ => Module.finrank_fintype_fun_eq_card ℝ)
+  rw [Module.finrank_prod, Skips.finrank_params, h1]
+  simp only [Finset.sum_add_distrib]
+  ring
+
+/-- **The number of parameters at `S` timesteps:** the weights, and `K` numbers for each timestep.
+-/
+theorem finrank_gainModParams {I G : Type*} [Fintype I] [Fintype G] (A : GainArch T d L) (S : ℕ) :
+    Module.finrank ℝ (GainModParams A I G S dIn dOut) = Module.finrank ℝ (GainParams A dIn dOut)
+      + S * (Fintype.card d * (Fintype.card I + Fintype.card G)) := by
+  rw [Module.finrank_prod, Module.finrank_pi_fintype, finrank_modulation, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+
+end Counts
 
 namespace Design
 
 variable {L : ℕ} (N : Design L) {skips : Bool}
 
-/-- Every layer has heads or hidden units, and enough of them. -/
-private theorem InScope.kinds {N : Design L} (h : N.InScope skips) :
-    AttentionOrMlp (Fin N.d) (fun ℓ => Fin (N.headsAt ℓ)) (fun _ => N.heads.Idx)
-      fun ℓ => Fin (N.unitsAt ℓ) where
-  width_head _ := by
-    rw [N.heads.card_idx, Fintype.card_fin]
-    exact h.width_le
-  kind ℓ := by
-    cases hℓ : N.attn ℓ with
-    | true =>
-      refine Or.inl ⟨?_, ?_⟩
-      · rw [unitsAt, hℓ]
-        exact Fin.isEmpty
-      · rw [N.heads.card_idx, Fintype.card_fin, Fintype.card_fin, headsAt, hℓ]
-        exact h.le_width
-    | false =>
-      refine Or.inr ⟨?_, ?_⟩
-      · rw [headsAt, hℓ]
-        exact Fin.isEmpty
-      · rw [Fintype.card_fin, Fintype.card_fin, unitsAt, hℓ]
-        exact h.le_units
+/-- The layers of the network are in the scope of the general theorems. -/
+private theorem InScope.exists_scope {N : Design L} (h : N.InScope skips) :
+    ∃ t, ∀ ℓ, (N.kind ℓ).Scope (Fin N.d) t skips := by
+  obtain ⟨t, ht, hb⟩ := h.token
+  obtain ⟨s₁, s₂, hker⟩ := N.heads.exists_kernelAt (L := 1) hb
+  refine ⟨t, fun ℓ => ?_⟩
+  have hw : Fintype.card N.heads.Idx ≤ Fintype.card (Fin N.d)
+      ∧ Fintype.card (Fin N.d) ≤ Fintype.card (Fin N.H) * Fintype.card N.heads.Idx := by
+    rw [N.heads.card_idx, Fintype.card_fin, Fintype.card_fin]
+    exact ⟨h.width_le, h.le_width⟩
+  have hu : Fintype.card (Fin N.d) ≤ Fintype.card (Fin N.dhid) := by
+    rw [Fintype.card_fin, Fintype.card_fin]
+    exact h.le_units
+  have hT : GainKind.TokenScope N.sees N.heads.kernel N.heads.rot t skips :=
+    ⟨ht, h.all_tokens, s₁, s₂, hker⟩
+  rw [kind]
+  cases N.attn ℓ with
+  | true =>
+    rw [ite_eq_left rfl, attnKind]
+    cases hqk : N.qk with
+    | none => exact ⟨hw, hT⟩
+    | some ν => exact ⟨hw, hT, h.qk_pos ν hqk⟩
+  | false =>
+    rw [ite_eq_right Bool.false_ne_true, mlpKind]
+    cases N.mlp <;> exact hu
 
-/-- The heads have a positive width. -/
-private theorem InScope.width_pos {N : Design L} (h : N.InScope skips) :
-    0 < Fintype.card N.heads.Idx := by
-  rw [N.heads.card_idx]
-  by_contra h0
-  have h1 := h.le_width
-  have h2 := h.two_le
-  have h3 : N.heads.width = 0 := by omega
-  rw [h3, mul_zero] at h1
-  omega
+/-- The layer symmetries of the general theorems. -/
+private theorem sym_kind (ℓ : Fin L) :
+    (N.kind ℓ).sym = if N.attn ℓ then N.attnSym else N.mlpSym := by
+  rw [kind]
+  cases N.attn ℓ with
+  | true =>
+    rw [ite_eq_left rfl, ite_eq_left rfl, attnKind, attnSym]
+    cases N.qk with
+    | none =>
+      show Fintype.card (Fin N.H) * (Module.finrank ℝ (commutant N.heads.rot)
+        + Fintype.card N.heads.Idx ^ 2) = _
+      rw [N.heads.finrank_commutant_rot, Fintype.card_fin]
+    | some ν =>
+      show Fintype.card (Fin N.H) * Fintype.card N.heads.Idx ^ 2
+        + Module.finrank ℝ (diagCommutant N.heads.rot) = _
+      rw [N.heads.finrank_diagCommutant_rot, N.heads.card_idx, Fintype.card_fin]
+  | false =>
+    rw [ite_eq_right Bool.false_ne_true, ite_eq_right Bool.false_ne_true, mlpKind, mlpSym]
+    cases N.mlp <;> first | rfl | exact Fintype.card_fin _
 
-/-- The symmetries of all heads. -/
-private theorem sum_heads : ∑ ℓ, Fintype.card (Fin (N.headsAt ℓ))
-      * (Module.finrank ℝ (commutant N.heads.rot) + Fintype.card N.heads.Idx ^ 2)
-    = ∑ ℓ, if N.attn ℓ then N.H * N.heads.sym else 0 := by
-  refine Finset.sum_congr rfl fun _ _ => ?_
-  rw [N.heads.finrank_commutant_rot, Fintype.card_fin, headsAt]
-  split_ifs
-  · rfl
-  · exact Nat.zero_mul _
-
-/-- The hidden units of all layers. -/
-private theorem sum_units : ∑ ℓ, Fintype.card (Fin (N.unitsAt ℓ))
-    = ∑ ℓ, if N.attn ℓ then 0 else N.dhid :=
-  Finset.sum_congr rfl fun _ _ => Fintype.card_fin _
+/-- The weights of a layer in the general theorems. -/
+private theorem params_kind (ℓ : Fin L) :
+    Fintype.card (Fin N.d) * Fintype.card (N.kind ℓ).r
+        + Fintype.card (N.kind ℓ).w * Fintype.card (Fin N.d) + Fintype.card (N.kind ℓ).Γ
+      = if N.attn ℓ then N.attnParams else N.mlpParams := by
+  have hidx := N.heads.card_idx
+  rw [kind]
+  cases N.attn ℓ with
+  | true =>
+    rw [ite_eq_left rfl, ite_eq_left rfl, attnKind, attnParams]
+    cases N.qk with
+    | none =>
+      show Fintype.card (Fin N.d)
+          * Fintype.card (Fin N.H × (N.heads.Idx ⊕ (N.heads.Idx ⊕ N.heads.Idx)))
+        + Fintype.card (Fin N.H × N.heads.Idx) * Fintype.card (Fin N.d) + Fintype.card Empty = _
+      simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin, Fintype.card_empty, hidx]
+      ring
+    | some ν =>
+      show Fintype.card (Fin N.d)
+          * Fintype.card (Fin N.H × (N.heads.Idx ⊕ (N.heads.Idx ⊕ N.heads.Idx)))
+        + Fintype.card (Fin N.H × N.heads.Idx) * Fintype.card (Fin N.d)
+        + Fintype.card (N.heads.Idx ⊕ N.heads.Idx) = _
+      simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin, hidx]
+      ring
+  | false =>
+    rw [ite_eq_right Bool.false_ne_true, ite_eq_right Bool.false_ne_true, mlpKind, mlpParams]
+    cases N.mlp with
+    | tanh =>
+      show Fintype.card (Fin N.d) * Fintype.card (Fin N.dhid)
+        + Fintype.card (Fin N.dhid) * Fintype.card (Fin N.d) + Fintype.card Empty = _
+      simp only [Fintype.card_fin, Fintype.card_empty]
+      ring
+    | gelu =>
+      show Fintype.card (Fin N.d) * Fintype.card (Fin N.dhid)
+        + Fintype.card (Fin N.dhid) * Fintype.card (Fin N.d) + Fintype.card Empty = _
+      simp only [Fintype.card_fin, Fintype.card_empty]
+      ring
+    | swiglu =>
+      show Fintype.card (Fin N.d) * Fintype.card (Fin N.dhid ⊕ Fin N.dhid)
+        + Fintype.card (Fin N.dhid) * Fintype.card (Fin N.d) + Fintype.card Empty = _
+      simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_empty]
+      ring
+    | geglu =>
+      show Fintype.card (Fin N.d) * Fintype.card (Fin N.dhid ⊕ Fin N.dhid)
+        + Fintype.card (Fin N.dhid) * Fintype.card (Fin N.d) + Fintype.card Empty = _
+      simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_empty]
+      ring
 
 /-- **The number of weights** of the network without conditioning. -/
 theorem finrank_params :
-    Module.finrank ℝ (Params N.arch (Fin N.dIn) (Fin N.dOut)) = N.params := by
-  obtain ⟨attn, heads, mlp, T, d, H, dhid, dIn, dOut, ε, sees⟩ := N
-  have hidx := heads.card_idx
-  -- the read and the write of layer `ℓ`, for a layer with `k` columns per hidden unit
-  have key : ∀ k ℓ, d * (Fintype.card (Fin (if attn ℓ then H else 0))
-        * (Fintype.card heads.Idx + (Fintype.card heads.Idx + Fintype.card heads.Idx))
-          + k * Fintype.card (Fin (if attn ℓ then 0 else dhid)))
-      + (Fintype.card (Fin (if attn ℓ then H else 0)) * Fintype.card heads.Idx
-          + Fintype.card (Fin (if attn ℓ then 0 else dhid))) * d
-      = if attn ℓ then 4 * (H * (d * heads.width)) else (k + 1) * (d * dhid) := by
-    intro k ℓ
-    rw [hidx, Fintype.card_fin, Fintype.card_fin]
-    cases attn ℓ
-    · simp only [Bool.false_eq_true, ite_false]
-      ring
-    · simp only [ite_true]
-      ring
-  rw [Skips.finrank_params, Fintype.card_fin, Fintype.card_fin, Fintype.card_fin, params]
-  rw [add_assoc (dIn * d), ← Finset.sum_add_distrib]
-  congr 2
-  refine Finset.sum_congr rfl fun ℓ _ => ?_
-  cases mlp with
-  | tanh =>
-    refine Eq.trans ?_ (key 1 ℓ)
-    show d * Fintype.card ((Fin _ × (heads.Idx ⊕ (heads.Idx ⊕ heads.Idx))) ⊕ Fin _)
-      + Fintype.card ((Fin _ × heads.Idx) ⊕ Fin _) * d = _
-    simp only [Fintype.card_sum, Fintype.card_prod, one_mul]
-    rfl
-  | gelu =>
-    refine Eq.trans ?_ (key 1 ℓ)
-    show d * Fintype.card ((Fin _ × (heads.Idx ⊕ (heads.Idx ⊕ heads.Idx))) ⊕ Fin _)
-      + Fintype.card ((Fin _ × heads.Idx) ⊕ Fin _) * d = _
-    simp only [Fintype.card_sum, Fintype.card_prod, one_mul]
-    rfl
-  | swiglu =>
-    refine Eq.trans ?_ (key 2 ℓ)
-    show d * Fintype.card ((Fin _ × (heads.Idx ⊕ (heads.Idx ⊕ heads.Idx))) ⊕ (Fin _ ⊕ Fin _))
-      + Fintype.card ((Fin _ × heads.Idx) ⊕ Fin _) * d = _
-    simp only [Fintype.card_sum, Fintype.card_prod, two_mul]
-    rfl
-  | geglu =>
-    refine Eq.trans ?_ (key 2 ℓ)
-    show d * Fintype.card ((Fin _ × (heads.Idx ⊕ (heads.Idx ⊕ heads.Idx))) ⊕ (Fin _ ⊕ Fin _))
-      + Fintype.card ((Fin _ × heads.Idx) ⊕ Fin _) * d = _
-    simp only [Fintype.card_sum, Fintype.card_prod, two_mul]
-    rfl
+    Module.finrank ℝ (GainParams N.arch (Fin N.dIn) (Fin N.dOut)) = N.params := by
+  rw [finrank_gainParams, Finset.sum_congr rfl fun ℓ _ => N.params_kind ℓ, Fintype.card_fin,
+    Fintype.card_fin, Fintype.card_fin, params]
 
 /-- **The number of parameters at `S` timesteps:** "`Params` then counts the weights and `S · K`
 further numbers." -/
 theorem finrank_modParams {I G : Type*} [Fintype I] [Fintype G] (S : ℕ) :
-    Module.finrank ℝ (ModParams N.arch I G S (Fin N.dIn) (Fin N.dOut))
+    Module.finrank ℝ (GainModParams N.arch I G S (Fin N.dIn) (Fin N.dOut))
       = N.params + S * N.K I G := by
-  rw [Diffusion.finrank_modParams, N.finrank_params, Fintype.card_fin, K]
-
-/-- The layer symmetries of the general theorems, for layers without gates. -/
-private theorem sym_mlp (h : N.mlp = .tanh ∨ N.mlp = .gelu) :
-    ∑ ℓ, Fintype.card (Fin (N.headsAt ℓ))
-      * (Module.finrank ℝ (commutant N.heads.rot) + Fintype.card N.heads.Idx ^ 2) = N.sym := by
-  rw [sum_heads, sym]
-  refine Finset.sum_congr rfl fun ℓ _ => ?_
-  rcases h with h | h <;> rw [h]
-
-/-- The layer symmetries of the general theorems, for gated layers. -/
-private theorem sym_gated (h : N.mlp = .swiglu ∨ N.mlp = .geglu) :
-    ∑ ℓ, Fintype.card (Fin (N.headsAt ℓ))
-        * (Module.finrank ℝ (commutant N.heads.rot) + Fintype.card N.heads.Idx ^ 2)
-      + ∑ ℓ, Fintype.card (Fin (N.unitsAt ℓ)) = N.sym := by
-  rw [sum_heads, sum_units, sym, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun ℓ _ => ?_
-  rcases h with h | h <;> rw [h] <;> cases N.attn ℓ <;> simp
+  rw [finrank_gainModParams, N.finrank_params, Fintype.card_fin, K]
 
 /-- **The networks in the scope are admissible** for the general theorems, with the layer symmetries
 of the paper. -/
 theorem exists_admissible (hN : N.InScope skips) :
-    ∃ D : Admissible N.arch (Fin N.dIn) (Fin N.dOut) skips, D.symCount = N.sym := by
-  have hd : 2 ≤ Fintype.card (Fin N.d) := by rw [Fintype.card_fin]; exact hN.two_le
-  have hIn : Fintype.card (Fin N.d) ≤ Fintype.card (Fin N.dIn) := by
-    rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dIn
-  have hOut : Fintype.card (Fin N.d) ≤ Fintype.card (Fin N.dOut) := by
-    rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dOut
-  obtain ⟨t, ht, hb⟩ := hN.token
-  obtain ⟨s₁, s₂, hker⟩ := N.heads.exists_kernelAt (L := L) hb
-  have hk := hN.kinds
-  have hw := hN.width_pos
-  have he := hN.eps_pos
-  have ha := hN.all_tokens
-  have h1 := N.sym_mlp
-  have h2 := N.sym_gated
-  clear hN
-  obtain ⟨attn, heads, mlp, T, d, H, dhid, dIn, dOut, ε, sees⟩ := N
-  cases mlp with
-  | tanh =>
-    exact ⟨Admissible.mlp _ he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker,
-      (symCount_mlp _ he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker).trans
-        (h1 (Or.inl rfl))⟩
-  | gelu =>
-    exact ⟨Admissible.mlp _ he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker,
-      (symCount_mlp _ he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker).trans
-        (h1 (Or.inr rfl))⟩
-  | swiglu =>
-    exact ⟨Admissible.gated _ he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker,
-      (symCount_gated _ he (Or.inl rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker).trans
-        (h2 (Or.inl rfl))⟩
-  | geglu =>
-    exact ⟨Admissible.gated _ he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker,
-      (symCount_gated _ he (Or.inr rfl) skips hd hIn hOut hk (fun _ => hw) ht ha hker).trans
-        (h2 (Or.inr rfl))⟩
+    ∃ D : GainAdmissible N.arch (Fin N.dIn) (Fin N.dOut) skips, D.syms.count = N.sym := by
+  obtain ⟨t, ht⟩ := hN.exists_scope
+  obtain ⟨D, hD⟩ := exists_gainAdmissible (dIn := Fin N.dIn) (dOut := Fin N.dOut) hN.eps_pos N.kind
+    ht (by rw [Fintype.card_fin]; exact hN.two_le)
+    (by rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dIn)
+    (by rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dOut)
+  exact ⟨D, hD.trans (Finset.sum_congr rfl fun ℓ _ => N.sym_kind ℓ)⟩
 
 /-- `K` as in the general theorems. -/
 theorem K_eq (I G : Type*) [Fintype I] [Fintype G] :
@@ -402,7 +431,7 @@ almost all parameters the functional dimension at two or more timesteps is `Para
 symmetries`, with and without skips." Here `Params = params + S K`. -/
 theorem theorem2 (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fintype G] (c : Sharing L I G)
     (hc : c.Enough skips) {S : ℕ} (hS : 2 ≤ S)
-    (μ : Measure (ModParams N.arch I G S (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
+    (μ : Measure (GainModParams N.arch I G S (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (N.fam skips c) p + (N.K I G + N.sym) = N.params + S * N.K I G := by
   obtain ⟨D, hD⟩ := N.exists_admissible hN
   rw [← hD, ← N.K_eq I G]
@@ -414,7 +443,7 @@ theorem theorem2 (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fintype G] (c
 with skips, and `(L + 1) d (d - 1)/2` without." Any sharing of the scales and gates is allowed. -/
 theorem theorem2_one (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fintype G]
     (c : Sharing L I G)
-    (μ : Measure (ModParams N.arch I G 1 (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
+    (μ : Measure (GainModParams N.arch I G 1 (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (N.fam skips c) p + (N.K I G + N.sym
         + (if skips then 1 else L + 1) * (N.d * (N.d - 1) / 2)) = N.params + N.K I G := by
   obtain ⟨D, hD⟩ := N.exists_admissible hN
@@ -423,7 +452,7 @@ theorem theorem2_one (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fintype G
   filter_upwards [h] with p hp
   rw [Fintype.card_fin, basisDim] at hp
   rw [← hp]
-  show funDimOn (modFam N.arch (stream L (Fin N.d) skips) c) p + _ = _
+  show funDimOn (gainFam N.arch (stream L (Fin N.d) skips) c) p + _ = _
   ring
 
 /-! ### Corollary 3 -/
@@ -436,7 +465,7 @@ theorem InScope.residual {N : Design L} (h : N.InScope false) : N.InScope true :
 `L d (d - 1)/2` at one timestep". The two networks have the same parameters. -/
 theorem corollary3_one (hN : N.InScope false) {I G : Type*} [Fintype I] [Fintype G]
     (c : Sharing L I G)
-    (μ : Measure (ModParams N.arch I G 1 (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
+    (μ : Measure (GainModParams N.arch I G 1 (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (N.fam true c) p
       = funDimOn (N.fam false c) p + L * (N.d * (N.d - 1) / 2) := by
   filter_upwards [N.theorem2_one hN c μ, N.theorem2_one hN.residual c μ] with p h0 h1
@@ -446,7 +475,7 @@ theorem corollary3_one (hN : N.InScope false) {I G : Type*} [Fintype I] [Fintype
 /-- **Corollary 3, two or more timesteps:** skips "leave it unchanged at two or more". -/
 theorem corollary3_two (hN : N.InScope false) {I G : Type*} [Fintype I] [Fintype G]
     (c : Sharing L I G) (hc : c.Enough false) {S : ℕ} (hS : 2 ≤ S)
-    (μ : Measure (ModParams N.arch I G S (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
+    (μ : Measure (GainModParams N.arch I G S (Fin N.dIn) (Fin N.dOut))) [μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (N.fam true c) p = funDimOn (N.fam false c) p := by
   -- every layer has a scale, so at least one scale is free
   have hc' : c.Enough true := by
@@ -460,8 +489,8 @@ theorem corollary3_two (hN : N.InScope false) {I G : Type*} [Fintype I] [Fintype
 almost all parameters of both. -/
 theorem corollary3_second (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fintype G]
     (c : Sharing L I G) (hc : c.Enough skips)
-    (μ₂ : Measure (ModParams N.arch I G 2 (Fin N.dIn) (Fin N.dOut))) [μ₂.IsAddHaarMeasure]
-    (μ₁ : Measure (ModParams N.arch I G 1 (Fin N.dIn) (Fin N.dOut))) [μ₁.IsAddHaarMeasure] :
+    (μ₂ : Measure (GainModParams N.arch I G 2 (Fin N.dIn) (Fin N.dOut))) [μ₂.IsAddHaarMeasure]
+    (μ₁ : Measure (GainModParams N.arch I G 1 (Fin N.dIn) (Fin N.dOut))) [μ₁.IsAddHaarMeasure] :
     ∀ᵐ p₂ ∂μ₂, ∀ᵐ p₁ ∂μ₁, funDimOn (N.fam skips c) p₂ = funDimOn (N.fam skips c) p₁
       + (N.K I G + (if skips then 1 else L + 1) * (N.d * (N.d - 1) / 2)) := by
   filter_upwards [N.theorem2 hN c hc le_rfl μ₂] with p₂ h2
@@ -474,9 +503,9 @@ theorem corollary3_second (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fint
 t`, for weights `w`. An input is a pair of a timestep and a matrix. -/
 noncomputable def computedFam (skips : Bool) {I G W Z : Type*} (c : Sharing L I G)
     (mod : W → Z → Modulation I G (Fin N.d))
-    (p : Params N.arch (Fin N.dIn) (Fin N.dOut) × W) :
+    (p : GainParams N.arch (Fin N.dIn) (Fin N.dOut) × W) :
     Z × Matrix (Fin N.T) (Fin N.dIn) ℝ → Matrix (Fin N.T) (Fin N.dOut) ℝ :=
-  compFam N.arch (stream L (Fin N.d) skips) c mod p
+  gainCompFam N.arch (stream L (Fin N.d) skips) c mod p
 
 /-- **The number of weights of the timestep pathway (12):** with `R` frequencies in `τ`, `m` hidden
 numbers and `d_c` outputs, `A` has `2 R m` entries, `a` has `m`, `B` has `m d_c`, `b` has `d_c`, `M`
@@ -490,7 +519,7 @@ def _root_.Diffusion.pathwayParamsQwen (R m dc K : ℕ) : ℕ := (2 * R * m + m 
 variable {I G : Type*} [Fintype I] [Fintype G] {R m dc : ℕ}
 
 /-- The number of parameters of the network with the modulation (12). -/
-theorem finrank_adaWts : Module.finrank ℝ (Params N.arch (Fin N.dIn) (Fin N.dOut)
+theorem finrank_adaWts : Module.finrank ℝ (GainParams N.arch (Fin N.dIn) (Fin N.dOut)
     × AdaWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))
       = N.params + pathwayParams R m dc (N.K I G) := by
   have h1 : Module.finrank ℝ (Modulation I G (Fin N.d)) = N.K I G := by
@@ -505,7 +534,7 @@ theorem finrank_adaWts : Module.finrank ℝ (Params N.arch (Fin N.dIn) (Fin N.dO
   ring
 
 /-- The number of parameters of the network in the form of Qwen-Image-2.1. -/
-theorem finrank_qwenWts : Module.finrank ℝ (Params N.arch (Fin N.dIn) (Fin N.dOut)
+theorem finrank_qwenWts : Module.finrank ℝ (GainParams N.arch (Fin N.dIn) (Fin N.dOut)
     × QwenWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))
       = N.params + pathwayParamsQwen R m dc (N.K I G) := by
   have h1 : Module.finrank ℝ (Modulation I G (Fin N.d)) = N.K I G := by
@@ -524,7 +553,7 @@ that contains an interval. The frequencies `ω` are positive and different. -/
 theorem theorem4_one (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough skips) (hR : 0 < R)
     (hm : 0 < m) {ω : Fin R → ℝ} (hω : ∀ i, 0 < ω i) (hinj : Function.Injective ω) (h2 : 2 ≤ dc)
     (hdc : dc ≤ N.K I G) {J : Set ℝ} {t₀ t₁ : ℝ} (ht : t₀ < t₁) (hJ : Set.Ioo t₀ t₁ ⊆ J)
-    (μ : Measure (Params N.arch (Fin N.dIn) (Fin N.dOut)
+    (μ : Measure (GainParams N.arch (Fin N.dIn) (Fin N.dOut)
       × AdaWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))) [hμ : μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (N.computedFam skips c fun w (t : J) => adaMod ω w t) p
         + (N.K I G + N.sym) = N.params + pathwayParams R m dc (N.K I G) := by
@@ -541,7 +570,7 @@ at least `d_c` entries in total, it is `Params - layer symmetries`." -/
 theorem theorem4_one_qwen (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough skips)
     (hR : 0 < R) (hm : 0 < m) {ω : Fin R → ℝ} (hω : ∀ i, 0 < ω i) (hinj : Function.Injective ω)
     (h2 : 2 ≤ dc) (hdc : dc ≤ Fintype.card I * N.d) {J : Set ℝ} {t₀ t₁ : ℝ} (ht : t₀ < t₁)
-    (hJ : Set.Ioo t₀ t₁ ⊆ J) (μ : Measure (Params N.arch (Fin N.dIn) (Fin N.dOut)
+    (hJ : Set.Ioo t₀ t₁ ⊆ J) (μ : Measure (GainParams N.arch (Fin N.dIn) (Fin N.dOut)
       × QwenWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))) [hμ : μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (N.computedFam skips c fun w (t : J) => qwenMod ω w t) p + N.sym
       = N.params + pathwayParamsQwen R m dc (N.K I G) := by
@@ -559,7 +588,7 @@ K` count." -/
 theorem theorem4_two (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough skips) (hR : 0 < R)
     (hm : 0 < m) (ω : Fin R → ℝ) {S : ℕ} (hS : 2 ≤ S) (hSdc : S ≤ dc) {t : Fin S → ℝ}
     (ht : Function.Injective fun j => timeEmb ω (t j))
-    (μ : Measure (Params N.arch (Fin N.dIn) (Fin N.dOut)
+    (μ : Measure (GainParams N.arch (Fin N.dIn) (Fin N.dOut)
       × AdaWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))) [hμ : μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (N.computedFam skips c fun w j => adaMod ω w (t j)) p + N.sym
       = N.params + (S - 1) * N.K I G := by
@@ -580,7 +609,7 @@ theorem theorem4_two (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough s
 theorem theorem4_two_qwen (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough skips)
     (hR : 0 < R) (hm : 0 < m) (ω : Fin R → ℝ) {S : ℕ} (hS : 2 ≤ S) (hSdc : S ≤ dc)
     {t : Fin S → ℝ} (ht : Function.Injective fun j => timeEmb ω (t j))
-    (μ : Measure (Params N.arch (Fin N.dIn) (Fin N.dOut)
+    (μ : Measure (GainParams N.arch (Fin N.dIn) (Fin N.dOut)
       × QwenWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))) [hμ : μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (N.computedFam skips c fun w j => qwenMod ω w (t j)) p + N.sym
       = N.params + (S - 1) * N.K I G := by
@@ -596,6 +625,71 @@ theorem theorem4_two_qwen (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Eno
   have h1 : funDimOn (N.computedFam skips c fun w j => qwenMod ω w (t j)) p + (N.K I G + N.sym)
       = N.params + (S * N.K I G + N.K I G) := hp
   omega
+
+/-! ### Proposition 11 -/
+
+/-- **The same network with LayerNorm** in the place of the RMSNorm of the hidden states, `N(h) =
+RMSNorm(h P)` with `P = I - 𝟏𝟏^⊤/d`. -/
+noncomputable abbrev archLN : GainArch (Fin N.T) (Fin N.d) L := .ofKinds (lnNorm N.ε) N.kind
+
+/-- **The scope of Proposition 11.** "MLP layers as in Theorem 2 and attention layers with `H ≥ 2`
+heads and normalized queries and keys, with LayerNorm in the place of `N` and `d ≥ 4`"; here `H d_h
+= d`. The network has skips. -/
+structure InScopeLN : Prop where
+  four_le : 4 ≤ N.d
+  le_dIn : N.d ≤ N.dIn
+  le_dOut : N.d ≤ N.dOut
+  eps_pos : 0 < N.ε
+  two_le_heads : 2 ≤ N.H
+  width : N.H * N.heads.width = N.d
+  normalized : ∃ ν, N.qk = some ν ∧ 0 < ν
+  le_units : N.d ≤ N.dhid
+  token : ∃ t, N.sees t t ∧ N.heads.SeesBefore N.sees t
+
+/-- **Proposition 11 (Free modulation under LayerNorm).** "At three or more timesteps and for almost
+all parameters, the functional dimension is `Params - K - layer symmetries - d_in`." Here `Params =
+params + S K`. Every layer and the readout have a free scale, and every layer a free gate; layers
+may share them. -/
+theorem proposition11 (hN : N.InScopeLN) (c : Sharing L I G) (hc : c.Enough false) {S : ℕ}
+    (hS : 3 ≤ S) (μ : Measure (GainModParams N.archLN I G S (Fin N.dIn) (Fin N.dOut)))
+    [μ.IsAddHaarMeasure] :
+    ∀ᵐ p ∂μ, funDimOn (gainFam N.archLN 1 c) p + (N.K I G + N.sym + N.dIn)
+      = N.params + S * N.K I G := by
+  obtain ⟨t, ht, hb⟩ := hN.token
+  obtain ⟨s₁, s₂, hker⟩ := N.heads.exists_kernelAt (L := 1) hb
+  obtain ⟨ν, hqk, hν⟩ := hN.normalized
+  -- the layers are those of the general proposition; `2 d_h ≤ H d_h = d` gives `d_h + 2 ≤ d`
+  have hkind : ∀ ℓ, (N.kind ℓ).LayerNormScope (Fin N.d) t := by
+    intro ℓ
+    rw [kind]
+    cases N.attn ℓ with
+    | true =>
+      rw [ite_eq_left rfl, attnKind, hqk]
+      have h1 := Nat.mul_le_mul_right N.heads.width hN.two_le_heads
+      have h2 := hN.width
+      have h3 := hN.four_le
+      refine ⟨⟨?_, ?_⟩, ⟨ht, fun h => absurd h (by decide), s₁, s₂, hker⟩, hν⟩
+      · rw [N.heads.card_idx, Fintype.card_fin]
+        omega
+      · rw [N.heads.card_idx, Fintype.card_fin, Fintype.card_fin]
+        exact h2.ge
+    | false =>
+      have hu : Fintype.card (Fin N.d) ≤ Fintype.card (Fin N.dhid) := by
+        rw [Fintype.card_fin, Fintype.card_fin]
+        exact hN.le_units
+      rw [ite_eq_right Bool.false_ne_true, mlpKind]
+      cases N.mlp <;> exact hu
+  have h := ae_funDimOn_layerNorm (dIn := Fin N.dIn) (dOut := Fin N.dOut) hN.eps_pos t hkind
+    (by rw [Fintype.card_fin]; exact hN.four_le)
+    (by rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dIn)
+    (by rw [Fintype.card_fin, Fintype.card_fin]; exact hN.le_dOut) c hc hS μ
+  -- the numbers
+  have h1 : Module.finrank ℝ (GainModParams N.archLN I G S (Fin N.dIn) (Fin N.dOut))
+      = N.params + S * N.K I G := by
+    rw [← N.finrank_modParams, finrank_gainModParams, finrank_gainModParams, finrank_gainParams,
+      finrank_gainParams]
+  rw [h1, N.K_eq I G, Finset.sum_congr rfl fun ℓ _ => N.sym_kind ℓ, Fintype.card_fin] at h
+  exact h
 
 end Design
 

@@ -3,12 +3,13 @@ import SkipsLean.Imports
 /-!
 # Five coordinates
 
-Paper, Lemma 11 (Five coordinates), used in Step 3 of the proof of Theorem 5: "Let numbers `z_ij`,
-`1 ≤ i ≠ j ≤ 5`, be such that for all `G` in an open subset of `ℝ⁵` there are `ζ_i` and `η_i` with
+Let numbers `z_ij`, `1 ≤ i ≠ j ≤ 5`, be such that for all `G` in an open subset of `ℝ⁵` there are
+`ζ_i` and `η_i` with
 
   `z_ij G_j² + z_ji G_i² = ζ_i G_j + ζ_j G_i - η_i - η_j`   (`i ≠ j`).
 
-Then `z_ij` does not depend on `i`."
+Then `z_ij` does not depend on `i`. An earlier proof of Theorem 5 used this lemma. The proof in the
+paper and in `Diffusion/Exact/` does without it.
 -/
 
 namespace Diffusion
@@ -66,7 +67,7 @@ private lemma exists_labels : ∀ i k j : Fin 5, i ≠ k → i ≠ j → k ≠ j
     ∃ d e : Fin 5, Function.Injective ![i, k, j, d, e] := by
   decide
 
-/-- **Lemma 11 (Five coordinates).** -/
+/-- **Five coordinates.** -/
 theorem five_coordinates {z : Fin 5 → Fin 5 → ℝ} {U : Set (Fin 5 → ℝ)} (hU : IsOpen U)
     (hne : U.Nonempty)
     (h : ∀ G ∈ U, ∃ ζ η : Fin 5 → ℝ, ∀ i j, i ≠ j →

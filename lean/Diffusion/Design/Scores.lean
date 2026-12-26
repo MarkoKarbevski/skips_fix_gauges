@@ -16,7 +16,8 @@ The coordinates of a head are pairs `(j, i)` of a plane `j` and `i ∈ {0, 1}`.
 * `SeparatesPlanes`: a set of rotations separates the planes; `separatesPlanes_of_cos_ne`: a
   criterion in terms of the angles.
 * `ScoreWts`, `qkScore`: the matrices `W_Q`, `W_K` and the gains `γ_Q`, `γ_K` of a head, and `σ_𝓡`.
-* `scores`: **Lemma 8** (Scores). `scores_plain`: the remark after its proof, `𝓡 = I`.
+* `scores`: **Lemma 8** (Scores). `scores_kernel`: for all rows and any invertible kernel.
+  `scores_plain`: the remark after its proof, `𝓡 = I`.
 -/
 
 namespace Diffusion
@@ -860,30 +861,55 @@ theorem scores {ε : ℝ} (hε : 0 < ε) {S : Set (Submodule ℝ (d → ℝ))} (
   · exact fun b => hηK b Submodule.mem_top
   · exact keys_eq_zero_of_hyperplane hε hS ℬ w η hu hu' θ hθ (hG θ) hQs hηQ hηK hα
 
-/-- **Without rotary embeddings:** "`𝓡 = I`, the same argument with `𝒜 = ℬ = ℝ^{1×d}` shows that
-`X` and `X'` are antisymmetric, and `Y = -Y'` gives `X = X' = 0` if the squares of `γ_{Q,c} γ_{K,c}`
-are pairwise different. One number `α` per coordinate is left." -/
-theorem scores_plain {ε : ℝ} (hε : 0 < ε) (w η : ScoreWts d h)
-    (hflat : ∀ a b, fderiv ℝ (fun w => qkScore ε (1 : Matrix h h ℝ) w a b) w η = 0)
+/-- **All rows and any invertible kernel `R`:** if the scores with the kernels `R` and `R²` do not
+move, as for a token and the two tokens before it, then `W_Q` and `W_K` do not move, and the gains
+move along `-α` and `α` for a row `α` that commutes with `R` as a diagonal matrix. The squares of
+`γ_{Q,c} γ_{K,c}` are pairwise different. -/
+theorem scores_kernel {ε : ℝ} (hε : 0 < ε) {R : Matrix h h ℝ} (hR : IsUnit R.det)
+    (w η : ScoreWts d h) (h₁ : ∀ a b, fderiv ℝ (fun w => qkScore ε R w a b) w η = 0)
+    (h₂ : ∀ a b, fderiv ℝ (fun w => qkScore ε (R * R) w a b) w η = 0)
     (hQ : w.1.1.rank = Fintype.card h) (hK : w.1.2.rank = Fintype.card h)
     (hγQ : ∀ x, w.2.1 x ≠ 0) (hγK : ∀ x, w.2.2 x ≠ 0)
     (hsq : ∀ x y, x ≠ y → (w.2.1 x * w.2.2 x) ^ 2 ≠ (w.2.1 y * w.2.2 y) ^ 2) :
-    η.1.1 = 0 ∧ η.1.2 = 0 ∧ ∃ α : h → ℝ, ∀ x,
+    η.1.1 = 0 ∧ η.1.2 = 0 ∧ ∃ α : h → ℝ, diagonal α * R = R * diagonal α ∧ ∀ x,
       η.2.2 x = α x * w.2.2 x ∧ η.2.1 x = -(α x * w.2.1 x) := by
   have hQs : ∀ q, ∃ a : d → ℝ, a ᵥ* w.1.1 = q := vecMul_surjective_iff_rank_eq_card.2 hQ
   have hKs : ∀ k, ∃ b ∈ (⊤ : Submodule ℝ (d → ℝ)), b ᵥ* w.1.2 = k := fun k => by
     obtain ⟨b, hb⟩ := vecMul_surjective_iff_rank_eq_card.2 hK k
     exact ⟨b, Submodule.mem_top, hb⟩
-  have hG : IsUnit (gainMat (1 : Matrix h h ℝ) w.2) := isUnit_gainMat hγQ hγK isUnit_one
-  -- equation (2), `q·q̇ = 0` and `k·k̇ = 0`
-  obtain ⟨hlin, hqq, hkk⟩ := linear_of_flat hε (S := {⊤}) sSup_singleton ⊤ 1 w η hG
-    (fun V _ a _ b _ => hflat a b) hQs hKs
+  have hU : IsUnit R := (isUnit_iff_isUnit_det R).2 hR
+  have hG₁ : IsUnit (gainMat R w.2) := isUnit_gainMat hγQ hγK hU
+  have hG₂ : IsUnit (gainMat (R * R) w.2) := isUnit_gainMat hγQ hγK (hU.mul hU)
+  -- equation (2) for both kernels, `q·q̇ = 0` and `k·k̇ = 0`
+  obtain ⟨hlin₁, hqq, hkk⟩ := linear_of_flat hε (S := {⊤}) sSup_singleton ⊤ R w η hG₁
+    (fun V _ a _ b _ => h₁ a b) hQs hKs
+  obtain ⟨hlin₂, -, -⟩ := linear_of_flat hε (S := {⊤}) sSup_singleton ⊤ (R * R) w η hG₂
+    (fun V _ a _ b _ => h₂ a b) hQs hKs
   -- `Ẇ_Q = W_Q X` and `Ẇ_K = W_K X'`
-  obtain ⟨X, X', hX, hX', hXX⟩ := exists_factors ⊤ {1} w η (Set.singleton_nonempty _)
-    (by rintro _ rfl; exact hG) (by rintro _ rfl; exact hlin) hQs hKs
-  have h4 := conj_eq hγQ hγK (hXX 1 rfl)
-  rw [Matrix.mul_one, Matrix.one_mul] at h4
-  have e4 := fun x y => congrFun (congrFun h4 x) y
+  obtain ⟨X, X', hX, hX', hXX⟩ := exists_factors ⊤ {R, R * R} w η (Set.insert_nonempty _ _)
+    (by rintro _ (rfl | rfl) <;> assumption) (by rintro _ (rfl | rfl) <;> assumption) hQs hKs
+  have h3 := conj_eq hγQ hγK (hXX R (Or.inl rfl))
+  have h4 := conj_eq hγQ hγK (hXX (R * R) (Or.inr rfl))
+  -- `Y R + R Y' = 0` and `Y R² + R² Y' = 0` give that `Y'` commutes with `R`, and `Y = -Y'`
+  have key : ∀ Y Y' : Matrix h h ℝ, Y * R + R * Y' = 0 → Y * (R * R) + R * R * Y' = 0 →
+      Y' * R = R * Y' ∧ Y + Y' = 0 := by
+    intro Y Y' e1 e2
+    have e3 : R * (R * Y' - Y' * R) = 0 := by
+      have e4 : R * (R * Y' - Y' * R) = Y * (R * R) + R * R * Y' - (Y * R + R * Y') * R := by
+        noncomm_ring
+      rw [e4, e1, e2, Matrix.zero_mul, sub_zero]
+    have e5 : R * Y' - Y' * R = 0 := by
+      have e6 := congrArg (R⁻¹ * ·) e3
+      simpa only [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hR, Matrix.one_mul,
+        Matrix.mul_zero] using e6
+    have e7 : R * Y' = Y' * R := sub_eq_zero.1 e5
+    refine ⟨e7.symm, ?_⟩
+    rw [e7, ← Matrix.add_mul] at e1
+    have e8 := congrArg (· * R⁻¹) e1
+    simpa only [Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hR, Matrix.mul_one,
+      Matrix.zero_mul] using e8
+  obtain ⟨hcomm, hYY⟩ := key _ _ h3 h4
+  have e4 := fun x y => congrFun (congrFun hYY x) y
   simp only [Matrix.add_apply, Matrix.of_apply, Matrix.zero_apply] at e4
   -- `X` and `X'` are antisymmetric
   have hanti : ∀ x y, X x y = -X y x := antisymm_of_dot fun q => by
@@ -932,7 +958,16 @@ theorem scores_plain {ε : ℝ} (hε : 0 < ε) (w η : ScoreWts d h)
     · exact (hoff y x hxy.symm).2
   refine ⟨eq_zero_of_vecMul fun a => by rw [hX, hX0, vecMul_zero],
     eq_zero_of_vecMul fun b => by rw [hX' b Submodule.mem_top, hX'0, vecMul_zero],
-    fun x => η.2.2 x * (w.2.2 x)⁻¹, fun x => ⟨?_, ?_⟩⟩
+    fun x => η.2.2 x * (w.2.2 x)⁻¹, ?_, fun x => ⟨?_, ?_⟩⟩
+  · -- `Y'` is this diagonal matrix
+    have e5 : (Matrix.of fun x y => (w.2.2 x * X' y x + diagonal η.2.2 x y) * (w.2.2 y)⁻¹)
+        = diagonal fun x => η.2.2 x * (w.2.2 x)⁻¹ := by
+      ext x y
+      rcases eq_or_ne x y with rfl | hxy
+      · simp [hX'0]
+      · simp [hX'0, hxy]
+    rw [e5] at hcomm
+    exact hcomm
   · rw [inv_mul_cancel_right₀ (hγK x)]
   · -- the diagonal entries
     have e1 := e4 x x
@@ -940,5 +975,19 @@ theorem scores_plain {ε : ℝ} (hε : 0 < ε) (w η : ScoreWts d h)
     simp only [Matrix.zero_apply, zero_mul, mul_zero, zero_add] at e1
     have h2 := mul_inv_cancel₀ (hγQ x)
     linear_combination w.2.1 x * e1 - η.2.1 x * h2
+
+/-- **Without rotary embeddings:** "`𝓡 = I`, the same argument with `𝒜 = ℬ = ℝ^{1×d}` shows that
+`X` and `X'` are antisymmetric, and `Y = -Y'` gives `X = X' = 0` if the squares of `γ_{Q,c} γ_{K,c}`
+are pairwise different. One number `α` per coordinate is left." -/
+theorem scores_plain {ε : ℝ} (hε : 0 < ε) (w η : ScoreWts d h)
+    (hflat : ∀ a b, fderiv ℝ (fun w => qkScore ε (1 : Matrix h h ℝ) w a b) w η = 0)
+    (hQ : w.1.1.rank = Fintype.card h) (hK : w.1.2.rank = Fintype.card h)
+    (hγQ : ∀ x, w.2.1 x ≠ 0) (hγK : ∀ x, w.2.2 x ≠ 0)
+    (hsq : ∀ x y, x ≠ y → (w.2.1 x * w.2.2 x) ^ 2 ≠ (w.2.1 y * w.2.2 y) ^ 2) :
+    η.1.1 = 0 ∧ η.1.2 = 0 ∧ ∃ α : h → ℝ, ∀ x,
+      η.2.2 x = α x * w.2.2 x ∧ η.2.1 x = -(α x * w.2.1 x) := by
+  obtain ⟨h1, h2, α, -, h3⟩ := scores_kernel hε (R := 1) (by rw [det_one]; exact isUnit_one) w η
+    hflat (by rw [Matrix.one_mul]; exact hflat) hQ hK hγQ hγK hsq
+  exact ⟨h1, h2, α, h3⟩
 
 end Diffusion

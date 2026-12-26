@@ -3,8 +3,8 @@ import Diffusion.Basis.LayerNorm
 /-!
 # Theorem 5: the first layer at several timesteps
 
-Paper, Appendix B.5, Steps 3 and 4 of the proof of Theorem 5, in a shorter form that uses the
-equations of the single heads. At every timestep `t` the rows of a target token move by one
+Paper, Appendix B.5, Step 3 of the proof of Theorem 5, and what its Step 4 starts from. At every
+timestep `t` the rows of a target token move by one
 antisymmetric matrix `Y_t` (`exists_rotation`). The matrices of the first layer, the embedding and
 what the layer reads at the text tokens do not depend on `t`. Comparing the timesteps gives `Y_t =
 0`.

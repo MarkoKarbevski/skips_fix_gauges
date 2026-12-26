@@ -12,7 +12,7 @@ timesteps `t j`.
 * `FirstMoves`: the direction moves the scale and the gate of the attention layers and the scale of
   the readout by one rescaling each, the first attention layer by these rescalings and by symmetries
   of its heads, and the embeddings by the symmetries of Theorem 5.
-* `first_scores`: "`κ_i = 0` for all `i`": in the first layer the score of a target token for a text
+* `first_scores`: "`χ_i = 0` for all `i`": in the first layer the score of a target token for a text
   token or for another target token moves as its score for itself.
 * `first_rigid`: `FirstFlat` implies `FirstMoves`.
 -/

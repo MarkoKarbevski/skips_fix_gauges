@@ -1,6 +1,7 @@
 # Status of the formalization (26 December 2026)
 
-Files in this folder have no `sorry`. What is not proved is not stated in a file, but listed here.
+All numbered statements of the paper are proved. No file in this folder has a `sorry`. What is not
+proved is not stated in a file, but listed here.
 
 ## Proved
 
@@ -12,20 +13,24 @@ Files in this folder have no `sorry`. What is not proved is not stated in a file
 | **Corollary 3** | `Design.corollary3_one`, `Design.corollary3_two`, `Design.corollary3_second` | `Main.lean` |
 | **Theorem 4** (i), for the modulation (12); in the form of Qwen-Image-2.1 | `Design.theorem4_one`; `Design.theorem4_one_qwen` | `Main.lean` |
 | **Theorem 4** (ii), in both forms | `Design.theorem4_two`, `Design.theorem4_two_qwen` | `Main.lean` |
-| the networks and the scope of Theorem 2, with all widths as numbers | `Design`, `Design.InScope`, `Design.sym`, `Design.params` | `Main.lean` |
-| the network (2), "at a single timestep (2) is a network (1)" | `modEval`, `modFam`, `modEval_eq` | `Modulated/Defs.lean` |
-| Theorem 2 for any layers with three properties (`Admissible`) | `Admissible.ae_funDimOn`, `Admissible.ae_funDimOn_one` | `Modulated/Transformer.lean` |
-| these properties for any position kernel, any index types, widths that differ between the layers | `Admissible.mlp`, `Admissible.gated` | `Modulated/Transformer.lean` |
+| **Proposition 11** | `Design.proposition11` | `Main.lean` |
+| the networks and the scope of Theorem 2, with plain or with normalized queries and keys, with all widths as numbers | `Design`, `Design.InScope`, `Design.sym`, `Design.params` | `Main.lean` |
+| the kinds of layers, with any position kernel, any index types and widths that differ between the layers; the network (2); "at a single timestep (2) is a network (1)" | `GainKind`; `gainEval`, `gainFam`; `gainEval_eq` | `Gains/Defs.lean` |
+| Theorem 2 for any layers with three properties (`GainAdmissible`) | `GainAdmissible.ae_funDimOn`, `GainAdmissible.ae_funDimOn_one` | `Gains/Theorem.lean` |
+| Theorem 4 for such layers | `GainAdmissible.ae_funDimOn_ada`, `ae_funDimOn_qwen`, `ae_funDimOn_ada_times`, `ae_funDimOn_qwen_times` | `Gains/Computed.lean` |
+| all networks of the paper have these properties | `exists_gainAdmissible` | `Gains/Admissible.lean` |
+| (F2) for any mixture of the kinds of layers, normalized queries and keys included, with skips and without | `ae_funDimOn_ofKinds_residual`; `ae_funDimOn_ofKinds_skipless` | `Gains/Residual.lean`; `Gains/Skipless.lean` |
+| (F2) without skips: weights that are good for the network after a layer stay good with the layer in front, for any layers | `Good.exists_prepend`, `exists_finrank_flatOn_skiplessFam_le` | `Skipless/Step.lean`, `Skipless/Theorem.lean` |
+| what this step uses of a layer: for heads with any analytic and odd scores; for the kinds of the companion library | `nonempty_layerData_heads`; `nonempty_layerData_plain` | `Skipless/Heads.lean`; `Skipless/Plain.lean` |
+| Proposition 11 for the layers of `GainKind` | `ae_funDimOn_layerNorm` | `Gains/Admissible.lean`, `Gains/LayerNorm.lean` |
 | the pathway (12) and the two forms of the modulation | `pathway`; `adaMod`, `qwenMod` | `Pathway/Defs.lean`; `Pathway/Theorem.lean` |
-| Theorem 4 for any admissible layers | `Admissible.ae_funDimOn_ada`, `Admissible.ae_funDimOn_qwen`, `Admissible.ae_funDimOn_ada_times`, `Admissible.ae_funDimOn_qwen_times` | `Pathway/Theorem.lean` |
-| Theorem 4, the part that does not depend on the pathway: any modulation that is computed from weights, (ii) and (i) | `Admissible.ae_funDimOn_times`, `Admissible.ae_funDimOn_comp` | `Modulated/Computed.lean` |
+| Theorems 2 and 4 once more, for layers without gains as `SkipsLean` has them | `Admissible.ae_funDimOn`, `Admissible.ae_funDimOn_ada`, … | `Modulated/Transformer.lean`, `Pathway/Theorem.lean` |
 | **Proposition 7**, Theorem 1 under LayerNorm | `exists_perm_of_scales_layerNorm` | `Basis/LayerNorm.lean` |
-| **Lemma 8,** and the remark after its proof; a criterion for "separates the planes" | `scores`, `scores_plain`; `separatesPlanes_of_cos_ne` | `Design/Scores.lean` |
+| **Lemma 8;** the remark after its proof, also for any invertible matrix in the place of the rotation; a criterion for "separates the planes" | `scores`; `scores_plain`, `scores_kernel`; `separatesPlanes_of_cos_ne` | `Design/Scores.lean` |
 | **Lemma 9** (i) and (ii), at finitely many timesteps of any interval, for almost all weights, with and without biases | `exists_times_pathway` | `Pathway/Generic.lean`, `Pathway/Special.lean` |
 | Lemma 9 (iii), in the form that Theorem 4 uses: for almost all `A`, `B` and `w` | `exists_times_sinh` | `Pathway/Generic.lean` |
 | Lemma 9 (iv), with and without biases | `generically_linearIndependent_pathway`, `generically_linearIndependent_noBias` | `Pathway/Generic.lean`, `Pathway/Timesteps.lean` |
 | **Lemma 10** | `diagonals` | `Basis/LayerNorm.lean` |
-| **Lemma 11** | `five_coordinates` | `Design/FiveCoordinates.lean` |
 | the network Qwen-Image-2.1 with all its weights, for any sequence of tokens | `Qwen21.Design`, `Qwen21.Design.Entry`, `Qwen21.Design.eval` | `Design/QwenImage21.lean` |
 | **Theorem 5** | `Qwen21.Design.theorem5` | `Exact/Theorem.lean` |
 | the released sizes are in its scope; the sequences of the published code, a text and a target image, satisfy its hypothesis on the inputs | `Qwen21.inScope_released`; `Qwen21.nonempty_rich_textImage` | `Exact/Theorem.lean`; `Exact/Layouts.lean` |
@@ -43,28 +48,27 @@ Files in this folder have no `sorry`. What is not proved is not stated in a file
 | **Proposition 6** for Qwen-Image: the reduction, and the numbers `20,430,401,088` and `167,389,122` | `QwenImage.ae_exists_reduced`; `QwenImage.card_entry`, `card_fixed`, `params_released`, `redundant_released` | `Design/QwenImageReduction.lean` |
 | **Proposition 6** for Wan 2.2: the reduction, and the numbers `14,288,491,584` and `80,650,345` (A14B), `4,999,787,712` and `33,942,751` (5B) | `Wan.ae_exists_reduced`; `Wan.card_entry`, `card_fixed`, `params_releasedA14B`, `redundant_releasedA14B`, `params_released5B`, `redundant_released5B` | `Design/WanReduction.lean` |
 
-The theorems for any layers ask three things of the architecture (`Admissible`): the functional
+The theorems for any layers ask three things of the architecture (`GainAdmissible`): the functional
 dimension of the network without conditioning at almost all weights (F2), the linear spaces of the layer
-symmetries (`LayerSyms`), and one choice of the matrix that reads and of two scales at which equation (8)
-has only the trivial solution (`Rigid`). (F2) is in `SkipsLean`, with and without skips. The other two are in
-`Modulated/Kinds.lean`, for attention with any position kernel and for the four kinds of MLP layers.
+symmetries (`GainSyms`), and one choice of the matrix that reads and of two scales at which equation (8)
+has only the trivial solution (`Rigid`).
+
+(F2) for layers without gains is in `SkipsLean`, with and without skips. Layers with normalized queries and
+keys are new here. With skips they are layers of `HyperLatent`, which has (F2) for residual networks of any
+layers with two properties. Without skips the proof of `SkipsLean` had to be redone. It is shorter here,
+because it is only about RMSNorm with `ε > 0`, where the network is analytic at all hidden states: the
+layer in front of a network is treated without reference to its place, and the values of the heads need no
+special choice.
 
 Every statement uses only the three axioms of Lean's standard library (`checks/Axioms.lean`).
 
 ## Where the Lean differs from the paper
 
-- **Theorems 2 and 4 leave out layers with normalized queries and keys.** (F2) for them is not in
-  `SkipsLean`.
+- Theorems 2 and 4 allow `d_h ≤ d ≤ H d_h` in the place of `H d_h = d`. In the general form
+  (`exists_gainAdmissible`) the layers of one network may have different masks, widths and kinds, and a fixed
+  bias on the scores.
 - Theorem 4 (i) is about any set of timesteps that contains an interval. Its frequencies are positive and
   pairwise different, and the pathway has at least one frequency and one hidden number.
-- Theorem 2 allows `d_h ≤ d ≤ H d_h` in the place of `H d_h = d`.
-- Proposition 7 does not ask that the entries of the scales `s_j'` are not zero. The proof does not use it.
-- **Lemma 8 has a shorter proof.** The coefficients of `x³ y` and `x y³` give `(q q̇^⊤) (q G k^⊤) = 0`
-  and `(k k̇^⊤) (q G k^⊤) = 0` for each pair of rows, so no argument on products of polynomials is needed.
-- **Theorem 5 has a shorter proof.** It uses the equation of every single head and pairs of text tokens. So
-  one antisymmetric matrix for each timestep appears at once, and Lemma 11 is not needed. It needs
-  `d ≥ 9` and `d_in ≥ 2` in the place of `d ≥ 16` and `d_in ≥ 3`, and three hidden units in the place of
-  `d_hidden ≥ d`.
 - Theorem 5 is about any set of sequences of tokens that contains a rich one (`Qwen21.Rich`): two text
   tokens at consecutive positions, and three target tokens, two of them next to the first one in height and
   in width, that attend to each other and to the text. The mask is arbitrary otherwise. The set of timesteps
@@ -73,20 +77,18 @@ Every statement uses only the three axioms of Lean's standard library (`checks/A
   is enough. With `z_j = 2^j cos(ω₁ t)` and `e_k = 2^k e` all poles are explicit, and Rouché's theorem is
   not needed. Part (iii), for almost all `w`, follows from (i) and a count of dimensions, without complex
   numbers.
+- `Design/FiveCoordinates.lean` has a lemma of an earlier proof of Theorem 5. Nothing uses it.
 
 ## Plan
 
-1. **Theorems 2 and 4 with normalized queries and keys,** and Proposition 12. In work.
-2. A second reader compares the statements with the paper.
-3. The paper gets the shorter proof of Theorem 5.
+1. A second reader compares the statements with the paper.
+2. The other claims of Appendix D of the paper (shifts, biases, learned skips) are not formalized.
 
 ## What we believe
 
-- (F2) holds for layers with normalized queries and keys, as the paper says.
 - The counts of Proposition 6 are exact for almost all weights. This is measured, not proved.
+- With shifts and biases, and with learned skips, the formulas of Appendix D hold for almost all weights.
 
 ## Concerns
 
-- For layers with normalized queries and keys, `HyperLatent` has (F2) for residual networks of any layers
-  with two properties, one of them for any analytic scores, so with skips it should follow from there.
-  Without skips the proof of Theorem 5 of the companion paper has to be redone.
+- The statements were compared with the paper only by those who wrote them.

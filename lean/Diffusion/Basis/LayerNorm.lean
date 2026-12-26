@@ -8,7 +8,7 @@ basis is an orthogonal `Q` with `Q 𝟏 = ±𝟏`, which commutes with `P`", whe
 
 * `centering d`: the matrix `P`; `permMat π`: permutation matrices.
 * `exists_perm_of_scales_layerNorm`: Proposition 7.
-* `diagonals`: Lemma 10, which the proof of Theorem 5 and Proposition 12 use.
+* `diagonals`: Lemma 10, which the proofs of Theorem 5 and Proposition 11 use.
 -/
 
 namespace Diffusion

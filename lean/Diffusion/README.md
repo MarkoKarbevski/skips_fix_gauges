@@ -1,8 +1,9 @@
 # Diffusion: two timesteps fix the basis of a diffusion transformer
 
 A formalization, in Lean 4 with Mathlib, of "Two Timesteps Fix the Basis of a Diffusion Transformer"
-(`paper docs/in_progress/diffusion_abstract`). Work in progress: [`STATUS.md`](STATUS.md) says what is
-proved, what we believe, and what is to do.
+(`paper docs/in_progress/diffusion_abstract`). All its numbered statements are proved.
+[`STATUS.md`](STATUS.md) puts them beside their Lean names and says where the two differ, what we
+believe, and what is to do.
 
 This is a library of its own, beside the one of the extended abstract. Its files are `Diffusion.lean`
 and the folder `Diffusion/`, its namespace is `Diffusion`, and it has its own entry in
@@ -11,8 +12,8 @@ imports it, and no file of theirs was changed for it.
 
 ## Where to start
 
-- Theorem 1: `Basis/TwoTimesteps.lean`. Theorems 2 and 4 and Corollary 3 with all widths written out:
-  `Main.lean`.
+- Theorem 1: `Basis/TwoTimesteps.lean`. Theorems 2 and 4, Corollary 3 and Proposition 11 with all widths
+  written out: `Main.lean`. The networks are defined in `Gains/Defs.lean`.
 - Theorem 5: the network is `Design/QwenImage21.lean`, the scope and the inputs are `Exact/Good.lean`
   (`InScope`, `Rich`), and the theorem is `Exact/Theorem.lean`.
 - Proposition 6: `Design/QwenImageReduction.lean` and `Design/WanReduction.lean`.

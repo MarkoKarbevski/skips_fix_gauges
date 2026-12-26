@@ -31,6 +31,16 @@ import Diffusion.Exact.States
 import Diffusion.Exact.Text
 import Diffusion.Exact.Theorem
 import Diffusion.Exact.Timesteps
+import Diffusion.Gains.Admissible
+import Diffusion.Gains.Computed
+import Diffusion.Gains.Defs
+import Diffusion.Gains.LayerNorm
+import Diffusion.Gains.LayerNormAlgebra
+import Diffusion.Gains.NormalizedLayer
+import Diffusion.Gains.Residual
+import Diffusion.Gains.Skipless
+import Diffusion.Gains.Symmetries
+import Diffusion.Gains.Theorem
 import Diffusion.General.FunDim
 import Diffusion.General.Generic
 import Diffusion.Main
@@ -48,6 +58,12 @@ import Diffusion.Pathway.Generic
 import Diffusion.Pathway.Special
 import Diffusion.Pathway.Theorem
 import Diffusion.Pathway.Timesteps
+import Diffusion.Skipless.Defs
+import Diffusion.Skipless.Heads
+import Diffusion.Skipless.HeadsCount
+import Diffusion.Skipless.Plain
+import Diffusion.Skipless.Step
+import Diffusion.Skipless.Theorem
 
 /-!
 # Diffusion transformers

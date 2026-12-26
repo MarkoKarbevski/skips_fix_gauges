@@ -4,9 +4,9 @@ import Mathlib.Analysis.SpecialFunctions.Artanh
 /-!
 # Theorem 5: almost all weights are good
 
-Paper, Appendix B.5: "We choose finitely many timesteps, `0` and at most `d - 1` others […]. The
-modulations at these timesteps take all values in an open set […]. *Generic* refers to the
-modulations and to all weights."
+Paper, Appendix B.5: "We choose `d` timesteps, `0` and `d - 1` others […]. The modulations at these
+timesteps take all values in an open set […]. *Generic* refers to the modulations and to all
+weights."
 
 * `generically_goodAt`: the conditions of `GoodAt` hold for generic weights and modulations.
 * `generically_mods`: a generic condition on the matrices and the modulations holds for generic
