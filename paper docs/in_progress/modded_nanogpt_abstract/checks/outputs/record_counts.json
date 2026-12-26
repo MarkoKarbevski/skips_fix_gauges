@@ -1,0 +1,37 @@
+{
+ "par": {
+  "embedding E": 38633472,
+  "readout D": 38633472,
+  "n-gram table B": 64975011840,
+  "value embeddings": 154533888,
+  "queries and keys": 5308416,
+  "values and outputs": 7077888,
+  "MLPs": 47579136,
+  "gate nets": 100645,
+  "coefficient nets": 107544,
+  "value-embedding gates, smear": 228,
+  "gains": 50
+ },
+ "sym": {
+  "S1 queries and keys": 25248,
+  "S2 values and outputs": 147085,
+  "S3 hidden units": 30976,
+  "S4 final mix": 664,
+  "S5 gains": 54
+ },
+ "plain": {
+  "stream": 294528,
+  "queries and keys": 319488,
+  "values and outputs": 540672,
+  "readout": 768
+ },
+ "dead": {
+  "qk_bank padding (6 of 48 groups)": 1179648,
+  "qk_bank rows beyond 64 in the 5 narrow layers": 2949120,
+  "vo_bank padding (2 of 16 matrices)": 1179648,
+  "vo_bank rows and columns beyond 64 in layers 1, 8": 1179648,
+  "mlp_bank slot 7": 4325376,
+  "unused outputs of the coefficient and gate nets": 3982,
+  "unused gains": 18
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "name": "S3",
+ "seed": 0,
+ "tag": "",
+ "Params": 14026,
+ "sequences": 195,
+ "T": 6,
+ "rows": 21060,
+ "rank": 13506,
+ "nullity": 520,
+ "last_nonzero_rel": 1.5207894164990887e-09,
+ "first_zero_rel": 5.930007988383865e-17,
+ "map_columns": 526,
+ "map_rank": 518,
+ "map_max_resid": 1.8352219185285278e-17,
+ "predicted": {
+  "QK": 46,
+  "VO": 186,
+  "units": 187,
+  "mix": 40,
+  "gains": 41,
+  "new": 18,
+  "total": 518
+ },
+ "mlp": "relu2",
+ "eps": 0.1,
+ "epsq": 0.1,
+ "S_pool": 6,
+ "t_jac": 17.7,
+ "t_svd": 3358.4
+}

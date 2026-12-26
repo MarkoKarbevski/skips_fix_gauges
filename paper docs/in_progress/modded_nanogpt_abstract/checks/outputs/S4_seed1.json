@@ -1,0 +1,33 @@
+{
+ "name": "S4",
+ "seed": 1,
+ "tag": "",
+ "Params": 4257,
+ "sequences": 125,
+ "T": 6,
+ "rows": 7500,
+ "rank": 3976,
+ "nullity": 281,
+ "last_nonzero_rel": 1.3820724226048465e-11,
+ "first_zero_rel": 8.062714005336278e-17,
+ "map_columns": 287,
+ "map_rank": 279,
+ "map_max_resid": 1.945153808428688e-17,
+ "predicted": {
+  "QK": 15,
+  "VO": 46,
+  "units": 99,
+  "mix": 60,
+  "gains": 41,
+  "new": 18,
+  "total": 279
+ },
+ "mlp": "relu2",
+ "eps": 0.1,
+ "epsq": 0.1,
+ "S_pool": 4,
+ "softcap": true,
+ "dedicated": false,
+ "t_jac": 24.0,
+ "t_svd": 111.2
+}

@@ -1,0 +1,33 @@
+{
+ "name": "S1",
+ "seed": 0,
+ "tag": "nocap",
+ "Params": 3945,
+ "sequences": 116,
+ "T": 6,
+ "rows": 6960,
+ "rank": 3688,
+ "nullity": 257,
+ "last_nonzero_rel": 1.2639767096836287e-08,
+ "first_zero_rel": 5.136607068079167e-17,
+ "map_columns": 257,
+ "map_rank": 249,
+ "map_max_resid": 1.973619535261384e-17,
+ "predicted": {
+  "QK": 15,
+  "VO": 46,
+  "units": 99,
+  "mix": 30,
+  "gains": 41,
+  "new": 18,
+  "total": 249
+ },
+ "mlp": "relu2",
+ "eps": 0.1,
+ "epsq": 0.1,
+ "S_pool": 4,
+ "softcap": false,
+ "dedicated": false,
+ "t_jac": 25.2,
+ "t_svd": 138.2
+}

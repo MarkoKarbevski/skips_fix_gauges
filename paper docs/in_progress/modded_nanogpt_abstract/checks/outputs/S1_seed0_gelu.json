@@ -1,0 +1,33 @@
+{
+ "name": "S1",
+ "seed": 0,
+ "tag": "gelu",
+ "Params": 3945,
+ "sequences": 116,
+ "T": 6,
+ "rows": 6960,
+ "rank": 3795,
+ "nullity": 150,
+ "last_nonzero_rel": 2.639461406556307e-09,
+ "first_zero_rel": 7.857338620955158e-17,
+ "map_columns": 257,
+ "map_rank": 249,
+ "map_max_resid": 0.011005385368436708,
+ "predicted": {
+  "QK": 15,
+  "VO": 46,
+  "units": 99,
+  "mix": 30,
+  "gains": 41,
+  "new": 18,
+  "total": 249
+ },
+ "mlp": "gelu",
+ "eps": 0.1,
+ "epsq": 0.1,
+ "S_pool": 4,
+ "softcap": true,
+ "dedicated": false,
+ "t_jac": 43.2,
+ "t_svd": 141.5
+}

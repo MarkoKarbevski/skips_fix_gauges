@@ -1,0 +1,33 @@
+{
+ "name": "S1",
+ "seed": 0,
+ "tag": "dedicated",
+ "Params": 3945,
+ "sequences": 116,
+ "T": 6,
+ "rows": 6960,
+ "rank": 3696,
+ "nullity": 249,
+ "last_nonzero_rel": 1.0800691619445712e-08,
+ "first_zero_rel": 6.523220932388412e-17,
+ "map_columns": 257,
+ "map_rank": 249,
+ "map_max_resid": 2.396418177207289e-17,
+ "predicted": {
+  "QK": 15,
+  "VO": 46,
+  "units": 99,
+  "mix": 30,
+  "gains": 41,
+  "new": 18,
+  "total": 249
+ },
+ "mlp": "relu2",
+ "eps": 0.1,
+ "epsq": 0.1,
+ "S_pool": 4,
+ "softcap": true,
+ "dedicated": true,
+ "t_jac": 39.4,
+ "t_svd": 137.3
+}

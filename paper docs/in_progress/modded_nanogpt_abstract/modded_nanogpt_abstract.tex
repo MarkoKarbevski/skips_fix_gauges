@@ -1,0 +1,1462 @@
+\documentclass[10pt]{article}
+% Layout of the companion extended abstract: single column, 10pt Times, 5.5in x 9in text block.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements: Proposition 1, Theorem 2, ...
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{claim}[theorem]{Claim}
+\crefname{equation}{}{}
+\crefname{claim}{Claim}{Claims}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Wread}{W_{\mathrm{read}}}
+\newcommand{\Wwrite}{W_{\mathrm{write}}}
+\newcommand{\dm}{d_{\mathrm{model}}}
+\newcommand{\dhid}{d_{\mathrm{hidden}}}
+\newcommand{\nv}{n_{\mathrm{vocab}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\newcommand{\Par}{\mathrm{Params}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\rot}{\operatorname{rot}}
+\newcommand{\sig}{\operatorname{sig}}
+\newcommand{\capf}{\operatorname{cap}}
+\newcommand{\relu}{\operatorname{ReLU}}
+\newcommand{\gelu}{\operatorname{GELU}}
+\newcommand{\Attn}{\operatorname{Attn}}
+\newcommand{\Mlp}{\operatorname{Mlp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\WQ}[2]{W_{\mathrm Q,#2}^{#1}}
+\newcommand{\WK}[2]{W_{\mathrm K,#2}^{#1}}
+\newcommand{\WV}[2]{W_{\mathrm V,#2}^{#1}}
+\newcommand{\WO}[2]{W_{\mathrm O,#2}^{#1}}
+\newcommand{\Ev}[1]{E^{(#1)}}
+\newcommand{\grp}[1]{\langle #1\rangle}
+% gains
+\newcommand{\ra}[1]{r_{\mathrm a}^{#1}}
+\newcommand{\rmm}[1]{r_{\mathrm m}^{#1}}
+\newcommand{\pa}[1]{p_{\mathrm a}^{#1}}
+\newcommand{\pmm}[1]{p_{\mathrm m}^{#1}}
+
+% At the end of a statement: a link to its proof.
+\newcommand{\prf}[2]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil{\normalfont\small[\hyperref[#1]{Proof: App.~\ref*{#2}}]}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newcommand{\prfanchor}[1]{\phantomsection\label{#1}}
+
+\title{\Large\bfseries Which Parameters of a NanoGPT Speedrun Record\\ Are Redundant?\\[2pt]{\normalsize\mdseries Draft of 26 December 2026}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}
+\and Antonij Mijoski\\
+Independent researcher\\
+{\small\texttt{antonijmijo@gmail.com}}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+A residual transformer has few redundant parameters: at generic weights they come from one change of basis of the residual stream and from changes of basis inside the attention heads. The records of the NanoGPT speedrun depart from this architecture in many small ways, chosen for training speed. Which of their parameters are redundant? Here we answer this for the record model of August 2026. Its residual stream keeps no change of basis, and its continuous symmetries have $18$ percent of the dimension that they have in a plain transformer of the same widths. We prove that the listed maps are symmetries, and compare their span with the kernel of the Jacobian on small copies of the model. N-gram embeddings with random signs, weights per group of channels, and values that read slices of the stream each tie the stream to its coordinates. Lemmas on matrices give the effect of each design choice alone, for use on other models.
+\end{abstract}
+\vspace{-0.6\baselineskip}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/redundant_by_kind.pdf}
+\caption{\textbf{Redundant parameters by kind.} Dimensions of the continuous symmetries of the record model (\cref{prop:sym}) and of a plain pre-RMSNorm transformer with the same widths, heads and layers (\cref{sec:plain}). The record model keeps none in the residual stream and gains one per hidden unit of its MLPs.}
+\label{fig:bars}
+\end{figure}
+\vspace{-1.0\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+In a residual transformer under pre-RMSNorm, the redundant parameters are known. One orthogonal change of basis of the residual stream, the same for all layers, and two changes of basis inside every attention head keep the function of the network. With a shift of the logits that the softmax does not see, they are all that is redundant for attention and GELU layers at generic weights \citep{karbevski2026skips}. This count rests on how plain the architecture is. No layer singles out a coordinate of the stream, and a head sees its queries, keys and values only through products of two matrices.
+
+The NanoGPT speedrun \citep{jordan2024modded} asks for the fastest way to train a language model to a cross-entropy of $3.28$ on the FineWeb validation set, on eight H100 GPUs. Since May 2024 its records have brought the time from $45$ minutes to $40$ seconds, and many of them change the model. The record of 30 August 2026, the $92$nd, is far from plain (\cref{tab:choices}). Rows of a hashed n-gram table enter the stream with random signs. Queries and keys are normalized \citep{henry2020qknorm} and rotated \citep{su2021roformer}. Some heads work in pairs, some remove from their output its component along the value of the token \citep{zhai2026xsa}, and some add an embedding of the token to their values. The MLPs square a ReLU \citep{so2021primer}. Trained and computed gains weigh every skip. At the end a small net mixes ten sources, earlier states and embeddings, into the stream with one weight per group of $64$ channels, an extension of the dynamic dense connections of \citet{xiao2025mudd}. A bounded map caps the logits.
+
+Which parameters of this model are redundant? \Cref{fig:bars} gives the answer by kind of symmetry, and \cref{tab:choices} by design choice.
+\begin{itemize}
+\item \textbf{The residual stream keeps no change of basis.} The signs of the n-gram rows, the weights per group of channels and the values that read the stream in slices each restrict the orthogonal matrix of a plain transformer, the first of them to the identity (\cref{sec:stream}).
+\item \textbf{The heads keep a fifth of their changes of basis.} Normalized and rotated queries and keys leave $32$ rotations to a head of width $64$. Paired heads share their changes of basis, and the heads that subtract a projection or add an embedding keep rotations or scales only (\cref{sec:layers}).
+\item \textbf{The model gains small symmetries.} Every hidden unit of a squared-ReLU MLP can be rescaled, and $718$ more dimensions come from gains, coefficients and tables that are read in part (\cref{sec:layers}).
+\item \textbf{We prove that these maps are symmetries,} of dimension $204{,}027$ at the sizes of the record, and independent at generic weights (\cref{prop:sym}). So the functional dimension is at most the number of parameters minus $204{,}027$.
+\item \textbf{We measure the kernel of the Jacobian} of the parameter-to-output map on small copies of the model and compare it with the span of these maps (\cref{sec:count}). We do not prove that nothing else is redundant.
+\end{itemize}
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.72in}>{\raggedright\arraybackslash}p{0.86in}>{\raggedright\arraybackslash}p{1.86in}>{\raggedright\arraybackslash}p{0.72in}@{}}
+\toprule
+\textbf{Design choice of the record model} & \textbf{Acts on} & \textbf{What is left} & \textbf{Proven} \\
+\midrule
+N-gram rows enter the stream with signs from a fixed pool & stream, (P1) & nothing & \cref{lem:signs} \\
+\addlinespace[2pt]
+The final mix has one weight per group of $64$ channels & stream, (P1) & rotations inside each of the $12$ groups & \cref{lem:groups} \\
+\addlinespace[2pt]
+Values read the stream in slices of $128$ channels & stream, (P1); values, (P2) & rotations inside each of the $6$ slices, the same for stream and values & \cref{lem:slices} \\
+\addlinespace[2pt]
+A gate reads the first $12$ channels & stream, (P1) & all but $756$ dimensions & \cref{lem:leading} \\
+\midrule
+Queries and keys are normalized & heads, (P2) & orthogonal $K$ & \cref{lem:qk} \\
+\addlinespace[2pt]
+\dots and rotated in $32$ planes & heads, (P2) & a rotation in each plane, and all rotations of the entries that are not rotated & \cref{lem:qk} \\
+\addlinespace[2pt]
+Two heads share one sequence & heads, (P2) & one $K$ and one $K'$ for both & \cref{prop:sym} \\
+\addlinespace[2pt]
+A head subtracts the projection of its output on the value of the token & values, (P2) & $K' = c\,O$ with $O$ orthogonal & \cref{lem:xsa} \\
+\addlinespace[2pt]
+A token embedding is added to the values & values, (P2) & one scale, and one more per pair of heads in layer $2$ & \cref{prop:sym} \\
+\midrule
+The MLPs square a ReLU & hidden units & adds one rescaling per hidden unit & known \\
+\addlinespace[2pt]
+The logits are capped & readout, (P3) & nothing & \cref{lem:cap} \\
+\addlinespace[2pt]
+Gains and small nets weigh the skips & -- & adds $694$ dimensions & \cref{prop:sym} \\
+\addlinespace[2pt]
+Some heads read half of an embedding & tables & adds $24$ dimensions & \cref{lem:tables} \\
+\bottomrule
+\end{tabular}
+\caption{What the design choices do to the symmetries (P1) to (P3) of a plain transformer (\cref{sec:plain}), each taken alone. The lemmas are statements on matrices, in \cref{app:lemmas}. \Cref{tab:alone} measures each row in a small transformer.}
+\label{tab:choices}
+\end{table}
+
+\section{A plain transformer and the record model}\label{sec:plain}
+
+\para{A plain transformer.} A language model reads a sequence of tokens $z_1, \dots, z_T$ from a vocabulary of $\nv$ entries. The row $E[z_t]$ of an embedding table $E \in \R^{\nv\times\dm}$ starts the residual stream of token $t$, and with $h_0$ the matrix of these rows,
+\begin{equation}\label{eq:plain}
+h_\ell = h_{\ell-1} + \mathcal L_\ell\big(N(h_{\ell-1})\big) \quad (1 \le \ell \le L), \qquad y = \operatorname{softmax}\big(N(h_L)\,D\big),
+\end{equation}
+with a readout $D \in \R^{\dm\times\nv}$. Here $N$ is RMSNorm, $N(v) = v/\sqrt{\norm{v}^2/\dm + \varepsilon}$ for a row $v$, with a fixed $\varepsilon > 0$. A layer $\mathcal L(n) = f(n\Wread)\,\Wwrite$ is an attention layer or an MLP. Head $i$ of an attention layer has the matrices $W_{\mathrm Q,i}, W_{\mathrm K,i}, W_{\mathrm V,i} \in \R^{\dm\times d_h}$ and $W_{\mathrm O,i} \in \R^{d_h\times\dm}$. Token $t$ gives an earlier token $s$ the score $n_tW_{\mathrm Q,i}W_{\mathrm K,i}^\top n_s^\top/\sqrt{d_h}$, and the head writes the values $n_sW_{\mathrm V,i}$, weighted by the softmax of the scores, through $W_{\mathrm O,i}$.
+
+Three families of maps keep the function $z \mapsto y$ of this network. We write $\one$ for the column of ones.
+\begin{itemize}
+\item[\textbf{(P1)}] \textbf{The stream.} For an orthogonal $\dm\times\dm$ matrix $G$: $E \mapsto EG$, $\Wwrite^{\ell} \mapsto \Wwrite^{\ell}G$, $\Wread^{\ell} \mapsto G^\top\Wread^{\ell}$ and $D \mapsto G^\top D$, as $N(hG) = N(h)\,G$ \citep{ashkboos2024slicegpt,theus2025glmc}.
+\item[\textbf{(P2)}] \textbf{The heads.} For invertible $d_h\times d_h$ matrices $K$ and $K'$: $(W_{\mathrm Q,i}, W_{\mathrm K,i}) \mapsto (W_{\mathrm Q,i}K,\ W_{\mathrm K,i}K^{-\top})$ and $(W_{\mathrm V,i}, W_{\mathrm O,i}) \mapsto (W_{\mathrm V,i}K',\ K'^{-1}W_{\mathrm O,i})$ \citep{elhage2021circuits,wang2025gauge}.
+\item[\textbf{(P3)}] \textbf{The readout.} For a column $u \in \R^{\dm}$: $D \mapsto D + u\,\one^\top$, which adds the same number to all logits of a token.
+\end{itemize}
+Their dimensions are $\dm(\dm-1)/2$, $2\,d_h^2$ per head and $\dm$. The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its $\Par$ parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}, and $\Par$ minus this rank is the number of \emph{redundant} parameters. Every continuous symmetry is redundant. For attention and GELU layers, the first of them an attention layer, a large enough vocabulary and almost all weights, (P1) to (P3) are all that is redundant \citep[Theorems~4 and~35, Proposition~34]{karbevski2026skips}.
+
+\para{The record model.} We describe the function that the record model computes at inference, as its code defines it; \cref{app:model} has the full definition and \cref{fig:graph} its computation graph. The model has $\dm = 768$ and $11$ layers, of which seven have attention, with $H = 6$ heads of width $d_h = 128$, and ten have MLPs of $\dhid = 2816$ hidden units, eleven in all. Its stream $x$ does not follow \eqref{eq:plain}. A typical layer is
+\begin{equation}\label{eq:layer}
+x \;\leftarrow\; r\,x + p\,\mathcal L\big(N(x)\big) + \xi\,x^0 + \eta\,b,
+\end{equation}
+where $r$ and $p$ are trained gains, $x^0$ is the normalized embedding of the token, $b$ is its n-gram vector, and the gates $\xi$ and $\eta$ are outputs of a small net that reads the stream. Three more things matter below.
+\begin{itemize}
+\item \emph{Signs.} The n-gram vector of token $t$ is $b_t = B[\beta_t]\odot S[\varsigma_t] + B[\beta'_t]\odot S[\varsigma'_t]$, with the entrywise product $\odot$. Here $B$ is a trained table with $84.6$ million rows, $S \in \{+1, -1\}^{8192\times\dm}$ is a fixed matrix of random signs, and the row numbers are hashes of the last two and of the last three tokens. A row of $B$ is shared, on average, by $60$ of the possible bigrams or by three million of the possible trigrams, which meet it with different rows of $S$.
+\item \emph{Groups and slices.} The $\dm$ channels of the stream form $12$ groups of $d_R = 64$ consecutive channels, and head $i$ owns the two groups $2i$ and $2i+1$, a slice of $d_h$ channels. For a row $y \in \R^{\dm}$ we write $y\grp g$ for its channels in group $g$ and $y|_i$ for its slice of head $i$. The value of head $i$ at a token is $v_i = n\,W_{\mathrm V,i} + \mathrm{aux}|_i$, where $\mathrm{aux} \in \R^{\dm}$ is a gated row of a table $\Ev\ell \in \R^{\nv\times\dm}$, a \emph{value embedding}, and in the last layer also a combination of three earlier states of the stream.
+\item \emph{The final mix.} After the last layer, ten \emph{sources} are added to the stream: five earlier states, two of them normalized, and the rows of the four value embeddings. Source $k$ enters the channels of group $g$ with the weight $\nu_k + \delta_{k,g}$, where $\nu$ and $\delta$ are outputs of a small net \eqref{eq:finalmix}. The output is $\operatorname{softmax}\big(\capf(N(x)\,D)\big)$ with $\capf(z) = 23\,\sig((z+5)/7.5)$ and the logistic function $\sig$.
+\end{itemize}
+
+\section{The residual stream keeps no change of basis}\label{sec:stream}
+
+In a plain transformer the matrix $G$ of (P1) passes because everything that writes into the stream or reads from it is a trained matrix, which can take up $G$. An identity skip ties the bases of two hidden states \citep[Theorem~3]{karbevski2026skips}. The record model ties the basis of the stream to its coordinates, in four ways.
+
+\para{Signs.} A change of basis $G$ would turn the n-gram vector $b$ into $bG$, and the table $B$ would have to take it up. A row $\rho$ of $B$ meets several rows $s$ of $S$, so one new row $\rho'$ would have to satisfy
+\begin{equation}\label{eq:signs}
+(\rho\odot s)\,G = \rho'\odot s \qquad\text{for every sign row } s \text{ that } \rho \text{ meets}.
+\end{equation}
+Such a row $\rho'$ exists for every row $\rho$ only if $G_{ij} = 0$ for all channels $i$ and $j$ that two of these sign rows tell apart, which means $s_is_j \neq s'_is'_j$ (\cref{lem:signs}). If every two channels are told apart, $G$ is diagonal, and an orthogonal diagonal matrix has the entries $\pm1$. For $60$ independent sign rows this fails with probability at most $\binom{768}{2}\,2^{-59}$, which is below $10^{-12}$. So the signs alone leave the stream no continuous change of basis. Without the signs the table takes up every $G$ (\cref{tab:alone}).
+
+\para{Groups.} The final mix multiplies the channels of group $g$ of a source by the number $\nu_k + \delta_{k,g}$. Let $M_w$ be the diagonal matrix that multiplies the channels of group $g$ by $w_g$. A matrix $G$ passes only if for every $w \in \R^{12}$ there is $w'$ with $G\,M_{w'} = M_w\,G$. Then $G$ permutes the groups, and in a continuous family it maps every group to itself (\cref{lem:groups}). Alone, this leaves a rotation inside each of the $12$ groups, $12\cdot\binom{64}{2} = 24{,}192$ of $294{,}528$ dimensions. The dynamic dense connections of \citet{xiao2025mudd} weigh a whole earlier state by one number, which commutes with every $G$. The weights per group are an addition of the record.
+
+\para{Slices.} In the last layer, head $i$ adds the slice $(\mu_0c^0 + \mu_1c^7 + \mu_2c^9)|_i$ to its values, where $c^0$, $c^7$ and $c^9$ are three earlier states of the stream and the weights $\mu_k$ are outputs of a small net. If $G$ acts on the stream and $K'_i$ on the values of head $i$, this forces $G$ to map every slice to itself and $K'_i$ to be a multiple of the block of $G$ on the slice (\cref{lem:slices}). The value embeddings are tied in the same way, because their rows enter the values by slices and the final mix by groups.
+
+\para{Leading channels.} The gate of the first step reads the first $12$ channels of the embedding through one trained row $w_{\mathrm s}$, and the gates of the value embeddings read the first $6$ channels of the normalized stream. A matrix $G$ passes the first gate only if it maps the row $(w_{\mathrm s}, 0, \dots, 0)$ to a row of the same form, which removes $\dm - 12$ dimensions (\cref{lem:leading}).
+
+Each of the four alone leaves what \cref{tab:choices} lists, and together they leave nothing. In the small copies of \cref{sec:count} no kernel direction of the Jacobian moves the basis of the stream.
+
+\section{Inside the layers}\label{sec:layers}
+
+\para{Queries and keys.} The record model normalizes the queries and keys of a head, $\hat q = N(n\,W_{\mathrm Q,i})$ and $\hat k = N(n\,W_{\mathrm K,i})$, and rotates them by a matrix $\mathcal R$ that turns $32$ pairs of entries by distinct angles: token $t$ gives token $s$ the score $\sigma\,\hat q_t\,\mathcal R^{\,t-s}\,\hat k_s^\top$ with a fixed scale $\sigma$. Rotary embeddings alone leave the matrices $K$ of (P2) that commute with $\mathcal R$ \citep{wang2025gauge,tran2026equivalence}. The normalization alone leaves the orthogonal $K$, as $N(yK) = N(y)\,K$ only for these (\cref{lem:qk}). Together they leave the orthogonal matrices that commute with $\mathcal R$: one rotation in each of the $32$ planes and, in the two layers whose heads have $64$ more entries that $\mathcal R$ does not move, any orthogonal matrix on those. A head of width $64$ keeps $32$ of its $4096$ dimensions, and a head of width $128$ keeps $32 + \binom{64}{2} = 2048$ of $16{,}384$. In three layers the heads $j$ and $j+3$ interleave their tokens in one sequence of twice the length, so queries of one meet keys of the other, and the two heads share $K$.
+
+\para{Values and outputs.} Four things restrict the matrix $K'$ of (P2).
+\begin{itemize}
+\item Paired heads share $K'$ as well. In the two paired layers without value embeddings, a pair keeps all invertible $K'$: $128^2$ dimensions, where two plain heads have twice as many.
+\item Two layers replace the output $y$ of a head by $y - \tanh(\alpha)\,(y v^\top/\norm{v}^2)\,v$, with the value $v$ of the token and a gate $\alpha$ \citep{zhai2026xsa}. The projection commutes with $K'$ only if $K'K'^\top$ is a multiple of the identity (\cref{lem:xsa}), which leaves $\binom{128}{2} + 1$ dimensions to a head.
+\item Where a value embedding is added to the values, its table would have to take up $K'$. The final mix reads the same table by groups, so $K'$ multiplies each group by a number. One number can be undone in the weights of the final mix. In layer $2$, a second number per pair of heads can be undone, because another table is free on the same group (\cref{app:sym}).
+\item The last layer adds slices of the stream, which has no change of basis left. Its heads keep one scale.
+\end{itemize}
+
+\para{Hidden units.} A hidden unit of a squared-ReLU MLP with the read column $c_i$ and the write row $a_i$ computes $\relu(n\,c_i)^2\,a_i$, which does not change under $(c_i, a_i) \mapsto (\lambda c_i,\ a_i/\lambda^2)$ for $\lambda > 0$ \citep{gluch2021noether,zhao2023symmetries}. A GELU unit has no such rescaling \citep{godfrey2022symmetries}. So this choice adds one dimension per hidden unit, $30{,}976$ in the eleven MLPs. In a copy of the model with GELU, the redundant parameters are fewer by exactly the number of hidden units (\cref{tab:copies}).
+
+\para{The readout.} With the cap, two readouts $D$ and $D'$ give the same outputs $\operatorname{softmax}(\capf(y\,D))$ for all rows $y$ only if $D' = D$, as soon as $D$ has two different columns (\cref{lem:cap}). So (P3) is gone. A copy of the model without the cap gets its $\dm$ dimensions back (\cref{tab:copies}).
+
+\para{Gains, coefficients, tables.} A gain next to a matrix is redundant: in \eqref{eq:layer}, $p \mapsto cp$ and $\Wwrite \mapsto \Wwrite/c$ change nothing. The record model has $42 + 2H = 54$ maps of this kind (\cref{app:sym}). Four of them rescale a state of the stream between two gains, where nothing normalized reads it, and two rescale a table against the gates that weigh it. In the final mix, the weight $\nu_k + \delta_{k,g}$ is computed from $64$ hidden features through the sum of a column for the source and a column for the group, and a shift between the two is redundant: $640$ dimensions (\cref{lem:offsets}). Last, two layers have values of width $64$ and read only the first group of every slice of their value embeddings. On the other six groups these two tables are read by the final mix alone, which sees them only through four weighted sums over the four tables: $4$ dimensions per group, $24$ in all (\cref{lem:tables}).
+
+\section{The count}\label{sec:count}
+
+\begin{proposition}[Symmetries of the record model]\label{prop:sym}
+The maps \textup{(S1)} to \textup{(S5)} of \cref{app:sym} keep the function $F_\theta$ of the record model, for all weights $\theta$ and all sequences of tokens; the $H + 1$ maps that rescale values under the projection do so where every value $v$ of the layers $1$ and $3$ has $\norm{v}^2 > 10^{-8}$. For almost all $\theta$ the tangent directions of the maps at $\theta$ are linearly independent, of total dimension
+\[
+\mathcal N = 25{,}248 + 147{,}085 + 30{,}976 + 664 + 54 = 204{,}027,
+\]
+for the queries and keys, the values and outputs, the hidden units, the final mix and the gains, in this order. So the functional dimension of the record model is at most $\Par - \mathcal N$ at almost all weights that satisfy this condition on the inputs. \prf{prf:sym}{app:prf-sym}
+\end{proposition}
+
+As a count of symmetries, $\mathcal N$ is only a lower bound for the number of redundant parameters. We measure that it is attained. The code of the model fixes its sizes only through $\dm = Hd_h$ and a few widths, so we build copies with $\dm = 8$ and $16$ and all eleven layers (\cref{app:numerics}). For each copy, formula \eqref{eq:count} gives a number $\mathcal N$ of independent symmetries, and we compute the exact Jacobian of the map from its parameters to its outputs on random sequences of six tokens.
+\begin{itemize}
+\item In the first copy, for two draws of the weights, the rank of the Jacobian is $\Par - \mathcal N$, and its kernel is the span of the tangent directions of (S1) to (S5). \Cref{tab:copies} has the other copies, and \cref{app:numerics} says what each of them shows.
+\item With GELU in the place of the squared ReLU, the rank rises by the number of hidden units, and without the cap it falls by $\dm$.
+\item Added one at a time to a plain transformer, the design choices change the count as \cref{tab:choices} says (\cref{tab:alone}).
+\end{itemize}
+
+\Cref{tab:kinds} compares the record model with a plain transformer \eqref{eq:plain} that has the same layers and widths: seven attention layers of six heads, with queries and keys of width $64$ in five layers and $128$ in two, values of width $128$ in five layers and $64$ in two, and eleven GELU MLPs. The record model keeps $18$ percent of the symmetries of this transformer. Its layers hold $60.2$ million parameters, of which $0.34$ percent are redundant by our count. The tables hold far more, $232$ million entries without the n-gram table and $65$ billion with it, and $32$ of the symmetries change them.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Kind of symmetry} & \textbf{Plain transformer} & \textbf{Record model} & \textbf{In the record model} \\
+\midrule
+Change of basis of the stream & $294{,}528$ & $0$ & measured \\
+Queries and keys & $319{,}488$ & $25{,}248$ & (S1) \\
+Values and outputs & $540{,}672$ & $147{,}085$ & (S2) \\
+Hidden units of the MLPs & $0$ & $30{,}976$ & (S3) \\
+Readout & $768$ & $0$ & measured \\
+Final mix, gains & -- & $718$ & (S4), (S5) \\
+\midrule
+Total & $1{,}155{,}456$ & $204{,}027$ & \cref{prop:sym} \\
+\bottomrule
+\end{tabular}
+\caption{Dimensions of the continuous symmetries at the sizes of the record. Plain transformer: (P1) to (P3), which are all its redundant parameters \citep{karbevski2026skips}. Record model: the symmetries are proven; that there are no others is measured on small copies (\cref{tab:copies}).}
+\label{tab:kinds}
+\end{table}
+
+\para{The constant of the normalization.} All counts above are for RMSNorm with $\varepsilon > 0$, where the scale of a normalized row matters. The record model has $\varepsilon = 2^{-23}$, about $10^{-7}$. For $\varepsilon = 0$ a normalization forgets the scale of its input, and more maps keep the function. The query matrix and the key matrix of every head can be rescaled (\cref{lem:qk}), which gives $14H$ dimensions, and the embedding and the stream can be rescaled at $17$ places where only normalizations and gains read them. On the smallest copy with $\varepsilon = 0$, these $17 + 14H = 45$ maps keep the function, and with (S1) to (S5) they span the kernel of the Jacobian (\cref{tab:copies}). At the sizes of the record they would add $101$ dimensions. For $\varepsilon > 0$ the scale matters little: the norm of $N(c\,v)$ grows with $c$ at the relative rate $\varepsilon/(\norm{v}^2/n + \varepsilon)$ at $c = 1$, which is $10^{-7}$ for a row $v \in \R^n$ of unit mean square. So the record model has $101$ more directions that are redundant up to this rate.
+
+\section{Discussion}\label{sec:discussion}
+
+A residual transformer keeps one change of basis because its skips are identities and all else is a trained matrix. The record model adds to the stream things that are fixed in the coordinates: a pool of signs, groups and slices of channels, and the first few channels. Each of them is cheap. The signs alone remove all of the $294{,}528$ dimensions, and the groups alone all but $24{,}192$. The records select for training time, and we make no claim that speed and the loss of symmetry are linked. The counts make the question precise: one can add a fixed sign pattern to a plain transformer, or remove the signs from the record model, and compare the training.
+
+\para{What the counts do not cover.} They are for generic weights. At initialization many matrices of the record model are zero, and we have not examined trained weights. The model trains in lower precision than the double precision of our copies. The copies have $\dm \le 16$, a vocabulary of at most $18$ tokens and sequences of six tokens, and \cref{prop:sym} is our only statement at the sizes of the record.
+
+\para{Future work.}
+\begin{itemize}
+\item The symmetries of \cref{prop:sym} could be used to remove parameters without changing the function, as for plain transformers \citep{karbevski2026skips}: a pair of heads of layer $0$, for example, can make $d_h$ rows of one of its value matrices the identity. We have not worked out this reduction for all $204{,}027$ dimensions.
+\item We do not prove that nothing else is redundant. A proof would have to treat the gates and the n-gram table, which the proofs for plain transformers do not cover.
+\item The same count can be made for every record of the speedrun, which would show when each symmetry left the model.
+\end{itemize}
+
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{The record model}\label{app:model}
+
+This appendix defines the function $F_\theta$ that the record model computes at inference. We read it from the code of the record at commit \texttt{4ea6b93} of the repository \citep{jordan2024modded}, from the files \path{model/gpt.py}, \path{model/attention.py}, \path{perf/kernels/qkv_rope.py} and \path{ngram_table.py} of its folder \path{track_1_short}. Layers and heads are numbered from $0$, as in the code, and the tokens of a sequence from $1$. Vectors are rows, and matrices act on the right.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figs/record_model_computation_graph.pdf}
+\caption{\textbf{Computation graph of the record model.} Lines carry the normalized embedding $x^0$, the n-gram vector $b$, the saved states $c^\ell$ and the value embeddings $u^\ell$ to the layers that read them. Not drawn: the gains of the sublayers, the nets that compute the gates, and two normalized sources of the final mix.}
+\label{fig:graph}
+\end{figure}
+
+\para{Sizes.} The model dimension is $\dm = 768$. An attention layer has $H = 6$ heads of width $d_h = \dm/H = 128$, and $d_R = d_h/2 = 64$ is the width of the rotary part of a head. An MLP has $\dhid = 2816$ hidden units, and the vocabulary has $\nv = 50304$ entries. The $\dm$ channels of the stream form $2H = 12$ \emph{groups} of $d_R$ consecutive channels, and head $i$ \emph{owns} the groups $2i$ and $2i+1$. For a row $y \in \R^{\dm}$ we write $y\grp g \in \R^{d_R}$ for its channels in group $g$ and $y|_i = (y\grp{2i}, y\grp{2i+1}) \in \R^{d_h}$ for those that head $i$ owns.
+
+\para{Fixed maps.} RMSNorm is $N(v) = v/\sqrt{\norm{v}^2/n + \varepsilon}$ for a row $v$ of any width $n$, with $\varepsilon = 2^{-23} \approx 1.2\cdot10^{-7}$. The logistic function is $\sig(z) = 1/(1 + e^{-z})$, and $\capf(z) = 23\,\sig((z+5)/7.5)$. The matrix $\rot\vartheta = \big(\begin{smallmatrix}\cos\vartheta & \sin\vartheta\\ -\sin\vartheta & \cos\vartheta\end{smallmatrix}\big)$ turns the plane by the angle $\vartheta$, and for $q \in \{d_R, d_h\}$
+\[
+\mathcal R_q = \mathrm{blockdiag}\big(\rot\vartheta_1, \dots, \rot\vartheta_{d_R/2},\ I_{q - d_R}\big),
+\]
+with $d_R/2$ distinct angles in $(0, \pi)$: the rotation acts on the first $d_R$ entries, and for $q = d_h$ the last $d_R$ entries are \emph{stationary}. The attention has the scales $\sigma_{d_R}, \sigma_{d_h} > 0$ and the windows $\omega_{\mathrm s} < \omega_{\mathrm l}$, which the training schedule sets. Four hash maps send the last two or three tokens to a row of a table: $\beta$ and $\beta'$ to a row of the first and of the second half of the n-gram table, and $\varsigma$ and $\varsigma'$ to a row of the sign pool $S \in \{+1, -1\}^{8192\times\dm}$, a fixed matrix of random signs.
+
+\para{Parameters.}
+\begin{itemize}
+\item Tables: the embedding $E \in \R^{\nv\times\dm}$, the readout $D \in \R^{\dm\times\nv}$, the n-gram table $B \in \R^{n_B\times\dm}$ with $n_B = 84{,}602{,}880$ rows, and the value embeddings $\Ev\ell \in \R^{\nv\times\dm}$ for $\ell \in \{1, 2, 8, 10\}$.
+\item Attention, for the layers $\ell \in \{0, 1, 2, 3, 5, 8, 10\}$ and the heads $i$: $\WQ\ell i, \WK\ell i \in \R^{\dm\times q_\ell}$, $\WV\ell i \in \R^{\dm\times v_\ell}$ and $\WO\ell i \in \R^{v_\ell\times\dm}$, with $q_\ell = d_h$ for $\ell \in \{3, 10\}$ and $q_\ell = d_R$ otherwise, and $v_\ell = d_R$ for $\ell \in \{1, 8\}$ and $v_\ell = d_h$ otherwise; two gains $s_0^\ell$ and $s_1^\ell$ per layer.
+\item MLPs $j \in \{0, \dots, 6, 8, 8', 9, 10\}$, two in layer $8$ and none in layer $7$: $\Wread^{j} \in \R^{\dm\times\dhid}$ and $\Wwrite^{j} \in \R^{\dhid\times\dm}$.
+\item Gains: $\ra\ell$ for $\ell \in \{0, \dots, 5, 7, 8, 9\}$, $\pa\ell$ for $\ell \in \{0, 1, 2, 3, 5, 8\}$, $\rmm\ell$ for $\ell \le 9$, $\pmm\ell$ for $\ell \in \{0, \dots, 6, 8, 9\}$, and $\lambda_{\mathrm s}$, $\lambda_{\mathrm k}$.
+\item Gates: the row $w_{\mathrm s} \in \R^{12}$, and $\Gamma^\ell \in \R^{12\times H}$ for $\ell \in \{1, 2, 8\}$. Two gate nets, for $\kappa \in \{\mathrm{pre}, \mathrm{post}\}$, are $g_\kappa(x) = \gamma\,\big(\gelu(xA_\kappa)\,B_\kappa + b_\kappa\big)$ with $A_\kappa \in \R^{\dm\times64}$. The net $g_{\mathrm{pre}}$ has $3H+5$ outputs and $g_{\mathrm{post}}$ has $H+7$, and both share the gain $\gamma$.
+\item Coefficient nets: $\mu(x) = 0.1\,\big(\gelu(xA_\mu)\,B_\mu + b_\mu\big) \in \R^{14}$, and for the final mix $\nu(x) = 0.1\,\big(\gelu(xA_\nu)\,B_\nu + b_\nu\big) \in \R^{10}$ with the offsets $\delta(x)_{k,g} = 0.1\,\gelu(xA_\nu)\,\Delta_{\cdot,k,g}$, where $A_\mu, A_\nu \in \R^{\dm\times64}$ and $\Delta \in \R^{64\times10\times2H}$.
+\end{itemize}
+We write $\theta$ for all of them and $\Par$ for the number of their entries. The tensors of the code hold $10.8$M further entries that no forward pass reads (\cref{app:counts}).
+
+\para{Inputs of the stream.} Let $z = (z_1, \dots, z_T)$ be a sequence of tokens, and $e_t = E[z_t]$ the row of $E$ for token $t$. All steps below act on every token $t$, and we leave out the index $t$ where we can.
+\begin{enumerate}
+\item \emph{Smear.} $x_1 = e_1$, and $x_t = e_t + \lambda_{\mathrm s}\,\sig\big(e_t[1{:}12]\,w_{\mathrm s}^\top\big)\,e_{t-1}$ for $t \ge 2$, where $e_t[1{:}12]$ are the first $12$ entries of $e_t$. Then $x^0_t = N(x_t)$.
+\item \emph{N-gram vector.} $b_t = B[\beta_t]\odot S[\varsigma_t] + B[\beta'_t]\odot S[\varsigma'_t]$, with the entrywise product $\odot$, where $\beta_t$ and $\varsigma_t$ are the values of $\beta$ and $\varsigma$ at $(z_{t-1}, z_t)$ and $\beta'_t$ and $\varsigma'_t$ those of $\beta'$ and $\varsigma'$ at $(z_{t-2}, z_{t-1}, z_t)$. Where a token has no such history, the last row of that half of $B$, which is reserved for this, and the first row of $S$ are read. For the second token the code evaluates $\beta$ with the number of the reserved row in the place of $z_1$, so that the row $\beta_2$ depends on $z_2$ alone, while $\varsigma_2$ is the value of $\varsigma$ at $(z_1, z_2)$.
+\item \emph{Value embeddings.} $u^\ell_t = \Ev\ell[z_t]$ for $\ell \in \{1, 2, 8, 10\}$.
+\item \emph{Pre gate.} $g_{\mathrm{pre}}(x^0_t)$ is split, in this order, into $\alpha^1, \alpha^3, a^3 \in \R^H$ and the numbers $\xi^0, \xi^1, \xi^2, \eta^0, \eta^1$.
+\end{enumerate}
+
+\para{Attention.} The sublayer $\Attn_\ell(n;\ \mathrm{aux}, \alpha, a)$ takes rows $n_t \in \R^{\dm}$ and, in some layers, rows $\mathrm{aux}_t \in \R^{\dm}$ and $\alpha_t, a_t \in \R^H$. For token $t$ and head $i$ let
+\[
+\hat q_{t,i} = N\big(s_0^\ell\,n_t\WQ\ell i\big), \qquad \hat k_{t,i} = N\big(s_0^\ell\,n_t\WK\ell i\big), \qquad v_{t,i} = s_0^\ell\,n_t\WV\ell i + \mathrm{aux}_{t,i},
+\]
+where $\mathrm{aux}_{t,i}$ are the first $v_\ell$ entries of $\mathrm{aux}_t|_i$, or zero without $\mathrm{aux}$. So a layer with $v_\ell = d_R$ reads $\mathrm{aux}_t\grp{2i}$ and does not read $\mathrm{aux}_t\grp{2i+1}$.
+
+In the layers $\ell \in \{1, 3, 8, 10\}$, the query of $(t, i)$ is $\hat q_{t,i}\,\mathcal R^{\,t}$ and its key is $\hat k_{t,i}\,\mathcal R^{\,t}$, with $\mathcal R = \mathcal R_{q_\ell}$. For $\ell \in \{3, 10\}$ and $t \ge 2$, the stationary entries of the key are replaced by those of $\hat k_{t-1,i}$ (the \emph{key offset}). Token $t$ attends to itself and to the $\omega$ tokens before it, with $\omega = \omega_{\mathrm l}$ for $\ell \in \{3, 10\}$ and $\omega = \omega_{\mathrm s}$ for $\ell \in \{1, 8\}$: with the weights $\pi_{t,s,i}$, the softmax over these $s$ of $\sigma_{q_\ell}$ times the product of the query of $(t, i)$ with the key of $(s, i)$, the head computes $y_{t,i} = \sum_s\pi_{t,s,i}\,v_{s,i}$.
+
+The layers $\ell \in \{0, 2, 5\}$ have \emph{paired heads}. For $j < H/2$, the heads $j$ and $j + H/2$ share one sequence of length $2T$: position $2t-1$ holds the query, the key and the value of $(t, j)$, and position $2t$ those of $(t, j + H/2)$. The query and the key of $(t, i)$ are $\hat q_{t,i}\,\mathcal R^{\varphi}$ and $\hat k_{t,i}\,\mathcal R^{\varphi}$ with $\mathcal R = \mathcal R_{d_R}$ and the phase $\varphi = 2(t-1) + (i \bmod 2)$. A position attends to itself and to the $\omega_{\mathrm s}$ positions before it in its sequence, with the scale $\sigma_{d_R}$, and $y_{t,i}$ is the weighted sum of the values at these positions.
+
+Then, in this order:
+\begin{itemize}
+\item if $\alpha$ is given ($\ell \in \{1, 3\}$), $y_{t,i} \leftarrow y_{t,i} - \tanh(\alpha_{t,i})\,\dfrac{y_{t,i}\,v_{t,i}^\top}{\max(\norm{v_{t,i}}^2, 10^{-8})}\,v_{t,i}$;
+\item if $a$ is given ($\ell \in \{3, 10\}$), $y_{t,i} \leftarrow a_{t,i}\,y_{t,i}$;
+\item the output is $c_\ell\sum_iy_{t,i}\WO\ell i$, with $c_\ell = s_1^\ell\,\pa\ell$ for $\ell \neq 10$ and $c_{10} = s_1^{10}$.
+\end{itemize}
+
+\para{MLP.} $\Mlp_j(n) = \relu(n\Wread^{j})^2\,\Wwrite^{j}$, with the square taken entrywise.
+
+\para{The layers.} The stream starts at $x \leftarrow x^0 + \eta^0\,b$, and $c^0$ is this value. For $\ell \in \{1, 2, 8\}$ the gated value embedding is the row $\tilde u^\ell$ with $\tilde u^\ell|_i = 2\,\sig\big([\,N(x)[1{:}6],\ u^\ell[1{:}6]\,]\ \Gamma^\ell\big)_i\ u^\ell|_i$, computed from the stream $x$ at the start of layer $\ell$.
+\begin{itemize}
+\item[\textbf{0.}] $x \leftarrow \ra0x + \Attn_0(N(x)) + \xi^0x^0$, then $x \leftarrow \rmm0x + \pmm0\Mlp_0(N(x))$.
+\item[\textbf{1.}] $x \leftarrow \ra1x + \Attn_1(N(x);\ \tilde u^1, \alpha^1) + \xi^1x^0 + \eta^1b$, then $x \leftarrow \rmm1x + \pmm1\Mlp_1(N(x))$.
+\item[\textbf{2.}] $x \leftarrow \ra2x + \Attn_2(N(x);\ \tilde u^2) + \xi^2x^0$, then $x \leftarrow \rmm2x + \pmm2\Mlp_2(N(x))$.
+\item[\textbf{3.}] $x \leftarrow \ra3x + \Attn_3(N(x);\ \alpha^3, a^3)$, then $x \leftarrow \rmm3x + \pmm3\Mlp_3(N(x))$, and $c^3$ is this value.
+\item[\textbf{4.}] The post gate $g_{\mathrm{post}}(x)$ is split into $a^{10} \in \R^H$ and the numbers $\xi^4, \xi^5, \xi^7, \eta^4, \eta^5, \eta^9, \kappa$. Then $x \leftarrow \ra4x + \xi^4x^0 + \eta^4b$ and $x \leftarrow \rmm4x + \pmm4\Mlp_4(N(x))$.
+\item[\textbf{5.}] $x \leftarrow \ra5x + \Attn_5(N(x)) + \xi^5x^0 + \eta^5b$, then $x \leftarrow \rmm5x + \pmm5\Mlp_5(N(x))$.
+\item[\textbf{6.}] $x \leftarrow x + \sig(\lambda_{\mathrm k})\,\kappa\,c^3$, then $x \leftarrow \rmm6x + \pmm6\Mlp_6(N(x))$.
+\item[\textbf{7.}] $x \leftarrow \ra7x + \xi^7x^0$, then $x \leftarrow \rmm7x$, and $c^7$ is this value.
+\item[\textbf{8.}] $x \leftarrow \ra8x + \Attn_8(N(x);\ \tilde u^8)$, then $x \leftarrow \rmm8x + \pmm8\big(\Mlp_8(N(x)) + \Mlp_{8'}(N(x))\big)$.
+\item[\textbf{9.}] $x \leftarrow \ra9x + \eta^9b$, then $x \leftarrow \rmm9x + \pmm9\Mlp_9(N(x))$, and $c^9$ is this value.
+\item[\textbf{10.}] Let $\mu = \mu(c^9)$, with the entries $\mu_0, \dots, \mu_{13}$. The values receive $\mathrm{aux}$ with $\mathrm{aux}|_i = m_i\,u^{10}|_i + (\mu_0c^0 + \mu_1c^7 + \mu_2c^9)|_i$, where $m_i = \mu_6$ for $i < H/2$ and $m_i = \mu_7$ otherwise. Then
+\begin{align*}
+x' &= (1 + \mu_5)\,c^9 + \mu_3c^0 + \mu_4c^7, \\
+x'' &= \mu_8x' + \mu_9\Attn_{10}\big(N(c^7);\ \mathrm{aux}, a^{10}\big) + \mu_{10}c^0 + \mu_{11}b, \\
+x &\leftarrow \mu_{12}x'' + \mu_{13}\Mlp_{10}(n^{10}), \qquad n^{10} = N(x'').
+\end{align*}
+\end{itemize}
+
+\para{Final mix and output.} The \emph{sources} are $c^0$, $c^7$, $c^9$, $u^1$, $c^3$, $u^2$, $u^{10}$, $u^8$, $n^{10}$ and $N(c^7)$, numbered $k = 0, \dots, 9$. With $\nu = \nu(x)$ and $\delta = \delta(x)$ at the stream $x$ after layer $10$, every group $g$ gets its own coefficients:
+\begin{equation}\label{eq:finalmix}
+x^{\mathrm f}\grp g = x\grp g + \sum_{k=0}^{9}\big(\nu_k + \delta_{k,g}\big)\,\mathrm{source}_k\grp g .
+\end{equation}
+The output for token $t$ is $F_\theta(z)_t = \operatorname{softmax}\big(\capf(N(x^{\mathrm f}_t)\,D)\big)$, the probabilities of the next token.
+
+\para{What we leave out.} Training runs the same function in lower precision, and the validation loss masks pairs of tokens that the tokenizer never produces. A batch packs several documents: attention stays inside a document, while the smear and the n-grams of its first tokens read the end of the document before it. We define $F_\theta$ on one sequence that starts without history.
+
+\section{The symmetries of the record model}\label{app:sym}
+
+We list the maps of \cref{prop:sym} in the notation of \cref{app:model}. A matrix or number that is not named does not change. To \emph{multiply an output of a net by $c$} means to multiply its column of $B_\kappa$, $B_\mu$ or $B_\nu$ and its entry of $b_\kappa$, $b_\mu$ or $b_\nu$ by $c$ and, for an output $\nu_k$, also $\Delta_{\cdot,k,g}$ for all $g$. For the output $1 + \mu_5$ it means $B_{\mu}[\cdot, 5] \mapsto c\,B_\mu[\cdot, 5]$ and $b_\mu[5] \mapsto c\,b_\mu[5] + 10\,(c - 1)$. The weights of the final mix enter \eqref{eq:finalmix} through the columns
+\[
+w_k^g = B_\nu[\cdot, k] + \Delta_{\cdot,k,g} \in \R^{64}, \qquad \nu_k + \delta_{k,g} = 0.1\,\big(\gelu(xA_\nu)\,w_k^g + b_\nu[k]\big).
+\]
+
+\para{(S1) Queries and keys.} Let $K$ be an orthogonal $q_\ell\times q_\ell$ matrix with $K\mathcal R_{q_\ell} = \mathcal R_{q_\ell}K$. These are the matrices
+\[
+K = \mathrm{blockdiag}\big(\rot\phi_1, \dots, \rot\phi_{d_R/2},\ K'\big), \qquad \phi_j \in \R,\quad K' \in O(q_\ell - d_R),
+\]
+without $K'$ for $q_\ell = d_R$. For $\ell \in \{1, 3, 8, 10\}$ and a head $i$, the map is $\WQ\ell i \mapsto \WQ\ell iK$, $\WK\ell i \mapsto \WK\ell iK$. For $\ell \in \{0, 2, 5\}$ and $j < H/2$ it is the same map with one $K$ for both heads $i \in \{j, j + H/2\}$. We have $N(yK) = N(y)\,K$, so queries and keys are multiplied by $K$, and for all phases $\varphi, \varphi'$
+\[
+\big(\hat qK\,\mathcal R^{\varphi}\big)\big(\hat kK\,\mathcal R^{\varphi'}\big)^\top = \hat q\,\mathcal R^{\varphi-\varphi'}K K^\top\hat k^\top = \big(\hat q\,\mathcal R^{\varphi}\big)\big(\hat k\,\mathcal R^{\varphi'}\big)^\top .
+\]
+The key offset replaces the stationary entries of a key, which $K'$ maps to stationary entries. The dimension is $d_R/2$ per head for $\ell \in \{1, 8\}$, $d_R/2$ per pair for $\ell \in \{0, 2, 5\}$, and $d_R/2 + d_R(d_R-1)/2$ per head for $\ell \in \{3, 10\}$.
+
+\para{(S2) Values and outputs.}
+\begin{itemize}
+\item[(a)] $\ell \in \{0, 5\}$, $j < H/2$, $K$ an invertible $d_h\times d_h$ matrix: $\WV\ell i \mapsto \WV\ell iK$ and $\WO\ell i \mapsto K^{-1}\WO\ell i$ for both $i \in \{j, j + H/2\}$. Dimension $d_h^2$ per pair.
+\item[(b)] $\ell = 3$, a head $i$, $K = c\,O$ with $c > 0$ and $O$ orthogonal: $\WV3i \mapsto \WV3iK$, $\WO3i \mapsto K^{-1}\WO3i$. The values and the sums $y$ are multiplied by $K$, and $(yK)(vK)^\top/\norm{vK}^2 = yv^\top/\norm{v}^2$. Dimension $d_h(d_h-1)/2 + 1$ per head.
+\item[(c)] $\ell = 2$, $j < H/2$, $\lambda > 0$, where $b_\nu[3] \neq 0$. For both $i \in \{j, j + H/2\}$ and $g = 2i + 1$: the last $d_R$ columns of $\WV2i$ and the channels $g$ of $\Ev2$ are multiplied by $\lambda$, the last $d_R$ rows of $\WO2i$ by $1/\lambda$, and, with $\tau = (1 - \lambda)\,b_\nu[5]/b_\nu[3]$,
+\[
+\Ev1\grp g \mapsto \Ev1\grp g + \tau\,\Ev2\grp g, \qquad w_5^g \mapsto \big(w_5^g - \tau\,w_3^g\big)/\lambda ,
+\]
+with $\Ev2\grp g$ before its multiplication by $\lambda$, and with the change of $w_5^g$ made in $\Delta_{\cdot,5,g}$.
+The first three changes keep layer $2$. The last two keep the terms $k = 3$ and $k = 5$ of \eqref{eq:finalmix} on the group $g$, and no other part of the model reads $\Ev1\grp g$. Dimension $1$ per pair.
+\item[(d)] $\ell \in \{1, 2, 8\}$, $c > 0$: $\Ev\ell \mapsto c\,\Ev\ell$, the last $6$ rows of $\Gamma^\ell$ are multiplied by $1/c$, $\WV\ell i \mapsto c\,\WV\ell i$ and $\WO\ell i \mapsto \WO\ell i/c$ for all $i$, and the output $\nu_k$ of the source $u^\ell$ is multiplied by $1/c$. Dimension $1$ per layer.
+\item[(e)] $\ell = 10$, $c > 0$: $\WV{10}i \mapsto c\,\WV{10}i$ and $\WO{10}i \mapsto \WO{10}i/c$ for all $i$, and the outputs $\mu_0, \mu_1, \mu_2, \mu_6, \mu_7$ are multiplied by $c$. Dimension $1$.
+\end{itemize}
+In (b) and in (d) for $\ell = 1$, the constant $10^{-8}$ of the attention is not rescaled, so these maps keep the function where $\norm{v_{t,i}}^2 > 10^{-8}$ for all tokens $t$ and heads $i$ of the layer, before and after the map, an open condition.
+
+\para{(S3) Hidden units.} For an MLP $j$, a hidden unit $i$ with the column $c_i$ of $\Wread^{j}$ and the row $a_i$ of $\Wwrite^{j}$, and $\lambda > 0$: $(c_i, a_i) \mapsto (\lambda c_i,\ a_i/\lambda^2)$, as $\relu(\lambda z)^2 = \lambda^2\relu(z)^2$. Dimension $\dhid$ per MLP.
+
+\para{(S4) The final mix.}
+\begin{itemize}
+\item[(a)] For a source $k$ and a column $\iota \in \R^{64}$: $B_\nu[\cdot, k] \mapsto B_\nu[\cdot, k] + \iota$ and $\Delta_{\cdot,k,g} \mapsto \Delta_{\cdot,k,g} - \iota$ for all $g$. This keeps every $w_k^g$. Dimension $64$ per source.
+\item[(b)] Let $g$ be odd. The layers $1$ and $8$ have $v_\ell = d_R$, so only the final mix reads $\Ev1\grp g$ and $\Ev8\grp g$. Stack the four tables $\Ev1\grp g, \Ev2\grp g, \Ev8\grp g, \Ev{10}\grp g$ as $\mathcal T$, their weights $w_3^g, w_5^g, w_7^g, w_6^g$ as $\mathcal W$, and let $\bar b = (b_\nu[3], b_\nu[5], b_\nu[7], b_\nu[6])^\top$. Let $M$ be an invertible $4\times4$ matrix whose second and fourth rows are those of the identity, with $M^\top\bar b = \bar b$. The map is $\mathcal T \mapsto M\mathcal T$, $\mathcal W \mapsto M^{-\top}\mathcal W$: it changes only $\Ev1\grp g$, $\Ev8\grp g$ and $\Delta_{\cdot,k,g}$, and keeps $\sum_k(\nu_k + \delta_{k,g})\,\mathrm{source}_k\grp g$ over these four sources. The matrices $M$ have $8$ free entries and $4$ conditions, which are independent where $(b_\nu[3], b_\nu[7]) \neq (0, 0)$. Dimension $4$ per odd group.
+\end{itemize}
+
+\para{(S5) Gains.} Each line is one map for every $c > 0$: the quantities on the left are multiplied by $c$, those on the right by $1/c$.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+ & \textbf{times $c$} & \textbf{times $1/c$} & \textbf{number} \\
+\midrule
+1 & $s_0^\ell$ & $\WQ\ell i, \WK\ell i, \WV\ell i$ for all $i$ & $7$ \\
+2 & $s_1^\ell$ & $\WO\ell i$ for all $i$ & $7$ \\
+3 & $\pa\ell$ & $\WO\ell i$ for all $i$ & $6$ \\
+4 & output $\mu_9$ & $\WO{10}i$ for all $i$ & $1$ \\
+5 & $\pmm\ell$ & $\Wwrite^{\ell}$, and $\Wwrite^{8'}$ for $\ell = 8$ & $9$ \\
+6 & output $\mu_{13}$ & $\Wwrite^{10}$ & $1$ \\
+7 & output $a^3_i$ or $a^{10}_i$ & $\WO3i$ or $\WO{10}i$ & $2H$ \\
+8 & $\gamma$ & $B_{\mathrm{pre}}, b_{\mathrm{pre}}, B_{\mathrm{post}}, b_{\mathrm{post}}$ & $1$ \\
+9 & $\sig(\lambda_{\mathrm k})$ & output $\kappa$ & $1$ \\
+10 & $\rmm7$ & $\ra7$, output $\xi^7$ & $1$ \\
+11 & output $\mu_8$ & outputs $\mu_3$, $\mu_4$, $1 + \mu_5$ & $1$ \\
+12 & outputs $\eta^0, \eta^1, \eta^4, \eta^5, \eta^9, \mu_{11}$ & $B$ & $1$ \\
+13 & outputs $\mu_6, \mu_7, \nu_6$ & $\Ev{10}$ & $1$ \\
+14 & $\rmm3, \pmm3$ & $A_{\mathrm{post}}$, $\ra4$, outputs $\kappa$, $\nu_4$ & $1$ \\
+15 & $\rmm6, \pmm6$ & $\ra7$ & $1$ \\
+16 & $\rmm8, \pmm8$ & $\ra9$ & $1$ \\
+17 & $\rmm9, \pmm9$ & $A_\mu$, outputs $\mu_2$, $1 + \mu_5$, $\nu_2$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In line 9 the map replaces $\lambda_{\mathrm k}$ by the number $\lambda'_{\mathrm k}$ with $\sig(\lambda'_{\mathrm k}) = c\,\sig(\lambda_{\mathrm k})$, which exists for $c < 1/\sig(\lambda_{\mathrm k})$. Lines 14 to 17 multiply a state of the stream by $c$ between two gains: $c^3$ in line 14, $c^9$ in line 17, and the states after the layers $6$ and $8$ in lines 15 and 16, which only the next gain reads. One more map adds to the list: for $\iota \in \R$,
+\[
+\mu_3 \mapsto \mu_3 + \iota, \qquad \mu_{10} \mapsto \mu_{10} - \iota\,\mu_8,
+\]
+that is, $b_\mu[3] \mapsto b_\mu[3] + 10\,\iota$ and $(B_\mu[\cdot, 10], b_\mu[10]) \mapsto (B_\mu[\cdot, 10], b_\mu[10]) - \iota\,(B_\mu[\cdot, 8], b_\mu[8])$. It keeps $\mu_8\mu_3 + \mu_{10}$, the coefficient of $c^0$ in $x''$. Together these are $42 + 2H$ maps.
+
+\para{The count.} The dimensions add up to
+\begin{equation}\label{eq:count}
+\begin{aligned}
+\mathcal N \;=\;& \underbrace{\tfrac{3H}{2}\cdot\tfrac{d_R}{2} + 2H\cdot\tfrac{d_R}{2} + 2H\Big(\tfrac{d_R}{2} + \tfrac{d_R(d_R-1)}{2}\Big)}_{\text{(S1)}} \;+\; \underbrace{H\,d_h^2 + H\Big(\tfrac{d_h(d_h-1)}{2} + 1\Big) + \tfrac H2 + 4}_{\text{(S2)}} \\
+&+\; \underbrace{11\,\dhid}_{\text{(S3)}} \;+\; \underbrace{10\cdot64 + 4H}_{\text{(S4)}} \;+\; \underbrace{42 + 2H}_{\text{(S5)}} .
+\end{aligned}
+\end{equation}
+For the record model, $\mathcal N = 25{,}248 + 147{,}085 + 30{,}976 + 664 + 54 = 204{,}027$.
+
+\para{Further maps for $\varepsilon = 0$.} If the constant $\varepsilon$ of every normalization is zero, then $N(c\,v) = N(v)$ for $c > 0$, and the following maps keep the function as well. In each of them the quantities on the left are multiplied by $c > 0$ and those on the right by $1/c$.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+ & \textbf{times $c$} & \textbf{times $1/c$} & \textbf{number} \\
+\midrule
+a & $\WQ\ell i$, for one layer $\ell$ and one head $i$ & & $7H$ \\
+b & $\WK\ell i$, for one layer $\ell$ and one head $i$ & & $7H$ \\
+c & $E$ & $w_{\mathrm s}$ & $1$ \\
+d & $\ra\ell$, $\WO\ell i$ for all $i$, outputs $\xi^\ell$, $\eta^\ell$, for $\ell \in \{0, 1, 2, 3, 4, 5, 8, 9\}$ & $\rmm\ell$ & $8$ \\
+e & $\rmm\ell$, $\pmm\ell$, for $\ell \in \{0, 1, 2, 4\}$ & $\ra{\ell+1}$ & $4$ \\
+f & $\rmm5$, $\pmm5$, output $\kappa$ & $\rmm6$ & $1$ \\
+g & $\rmm7$ & $\ra8$, outputs $\mu_1$, $\mu_4$, $\nu_1$ & $1$ \\
+h & outputs $\mu_8$, $\mu_9$, $\mu_{10}$, $\mu_{11}$ & output $\mu_{12}$ & $1$ \\
+i & outputs $\mu_{12}$, $\mu_{13}$, $\nu_0, \dots, \nu_9$ & $A_\nu$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+In line d, a layer without attention has no $\WO\ell i$, and only the outputs $\xi^\ell$ and $\eta^\ell$ that the layer has are meant. Lines a and b rescale the input of a normalization of queries or keys, line c the input of the first normalization, and lines d to i a state of the stream that only normalizations and the gains on the right read. These are $17 + 14H$ maps. We do not prove that they keep the function for $\varepsilon = 0$; on the first copy of \cref{tab:copies} with $\varepsilon = 0$ they keep its outputs up to $2\cdot10^{-14}$.
+
+\subsection{Proof of Proposition~\ref*{prop:sym}}\label{app:prf-sym}
+\prfanchor{prf:sym}
+\para{The maps keep $F_\theta$.}
+We fix the parameters $\theta$, one map of the list in \cref{app:sym}, and a sequence $z$ of any length $T \ge 1$. For a quantity $X$ of \cref{app:model}, we write $X \mapsto Y$ if its value is $X$ at $\theta$ and $Y$ at the image of $\theta$ under the map. The quantity is \emph{kept} if $X \mapsto X$ for all its indices (tokens, heads, channels). A parameter is kept if the map does not change it.
+
+\Cref{app:model} computes $F_\theta(z)$ by a finite list of assignments. Each assignment computes one quantity from parameters, from constants that do not depend on $\theta$, and from quantities assigned earlier. The hash maps, the sign pool $S$, the windows and the rules for the first tokens belong to these constants. Hence a quantity is kept as soon as everything that its assignment reads is kept. We call this \emph{propagation}. For each map it is therefore enough to follow the assignments that read a changed parameter or a changed quantity. No map changes the readout $D$, so $F_\theta(z)$ is kept if $x^{\mathrm f}_t$ is kept for all $t$. An item below is proved once every changed parameter and every changed quantity has been followed to assignments whose results are kept.
+
+\emph{Names.} For $\ell \le 9$, let $\bar h^\ell$ and $h^\ell$ be the stream after the first and after the second assignment to $x$ in layer $\ell$. In particular
+\begin{equation}\label{eq:prf-states}
+\begin{aligned}
+\bar h^4 &= \ra4c^3 + \xi^4x^0 + \eta^4b, & \bar h^6 &= h^5 + \sig(\lambda_{\mathrm k})\,\kappa\,c^3, \\
+\bar h^7 &= \ra7h^6 + \xi^7x^0, & \bar h^9 &= \ra9h^8 + \eta^9b, \\
+h^7 &= \rmm7\,\bar h^7, \\
+h^8 &= \rlap{$\rmm8\,\bar h^8 + \pmm8\big(\Mlp_8(N(\bar h^8)) + \Mlp_{8'}(N(\bar h^8))\big),$}
+\end{aligned}
+\end{equation}
+and $h^\ell = \rmm\ell\,\bar h^\ell + \pmm\ell\Mlp_\ell(N(\bar h^\ell))$ for $\ell \in \{0, \dots, 6, 9\}$. By definition $c^3 = h^3$, $c^7 = h^7$ and $c^9 = h^9$. Let $h^{10} = \mu_{12}x'' + \mu_{13}\Mlp_{10}(n^{10})$ be the stream after layer $10$. We say that the stream is kept \emph{up to} a state if this state and all earlier states of the stream are kept. The hidden rows of the four nets are
+\[
+\begin{aligned}
+\psi_{\mathrm{pre}} &= \gelu(x^0A_{\mathrm{pre}}), & \psi_{\mathrm{post}} &= \gelu(c^3A_{\mathrm{post}}), \\
+\psi_\mu &= \gelu(c^9A_\mu), & \psi_\nu &= \gelu(h^{10}A_\nu).
+\end{aligned}
+\]
+With them, $g_\kappa = \gamma\,(\psi_\kappa B_\kappa + b_\kappa)$ for $\kappa \in \{\mathrm{pre}, \mathrm{post}\}$, $\mu = 0.1\,(\psi_\mu B_\mu + b_\mu)$ and $\nu_k + \delta_{k,g} = 0.1\,(\psi_\nu w_k^g + b_\nu[k])$. In the layers $\ell \in \{1, 2, 8\}$, let $\chi^\ell_i = 2\,\sig\big([\,N(x)[1{:}6],\ u^\ell[1{:}6]\,]\ \Gamma^\ell\big)_i$ be the gate of head $i$, so that $\tilde u^\ell|_i = \chi^\ell_i\,u^\ell|_i$. In an attention sublayer, let $\bar y_{t,i}$ be the weighted sum of the values, before the steps with $\alpha$ and $a$. We write $y_{t,i}$ for the row after these steps, which is the row that $\WO\ell i$ multiplies. Finally, let $\zeta_{t,i} = \bar y_{t,i}v_{t,i}^\top/\max(\norm{v_{t,i}}^2, 10^{-8})$ be the coefficient in the step with $\alpha$.
+
+\emph{Where things are read.} The following facts are read off the formulas of \cref{app:model}.
+\begin{itemize}[leftmargin=2.6em]
+\item[(R1)] In layer $\ell$, the matrices $\WQ\ell i$ and $\WK\ell i$ are read only in $\hat q_{t,i}$ and $\hat k_{t,i}$, the matrix $\WV\ell i$ only in $v_{t,i}$, and $\WO\ell i$ only in the output of the sublayer. The gain $s_0^\ell$ is read only in the products $s_0^\ell n_t\WQ\ell i$, $s_0^\ell n_t\WK\ell i$ and $s_0^\ell n_t\WV\ell i$, and the gains $s_1^\ell$ and $\pa\ell$ only in $c_\ell$. The rows $\hat q$ and $\hat k$ are read only in the queries and keys. The row $v_{t,i}$ is read only in the weighted sums $\bar y$ and, for $\ell \in \{1, 3\}$, in the step with $\alpha$ at $(t, i)$.
+\item[(R2)] For $\ell \in \{1, 2, 8\}$, the table $\Ev\ell$ is read only in $u^\ell$, and $u^\ell$ is read at exactly three places. The first is the gate $\chi^\ell$, which reads the channels $1$ to $6$. These lie in group $0$, as $6 \le d_R$. The second is $\mathrm{aux}|_i = \chi^\ell_i\,u^\ell|_i$ in layer $\ell$. For $\ell = 2$ all of $\mathrm{aux}|_i$ enters $v_{t,i}$, as $v_2 = d_h$. For $\ell \in \{1, 8\}$ only $\mathrm{aux}\grp{2i} = \chi^\ell_i\,u^\ell\grp{2i}$ enters, as $v_\ell = d_R$. The third is the final mix, with $u^1$, $u^2$, $u^8$ as the sources $3$, $5$, $7$. Consequently, for odd $g$ the channels $u^1\grp g$ and $u^8\grp g$ are read only in the final mix.
+\item[(R3)] The table $\Ev{10}$ is read only in $u^{10}$. The row $u^{10}$ is read only in $\mathrm{aux}$ of layer $10$, with the factor $m_i \in \{\mu_6, \mu_7\}$ on head $i$, and as the source $6$.
+\item[(R4)] The table $B$ is read only in $b$. The row $b$ is read at exactly six places, in the products $\eta^0b$ (start), $\eta^1b$ (layer $1$), $\eta^4b$ (layer $4$), $\eta^5b$ (layer $5$), $\eta^9b$ (layer $9$) and $\mu_{11}b$ (layer $10$). These six coefficients are read nowhere else.
+\item[(R5)] The outputs $\mu_0, \mu_1, \mu_2, \mu_6, \mu_7$ are read only in $\mathrm{aux}$ of layer $10$. The outputs $\mu_3, \mu_4, \mu_5$ are read only in $x'$, the outputs $\mu_8, \dots, \mu_{11}$ only in $x''$, and $\mu_{12}, \mu_{13}$ only in $h^{10}$. The row $x'$ is read only in the term $\mu_8x'$ of $x''$.
+\item[(R6)] The number $a^3_{t,i}$ is read only as the factor in the step with $a$ of layer $3$ at $(t, i)$, and $a^{10}_{t,i}$ only as the factor in that step of layer $10$. The number $\xi^7$ is read only in $\bar h^7$. The numbers $\kappa$ and $\sig(\lambda_{\mathrm k})$ are read only in $\bar h^6$.
+\item[(R7)] The state $c^3$ is read at exactly four places: in $\psi_{\mathrm{post}}$, in $\bar h^4$, in $\bar h^6$ and as the source $4$. The state $h^6$ is read only in $\bar h^7$, the state $\bar h^7$ only in $h^7$, and $h^8$ only in $\bar h^9$. The state $c^9$ is read at exactly four places: in $\psi_\mu$, in $\mathrm{aux}$ of layer $10$ as $\mu_2c^9$, in $x'$ as $(1 + \mu_5)\,c^9$, and as the source $2$. The queries, the keys and the matrices $\WV{10}i$ of layer $10$ read $N(c^7)$.
+\item[(R8)] The gains $\ra\ell$ are read only in $\bar h^\ell$, and the gains $\rmm\ell$ and $\pmm\ell$ only in $h^\ell$. The matrices $\Wread^{j}$ and $\Wwrite^{j}$ are read only in $\Mlp_j$. The matrix $A_{\mathrm{post}}$ is read only in $\psi_{\mathrm{post}}$, and $A_\mu$ only in $\psi_\mu$.
+\end{itemize}
+
+\emph{Step 1: orthogonal matrices. If $K$ is an orthogonal $q\times q$ matrix, then $N(yK) = N(y)\,K$ for every row $y \in \R^q$. A matrix $K = \mathrm{blockdiag}(\rot\phi_1, \dots, \rot\phi_{d_R/2})$ is orthogonal, and $K\mathcal R_{d_R}^{\,\varphi}K^\top = \mathcal R_{d_R}^{\,\varphi}$ for every integer $\varphi$.} The first claim holds because $\norm{yK} = \norm y$, so that the denominator of $N$ is the same. For the second claim, two rotations of the plane commute. Hence each block of $K$ commutes with the same block of $\mathcal R_{d_R}^{\,\varphi}$, and $K$ commutes with $\mathcal R_{d_R}^{\,\varphi}$. The claim follows from $KK^\top = I$.
+
+\emph{Step 2: outputs of nets.}
+\begin{itemize}[leftmargin=2.6em]
+\item[(i)] \emph{Let $\gamma$ and $\psi_{\mathrm{pre}}$ be kept. If the map multiplies the column of $B_{\mathrm{pre}}$ and the entry of $b_{\mathrm{pre}}$ of an output of $g_{\mathrm{pre}}$ by $c$, then the value of this output is multiplied by $c$. An output is kept if its column and its entry are kept. The same holds for $g_{\mathrm{post}}$ with $\psi_{\mathrm{post}}$, and for $\mu$ with $\psi_\mu$.} Indeed, the output $j$ of $g_\kappa$ is $\gamma\,(\psi_\kappa B_\kappa[\cdot, j] + b_\kappa[j])$, and $\mu_k = 0.1\,(\psi_\mu B_\mu[\cdot, k] + b_\mu[k])$. Each output reads only its own column and entry.
+\item[(ii)] \emph{Let $\psi_\mu$ be kept, and let the map multiply the output $1 + \mu_5$ by $c$ in the sense of \cref{app:sym}. Then $1 + \mu_5 \mapsto c\,(1 + \mu_5)$.} Indeed, $\mu_5 \mapsto 0.1\,\big(c\,\psi_\mu B_\mu[\cdot, 5] + c\,b_\mu[5] + 10\,(c - 1)\big) = c\,\mu_5 + c - 1$.
+\item[(iii)] \emph{Let $\psi_\nu$ be kept, and let the map multiply the output $\nu_k$ by $c$. Then $\nu_k + \delta_{k,g}$ is multiplied by $c$ for all $g$, and $\nu_{k'} + \delta_{k',g}$ is kept for $k' \neq k$ if the map keeps its weights $w_{k'}^g$ and $b_\nu[k']$.} The parameters $B_\nu$, $b_\nu$ and $\Delta$ are read only in $\nu$ and $\delta$, which are read only in \eqref{eq:finalmix}, through the numbers $\nu_k + \delta_{k,g} = 0.1\,(\psi_\nu w_k^g + b_\nu[k])$. The map multiplies $B_\nu[\cdot, k]$, $b_\nu[k]$ and $\Delta_{\cdot,k,g}$ for all $g$ by $c$. So it multiplies $w_k^g$ for all $g$ and $b_\nu[k]$ by $c$, and the claim follows.
+\end{itemize}
+
+\emph{Step 3: scores.} We split a row of width $d_h$ into its first and its last $d_R$ entries, for example $\hat q = (\hat q^{\mathrm{rot}}, \hat q^{\mathrm{st}})$. For a token $s$ let $s^- = s - 1$ if $s \ge 2$, and $1^- = 1$. For the layers with paired heads let $\varphi_{t,i} = 2(t-1) + (i \bmod 2)$ be the phase of $(t, i)$. We write $\mathcal R$ for $\mathcal R_{d_R}$. \emph{The attention weights of layer $\ell$ depend on $\theta$ only through the following products of a query with a key.}
+\begin{itemize}[leftmargin=2.6em]
+\item[(i)] \emph{For $\ell \in \{1, 8\}$, the product of the query of $(t, i)$ with the key of $(s, i)$ is $\hat q_{t,i}\,\mathcal R^{\,t-s}\,\hat k_{s,i}^\top$.}
+\item[(ii)] \emph{For $\ell \in \{3, 10\}$, it is $\hat q^{\mathrm{rot}}_{t,i}\,\mathcal R^{\,t-s}\,(\hat k^{\mathrm{rot}}_{s,i})^\top + \hat q^{\mathrm{st}}_{t,i}\,(\hat k^{\mathrm{st}}_{s^-,i})^\top$.}
+\item[(iii)] \emph{For $\ell \in \{0, 2, 5\}$ and two positions of one sequence that hold $(t, i)$ and $(t', i')$, the product of the query of $(t, i)$ with the key of $(t', i')$ is $\hat q_{t,i}\,\mathcal R^{\,\varphi_{t,i} - \varphi_{t',i'}}\,\hat k_{t',i'}^\top$. The heads $i$ and $i'$ belong to the same pair $\{j, j + H/2\}$.}
+\end{itemize}
+The weights are a softmax of these products times a fixed scale, over a fixed set of tokens or positions. The matrix $\mathcal R$ is orthogonal, so $\mathcal R^{\varphi}(\mathcal R^{\varphi'})^\top = \mathcal R^{\varphi-\varphi'}$. This gives (i) and (iii). For (ii), $\mathcal R_{d_h}^{\,t} = \mathrm{blockdiag}(\mathcal R^{\,t}, I_{d_R})$. So the query of $(t, i)$ is $(\hat q^{\mathrm{rot}}_{t,i}\mathcal R^{\,t},\ \hat q^{\mathrm{st}}_{t,i})$, and before the key offset the key of $(s, i)$ is $(\hat k^{\mathrm{rot}}_{s,i}\mathcal R^{\,s},\ \hat k^{\mathrm{st}}_{s,i})$. For $s = 1$ this is the key. For $s \ge 2$ the key offset replaces the last $d_R$ entries by $\hat k^{\mathrm{st}}_{s-1,i}$. Hence the key is $(\hat k^{\mathrm{rot}}_{s,i}\mathcal R^{\,s},\ \hat k^{\mathrm{st}}_{s^-,i})$ for all $s \ge 1$, and (ii) follows.
+
+\emph{Step 4: values.} Let $J$ be one head for $\ell \in \{1, 3, 8, 10\}$, and a pair $\{j, j + H/2\}$ for $\ell \in \{0, 2, 5\}$. Let $L$ be an invertible $v_\ell\times v_\ell$ matrix. \emph{Suppose that a map keeps the attention weights of the heads in $J$, keeps $\alpha_{t,i}$ and $a_{t,i}$ where the layer has them, and that $v_{s,i} \mapsto v_{s,i}L$ for all tokens $s$ and all $i \in J$. Then the following holds for all $t$ and all $i \in J$.}
+\begin{itemize}[leftmargin=2.6em]
+\item[(i)] \emph{The weighted sum changes by $\bar y_{t,i} \mapsto \bar y_{t,i}L$.}
+\item[(ii)] \emph{The final row changes by $y_{t,i} \mapsto y_{t,i}L$ if $\ell \notin \{1, 3\}$. For $\ell \in \{1, 3\}$ the same holds if $L = c\,O$ with $c > 0$ and $O$ orthogonal, and if $\norm{v_{t,i}}^2 > 10^{-8}$ before and after the map.}
+\item[(iii)] \emph{If (ii) applies and $\WO\ell i \mapsto L^{-1}\WO\ell i$, then $y_{t,i}\WO\ell i$ is kept.}
+\end{itemize}
+For (i), $\bar y_{t,i}$ is a sum, with kept weights, of values $v_{s,i'}$ with $i' \in J$. For $\ell \in \{1, 3, 8, 10\}$ these are values of the head $i$ itself. For $\ell \in \{0, 2, 5\}$ the positions of the sequence $j$ hold the values of the heads $j$ and $j + H/2$, which are the heads in $J$. For (ii), consider first the step with $\alpha$, for $\ell \in \{1, 3\}$. We have $LL^\top = c^2I$, so $(\bar yL)(vL)^\top = c^2\,\bar yv^\top$ and $\norm{vL}^2 = c^2\norm v^2$. By the condition on $\norm{v_{t,i}}^2$, the maximum in $\zeta_{t,i}$ is the squared norm before and after the map. So $\zeta_{t,i}$ is kept, and the step gives $\bar y - \tanh(\alpha)\,\zeta\,v \mapsto (\bar y - \tanh(\alpha)\,\zeta\,v)\,L$. The step with $a$ multiplies by the kept number $a_{t,i}$. For (iii), $y_{t,i}L\,L^{-1}\WO\ell i = y_{t,i}\WO\ell i$.
+
+\smallskip\noindent\textbf{(S1).}
+The changed parameters are $\WQ\ell i$ and $\WK\ell i$. By (R1) they are read only in $\hat q_{t,i}$ and $\hat k_{t,i}$ of layer $\ell$. Let $K$ be the matrix that the map applies to head $i$, in the block form of \cref{app:sym}. The input $n$ of the sublayer and the gain $s_0^\ell$ are kept, and $K$ is orthogonal. So Step 1 gives $\hat q_{t,i} \mapsto \hat q_{t,i}K$ and $\hat k_{t,i} \mapsto \hat k_{t,i}K$ for all $t \ge 1$. The values $v_{t,i}$ are kept. It remains to show that the products of Step 3 are kept.
+
+For $\ell \in \{1, 8\}$, the product becomes $\hat q_{t,i}K\mathcal R^{\,t-s}K^\top\hat k_{s,i}^\top$. By Step 1 this is $\hat q_{t,i}\mathcal R^{\,t-s}\hat k_{s,i}^\top$.
+
+For $\ell \in \{3, 10\}$, write $K = \mathrm{blockdiag}(K_1, K')$ with $K_1 = \mathrm{blockdiag}(\rot\phi_1, \dots, \rot\phi_{d_R/2})$ and $K' \in O(d_R)$. The first $d_R$ entries of $yK$ are those of $y$ times $K_1$, and the last $d_R$ entries are those of $y$ times $K'$. So the product becomes
+\[
+\hat q^{\mathrm{rot}}_{t,i}\,K_1\mathcal R^{\,t-s}K_1^\top\,(\hat k^{\mathrm{rot}}_{s,i})^\top + \hat q^{\mathrm{st}}_{t,i}\,K'K'^\top\,(\hat k^{\mathrm{st}}_{s^-,i})^\top .
+\]
+By Step 1 and $K'K'^\top = I$ this is the old product. The formula covers the key offset, because the entries $\hat k^{\mathrm{st}}_{s-1,i}$ that replace those of the key are multiplied by the same $K'$ as $\hat q^{\mathrm{st}}_{t,i}$. The first token, whose key has no replaced entries, is the case $1^- = 1$.
+
+For $\ell \in \{0, 2, 5\}$, the two positions of a product hold heads $i$ and $i'$ of the same pair, and the map applies the same $K$ to both. By Step 1, for any two phases,
+\[
+\hat q_{t,i}K\,\mathcal R^{\,\varphi_{t,i} - \varphi_{t',i'}}\,K^\top\hat k_{t',i'}^\top = \hat q_{t,i}\,\mathcal R^{\,\varphi_{t,i} - \varphi_{t',i'}}\,\hat k_{t',i'}^\top .
+\]
+
+So all attention weights are kept. Hence $\bar y$, $y$ and the output of the sublayer are kept, and $F_\theta(z)$ is kept by propagation.
+
+\smallskip\noindent\textbf{(S2)(a).}
+The layers $0$ and $5$ have no $\mathrm{aux}$, no $\alpha$ and no $a$. So $v_{t,i} = s_0^\ell n_t\WV\ell i$ and $y_{t,i} = \bar y_{t,i}$. The changed parameters are $\WV\ell i$ and $\WO\ell i$ for $i \in J = \{j, j + H/2\}$. The rows $\hat q$ and $\hat k$ are kept, and with them the attention weights. The values change by $v_{t,i} \mapsto v_{t,i}K$ for all $t$ and all $i \in J$. By (R1) they are read only in the weighted sums of the sequence $j$. Step 4 with $L = K$ shows that $y_{t,i}\WO\ell i$ is kept for $i \in J$. The other heads read no changed quantity. So the output of the sublayer is kept, and $F_\theta(z)$ is kept by propagation.
+
+\smallskip\noindent\textbf{(S2)(b).}
+Layer $3$ has no $\mathrm{aux}$, so $v_{t,i} = s_0^3n_t\WV3i$. The changed parameters are $\WV3i$ and $\WO3i$ for one head $i$. The attention weights, $\alpha^3$ and $a^3$ read neither of them, so they are kept. The values of head $i$ change by $v_{t,i} \mapsto v_{t,i}K$ with $K = c\,O$, for all $t$. By (R1) they are read only in $\bar y_{t,i}$ and in the step with $\alpha$ of head $i$. The condition after (S2) says that $\norm{v_{t,i}}^2 > 10^{-8}$ and $c^2\norm{v_{t,i}}^2 > 10^{-8}$. So Step 4 applies with $J = \{i\}$ and $L = K$, and $\WO3i \mapsto K^{-1}\WO3i$. Hence $y_{t,i}\WO3i$ is kept, the output of the sublayer is kept, and $F_\theta(z)$ is kept by propagation.
+
+For $c = 1$ we have $\norm{v_{t,i}O} = \norm{v_{t,i}}$, so the maximum in $\zeta_{t,i}$ is the same number before and after the map, and $F_\theta(z)$ is kept for all $\theta$ and $z$. For $c \neq 1$ the condition cannot be dropped: where $\norm{v_{t,i}}^2 \le 10^{-8}$ and $c^2\norm{v_{t,i}}^2 \le 10^{-8}$, the map gives $\zeta_{t,i} \mapsto c^2\zeta_{t,i}$, and the contribution of head $i$ to the sum $\sum_iy_{t,i}\WO3i$ changes by
+\[
+a_{t,i}\big(\bar y_{t,i} - \tanh(\alpha_{t,i})\,\zeta_{t,i}\,v_{t,i}\big)\WO3i \;\mapsto\; a_{t,i}\big(\bar y_{t,i} - c^2\tanh(\alpha_{t,i})\,\zeta_{t,i}\,v_{t,i}\big)\WO3i .
+\]
+The two sides differ whenever $a_{t,i}\tanh(\alpha_{t,i})\,\zeta_{t,i}\,v_{t,i}\WO3i \neq 0$, and the same computation, without the factor $a_{t,i}$, applies to (S2)(d) for $\ell = 1$.
+
+\smallskip\noindent\textbf{(S2)(c).}
+The map is defined where $b_\nu[3] \neq 0$. Let $J = \{j, j + H/2\}$, and for $i \in J$ let $g = 2i + 1$. This group is odd, and it consists of the last $d_R$ channels of head $i$. The changed parameters, for $i \in J$, are the last $d_R$ columns of $\WV2i$, the last $d_R$ rows of $\WO2i$, the channels $\Ev2\grp g$ and $\Ev1\grp g$, and the column $\Delta_{\cdot,5,g}$. The change of this column gives the stated change of $w_5^g$, with $B_\nu[\cdot, 5]$ kept. By (R1), $\WV2i$ and $\WO2i$ are read only in layer $2$. By (R2), $u^2\grp g$ is read only in $\mathrm{aux}$ of layer $2$ and in the source $5$, as the gate $\chi^2$ reads channels of group $0 \neq g$. By (R2) and since $g$ is odd, $u^1\grp g$ is read only in the source $3$. The column $\Delta_{\cdot,5,g}$ is read only in $\nu_5 + \delta_{5,g}$.
+
+\emph{Before the values of layer $2$.} No changed parameter or quantity is read before $\mathrm{aux}$ of layer $2$. So the stream is kept up to $h^1$. Hence the input $N(h^1)$ of layer $2$, the gate $\chi^2$, the rows $\hat q$ and $\hat k$ and the attention weights of layer $2$ are kept.
+
+\emph{Layer $2$.} Let $L = \mathrm{blockdiag}(I_{d_R}, \lambda I_{d_R})$. For $i \in J$ the map is $\WV2i \mapsto \WV2iL$, $u^2|_i \mapsto u^2|_iL$ and $\WO2i \mapsto L^{-1}\WO2i$. Hence, for all $t$ and both $i \in J$,
+\[
+v_{t,i} \mapsto s_0^2\,n_t\WV2iL + \chi^2_i\,u^2_t|_iL = v_{t,i}L .
+\]
+Layer $2$ has no $\alpha$ and no $a$. So $y_{t,i}\WO2i$ is kept for $i \in J$ by Step 4. The other heads read no changed quantity. Hence the output of the sublayer is kept. By propagation the stream is kept up to $h^{10}$, and $\psi_\nu$ is kept.
+
+\emph{Final mix.} For each of the two groups $g$, the channels of the source $5$ change by $u^2\grp g \mapsto \lambda\,u^2\grp g$, and those of the source $3$ by $u^1\grp g \mapsto u^1\grp g + \tau\,u^2\grp g$, where the right side has the old $u^2$. The weights change by $w_5^g \mapsto (w_5^g - \tau w_3^g)/\lambda$. All other sources, all other columns $w_k^{g'}$, and $b_\nu$ are kept. So $x^{\mathrm f}\grp{g'}$ is kept for every other group $g'$. In $x^{\mathrm f}\grp g$ only the terms $k = 3$ and $k = 5$ change. Their new sum is $0.1$ times
+\begin{align*}
+&\big(\psi_\nu w_3^g + b_\nu[3]\big)\big(u^1\grp g + \tau\,u^2\grp g\big) + \Big(\tfrac1\lambda\,\psi_\nu\big(w_5^g - \tau w_3^g\big) + b_\nu[5]\Big)\,\lambda\,u^2\grp g \\
+&\quad = \big(\psi_\nu w_3^g + b_\nu[3]\big)\,u^1\grp g + \big(\psi_\nu w_5^g + \tau\,b_\nu[3] + \lambda\,b_\nu[5]\big)\,u^2\grp g .
+\end{align*}
+By the choice of $\tau$ we have $\tau\,b_\nu[3] + \lambda\,b_\nu[5] = (1 - \lambda)\,b_\nu[5] + \lambda\,b_\nu[5] = b_\nu[5]$. So the new sum is the old sum, and $x^{\mathrm f}$ is kept.
+
+\smallskip\noindent\textbf{(S2)(d).}
+Let $k = 3, 5, 7$ for $\ell = 1, 2, 8$, so that $u^\ell$ is the source $k$. The changed parameters are $\Ev\ell$, the last $6$ rows of $\Gamma^\ell$, the matrices $\WV\ell i$ and $\WO\ell i$ for all $i$, and the weights of the output $\nu_k$. The value embedding changes by $u^\ell \mapsto c\,u^\ell$. By (R2) it is read in the gate, in $\mathrm{aux}$ and in the final mix. No changed parameter or quantity is read before layer $\ell$, so the stream that enters layer $\ell$ is kept.
+
+\emph{Gate.} The argument of the logistic function in $\chi^\ell$ is
+\[
+N(x)[1{:}6]\ \Gamma^\ell[1{:}6, \cdot] + u^\ell[1{:}6]\ \Gamma^\ell[7{:}12, \cdot] .
+\]
+The first term is kept. In the second term the factors $c$ and $1/c$ cancel. So $\chi^\ell$ is kept.
+
+\emph{Values.} It follows that $\mathrm{aux}|_i = \chi^\ell_i\,u^\ell|_i \mapsto c\,\mathrm{aux}|_i$. The first $v_\ell$ entries are then also multiplied by $c$, both for $v_2 = d_h$ and for $v_1 = v_8 = d_R$. Hence, for all $t$ and $i$,
+\[
+v_{t,i} \mapsto s_0^\ell\,n_t\,(c\,\WV\ell i) + c\,\mathrm{aux}_{t,i} = c\,v_{t,i} .
+\]
+The attention weights are kept, and so is $\alpha^1$ for $\ell = 1$. We apply Step 4 with $L = c\,I$ to every head for $\ell \in \{1, 8\}$ and to every pair for $\ell = 2$. The layers $2$ and $8$ have no step with $\alpha$. For $\ell = 1$ the condition after (S2) says that $\norm{v_{t,i}}^2 > 10^{-8}$ and $c^2\norm{v_{t,i}}^2 > 10^{-8}$, as Step 4 requires. Since $\WO\ell i \mapsto \WO\ell i/c$, all $y_{t,i}\WO\ell i$ are kept, and the output of the sublayer is kept. By propagation the stream is kept up to $h^{10}$, and $\psi_\nu$ is kept.
+
+\emph{Final mix.} The source $k$ is multiplied by $c$. By Step 2(iii), $\nu_k + \delta_{k,g}$ is multiplied by $1/c$ for every $g$, and the other coefficients are kept. So every term of \eqref{eq:finalmix} is kept, and $x^{\mathrm f}$ is kept.
+
+\smallskip\noindent\textbf{(S2)(e).}
+The changed parameters are $\WV{10}i$ and $\WO{10}i$ for all $i$, and the weights of the outputs $\mu_0, \mu_1, \mu_2, \mu_6, \mu_7$. The stream is kept up to $c^9$, and $\psi_\mu$ is kept. By Step 2(i) these five outputs are multiplied by $c$, and the other $\mu_k$ are kept. By (R5) the five outputs are read only in $\mathrm{aux}|_i = m_i\,u^{10}|_i + (\mu_0c^0 + \mu_1c^7 + \mu_2c^9)|_i$ with $m_i \in \{\mu_6, \mu_7\}$. So $\mathrm{aux} \mapsto c\,\mathrm{aux}$, and for all $t$ and $i$
+\[
+v_{t,i} \mapsto s_0^{10}\,N(c^7_t)\,(c\,\WV{10}i) + c\,\mathrm{aux}_t|_i = c\,v_{t,i} .
+\]
+The attention weights and $a^{10}$ are kept, and layer $10$ has no step with $\alpha$. We apply Step 4 with $L = c\,I_{d_h}$ to every head, with $\WO{10}i \mapsto \WO{10}i/c$. So the output of the sublayer is kept. The rows $x'$, $x''$ and $h^{10}$ read no other changed quantity, and $F_\theta(z)$ is kept by propagation.
+
+\smallskip\noindent\textbf{(S3).}
+By (R8), $\Wread^{j}$ and $\Wwrite^{j}$ are read only in $\Mlp_j$. With the columns $c_i$ of $\Wread^{j}$ and the rows $a_i$ of $\Wwrite^{j}$, we have $\Mlp_j(n) = \sum_i\relu(nc_i)^2\,a_i$ for every row $n$. The map multiplies $c_i$ by $\lambda > 0$ and $a_i$ by $\lambda^{-2}$ for one hidden unit $i$. Since $\relu(\lambda z)^2 = \lambda^2\relu(z)^2$ for $z \in \R$ and $\lambda > 0$, the term of the unit $i$ is kept for every $n$. The other terms read no changed parameter. So the function $\Mlp_j$ is kept, for each of the eleven MLPs $j$. This includes $8$ and $8'$, which read the same input and have separate matrices. By propagation $F_\theta(z)$ is kept.
+
+\smallskip\noindent\textbf{(S4)(a).}
+The changed parameters are $B_\nu[\cdot, k]$ and $\Delta_{\cdot,k,g}$ for all $g$. No changed parameter is read before the final mix, so the stream is kept up to $h^{10}$, and $\psi_\nu$ is kept. The two parts of the coefficient change by $\nu_k \mapsto \nu_k + 0.1\,\psi_\nu\iota$ and $\delta_{k,g} \mapsto \delta_{k,g} - 0.1\,\psi_\nu\iota$. They are read only through their sum $\nu_k + \delta_{k,g} = 0.1\,(\psi_\nu w_k^g + b_\nu[k])$. For all $g$ we have $w_k^g \mapsto (B_\nu[\cdot, k] + \iota) + (\Delta_{\cdot,k,g} - \iota) = w_k^g$. So every coefficient of \eqref{eq:finalmix} is kept, and $x^{\mathrm f}$ is kept.
+
+\smallskip\noindent\textbf{(S4)(b).}
+The second and the fourth row of $M$ are those of the identity, so $\Ev2\grp g$ and $\Ev{10}\grp g$ are kept. The changed parameters are $\Ev1\grp g$, $\Ev8\grp g$ and the columns $\Delta_{\cdot,k,g}$ for $k \in \{3, 5, 7, 6\}$. Since $g$ is odd, (R2) says that $u^1\grp g$ and $u^8\grp g$ are read only in the final mix. So the stream is kept up to $h^{10}$, and $\psi_\nu$ is kept.
+
+For a group $g' \neq g$, the final mix reads no changed channel of a source and no changed column $w_k^{g'}$. So $x^{\mathrm f}\grp{g'}$ is kept. In the group $g$, the terms with $k \notin \{3, 5, 7, 6\}$ are kept. For the other four terms, let $\mathcal T_t$ be the $4\times d_R$ matrix with the rows $u^1_t\grp g$, $u^2_t\grp g$, $u^8_t\grp g$, $u^{10}_t\grp g$. These are the rows $z_t$ of the four tables in $\mathcal T$, so $\mathcal T_t \mapsto M\mathcal T_t$. Let $\mathcal W$ be the $4\times64$ matrix with the rows $(w_3^g)^\top, (w_5^g)^\top, (w_7^g)^\top, (w_6^g)^\top$. The four coefficients are the entries of the column $0.1\,(\mathcal W\psi_\nu^\top + \bar b)$, and the four terms add up to $0.1\,(\mathcal W\psi_\nu^\top + \bar b)^\top\mathcal T_t$. The column $\bar b$ is kept, and $\mathcal W \mapsto M^{-\top}\mathcal W$. So the sum becomes $0.1$ times
+\begin{align*}
+\big(M^{-\top}\mathcal W\psi_\nu^\top + \bar b\big)^\top M\mathcal T_t
+&= \psi_\nu\mathcal W^\top M^{-1}M\,\mathcal T_t + \big(M^\top\bar b\big)^\top\mathcal T_t \\
+&= \psi_\nu\mathcal W^\top\mathcal T_t + \bar b^\top\mathcal T_t = \big(\mathcal W\psi_\nu^\top + \bar b\big)^\top\mathcal T_t ,
+\end{align*}
+where we used $M^{-1}M = I$ and $M^\top\bar b = \bar b$. This is the old sum, so $x^{\mathrm f}\grp g$ is kept.
+
+The admissible matrices $M$ are counted as follows. With the second and the fourth row fixed, the condition $M^\top\bar b = \bar b$ reads
+\[
+b_\nu[3]\,M[1, \cdot] + b_\nu[7]\,M[3, \cdot] = \big(b_\nu[3],\ 0,\ b_\nu[7],\ 0\big).
+\]
+These are four linear equations for the eight entries of the first and the third row. They have rank $4$ exactly when $(b_\nu[3], b_\nu[7]) \neq (0, 0)$. The identity is a solution, and invertibility is an open condition. So the admissible $M$ near the identity form a manifold of dimension $4$ when $(b_\nu[3], b_\nu[7]) \neq (0, 0)$, and of dimension $8$ when $b_\nu[3] = b_\nu[7] = 0$.
+
+\smallskip\noindent\textbf{(S5), line 1.}
+By (R1), the changed parameters are read only in the products $s_0^\ell n_tW$ with $W \in \{\WQ\ell i, \WK\ell i, \WV\ell i\}$. We have $(c\,s_0^\ell)\,n_t\,(W/c) = s_0^\ell n_tW$. So $\hat q$, $\hat k$ and $v$ are kept, and $F_\theta(z)$ is kept by propagation.
+
+\smallskip\noindent\textbf{(S5), line 2.}
+The gain $s_1^\ell$ is read only in $c_\ell$, which is $s_1^\ell\,\pa\ell$ for $\ell \neq 10$ and $s_1^{10}$ for $\ell = 10$. So $c_\ell$ is multiplied by $c$. The rows $y_{t,i}$ are kept, so $\sum_iy_{t,i}\WO\ell i$ is multiplied by $1/c$. Both are read only in the output $c_\ell\sum_iy_{t,i}\WO\ell i$ of the sublayer, which is kept.
+
+\smallskip\noindent\textbf{(S5), line 3.}
+For $\ell \in \{0, 1, 2, 3, 5, 8\}$, the gain $\pa\ell$ is read only in $c_\ell = s_1^\ell\,\pa\ell$. So $c_\ell$ is multiplied by $c$ and $\sum_iy_{t,i}\WO\ell i$ by $1/c$. The output of the sublayer is kept, as in line 2.
+
+\smallskip\noindent\textbf{(S5), line 4.}
+The stream is kept up to $c^9$, and $\psi_\mu$ is kept. So $\mu_9 \mapsto c\,\mu_9$ by Step 2(i), and the other $\mu_k$ are kept. In layer $10$ the rows $y_{t,i}$ are kept and $\WO{10}i \mapsto \WO{10}i/c$, so the output of $\Attn_{10}$ is multiplied by $1/c$. Both are read only in the term $\mu_9\Attn_{10}(\cdots)$ of $x''$, which is kept.
+
+\smallskip\noindent\textbf{(S5), line 5.}
+The map exists for each $\ell \in \{0, \dots, 6, 8, 9\}$, the layers with a gain $\pmm\ell$. By (R8), $\pmm\ell$ is read only in $h^\ell$. It is a factor of $\Mlp_\ell(N(\bar h^\ell))$ for $\ell \neq 8$, and of $\Mlp_8(N(\bar h^8)) + \Mlp_{8'}(N(\bar h^8))$ for $\ell = 8$. The input $N(\bar h^\ell)$ is kept. The matrix $\Wwrite^{\ell}$, and $\Wwrite^{8'}$ for $\ell = 8$, is read only in its MLP, whose output is linear in it. So this factor is multiplied by $1/c$ and $\pmm\ell$ by $c$. The product is kept, and with it $h^\ell$.
+
+\smallskip\noindent\textbf{(S5), line 6.}
+The stream is kept up to $c^9$, and $\psi_\mu$ is kept. So $\mu_{13} \mapsto c\,\mu_{13}$ by Step 2(i), and the other $\mu_k$ are kept. Hence $x''$ and $n^{10}$ are kept, and $\Mlp_{10}(n^{10})$ is multiplied by $1/c$. By (R5) and (R8) both changed quantities are read only in $h^{10} = \mu_{12}x'' + \mu_{13}\Mlp_{10}(n^{10})$, which is kept.
+
+\smallskip\noindent\textbf{(S5), line 7.}
+Consider first layer $3$ and a head $i$. The row $x^0$, the gain $\gamma$ and $\psi_{\mathrm{pre}}$ are kept. So $a^3_{t,i} \mapsto c\,a^3_{t,i}$ by Step 2(i), and the other outputs of $g_{\mathrm{pre}}$ are kept. By (R6), $a^3_{t,i}$ is read only in the step with $a$ of layer $3$ at $(t, i)$, which comes after the step with $\alpha$. So $y_{t,i} \mapsto c\,y_{t,i}$. With $\WO3i \mapsto \WO3i/c$, the row $y_{t,i}\WO3i$ is kept, and so is the output of the sublayer.
+
+For layer $10$ and a head $i$, the state $c^3$, the gain $\gamma$ and $\psi_{\mathrm{post}}$ are kept. So $a^{10}_{t,i} \mapsto c\,a^{10}_{t,i}$, and the other outputs of $g_{\mathrm{post}}$ are kept. By (R6), $a^{10}_{t,i}$ is read only in the step with $a$ of layer $10$ at $(t, i)$. The same computation with $\WO{10}i$ shows that the output of $\Attn_{10}$ is kept.
+
+\smallskip\noindent\textbf{(S5), line 8.}
+For $\kappa \in \{\mathrm{pre}, \mathrm{post}\}$, the parameters $\gamma$, $B_\kappa$ and $b_\kappa$ are read only in $g_\kappa = \gamma\,(\psi_\kappa B_\kappa + b_\kappa)$. If $\psi_\kappa$ is kept, then $g_\kappa$ is kept, because $(c\gamma)\,(\psi_\kappa B_\kappa/c + b_\kappa/c) = \gamma\,(\psi_\kappa B_\kappa + b_\kappa)$. The row $x^0$ does not depend on the gate nets, so $\psi_{\mathrm{pre}}$ and $g_{\mathrm{pre}}$ are kept. Hence $c^3$ and $\psi_{\mathrm{post}}$ are kept, and so is $g_{\mathrm{post}}$. By propagation $F_\theta(z)$ is kept.
+
+\smallskip\noindent\textbf{(S5), line 9.}
+The map replaces $\lambda_{\mathrm k}$ by a real number $\lambda_{\mathrm k}'$ with $\sig(\lambda_{\mathrm k}') = c\,\sig(\lambda_{\mathrm k})$. The logistic function is a bijection from $\R$ to $(0, 1)$. So $\lambda_{\mathrm k}'$ exists for every $c > 0$ with $c\,\sig(\lambda_{\mathrm k}) < 1$, and every real $\lambda_{\mathrm k}'$ arises from exactly one such $c$. The hidden row $\psi_{\mathrm{post}}$ is kept, so $\kappa \mapsto \kappa/c$ by Step 2(i), and the other outputs of $g_{\mathrm{post}}$ are kept. By (R6), $\sig(\lambda_{\mathrm k})$ and $\kappa$ are read only in the product $\sig(\lambda_{\mathrm k})\,\kappa\,c^3$ of $\bar h^6$, which is kept.
+
+\smallskip\noindent\textbf{(S5), line 10.}
+The hidden row $\psi_{\mathrm{post}}$ is kept, so $\xi^7 \mapsto \xi^7/c$ by Step 2(i), and the other outputs of $g_{\mathrm{post}}$ are kept. The state $h^6$ is kept. So $\bar h^7 = \ra7h^6 + \xi^7x^0$ is multiplied by $1/c$. By (R6) and (R8), $\ra7$ and $\xi^7$ are read only in $\bar h^7$. By (R7) and (R8), $\bar h^7$ and $\rmm7$ are read only in $h^7 = \rmm7\,\bar h^7$. This product is kept, so $c^7$ is kept.
+
+\smallskip\noindent\textbf{(S5), line 11.}
+The stream is kept up to $c^9$, and $\psi_\mu$ is kept. Step 2(i) gives $\mu_8 \mapsto c\,\mu_8$, $\mu_3 \mapsto \mu_3/c$ and $\mu_4 \mapsto \mu_4/c$. Step 2(ii), with $1/c$ in place of $c$, gives $1 + \mu_5 \mapsto (1 + \mu_5)/c$. The other $\mu_k$ are kept. By (R5), $\mu_3$, $\mu_4$ and $\mu_5$ are read only in $x' = (1 + \mu_5)\,c^9 + \mu_3c^0 + \mu_4c^7$. So $x' \mapsto x'/c$. By (R5), $x'$ and $\mu_8$ are read only in the term $\mu_8x'$ of $x''$, which is kept.
+
+\smallskip\noindent\textbf{(S5), line 12.}
+The row $b_t = B[\beta_t]\odot S[\varsigma_t] + B[\beta'_t]\odot S[\varsigma'_t]$ is linear in $B$ for every $t$. This includes the first tokens, for which reserved rows of $B$ and the first row of $S$ are read. So $b_t \mapsto b_t/c$ for all $t$. By (R4), $b$ is read only in six products with one coefficient each. We follow them in the order of the computation.
+
+The row $x^0$ does not depend on $b$, so $\psi_{\mathrm{pre}}$ is kept. By Step 2(i), $\eta^0$ and $\eta^1$ are multiplied by $c$, and the other outputs of $g_{\mathrm{pre}}$ are kept. Hence $\eta^0b$, $c^0$ and $\eta^1b$ are kept, and the stream is kept up to $c^3$. Then $\psi_{\mathrm{post}}$ is kept. By Step 2(i), $\eta^4$, $\eta^5$ and $\eta^9$ are multiplied by $c$, and the other outputs of $g_{\mathrm{post}}$ are kept. Hence $\eta^4b$, $\eta^5b$ and $\eta^9b$ are kept, and the stream is kept up to $c^9$. Then $\psi_\mu$ is kept, $\mu_{11} \mapsto c\,\mu_{11}$, and the other $\mu_k$ are kept. Hence $\mu_{11}b$ and $x''$ are kept. The row $b$ is not a source of the final mix, so $F_\theta(z)$ is kept by propagation.
+
+\smallskip\noindent\textbf{(S5), line 13.}
+The value embedding changes by $u^{10} \mapsto u^{10}/c$. By (R3), it is read only in the term $m_i\,u^{10}|_i$ of $\mathrm{aux}$ in layer $10$, with $m_i \in \{\mu_6, \mu_7\}$, and as the source $6$. The stream is kept up to $c^9$, and $\psi_\mu$ is kept. By Step 2(i), $\mu_6$ and $\mu_7$ are multiplied by $c$, and the other $\mu_k$ are kept. By (R5), $\mu_6$ and $\mu_7$ are read only as the factors $m_i$. So $m_i\,u^{10}|_i$ is kept for every head $i$, both for $i < H/2$ and for $i \ge H/2$. Hence $\mathrm{aux}$ is kept, the stream is kept up to $h^{10}$, and $\psi_\nu$ is kept. In the final mix the source $6$ is multiplied by $1/c$, and $\nu_6 + \delta_{6,g}$ by $c$ for all $g$ by Step 2(iii). Their product is kept, and so are the other terms.
+
+\smallskip\noindent\textbf{(S5), line 14.}
+The state $\bar h^3$ is kept. By (R8), the gains $\rmm3$ and $\pmm3$ are read only in the state $h^3 = \rmm3\,\bar h^3 + \pmm3\Mlp_3(N(\bar h^3))$. So $c^3 \mapsto c\cdot c^3$. By (R7), $c^3$ is read at four places.
+\begin{itemize}
+\item In $\psi_{\mathrm{post}}$, the product $c^3A_{\mathrm{post}}$ is kept, so $\psi_{\mathrm{post}}$ is kept. By Step 2(i), $\kappa \mapsto \kappa/c$, and the other outputs of $g_{\mathrm{post}}$ are kept.
+\item In $\bar h^4 = \ra4c^3 + \xi^4x^0 + \eta^4b$, the product $\ra4c^3$ is kept, and so are $\xi^4$ and $\eta^4$. By (R8), $\ra4$ is read only here. So $\bar h^4$ is kept, and by propagation every state from $\bar h^4$ to $h^5$ is kept.
+\item In $\bar h^6 = h^5 + \sig(\lambda_{\mathrm k})\,\kappa\,c^3$, the product $\kappa\,c^3$ is kept. By (R6), $\kappa$ is read only here. So $\bar h^6$ is kept, and by propagation every state from $\bar h^6$ to $h^{10}$ is kept. Hence $\psi_\nu$ is kept.
+\item In the final mix, the source $4$ is multiplied by $c$, and $\nu_4 + \delta_{4,g}$ by $1/c$ for all $g$ by Step 2(iii). Their product is kept, and so are the other terms.
+\end{itemize}
+So $x^{\mathrm f}$ is kept.
+
+\smallskip\noindent\textbf{(S5), line 15.}
+The state $\bar h^6$ is kept. By (R8), the gains $\rmm6$ and $\pmm6$ are read only in the state $h^6 = \rmm6\,\bar h^6 + \pmm6\Mlp_6(N(\bar h^6))$. So $h^6 \mapsto c\,h^6$. By (R7), $h^6$ is read only in $\bar h^7 = \ra7h^6 + \xi^7x^0$, and $\ra7$ is read only there. The product $\ra7h^6$ is kept, and so is $\xi^7$. So $\bar h^7$ is kept, and $F_\theta(z)$ is kept by propagation.
+
+\smallskip\noindent\textbf{(S5), line 16.}
+The state $\bar h^8$ is kept. By (R8), $\rmm8$ and $\pmm8$ are read only in the formula for $h^8$ in \eqref{eq:prf-states}. So $h^8 \mapsto c\,h^8$. By (R7), $h^8$ is read only in $\bar h^9 = \ra9h^8 + \eta^9b$, and $\ra9$ is read only there. The product $\ra9h^8$ is kept, and so is $\eta^9$. So $\bar h^9$ is kept, and $F_\theta(z)$ is kept by propagation.
+
+\smallskip\noindent\textbf{(S5), line 17.}
+The state $\bar h^9$ is kept. By (R8), the gains $\rmm9$ and $\pmm9$ are read only in the state $h^9 = \rmm9\,\bar h^9 + \pmm9\Mlp_9(N(\bar h^9))$. So $c^9 \mapsto c\cdot c^9$. By (R7), $c^9$ is read at four places.
+\begin{itemize}
+\item In $\psi_\mu$, the product $c^9A_\mu$ is kept, so $\psi_\mu$ is kept. By Step 2(i), $\mu_2 \mapsto \mu_2/c$. By Step 2(ii), $1 + \mu_5 \mapsto (1 + \mu_5)/c$. The other $\mu_k$ are kept.
+\item In $\mathrm{aux}$ of layer $10$, the product $\mu_2c^9$ is kept. By (R5), $\mu_2$ is read only here. So $\mathrm{aux}$ and the output of $\Attn_{10}$ are kept.
+\item In $x'$, the product $(1 + \mu_5)\,c^9$ is kept. By (R5), $\mu_5$ is read only here. So $x'$, $x''$, $n^{10}$ and $h^{10}$ are kept, and $\psi_\nu$ is kept.
+\item In the final mix, the source $2$ is multiplied by $c$, and $\nu_2 + \delta_{2,g}$ by $1/c$ for all $g$ by Step 2(iii). Their product is kept, and so are the other terms.
+\end{itemize}
+So $x^{\mathrm f}$ is kept.
+
+\smallskip\noindent\textbf{(S5), the last map.}
+The stream is kept up to $c^9$, and $\psi_\mu$ is kept. For $\iota \in \R$, the change $b_\mu[3] \mapsto b_\mu[3] + 10\,\iota$ gives $\mu_3 \mapsto \mu_3 + \iota$. The change of the output $\mu_{10}$ gives
+\[
+\mu_{10} \mapsto 0.1\,\Big(\psi_\mu\big(B_\mu[\cdot, 10] - \iota\,B_\mu[\cdot, 8]\big) + b_\mu[10] - \iota\,b_\mu[8]\Big) = \mu_{10} - \iota\,\mu_8 .
+\]
+The other $\mu_k$ are kept. By (R5), $\mu_3$ is read only in $x'$, so $x' \mapsto x' + \iota\,c^0$. By (R5), $x'$ and $\mu_{10}$ are read only in $x''$. The output of $\Attn_{10}$ is kept, so
+\[
+x'' \mapsto \mu_8\,(x' + \iota\,c^0) + \mu_9\Attn_{10}(\cdots) + (\mu_{10} - \iota\,\mu_8)\,c^0 + \mu_{11}b = x'' .
+\]
+By propagation $F_\theta(z)$ is kept.
+
+
+\para{The tangent directions are independent.}
+It remains to count the maps. Every item of the list in \cref{app:sym} is a family of maps with a parameter, which is a matrix, a column or a number. At one value of the parameter, the \emph{base point}, the map is the identity. The base point is $K = I$, $M = I$, $\lambda = 1$, $c = 1$ or $\iota = 0$. The \emph{tangent directions} of a family at $\theta$ are the derivatives, at the base point, of the image of $\theta$ along the differentiable curves of parameters through the base point. They are vectors in $\R^{\Par}$. We show the following. \emph{For almost all $\theta$ in the sense of Lebesgue measure, the tangent directions at $\theta$ of the maps (S1) to (S5) are linearly independent, so their span has the dimension $\mathcal N$ of \eqref{eq:count}.} Linear independence means here that the sum of one tangent direction from each family is zero only if the parameter of each of these directions is zero. Step 5 computes the tangent directions. Step 6 is a criterion for independence. Step 7 chooses the blocks of parameters to which Step 8 applies the criterion. Step 9 shows that the conditions on $\theta$ hold almost everywhere, and Step 10 draws the consequence for the rank of the Jacobian.
+
+\emph{Families.} We take one family for each choice of the indices of an item. These are a layer with a head or a pair in (S1) and (S2)(a), a head in (S2)(b), a pair in (S2)(c), a layer in (S2)(d), the single family (S2)(e), an MLP with a hidden unit in (S3), a source in (S4)(a), an odd group in (S4)(b), and a line with its indices in (S5). The last map of (S5), with the parameter $\iota \in \R$, counts as line $18$. The tangent directions of one family form the image of a linear map, the differential at the base point of the map that sends the parameter to the image of $\theta$. Several families can be composed into one family, whose parameter is the tuple of their parameters. Each family is the identity at its base point, so by the chain rule the differential of the composed family at the base point is the sum of the differentials. Hence the span of all tangent directions does not depend on how the maps are grouped into families.
+
+\emph{Blocks.} A \emph{block} is a set of entries of $\theta$, for example a parameter array or some of its rows or columns. For a block $P$ and an array $Q$ of the shape of $P$, let $[P : Q] \in \R^{\Par}$ be the vector with the entries of $Q$ in the block $P$ and the entry $0$ everywhere else. We write $[P]$ for $[P : P]$, where the second $P$ is the value of the block at $\theta$. So $[P]$ is the derivative of the scaling $P \mapsto cP$ at $c = 1$. A vector of $\R^{\Par}$ \emph{moves} the block $P$ if one of its entries in $P$ is not zero, and a family moves $P$ if one of its tangent directions does. The \emph{weights} of an output of a net are the block that is multiplied when the output is multiplied by $c$. For the outputs $\mu_k$ and $\nu_k$ these are
+\[
+\mathrm{wt}(\mu_k) = \big(B_\mu[\cdot, k],\ b_\mu[k]\big), \qquad \mathrm{wt}(\nu_k) = \big(B_\nu[\cdot, k],\ b_\nu[k],\ \Delta_{\cdot,k,g} \text{ for all } g\big).
+\]
+For an output of $g_{\mathrm{pre}}$ or $g_{\mathrm{post}}$, such as $a^3_i$ or $\kappa$, the block $\mathrm{wt}(\cdot)$ consists of its column of $B_{\mathrm{pre}}$ or $B_{\mathrm{post}}$ and its entry of $b_{\mathrm{pre}}$ or $b_{\mathrm{post}}$. A sum $\sum_i$ runs over all heads and a sum $\sum_g$ over all $2H$ groups.
+
+\emph{Matrices.} Let $\mathfrak{so}(q)$ be the space of skew-symmetric $q\times q$ matrices, of dimension $q(q-1)/2$. Let $\Omega = \big(\begin{smallmatrix}0 & 1\\ -1 & 0\end{smallmatrix}\big)$, which is the derivative of $\rot\phi$ at $\phi = 0$. For an attention layer $\ell$ let $\mathfrak k_\ell$ be the space of the $q_\ell\times q_\ell$ matrices
+\[
+\mathrm{blockdiag}\big(\dot\phi_1\Omega, \dots, \dot\phi_{d_R/2}\Omega,\ \dot K'\big), \qquad \dot\phi_j \in \R,\quad \dot K' \in \mathfrak{so}(q_\ell - d_R),
+\]
+without $\dot K'$ for $q_\ell = d_R$. Its dimension is $d_R/2$ for $\ell \in \{0, 1, 2, 5, 8\}$ and $d_R/2 + d_R(d_R-1)/2$ for $\ell \in \{3, 10\}$. Let $\Pi = \mathrm{blockdiag}(0, I_{d_R})$ be the $d_h\times d_h$ matrix that keeps the last $d_R$ entries of a row.
+
+\emph{Quantities for \textup{(S2)(c)} and \textup{(S4)(b)}.} From here on we assume $b_\nu[3] \neq 0$. For an odd group $g$ let
+\begin{equation}\label{eq:ind-what}
+\hat w^g = b_\nu[7]\,w_3^g - b_\nu[3]\,w_7^g \in \R^{64} .
+\end{equation}
+For a row $\dot m = (\dot m_1, \dots, \dot m_4) \in \R^4$ and the stack $\mathcal T$ of the four tables of the group $g$ in (S4)(b), the $\nv\times d_R$ array $\dot m\mathcal T$ is the combination
+\[
+\dot m\mathcal T = \dot m_1\,\Ev1\grp g + \dot m_2\,\Ev2\grp g + \dot m_3\,\Ev8\grp g + \dot m_4\,\Ev{10}\grp g .
+\]
+
+\emph{Step 5: the tangent directions. Let $b_\nu[3] \neq 0$. The tangent directions at $\theta$ of the families are the vectors listed below. Each vector depends linearly on its parameter, which ranges over a real vector space. This parameter is $\dot K$, $\iota$ or $\dot m \in \R^4$ where the list names it. The families without a named parameter have dimension $1$, and their tangent directions are the real multiples of the vector in the list. The dimensions of these spaces add up to $\mathcal N$.}
+\begin{itemize}
+\item \textbf{(S1).} For $\ell \in \{1, 3, 8, 10\}$, a head $i$ and $\dot K \in \mathfrak k_\ell$:
+\[
+\mathrm{S1}(\ell, i; \dot K) = \big[\WQ\ell i : \WQ\ell i\dot K\big] + \big[\WK\ell i : \WK\ell i\dot K\big].
+\]
+For $\ell \in \{0, 2, 5\}$, a pair $j < H/2$ and $\dot K \in \mathfrak k_\ell$:
+\[
+\mathrm{S1}(\ell, j; \dot K) = \sum_{i \in \{j,\, j + H/2\}}\Big(\big[\WQ\ell i : \WQ\ell i\dot K\big] + \big[\WK\ell i : \WK\ell i\dot K\big]\Big).
+\]
+The dimensions add up to $\frac{3H}2\cdot\frac{d_R}2 + 2H\cdot\frac{d_R}2 + 2H\big(\frac{d_R}2 + \frac{d_R(d_R-1)}2\big)$.
+\item \textbf{(S2)(a).} For $\ell \in \{0, 5\}$, a pair $j < H/2$ and $\dot K \in \R^{d_h\times d_h}$, of dimension $d_h^2$:
+\[
+\mathrm{S2a}(\ell, j; \dot K) = \sum_{i \in \{j,\, j + H/2\}}\Big(\big[\WV\ell i : \WV\ell i\dot K\big] - \big[\WO\ell i : \dot K\,\WO\ell i\big]\Big).
+\]
+\item \textbf{(S2)(b).} For a head $i$ and $\dot K \in \R I_{d_h} \oplus \mathfrak{so}(d_h)$, of dimension $d_h(d_h-1)/2 + 1$:
+\[
+\mathrm{S2b}(i; \dot K) = \big[\WV3i : \WV3i\dot K\big] - \big[\WO3i : \dot K\,\WO3i\big].
+\]
+\item \textbf{(S2)(c).} For a pair $j < H/2$, with $g = 2i + 1$ in the term of the head $i$:
+\begin{align*}
+\mathrm{S2c}(j) = \sum_{i \in \{j,\, j + H/2\}}\Big(&\big[\WV2i : \WV2i\,\Pi\big] - \big[\WO2i : \Pi\,\WO2i\big] + \big[\Ev2\grp g\big] \\
+&- \tfrac{b_\nu[5]}{b_\nu[3]}\,\big[\Ev1\grp g : \Ev2\grp g\big] + \big[\Delta_{\cdot,5,g} : \tfrac{b_\nu[5]}{b_\nu[3]}\,w_3^g - w_5^g\big]\Big).
+\end{align*}
+\item \textbf{(S2)(d).} For $\ell \in \{1, 2, 8\}$, with the source $k = 3, 5, 7$ for $\ell = 1, 2, 8$:
+\[
+\mathrm{S2d}(\ell) = \big[\Ev\ell\big] - \big[\Gamma^\ell[7{:}12, \cdot]\big] + \sum_i\Big(\big[\WV\ell i\big] - \big[\WO\ell i\big]\Big) - \big[\mathrm{wt}(\nu_k)\big].
+\]
+\item \textbf{(S2)(e).}
+\[
+\mathrm{S2e} = \sum_i\Big(\big[\WV{10}i\big] - \big[\WO{10}i\big]\Big) + \sum_{k \in \{0, 1, 2, 6, 7\}}\big[\mathrm{wt}(\mu_k)\big].
+\]
+The dimensions of (S2) add up to $2\cdot\frac H2\cdot d_h^2 + H\big(\frac{d_h(d_h-1)}2 + 1\big) + \frac H2 + 3 + 1$.
+\item \textbf{(S3).} For an MLP $j$ and a hidden unit $i$, with the column $i$ of $\Wread^{j}$ and the row $i$ of $\Wwrite^{j}$:
+\[
+\mathrm{S3}(j, i) = \big[\Wread^{j}[\cdot, i]\big] - 2\,\big[\Wwrite^{j}[i, \cdot]\big].
+\]
+There are eleven MLPs, so the dimensions add up to $11\,\dhid$.
+\item \textbf{(S4)(a).} For a source $k \in \{0, \dots, 9\}$ and $\iota \in \R^{64}$:
+\[
+\mathrm{S4a}(k; \iota) = \big[B_\nu[\cdot, k] : \iota\big] - \sum_g\big[\Delta_{\cdot,k,g} : \iota\big].
+\]
+\item \textbf{(S4)(b).} For an odd group $g$ and $\dot m \in \R^4$:
+\begin{align*}
+\mathrm{S4b}(g; \dot m) ={}& b_\nu[7]\,\big[\Ev1\grp g : \dot m\mathcal T\big] - b_\nu[3]\,\big[\Ev8\grp g : \dot m\mathcal T\big] - \dot m_1\big[\Delta_{\cdot,3,g} : \hat w^g\big] \\
+&- \dot m_2\big[\Delta_{\cdot,5,g} : \hat w^g\big] - \dot m_3\big[\Delta_{\cdot,7,g} : \hat w^g\big] - \dot m_4\big[\Delta_{\cdot,6,g} : \hat w^g\big].
+\end{align*}
+There are $H$ odd groups, so the dimensions of (S4) add up to $10\cdot64 + 4H$.
+\item \textbf{(S5).} The number after ``S5.''\ is the number of the line. The index $\ell$ ranges over the seven attention layers in lines $1$ and $2$, over $\{0, 1, 2, 3, 5, 8\}$ in line $3$, and over $\{0, \dots, 6, 9\}$ in the first formula for line $5$. The index $i$ ranges over the $H$ heads in line $7$.
+\begin{align*}
+\mathrm{S5.1}(\ell) &= \big[s_0^\ell\big] - \textstyle\sum_i\big(\big[\WQ\ell i\big] + \big[\WK\ell i\big] + \big[\WV\ell i\big]\big), \\
+\mathrm{S5.2}(\ell) &= \big[s_1^\ell\big] - \textstyle\sum_i\big[\WO\ell i\big], \\
+\mathrm{S5.3}(\ell) &= \big[\pa\ell\big] - \textstyle\sum_i\big[\WO\ell i\big], \\
+\mathrm{S5.4} &= \big[\mathrm{wt}(\mu_9)\big] - \textstyle\sum_i\big[\WO{10}i\big], \\
+\mathrm{S5.5}(\ell) &= \big[\pmm\ell\big] - \big[\Wwrite^{\ell}\big], \\
+\mathrm{S5.5}(8) &= \big[\pmm8\big] - \big[\Wwrite^{8}\big] - \big[\Wwrite^{8'}\big], \\
+\mathrm{S5.6} &= \big[\mathrm{wt}(\mu_{13})\big] - \big[\Wwrite^{10}\big], \\
+\mathrm{S5.7}(3, i) &= \big[\mathrm{wt}(a^3_i)\big] - \big[\WO3i\big], \\
+\mathrm{S5.7}(10, i) &= \big[\mathrm{wt}(a^{10}_i)\big] - \big[\WO{10}i\big], \\
+\mathrm{S5.8} &= [\gamma] - [B_{\mathrm{pre}}] - [b_{\mathrm{pre}}] - [B_{\mathrm{post}}] - [b_{\mathrm{post}}], \\
+\mathrm{S5.9} &= [\lambda_{\mathrm k} : 1] - \big(1 - \sig(\lambda_{\mathrm k})\big)\,\big[\mathrm{wt}(\kappa)\big], \\
+\mathrm{S5.10} &= \big[\rmm7\big] - \big[\ra7\big] - \big[\mathrm{wt}(\xi^7)\big], \\
+\mathrm{S5.11} &= \big[\mathrm{wt}(\mu_8)\big] - \big[\mathrm{wt}(\mu_3)\big] - \big[\mathrm{wt}(\mu_4)\big] - \big[\mathrm{wt}(\mu_5)\big] - \big[b_\mu[5] : 10\big], \\
+\mathrm{S5.12} &= -[B] + \big[\mathrm{wt}(\eta^0)\big] + \big[\mathrm{wt}(\eta^1)\big] + \big[\mathrm{wt}(\eta^4)\big] + \big[\mathrm{wt}(\eta^5)\big] \\
+&\quad + \big[\mathrm{wt}(\eta^9)\big] + \big[\mathrm{wt}(\mu_{11})\big], \\
+\mathrm{S5.13} &= -\big[\Ev{10}\big] + \big[\mathrm{wt}(\mu_6)\big] + \big[\mathrm{wt}(\mu_7)\big] + \big[\mathrm{wt}(\nu_6)\big], \\
+\mathrm{S5.14} &= \big[\rmm3\big] + \big[\pmm3\big] - [A_{\mathrm{post}}] - \big[\ra4\big] - \big[\mathrm{wt}(\kappa)\big] - \big[\mathrm{wt}(\nu_4)\big], \\
+\mathrm{S5.15} &= \big[\rmm6\big] + \big[\pmm6\big] - \big[\ra7\big], \\
+\mathrm{S5.16} &= \big[\rmm8\big] + \big[\pmm8\big] - \big[\ra9\big], \\
+\mathrm{S5.17} &= \big[\rmm9\big] + \big[\pmm9\big] - [A_\mu] - \big[\mathrm{wt}(\mu_2)\big] - \big[\mathrm{wt}(\mu_5)\big] - \big[b_\mu[5] : 10\big] - \big[\mathrm{wt}(\nu_2)\big], \\
+\mathrm{S5.18} &= \big[b_\mu[3] : 10\big] - \big[\mathrm{wt}(\mu_{10}) : \mathrm{wt}(\mu_8)\big].
+\end{align*}
+The dimensions add up to $7 + 7 + 6 + 1 + 9 + 1 + 2H + 11 = 42 + 2H$.
+\end{itemize}
+
+For the proof we differentiate each map at its base point. A dot denotes the derivative at the base point along a differentiable curve of parameters through the base point. Another choice of coordinates on the parameter set changes the differential by an invertible linear map of the tangent space, so the set of tangent directions stays the same. The derivatives of $c$, $1/c$ and $\lambda^{-2}$ at $c = 1$ and $\lambda = 1$ are $1$, $-1$ and $-2$. So a block $P$ that is multiplied by $c$ or $1/c$ contributes $[P]$ or $-[P]$, and the row $i$ of $\Wwrite^{j}$ in (S3) contributes $-2\,\big[\Wwrite^{j}[i, \cdot]\big]$. This gives the formulas for (S2)(d), (S2)(e), (S3), the lines $1$ to $8$ and $10$ of (S5), and the lines $12$ to $16$. The map (S4)(a) adds a linear function of $\iota$, and this function is its tangent direction. The other cases follow.
+
+\emph{(S1).} The matrices $K$ of a family form a group of block diagonal matrices. The derivative of $\rot\phi_j$ at $\phi_j = 0$ in the direction $\dot\phi_j$ is $\dot\phi_j\Omega$, and the tangent space of $O(d_R)$ at the identity is $\mathfrak{so}(d_R)$. So the tangent space of the group at $K = I$ is $\mathfrak k_\ell$. Along a curve through $K = I$ with the derivative $\dot K$, the matrix $\WQ\ell iK$ has the derivative $\WQ\ell i\dot K$, and the same holds for $\WK\ell i$.
+
+\emph{(S2)(a).} The invertible matrices form an open subset of $\R^{d_h\times d_h}$, so the tangent space at $K = I$ is $\R^{d_h\times d_h}$. Differentiating $KK^{-1} = I$ at $K = I$ shows that $K^{-1}$ has the derivative $-\dot K$.
+
+\emph{(S2)(b).} The parameter is $K = c\,O$ with $c > 0$ and $O$ orthogonal. At $c = 1$ and $O = I$ its derivative is $\dot K = \dot c\,I_{d_h} + \dot O$ with $\dot c \in \R$ and $\dot O \in \mathfrak{so}(d_h)$, and all such pairs occur. The derivative of $K^{-1}$ is $-\dot K$, as in (a).
+
+\emph{(S2)(c).} At $\lambda = 1$ we have $\tau = (1 - \lambda)\,b_\nu[5]/b_\nu[3] = 0$, and the derivative of $\tau$ in $\lambda$ is $-b_\nu[5]/b_\nu[3]$. So the derivative of $\Ev1\grp g + \tau\,\Ev2\grp g$ is $-\frac{b_\nu[5]}{b_\nu[3]}\,\Ev2\grp g$, and the derivative of $(w_5^g - \tau w_3^g)/\lambda$ is $-w_5^g + \frac{b_\nu[5]}{b_\nu[3]}\,w_3^g$. The second is the derivative of $\Delta_{\cdot,5,g} = w_5^g - B_\nu[\cdot, 5]$, because the map does not change $B_\nu$. To multiply the last $d_R$ columns of $\WV2i$ by $\lambda$ is the map $\WV2i \mapsto \WV2i\,\big(I_{d_h} + (\lambda - 1)\,\Pi\big)$, with the derivative $\WV2i\,\Pi$. In the same way, to multiply the last $d_R$ rows of $\WO2i$ by $1/\lambda$ has the derivative $-\Pi\,\WO2i$.
+
+\emph{(S4)(b).} The conditions on $M$ say that the second and the fourth row of $\dot M$ are zero and that $\dot M^\top\bar b = 0$. The latter means $b_\nu[3]\,\dot M[1, \cdot] + b_\nu[7]\,\dot M[3, \cdot] = 0$. Since $b_\nu[3] \neq 0$, the solutions are $\dot M[1, \cdot] = b_\nu[7]\,\dot m$ and $\dot M[3, \cdot] = -b_\nu[3]\,\dot m$ with $\dot m \in \R^4$. So the admissible $M$ form an open subset of an affine space of dimension $4$, and its tangent space at the identity consists of these $\dot M$. The derivative of $M\mathcal T$ is $\dot M\mathcal T$. This is $b_\nu[7]\,\dot m\mathcal T$ for the first table $\Ev1\grp g$, $-b_\nu[3]\,\dot m\mathcal T$ for the third table $\Ev8\grp g$, and zero for the other two. The derivative of $M^{-\top}\mathcal W$ is $-\dot M^\top\mathcal W$. Its row with the number $a$ is the transpose of
+\[
+-\big(b_\nu[7]\,\dot m_a\,w_3^g - b_\nu[3]\,\dot m_a\,w_7^g\big) = -\dot m_a\,\hat w^g, \qquad a = 1, \dots, 4,
+\]
+since $w_3^g$ and $w_7^g$ are the first and the third weight in $\mathcal W$. This is the derivative of $\Delta_{\cdot,k,g}$ for $k = 3, 5, 7, 6$ at $a = 1, 2, 3, 4$, because the map does not change $B_\nu$.
+
+\emph{(S5), line 9.} We use the new value $\lambda_{\mathrm k}'$ as the parameter, with the base point $\lambda_{\mathrm k}$. The weights of the output $\kappa$ are multiplied by $\sig(\lambda_{\mathrm k})/\sig(\lambda_{\mathrm k}')$. The derivative of this factor in $\lambda_{\mathrm k}'$ at $\lambda_{\mathrm k}' = \lambda_{\mathrm k}$ is $-\sig'(\lambda_{\mathrm k})/\sig(\lambda_{\mathrm k}) = -(1 - \sig(\lambda_{\mathrm k}))$.
+
+\emph{(S5), lines 11 and 17.} The output $1 + \mu_5$ is multiplied by $1/c$. By the definition in \cref{app:sym}, this multiplies $B_\mu[\cdot, 5]$ by $1/c$ and replaces $b_\mu[5]$ by $b_\mu[5]/c + 10\,(1/c - 1)$. The derivative of the second expression at $c = 1$ is $-b_\mu[5] - 10$. Together the two changes contribute $-\big[\mathrm{wt}(\mu_5)\big] - \big[b_\mu[5] : 10\big]$.
+
+\emph{(S5), line 18.} The parameter is $\iota \in \R$ with the base point $0$, and the map is affine in $\iota$. The formula is its derivative.
+
+The dimensions are those of the parameter spaces $\mathfrak k_\ell$, $\R^{d_h\times d_h}$, $\R I_{d_h} \oplus \mathfrak{so}(d_h)$, $\R^{64}$, $\R^4$ and $\R$. The sums in the list are the five terms of \eqref{eq:count}, so the total is $\mathcal N$. This proves Step 5.
+
+\emph{Step 6: a triangular criterion. Let $V_1, \dots, V_C$ be real vector spaces of finite dimension, let $\Lambda_i \colon V_i \to \R^{\Par}$ be linear maps, and let $\Lambda(f_1, \dots, f_C) = \sum_{i=1}^C\Lambda_if_i$ for $f_i \in V_i$. Let $P_1, \dots, P_C$ be blocks with the following two properties for every $i$.}
+\begin{itemize}[leftmargin=2.6em]
+\item[(i)] \emph{If the vector $\Lambda_if$ with $f \in V_i$ does not move $P_i$, then $f = 0$.}
+\item[(ii)] \emph{For every $j > i$ and every $f \in V_j$, the vector $\Lambda_jf$ does not move $P_i$.}
+\end{itemize}
+\emph{Then $\Lambda$ is injective.} For the proof let $\Lambda(f_1, \dots, f_C) = 0$. We show $f_i = 0$ by induction on $i$. Assume that $f_1 = \dots = f_{i-1} = 0$. Then $\sum_{j \ge i}\Lambda_jf_j = 0$. By (ii) the terms with $j > i$ have only zeros in the block $P_i$. So $\Lambda_if_i$ has only zeros in $P_i$ as well, and $f_i = 0$ by (i).
+
+\emph{Step 7: the pivots.} \Cref{tab:ind-pivots-a,tab:ind-pivots-b} put the families in an order and give each family a block $P$, its \emph{pivot}. Each row stands for the families of one formula of Step 5, with the ranges of the indices given there. The \emph{part in $P$} consists of the entries in $P$ of the general tangent direction of the family. For a family of dimension $1$, the number $\dot c \in \R$ is the factor in front of the vector of Step 5, and $\dot c\,P$ is $\dot c$ times the value of the block $P$ at $\theta$. The \emph{condition} is a condition on $\theta$ under which the part in $P$ determines the parameter of the family. The second table also lists all other families that move the pivot. Let $\mathcal G$ be the set of all $\theta$ with $b_\nu[3] \neq 0$ that satisfy the conditions of both tables for all values of the indices.
+
+\begin{table}[t]
+\centering
+\caption{The pivots, rows 1 to 19. Only the family of the row moves its pivot. The value of a block at $\theta$ is denoted like the block, and $\dot c \in \R$ is the parameter of the family.}
+\label{tab:ind-pivots-a}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rllll@{}}
+\toprule
+ & \textbf{family} & \textbf{pivot $P$} & \textbf{part in $P$} & \textbf{condition} \\
+\midrule
+1 & $\mathrm{S5.1}(\ell)$ & $s_0^\ell$ & $\dot c\,P$ & $P \neq 0$ \\
+2 & $\mathrm{S5.2}(\ell)$ & $s_1^\ell$ & $\dot c\,P$ & $P \neq 0$ \\
+3 & $\mathrm{S5.3}(\ell)$ & $\pa\ell$ & $\dot c\,P$ & $P \neq 0$ \\
+4 & $\mathrm{S5.8}$ & $\gamma$ & $\dot c\,P$ & $P \neq 0$ \\
+5 & $\mathrm{S5.9}$ & $\lambda_{\mathrm k}$ & $\dot c$ & none \\
+6 & $\mathrm{S5.10}$ & $\rmm7$ & $\dot c\,P$ & $P \neq 0$ \\
+7 & $\mathrm{S5.14}$ & $\rmm3$ & $\dot c\,P$ & $P \neq 0$ \\
+8 & $\mathrm{S5.15}$ & $\rmm6$ & $\dot c\,P$ & $P \neq 0$ \\
+9 & $\mathrm{S5.16}$ & $\rmm8$ & $\dot c\,P$ & $P \neq 0$ \\
+10 & $\mathrm{S5.17}$ & $\rmm9$ & $\dot c\,P$ & $P \neq 0$ \\
+11 & $\mathrm{S5.4}$ & $\mathrm{wt}(\mu_9)$ & $\dot c\,P$ & $P \neq 0$ \\
+12 & $\mathrm{S5.6}$ & $\mathrm{wt}(\mu_{13})$ & $\dot c\,P$ & $P \neq 0$ \\
+13 & $\mathrm{S5.11}$ & $\mathrm{wt}(\mu_8)$ & $\dot c\,P$ & $P \neq 0$ \\
+14 & $\mathrm{S5.12}$ & $\mathrm{wt}(\mu_{11})$ & $\dot c\,P$ & $P \neq 0$ \\
+15 & $\mathrm{S5.18}$ & $\mathrm{wt}(\mu_{10})$ & $-\dot c\,\mathrm{wt}(\mu_8)$ & $\mathrm{wt}(\mu_8) \neq 0$ \\
+16 & $\mathrm{S2e}$ & $\mathrm{wt}(\mu_0)$ & $\dot c\,P$ & $P \neq 0$ \\
+17 & $\mathrm{S5.13}$ & $\Ev{10}$ & $-\dot c\,P$ & $P \neq 0$ \\
+18 & $\mathrm{S2d}(\ell)$ & $\Ev\ell\grp0$ & $\dot c\,P$ & $P \neq 0$ \\
+19 & $\mathrm{S3}(j, i)$ & $\Wread^{j}[\cdot, i]$ & $\dot c\,P$ & $P \neq 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{The pivots, rows 20 to 29. Families of earlier rows also move these pivots. The first head of a pair $j$ is the head $j$. The pivot of row 29 consists of four columns of $\Delta$, whose parts are listed in the same order, and the pair $j$ in this row is the one with $g \in \{2j + 1,\ 2j + H + 1\}$. The column $\hat w^g$ is defined in \eqref{eq:ind-what}.}
+\label{tab:ind-pivots-b}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rlllll@{}}
+\toprule
+ & \textbf{family} & \textbf{pivot $P$} & \textbf{part in $P$} & \textbf{moved also by} & \textbf{condition} \\
+\midrule
+20 & $\mathrm{S5.5}(\ell)$ & $\pmm\ell$ & $\dot c\,P$ & $\mathrm{S5.14}$ if $\ell = 3$, $\mathrm{S5.15}$ if $\ell = 6$, & $P \neq 0$ \\
+ & & & & $\mathrm{S5.16}$ if $\ell = 8$, $\mathrm{S5.17}$ if $\ell = 9$ & \\
+21 & $\mathrm{S5.7}(3, i)$ & $\mathrm{wt}(a^3_i)$ & $\dot c\,P$ & $\mathrm{S5.8}$ & $P \neq 0$ \\
+22 & $\mathrm{S5.7}(10, i)$ & $\mathrm{wt}(a^{10}_i)$ & $\dot c\,P$ & $\mathrm{S5.8}$ & $P \neq 0$ \\
+23 & $\mathrm{S1}(\ell, i; \dot K)$, & $\WQ\ell i$ & $P\dot K$ & $\mathrm{S5.1}(\ell)$ & $\operatorname{rank}P = q_\ell$ \\
+ & $\ell \in \{1, 3, 8, 10\}$ & & & & \\
+24 & $\mathrm{S1}(\ell, j; \dot K)$, & $\WQ\ell j$ & $P\dot K$ & $\mathrm{S5.1}(\ell)$ & $\operatorname{rank}P = d_R$ \\
+ & $\ell \in \{0, 2, 5\}$ & & & & \\
+25 & $\mathrm{S2a}(\ell, j; \dot K)$ & $\WV\ell j$ & $P\dot K$ & $\mathrm{S5.1}(\ell)$ & $\operatorname{rank}P = d_h$ \\
+26 & $\mathrm{S2b}(i; \dot K)$ & $\WV3i$ & $P\dot K$ & $\mathrm{S5.1}(3)$ & $\operatorname{rank}P = d_h$ \\
+27 & $\mathrm{S2c}(j)$ & last $d_R$ columns & $\dot c\,P$ & $\mathrm{S5.1}(2)$, $\mathrm{S2d}(2)$ & $P \neq 0$ \\
+ & & of $\WV2j$ & & & \\
+28 & $\mathrm{S4a}(k; \iota)$ & $B_\nu[\cdot, k]$ & $\iota$ & $\mathrm{S2d}(1)$, $\mathrm{S2d}(2)$, $\mathrm{S2d}(8)$ if $k = 3, 5, 7$, & none \\
+ & & & & $\mathrm{S5.17}$, $\mathrm{S5.14}$, $\mathrm{S5.13}$ if $k = 2, 4, 6$ & \\
+29 & $\mathrm{S4b}(g; \dot m)$ & $\Delta_{\cdot,3,g}$ & $-\dot m_1\hat w^g$ & $\mathrm{S4a}(3)$, $\mathrm{S4a}(5)$, $\mathrm{S4a}(7)$, $\mathrm{S4a}(6)$, & $\hat w^g \neq 0$ \\
+ & & $\Delta_{\cdot,5,g}$ & $-\dot m_2\hat w^g$ & $\mathrm{S2d}(1)$, $\mathrm{S2d}(2)$, $\mathrm{S2d}(8)$, & \\
+ & & $\Delta_{\cdot,7,g}$ & $-\dot m_3\hat w^g$ & $\mathrm{S5.13}$, $\mathrm{S2c}(j)$ & \\
+ & & $\Delta_{\cdot,6,g}$ & $-\dot m_4\hat w^g$ & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The part in $P$ is read off from the formula of the family in Step 5. To find all families that move a pivot, we search the list of Step 5 for all terms $[P' : Q]$ and $[P']$ whose block $P'$ meets the pivot. The result of this search is the following.
+\begin{itemize}
+\item The numbers $s_0^\ell$, $s_1^\ell$, $\pa\ell$, $\gamma$ and $\lambda_{\mathrm k}$ are moved only by $\mathrm{S5.1}(\ell)$, $\mathrm{S5.2}(\ell)$, $\mathrm{S5.3}(\ell)$, $\mathrm{S5.8}$ and $\mathrm{S5.9}$, in this order.
+\item The numbers $\rmm7$, $\rmm3$, $\rmm6$, $\rmm8$ and $\rmm9$ are moved only by $\mathrm{S5.10}$, $\mathrm{S5.14}$, $\mathrm{S5.15}$, $\mathrm{S5.16}$ and $\mathrm{S5.17}$, in this order.
+\item The blocks $\mathrm{wt}(\mu_k)$ are moved only by the following families: by $\mathrm{S2e}$ for $k = 0, 1$, by $\mathrm{S2e}$ and $\mathrm{S5.17}$ for $k = 2$, by $\mathrm{S5.11}$ and $\mathrm{S5.18}$ for $k = 3$, by $\mathrm{S5.11}$ for $k = 4$, by $\mathrm{S5.11}$ and $\mathrm{S5.17}$ for $k = 5$, by $\mathrm{S2e}$ and $\mathrm{S5.13}$ for $k = 6, 7$, by $\mathrm{S5.11}$ for $k = 8$, by $\mathrm{S5.4}$ for $k = 9$, by $\mathrm{S5.18}$ for $k = 10$, by $\mathrm{S5.12}$ for $k = 11$, and by $\mathrm{S5.6}$ for $k = 13$.
+\item The table $\Ev{10}$ is moved only by $\mathrm{S5.13}$, because (S4)(b) moves only the value embeddings $\Ev1\grp g$ and $\Ev8\grp g$.
+\item The tables $\Ev1$, $\Ev2$ and $\Ev8$ are moved only by (S2)(c), (S2)(d) and (S4)(b). Of these, (S2)(c) and (S4)(b) move only channels in odd groups. So $\Ev\ell\grp0$ is moved only by $\mathrm{S2d}(\ell)$.
+\item The column $\Wread^{j}[\cdot, i]$ is moved only by $\mathrm{S3}(j, i)$.
+\item The number $\pmm\ell$ is moved only by $\mathrm{S5.5}(\ell)$ and, for $\ell = 3, 6, 8, 9$, by $\mathrm{S5.14}$, $\mathrm{S5.15}$, $\mathrm{S5.16}$, $\mathrm{S5.17}$, in this order.
+\item The blocks $\mathrm{wt}(a^3_i)$ and $\mathrm{wt}(a^{10}_i)$ are moved only by $\mathrm{S5.7}(3, i)$ and $\mathrm{S5.7}(10, i)$, in this order, and by $\mathrm{S5.8}$, since they are parts of $B_{\mathrm{pre}}, b_{\mathrm{pre}}$ and of $B_{\mathrm{post}}, b_{\mathrm{post}}$.
+\item The matrix $\WQ\ell i$ is moved only by $\mathrm{S5.1}(\ell)$ and by the family (S1) of the layer $\ell$ and of the head $i$ or its pair.
+\item The matrix $\WV\ell i$ is moved by $\mathrm{S5.1}(\ell)$. The only other families that move it are $\mathrm{S2a}(\ell, j)$ with $i \in \{j, j + H/2\}$ for $\ell \in \{0, 5\}$, $\mathrm{S2b}(i)$ for $\ell = 3$, $\mathrm{S2c}(j)$ with $i \in \{j, j + H/2\}$ and $\mathrm{S2d}(2)$ for $\ell = 2$, $\mathrm{S2d}(\ell)$ for $\ell \in \{1, 8\}$, and $\mathrm{S2e}$ for $\ell = 10$.
+\item The column $B_\nu[\cdot, k]$ is moved only by $\mathrm{S4a}(k)$ and by the family that scales $\mathrm{wt}(\nu_k)$. The latter is $\mathrm{S2d}(1)$, $\mathrm{S2d}(2)$, $\mathrm{S2d}(8)$ for $k = 3, 5, 7$ and $\mathrm{S5.17}$, $\mathrm{S5.14}$, $\mathrm{S5.13}$ for $k = 2, 4, 6$. For $k = 0, 1, 8, 9$ there is no such family.
+\item For odd $g$, the column $\Delta_{\cdot,k,g}$ is moved only by the families that move $B_\nu[\cdot, k]$, by $\mathrm{S4b}(g)$ if $k \in \{3, 5, 7, 6\}$, and by $\mathrm{S2c}(j)$ with $g \in \{2j + 1,\ 2j + H + 1\}$ if $k = 5$.
+\end{itemize}
+
+\emph{Step 8: independence on $\mathcal G$. Let $\theta \in \mathcal G$. Let $V$ be the product of the parameter spaces of all families, so that $\dim V = \mathcal N$ by Step 5. Let $\Lambda_\theta \colon V \to \R^{\Par}$ be the sum of their tangent directions at $\theta$. Then $\Lambda_\theta$ is injective. So the tangent directions at $\theta$ of all families span a space of dimension $\mathcal N$, and those of each of the five items (S1) to (S5) alone span a space whose dimension is the term of this item in \eqref{eq:count}.}
+
+We apply Step 6. Each family of Step 5 stands in exactly one row of \cref{tab:ind-pivots-a,tab:ind-pivots-b}. We take the families in the order of the rows, and in any order inside a row. The spaces $V_i$ are the parameter spaces, the maps $\Lambda_i$ send a parameter to its tangent direction, and the blocks $P_i$ are the pivots.
+
+\emph{Property (ii).} By the search in Step 7, every other family that moves the pivot of a row stands in an earlier row. For the rows $1$ to $19$ there is no such family. For the rows $20$ to $28$ all such families stand in the rows $1$ to $19$. For row $29$ they stand in the rows $17$, $18$, $27$ and $28$. In particular, two families of the same row do not move the pivots of each other. So no later family moves the pivot of a family.
+
+\emph{Property (i).} In the rows with a factor $\dot c \in \R$, the part in $P$ is $\dot c$ or $-\dot c$ times an array. This array is not zero by the condition of the row, and in row $5$ it is the number $1$. So the part is zero only for $\dot c = 0$. In the rows $23$ to $26$ the part is $P\dot K$, and the columns of $P$ are linearly independent. So $P\dot K = 0$ implies $\dot K = 0$. In row $28$ the part is the parameter $\iota$ itself. In row $29$ the part is zero only if $\dot m_1 = \dots = \dot m_4 = 0$, because $\hat w^g \neq 0$.
+
+By Step 6 the map $\Lambda_\theta$ is injective. The span of all tangent directions is the image of $\Lambda_\theta$, and its dimension is $\dim V = \mathcal N$. The restriction of $\Lambda_\theta$ to the parameters of one of the items (S1) to (S5) is injective as well, and its image is the span of the tangent directions of this item.
+
+\emph{Step 9: almost all $\theta$ lie in $\mathcal G$.} Each condition in the definition of $\mathcal G$ says that a polynomial in the entries of $\theta$ is not zero at $\theta$. For the condition $b_\nu[3] \neq 0$ this polynomial is the entry itself. For a condition that an array is not zero, it is the sum of the squares of the entries of the array. For a condition that the rank of a matrix $P$ is the number of its columns, it is $\det(P^\top P)$.
+
+None of these polynomials is the zero polynomial. This is clear for an entry of $\theta$ and for the sum of the squares of the entries of a block. The polynomial $\norm{\hat w^g}^2$ has the value $64$ where $b_\nu[3] = b_\nu[7] = 1$, $B_\nu = 0$, all entries of $\Delta_{\cdot,3,g}$ are $1$, and $\Delta_{\cdot,7,g} = 0$. The matrices in the rank conditions are $\WQ\ell i \in \R^{\dm\times q_\ell}$ and $\WV\ell i \in \R^{\dm\times d_h}$. They have at least as many rows as columns, since $\dm = Hd_h \ge d_h \ge q_\ell$. So $\det(P^\top P) = 1$ where the top square block of $P$ is the identity and all other entries of $P$ are zero.
+
+The product of all these polynomials is therefore a nonzero polynomial, and $\mathcal G$ is the set where it is not zero. The zero set of a nonzero polynomial has Lebesgue measure zero. So almost all $\theta$ lie in $\mathcal G$, and Step 8 applies to them. This proves the independence for almost all $\theta$.
+
+\emph{Step 10: the rank of the Jacobian.} Let $Z$ be a finite set of sequences. We consider the Jacobian at $\theta$ of the map $\theta \mapsto (F_\theta(z))_{z \in Z}$. Its rank for a single sequence is the case $Z = \{z\}$. Let $U_Z$ be the set of all $\theta$ such that $\norm{v_{t,i}}^2 > 10^{-8}$ for every $z \in Z$ and for all tokens $t$ and heads $i$ of the layers $1$ and $3$. The rows $v_{t,i}$ are continuous functions of $\theta$, and there are finitely many of them, so $U_Z$ is open. This is the condition after (S2) at $\theta$ itself.
+
+\emph{The set $U_Z$ is not empty.} Let all rows of $E$ be the same nonzero row, and let $\lambda_{\mathrm s}$, $B_{\mathrm{pre}}$, $b_{\mathrm{pre}}$, $\Ev1$, and all $\pa\ell$ and $\pmm\ell$ be zero. Let all $\ra\ell$ and $\rmm\ell$ be $1$. Then the stream is the same nonzero row for all sequences, all tokens and all states up to $c^3$. So the layers $1$ and $3$ read one nonzero row $n$, and $v_{t,i} = s_0^\ell\,n\WV\ell i$ in both layers. With $s_0^\ell = 1$ we can choose $\WV\ell i$ such that $n\WV\ell i$ has norm $1$. This $\theta$ lies in $U_Z$.
+
+\emph{Differentiability.} The maximum $\max(\norm{v_{t,i}}^2, 10^{-8})$ in the layers $1$ and $3$ is a locally Lipschitz function of $\norm{v_{t,i}}^2$ and is at least $10^{-8}$. All other operations in \cref{app:model} are continuously differentiable, because the square of $\relu$ is continuously differentiable and $\varepsilon > 0$ in RMSNorm. Hence $F_\theta(z)$ is a locally Lipschitz function of $\theta$ for every $z$. By Rademacher's theorem it is differentiable at almost all $\theta$. On $U_Z$ the maximum is $\norm{v_{t,i}}^2$, so there $F_\theta(z)$ is continuously differentiable for all $z \in Z$.
+
+\emph{Directions in the kernel.} Let $F_\theta(z)$ be differentiable at $\theta$ for all $z \in Z$, and consider a differentiable curve of parameters of one family through its base point. If the maps on this curve near the base point keep $F_\theta(z)$ for all $z \in Z$, then $F$ is constant along the curve of the images of $\theta$ near the base point. By the chain rule, the tangent direction of this curve then lies in the kernel of the Jacobian. We have shown above that the maps of all families except (S2)(b) and $\mathrm{S2d}(1)$ keep $F_\theta(z)$ for all $\theta$ where they are defined and all $z$. The same holds for the maps (S2)(b) with $c = 1$, whose tangent directions are the vectors $\mathrm{S2b}(i; \dot K)$ with $\dot K \in \mathfrak{so}(d_h)$. The maps (S2)(b) with $c \neq 1$ and the maps (S2)(d) for $\ell = 1$ need the condition after (S2). Let $\theta \in U_Z$. The image of $\theta$ depends continuously on the parameter, and $U_Z$ is open. So the image lies in $U_Z$ for all parameters near the base point, and the condition holds for all $z \in Z$ before and after these maps. Hence for $\theta \in U_Z$ the tangent directions of all families lie in the kernel.
+
+\emph{Conclusion.} Let first $\theta \in \mathcal G$ be any point at which $F_\theta(z)$ is differentiable for all $z \in Z$. Almost all $\theta$ have this property. The kernel contains the tangent directions of all families, with (S2)(b) restricted to $\dot K \in \mathfrak{so}(d_h)$ and without $\mathrm{S2d}(1)$. These are the images under $\Lambda_\theta$ of a subspace of $V$ of dimension $\mathcal N - H - 1$. Since $\Lambda_\theta$ is injective, the rank of the Jacobian is at most $\Par - \mathcal N + H + 1$ at almost all $\theta$. Let now $\theta \in U_Z \cap \mathcal G$. Then the kernel contains the image of $\Lambda_\theta$, which has dimension $\mathcal N$ by Step 8. So at almost all $\theta$ in the nonempty open set $U_Z$, the rank of the Jacobian of $\theta \mapsto (F_\theta(z))_{z \in Z}$ is at most $\Par - \mathcal N$.
+
+\section{Lemmas on matrices}\label{app:lemmas}
+
+The lemmas of this appendix are statements on matrices and make no reference to the model. Vectors are rows and matrices act on the right, as in \cref{app:model}. We write $O(n)$ for the group of orthogonal $n\times n$ matrices and $GL(n)$ for the group of invertible ones, and an open set is meant to be nonempty.
+
+\begin{lemma}[Rows with signs]\label{lem:signs}
+Let $s^1, \dots, s^k \in \{+1, -1\}^d$ be rows of signs and let $G$ be a $d\times d$ matrix. We say that two channels $i \neq j$ are \emph{told apart} if $s^a_is^a_j \neq s^b_is^b_j$ for some $a$ and $b$.
+\begin{enumerate}
+\item[\textup{(i)}] For every row $\rho \in \R^d$ there is a row $\rho' \in \R^d$ with $(\rho\odot s^a)\,G = \rho'\odot s^a$ for all $a$, if and only if $G_{ij} = 0$ for all channels $i, j$ that are told apart.
+\item[\textup{(ii)}] If every two channels are told apart, the matrices $G$ of \textup{(i)} are the diagonal matrices.
+\item[\textup{(iii)}] If $s^1, \dots, s^k$ are independent and uniformly distributed, the probability that some two channels are not told apart is at most $\tfrac{d(d-1)}{2}\,2^{-(k-1)}$.
+\item[\textup{(iv)}] Let $k = 2$, let $s^1\odot s^2$ have $n_+ \ge 1$ entries $+1$ and $n_- \ge 1$ entries $-1$, and let $\rho_1, \dots, \rho_n \in \R^d$. Let $\mathcal Y$ be the space of the antisymmetric $d\times d$ matrices $Y$ with $\big((\rho_r\odot s^1)\,Y\big)\odot s^1 = \big((\rho_r\odot s^2)\,Y\big)\odot s^2$ for all $r$, and $\mathcal Y_0$ the space of the antisymmetric $Y$ with $Y_{ij} = 0$ for all $i, j$ that are told apart. Then $\mathcal Y_0 \subseteq \mathcal Y$, and for almost all $(\rho_1, \dots, \rho_n)$
+\[
+\dim\mathcal Y - \dim\mathcal Y_0 = \max(n_+ - n,\, 0)\cdot\max(n_- - n,\, 0).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (i).} Since the entries of $s^a$ are $\pm1$, a row does not change when it is multiplied twice by $s^a$ entrywise. The equation $(\rho\odot s^a)\,G = \rho'\odot s^a$ is therefore equivalent to $\rho' = \big((\rho\odot s^a)\,G\big)\odot s^a$. Let $G^{(a)}$ be the $d\times d$ matrix with the entries $G^{(a)}_{ij} = s^a_is^a_j\,G_{ij}$. The equation then reads $\rho' = \rho\,G^{(a)}$. For a given $\rho$, a row $\rho'$ that satisfies it for all $a$ exists if and only if the rows $\rho\,G^{(1)}, \dots, \rho\,G^{(k)}$ are equal. This holds for every $\rho$ if and only if $\rho\,(G^{(a)} - G^{(b)}) = 0$ for all $\rho$ and all $a, b$. Taking the unit rows for $\rho$, we see that this is the condition $G^{(a)} = G^{(b)}$ for all $a, b$. In entries it says that
+\[
+G_{ij}\,\big(s^a_is^a_j - s^b_is^b_j\big) = 0 \qquad\text{for all } i, j \text{ and all } a, b.
+\]
+For $i = j$ the bracket is $1 - 1 = 0$, so there is no condition on $G_{ii}$. For $i \neq j$ the condition is that $G_{ij} = 0$ whenever the bracket is nonzero for some $a$ and $b$, which means that $i$ and $j$ are told apart.
+
+\emph{Part (ii).} If every two channels are told apart, the condition of \textup{(i)} is that $G_{ij} = 0$ for all $i \neq j$. The matrices with this property are the diagonal ones.
+
+\emph{Part (iii).} Fix two channels $i < j$ and let $t_a = s^a_is^a_j$ for $a = 1, \dots, k$. The channels $i$ and $j$ are not told apart if and only if $t_1 = \dots = t_k$. The numbers $t_a$ are independent, because $t_a$ is a function of $s^a$ alone. Exactly $2^{d-1}$ of the $2^d$ rows of signs have equal entries at $i$ and $j$, so $t_a = 1$ with probability $\tfrac12$. The probability that $t_1 = \dots = t_k$ is the sum of the probabilities that all $t_a$ are $1$ and that all $t_a$ are $-1$. This sum is $2\cdot2^{-k} = 2^{-(k-1)}$. There are $d(d-1)/2$ pairs $i < j$, and the probability of a union of events is at most the sum of their probabilities. This gives the claim.
+
+\emph{Part (iv), Step 1: the equations in entries.} Let $\sigma = s^1\odot s^2$. Multiplying both sides of $s^1_is^1_j = s^2_is^2_j$ by the sign $s^1_js^2_i$ gives $s^1_is^2_i = s^1_js^2_j$, and the same multiplication leads back. So $i$ and $j$ are told apart if and only if $\sigma_i \neq \sigma_j$. For $r = 1, \dots, n$ let $w_r = \rho_r\odot s^1$, with the entries $w_{r,i}$. The entry $j$ of $\big((\rho_r\odot s^1)\,Y\big)\odot s^1$ is $\sum_iw_{r,i}\,s^1_j\,Y_{ij}$. Since $s^2_i = s^1_i\sigma_i$ for all $i$, the entry $j$ of $\big((\rho_r\odot s^2)\,Y\big)\odot s^2$ is $\sum_iw_{r,i}\,s^1_j\,\sigma_i\sigma_j\,Y_{ij}$. The number $1 - \sigma_i\sigma_j$ is $0$ if $\sigma_i = \sigma_j$ and $2$ otherwise. The difference of the two entries is therefore
+\[
+\sum_i w_{r,i}\,s^1_j\,(1 - \sigma_i\sigma_j)\,Y_{ij} = 2\,s^1_j\sum_{i\,:\,\sigma_i\neq\sigma_j}w_{r,i}\,Y_{ij}.
+\]
+Because $2s^1_j \neq 0$, an antisymmetric matrix $Y$ lies in $\mathcal Y$ if and only if
+\begin{equation}\label{app-lem-signs-star}
+\sum_{i\,:\,\sigma_i\neq\sigma_j}w_{r,i}\,Y_{ij} = 0 \qquad\text{for all } r \text{ and all } j.
+\end{equation}
+
+\emph{Step 2: the inclusion and the decomposition.} Only entries $Y_{ij}$ with $\sigma_i \neq \sigma_j$ occur in \eqref{app-lem-signs-star}. These entries are zero for $Y \in \mathcal Y_0$, so $\mathcal Y_0 \subseteq \mathcal Y$. Let $\mathcal Y_1$ be the space of the $Y \in \mathcal Y$ with $Y_{ij} = 0$ for all $i, j$ with $\sigma_i = \sigma_j$. An antisymmetric matrix $Y$ is in a unique way a sum $Y = Y' + Y''$ of antisymmetric matrices such that $Y'$ is zero at all $(i, j)$ with $\sigma_i \neq \sigma_j$ and $Y''$ is zero at all $(i, j)$ with $\sigma_i = \sigma_j$. Here $Y' \in \mathcal Y_0$, and by \eqref{app-lem-signs-star} we have $Y \in \mathcal Y$ if and only if $Y'' \in \mathcal Y_1$. Hence $\mathcal Y = \mathcal Y_0\oplus\mathcal Y_1$ and $\dim\mathcal Y - \dim\mathcal Y_0 = \dim\mathcal Y_1$.
+
+\emph{Step 3: the space $\mathcal Y_1$ as a space of blocks.} Let $S_+$ and $S_-$ be the sets of the channels $i$ with $\sigma_i = 1$ and with $\sigma_i = -1$. They have $n_+$ and $n_-$ elements. Let $w_r^+ \in \R^{n_+}$ and $w_r^- \in \R^{n_-}$ be the rows of the entries of $w_r$ at the channels of $S_+$ and of $S_-$. For an antisymmetric matrix $Y$ let $C$ be the $n_+\times n_-$ block of the entries $Y_{ij}$ with $i \in S_+$ and $j \in S_-$. The block of the entries with $i \in S_-$ and $j \in S_+$ is then $-C^\top$. An antisymmetric matrix that is zero at all $(i, j)$ with $\sigma_i = \sigma_j$ is determined by $C$, and every $n_+\times n_-$ matrix occurs as $C$. The equations \eqref{app-lem-signs-star} with $j \in S_-$ say that $w_r^+\,C = 0$. The equations with $j \in S_+$ say that $-w_r^-\,C^\top = 0$, which is $C\,(w_r^-)^\top = 0$. So $\dim\mathcal Y_1$ is the dimension of the space $\mathcal C$ of the $n_+\times n_-$ matrices $C$ with
+\[
+w_r^+\,C = 0 \quad\text{and}\quad C\,(w_r^-)^\top = 0 \qquad\text{for all } r.
+\]
+
+\emph{Step 4: the dimension of $\mathcal C$.} Let $L_+ \subseteq \R^{n_+}$ be the span of $w_1^+, \dots, w_n^+$, let $L_- \subseteq \R^{n_-}$ be the span of $w_1^-, \dots, w_n^-$, and let $l_+$ and $l_-$ be their dimensions. Choose $B_+ \in GL(n_+)$ whose first $l_+$ rows are a basis of $L_+$, and $B_- \in GL(n_-)$ whose first $l_-$ rows are a basis of $L_-$. The map $C \mapsto B_+\,C\,B_-^\top$ is a linear bijection of the space of the $n_+\times n_-$ matrices. The first condition on $C$ says that the first $l_+$ rows of $B_+C$ vanish. Since $B_-^\top$ is invertible, this is equivalent to the vanishing of the first $l_+$ rows of $B_+CB_-^\top$. The second condition on $C$ says that the first $l_-$ columns of $CB_-^\top$ vanish. Since $B_+$ is invertible, this is equivalent to the vanishing of the first $l_-$ columns of $B_+CB_-^\top$. So $\mathcal C$ is mapped bijectively onto the space of the matrices whose first $l_+$ rows and first $l_-$ columns vanish. This gives $\dim\mathcal C = (n_+ - l_+)(n_- - l_-)$.
+
+\emph{Step 5: the zero set of a nonzero polynomial has measure zero.} We prove this by induction on the number $N$ of variables. For $N = 1$ the zero set is finite. Let $N > 1$, and write the polynomial as $\sum_jf_j(x_1, \dots, x_{N-1})\,x_N^j$. Some coefficient $f_{j}$ is a nonzero polynomial, and by induction its zero set in $\R^{N-1}$ has measure zero. For every $(x_1, \dots, x_{N-1})$ outside this set there are only finitely many $x_N$ at which the polynomial vanishes. The zero set of the polynomial is closed, and by Fubini's theorem its measure is zero.
+
+\emph{Step 6: the ranks for almost all rows.} The map $(\rho_1, \dots, \rho_n) \mapsto (w_1, \dots, w_n)$ changes the signs of some coordinates, so it is a linear bijection that preserves sets of measure zero. It therefore suffices to consider almost all $(w_1, \dots, w_n)$. Let $m_+ = \min(n, n_+)$. The number $l_+$ is the rank of the $n\times n_+$ matrix with the rows $w_1^+, \dots, w_n^+$, so $l_+ \le m_+$. The determinant of the first $m_+$ rows and columns of this matrix is a polynomial in the entries of $w_1, \dots, w_n$. It is nonzero, because its value is $1$ if the first $m_+$ of the rows $w_r^+$ are the first $m_+$ unit rows. By Step 5 it is different from zero for almost all $(w_1, \dots, w_n)$, and then $l_+ = m_+$. In the same way $l_- = \min(n, n_-)$ for almost all $(w_1, \dots, w_n)$. For almost all $(\rho_1, \dots, \rho_n)$ both equalities hold. Since $n_\pm - \min(n, n_\pm) = \max(n_\pm - n, 0)$, Steps 2 to 4 give
+\[
+\dim\mathcal Y - \dim\mathcal Y_0 = (n_+ - l_+)(n_- - l_-) = \max(n_+ - n,\, 0)\cdot\max(n_- - n,\, 0). \qedhere
+\]
+\end{proof}
+
+\noindent\emph{Remark.} Parts \textup{(i)} to \textup{(iii)} are about matrices $G$ that pass for every row $\rho$, as a symmetry must. Part \textup{(iv)} is about one point of parameter space, at which $n$ rows of a table meet the same two sign rows. There the tangent directions $Y$ beyond those of \textup{(i)} are gone as soon as $n \ge \min(n_+, n_-)$.
+
+\begin{lemma}[A weight per group]\label{lem:groups}
+Let $d = nu$. For $g = 1, \dots, n$ let $P_g$ be the diagonal $d\times d$ matrix with ones at the channels $(g-1)u+1, \dots, gu$ of group $g$ and zeros elsewhere, and for $c \in \R^n$ let $M_c = \sum_gc_gP_g$, the matrix that multiplies the channels of group $g$ by $c_g$. For $G \in GL(d)$ the following are equivalent.
+\begin{enumerate}
+\item[\textup{(i)}] For every $c \in \R^n$ there is $c' \in \R^n$ with $G\,M_{c'} = M_c\,G$.
+\item[\textup{(ii)}] There are $c, c' \in \R^n$ with $G\,M_{c'} = M_c\,G$ such that the entries of $c$ are pairwise distinct.
+\item[\textup{(iii)}] There is a permutation $\pi$ of $\{1, \dots, n\}$ such that the block $P_gGP_{g'}$ vanishes unless $g' = \pi(g)$.
+\end{enumerate}
+These $G$ form a group. The connected component of the identity in it consists of the matrices $\mathrm{blockdiag}(G_1, \dots, G_n)$ with $\det G_g > 0$ for all $g$, and the orthogonal matrices in this component are those with $G_g \in SO(u)$ for all $g$, a group of dimension $n\,u(u-1)/2$.
+\end{lemma}
+
+\begin{proof}
+For $g, g' \in \{1, \dots, n\}$ let $G_{gg'}$ be the $u\times u$ block of $G$ in the rows of group $g$ and the columns of group $g'$. The matrix $P_gGP_{g'}$ has the block $G_{gg'}$ in this position and zeros elsewhere. For $c \in \R^n$ we have $P_gM_c = c_gP_g = M_cP_g$. So the blocks of $G\,M_{c'}$ and of $M_c\,G$ in this position are $c'_{g'}\,G_{gg'}$ and $c_g\,G_{gg'}$, and
+\begin{equation}\label{app-lem-groups-star}
+G\,M_{c'} = M_c\,G \iff c'_{g'}\,G_{gg'} = c_g\,G_{gg'} \ \text{ for all } g, g'.
+\end{equation}
+
+\emph{Step 1: \textup{(i)} implies \textup{(ii)}.} Apply \textup{(i)} to $c = (1, 2, \dots, n)$, whose entries are pairwise distinct.
+
+\emph{Step 2: \textup{(ii)} implies \textup{(iii)}.} Let $c$ and $c'$ be as in \textup{(ii)}. By \eqref{app-lem-groups-star}, $G_{gg'} \neq 0$ implies $c'_{g'} = c_g$. Since $G$ is invertible, the rows of a group $g$ are not all zero. So for every $g$ we can choose an index $\pi(g)$ with $G_{g\,\pi(g)} \neq 0$, and then $c'_{\pi(g)} = c_g$. The map $\pi$ is injective: if $\pi(g_1) = \pi(g_2)$, then $c_{g_1} = c'_{\pi(g_1)} = c'_{\pi(g_2)} = c_{g_2}$, and $g_1 = g_2$ because the entries of $c$ are pairwise distinct. An injective map of a finite set to itself is a permutation. Now let $G_{gg'} \neq 0$. Because $\pi$ is surjective, there is $g''$ with $g' = \pi(g'')$. Then $c_g = c'_{g'} = c'_{\pi(g'')} = c_{g''}$, so $g = g''$ and $g' = \pi(g)$.
+
+\emph{Step 3: \textup{(iii)} implies \textup{(i)}.} Let $c \in \R^n$, and define $c' \in \R^n$ by $c'_{\pi(g)} = c_g$ for all $g$. If $g' \neq \pi(g)$, then $G_{gg'} = 0$ and both sides of the equation on the right of \eqref{app-lem-groups-star} vanish. If $g' = \pi(g)$, then both sides are equal because $c'_{g'} = c_g$. Hence $G\,M_{c'} = M_c\,G$.
+
+\emph{Step 4: the group.} Let $\mathcal H$ be the set of the $G \in GL(d)$ with the equivalent properties \textup{(i)} to \textup{(iii)}, and let $\mathcal M = \{M_c : c \in \R^n\}$, a linear space of matrices. The equation $G\,M_{c'} = M_c\,G$ is equivalent to $G^{-1}M_c\,G = M_{c'}$. So $G \in \mathcal H$ if and only if $G^{-1}\mathcal M\,G \subseteq \mathcal M$. The map $X \mapsto G^{-1}XG$ is linear and injective, and $\mathcal M$ has finite dimension, so the inclusion is equivalent to $G^{-1}\mathcal M\,G = \mathcal M$. This equation holds for $G = I$. If it holds for $G$ and $\tilde G$, then $(G\tilde G)^{-1}\mathcal M\,G\tilde G = \tilde G^{-1}\mathcal M\,\tilde G = \mathcal M$, so it holds for $G\tilde G$. If it holds for $G$, then $\mathcal M = G\,\mathcal M\,G^{-1}$, so it holds for $G^{-1}$. Hence $\mathcal H$ is a group.
+
+\emph{Step 5: the block diagonal matrices are open and closed in $\mathcal H$.} For a permutation $\pi$ let $\mathcal H_\pi$ be the set of the $G \in GL(d)$ with $G_{gg'} = 0$ unless $g' = \pi(g)$. By the equivalence, $\mathcal H$ is the union of the sets $\mathcal H_\pi$. These sets are pairwise disjoint: a matrix $G \in \mathcal H_\pi$ is invertible, so $G_{g\,\pi(g)}$ is the only nonzero block in the rows of group $g$, and $G$ determines $\pi$. Each $\mathcal H_\pi$ is the intersection of $\mathcal H$ with a linear space of matrices, so it is closed in $\mathcal H$. The complement of $\mathcal H_\pi$ in $\mathcal H$ is the union of the finitely many other sets, which is closed. Hence each $\mathcal H_\pi$ is also open in $\mathcal H$. In particular this holds for the set $\mathcal H_{\mathrm{id}}$ that belongs to the identity permutation. A block diagonal matrix is invertible if and only if its diagonal blocks are, so $\mathcal H_{\mathrm{id}}$ consists of the matrices $\mathrm{blockdiag}(G_1, \dots, G_n)$ with $G_g \in GL(u)$ for all $g$.
+
+\emph{Step 6: the connected component of the identity.} We write $\mathcal H^+$ for the subset of $\mathcal H_{\mathrm{id}}$ that consists of the matrices $\mathrm{blockdiag}(G_1, \dots, G_n)$ with $\det G_g > 0$ for all $g$. The functions $\det G_g$ are continuous on $\mathcal H_{\mathrm{id}}$, so $\mathcal H^+$ is open in $\mathcal H_{\mathrm{id}}$. They have no zero on $\mathcal H_{\mathrm{id}}$, so $\mathcal H^+$ is also the subset of $\mathcal H_{\mathrm{id}}$ on which $\det G_g \ge 0$ for all $g$, and it is closed in $\mathcal H_{\mathrm{id}}$. By Step 5, $\mathcal H^+$ is open and closed in $\mathcal H$.
+
+The set $\mathcal H^+$ is connected. To see this, let $G = \mathrm{blockdiag}(G_1, \dots, G_n)$ be an element of it. For $j = 0, \dots, n$ let $G^{(j)} = \mathrm{blockdiag}(G_1, \dots, G_j, I, \dots, I)$, so that $G^{(0)} = I$ and $G^{(n)} = G$. For $j \ge 1$, the matrices $\mathrm{blockdiag}(G_1, \dots, G_{j-1}, X, I, \dots, I)$ with $\det X > 0$ form a connected subset of $\mathcal H^+$, because the $u\times u$ matrices of positive determinant form a connected group. This subset contains $G^{(j-1)}$ and $G^{(j)}$. So $I$ and $G$ lie in a union of $n$ connected subsets of $\mathcal H^+$ in which any two consecutive ones have a point in common, and this union is connected.
+
+The connected component of the identity in $\mathcal H$ contains the connected set $\mathcal H^+$. The set $\mathcal H^+$ is a nonempty, open and closed subset of this component, so it is equal to it.
+
+\emph{Step 7: the orthogonal matrices in the component.} Let $G = \mathrm{blockdiag}(G_1, \dots, G_n)$ with $\det G_g > 0$ for all $g$. Then $GG^\top = \mathrm{blockdiag}(G_1G_1^\top, \dots, G_nG_n^\top)$, so $G$ is orthogonal if and only if every $G_g$ is orthogonal. An orthogonal matrix has determinant $1$ or $-1$, so an orthogonal block $G_g$ of positive determinant lies in $SO(u)$. Conversely, the matrices $\mathrm{blockdiag}(G_1, \dots, G_n)$ with $G_g \in SO(u)$ for all $g$ are orthogonal, and their blocks have the positive determinant $1$. These matrices form a group, because they are multiplied and inverted block by block.
+
+The group $SO(u)$ is the subset of $O(u)$ on which the continuous function $\det$ is positive, so it is open in $O(u)$. It contains $I$. Hence it is a manifold of the same dimension $u(u-1)/2$ as $O(u)$. The map $(G_1, \dots, G_n) \mapsto \mathrm{blockdiag}(G_1, \dots, G_n)$ is linear and injective, and it maps the product of $n$ copies of $SO(u)$ onto the group in question. The dimension of this group is therefore $n\,u(u-1)/2$.
+\end{proof}
+
+\begin{lemma}[A row read in slices]\label{lem:slices}
+Let $d = Hw$, and for a row $x \in \R^d$ and $i = 1, \dots, H$ let $x|_i \in \R^w$ be its entries $(i-1)w+1, \dots, iw$. Let $G$ be a $d\times d$ matrix, let $K_1, \dots, K_H$ be $w\times w$ matrices, and let $\mu$ and $\mu'$ be nonzero numbers. Then
+\[
+\mu'\,(xG)|_i = \mu\,(x|_i)\,K_i \qquad\text{for all } x \in \R^d \text{ and all } i
+\]
+if and only if $G = \mathrm{blockdiag}(G_1, \dots, G_H)$ with $G_i = (\mu/\mu')\,K_i$. If $G$ is moreover orthogonal, then every $K_i$ is $\mu'/\mu$ times an orthogonal matrix.
+\end{lemma}
+
+\begin{proof}
+For $j, i \in \{1, \dots, H\}$ let $G_{ji}$ be the $w\times w$ block of $G$ in the rows $(j-1)w+1, \dots, jw$ and the columns $(i-1)w+1, \dots, iw$. By the definition of the matrix product, for all $x \in \R^d$ and all $i$,
+\[
+(xG)|_i = \sum_{j=1}^{H}(x|_j)\,G_{ji}.
+\]
+
+\emph{Step 1: the identity determines the blocks.} Assume the identity of the lemma. Fix $i$ and $j$, let $v \in \R^w$, and let $x$ be the row with $x|_j = v$ whose other slices are zero. If $j \neq i$, the identity reads $\mu'\,vG_{ji} = 0$. This holds for all $v$ and $\mu' \neq 0$, so $G_{ji} = 0$. If $j = i$, the identity reads $\mu'\,vG_{ii} = \mu\,vK_i$. This holds for all $v$, so $G_{ii} = (\mu/\mu')\,K_i$. Hence $G = \mathrm{blockdiag}(G_1, \dots, G_H)$ with the blocks $G_i = G_{ii} = (\mu/\mu')\,K_i$.
+
+\emph{Step 2: the converse.} Let $G = \mathrm{blockdiag}(G_1, \dots, G_H)$ with $G_i = (\mu/\mu')\,K_i$ for all $i$. Then $\mu'\,(xG)|_i = \mu'\,(x|_i)\,G_i = \mu\,(x|_i)\,K_i$ for all $x$ and all $i$.
+
+\emph{Step 3: orthogonal $G$.} Let $G = \mathrm{blockdiag}(G_1, \dots, G_H)$ be orthogonal. Then
+\[
+I = GG^\top = \mathrm{blockdiag}(G_1G_1^\top, \dots, G_HG_H^\top),
+\]
+so every $G_i$ is orthogonal. Since $\mu \neq 0$, we can solve $G_i = (\mu/\mu')\,K_i$ for $K_i$. The result $K_i = (\mu'/\mu)\,G_i$ is $\mu'/\mu$ times an orthogonal matrix.
+\end{proof}
+
+\begin{lemma}[Leading channels]\label{lem:leading}
+Let $1 \le c \le d$, and let $E_c \subseteq \R^d$ be the space of the rows whose entries after the first $c$ are zero.
+\begin{enumerate}
+\item[\textup{(i)}] Let $\omega \in E_c$ be nonzero. The matrices $G \in O(d)$ with $\omega G \in E_c$ form a compact smooth submanifold of $O(d)$ of dimension $d(d-1)/2 - (d-c)$.
+\item[\textup{(ii)}] Let $\omega_1, \dots, \omega_k$ span $E_c$. The matrices $G \in O(d)$ with $\omega_jG \in E_c$ for all $j$ are the matrices $\mathrm{blockdiag}(G_1, G_2)$ with $G_1 \in O(c)$ and $G_2 \in O(d-c)$, a group of dimension $c(c-1)/2 + (d-c)(d-c-1)/2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (i).} Let $\mathcal S$ be the set of the $G \in O(d)$ with $\omega G \in E_c$. If $c = d$, then $E_c = \R^d$ and $\mathcal S = O(d)$, which is a compact manifold of dimension $d(d-1)/2$. Let $c < d$, and let $J$ be the $d\times(d-c)$ matrix whose first $c$ rows are zero and whose last $d-c$ rows form the matrix $I_{d-c}$. For a row $y \in \R^d$, the row $yJ$ consists of the last $d-c$ entries of $y$, so $y \in E_c$ if and only if $yJ = 0$. Define $F: O(d) \to \R^{d-c}$ by $F(G) = \omega GJ$. Then $\mathcal S = F^{-1}(0)$. This set is closed in the compact set $O(d)$, so it is compact. It contains $I$.
+
+The map $F$ is the restriction of a linear map on the $d\times d$ matrices, so it is smooth. The tangent space of $O(d)$ at $G$ consists of the matrices $GX$ with antisymmetric $X$, and the derivative of $F$ at $G$ maps $GX$ to $\omega GXJ$. We show that this derivative is surjective at every $G \in \mathcal S$. Let $v = \omega G$. Then $v \in E_c$, and $vv^\top = \omega GG^\top\omega^\top = \omega\omega^\top \neq 0$. Let $z \in \R^{d-c}$, and let $y \in \R^d$ be the row whose first $c$ entries are zero and whose last $d-c$ entries are those of $z$. Then $yJ = z$, and $vy^\top = 0$ because $v \in E_c$. The matrix
+\[
+X = \frac{1}{vv^\top}\,\big(v^\top y - y^\top v\big)
+\]
+is antisymmetric, and
+\[
+vX = \frac{(vv^\top)\,y - (vy^\top)\,v}{vv^\top} = y.
+\]
+So the derivative of $F$ at $G$ maps $GX$ to $vXJ = yJ = z$. Since $z$ was arbitrary, the derivative is surjective. By the regular level set theorem, $\mathcal S$ is a smooth submanifold of $O(d)$ of dimension $d(d-1)/2 - (d-c)$.
+
+\emph{Part (ii).} If $c = d$, then $E_c = \R^d$, and both sets in \textup{(ii)} are $O(d)$. Let $c < d$. The map $y \mapsto yG$ is linear and the rows $\omega_j$ span $E_c$. So $\omega_jG \in E_c$ for all $j$ if and only if $yG \in E_c$ for all $y \in E_c$. Write
+\[
+G = \begin{pmatrix} G_{11} & G_{12}\\ G_{21} & G_{22}\end{pmatrix}
+\]
+with a $c\times c$ block $G_{11}$. For a row $y \in E_c$ let $y_1 \in \R^c$ be the row of its first $c$ entries. Then $yG = (y_1G_{11},\, y_1G_{12})$. Hence $yG \in E_c$ for all $y \in E_c$ if and only if $G_{12} = 0$.
+
+Let $G \in O(d)$ with $G_{12} = 0$. We read the equation $GG^\top = I$ in blocks. The first diagonal block gives $G_{11}G_{11}^\top = I$, so $G_{11} \in O(c)$. The block below it gives $G_{21}G_{11}^\top = 0$, and $G_{21} = 0$ because $G_{11}$ is invertible. The second diagonal block then gives $G_{22}G_{22}^\top = I$, so $G_{22} \in O(d-c)$. Hence $G = \mathrm{blockdiag}(G_1, G_2)$ with $G_1 = G_{11}$ and $G_2 = G_{22}$. Conversely, a matrix $\mathrm{blockdiag}(G_1, G_2)$ with $G_1 \in O(c)$ and $G_2 \in O(d-c)$ is orthogonal, and its block $G_{12}$ is zero.
+
+These matrices form a group, because products and inverses of block diagonal matrices are formed block by block. The group is the image of $O(c)\times O(d-c)$ under the injective linear map $(G_1, G_2) \mapsto \mathrm{blockdiag}(G_1, G_2)$. Its dimension is therefore the sum of the dimensions of $O(c)$ and $O(d-c)$, which is $c(c-1)/2 + (d-c)(d-c-1)/2$.
+\end{proof}
+
+\begin{lemma}[Normalized and rotated scores]\label{lem:qk}
+Let $q \ge 2$, let $u$ be even with $0 \le u \le q$, let $\vartheta_1, \dots, \vartheta_{u/2} \in (0, \pi)$ be pairwise distinct, and let $\mathcal R = \mathrm{blockdiag}(\rot\vartheta_1, \dots, \rot\vartheta_{u/2}, I_{q-u})$. Let $\varepsilon \ge 0$ and $N(y) = y/\sqrt{\norm{y}^2/q + \varepsilon}$ for rows $y \in \R^q$, with $y \neq 0$ if $\varepsilon = 0$. For an integer $\delta$ let $s_\delta(a, b) = N(a)\,\mathcal R^{\delta}\,N(b)^\top$.
+\begin{enumerate}
+\item[\textup{(i)}] Let $A, B \in GL(q)$ with $s_\delta(aA, bB) = s_\delta(a, b)$ for all rows $a, b$ and for $\delta \in \{0, 1\}$. If $\varepsilon > 0$, then $A = B$, the matrix $A$ is orthogonal, and $A\mathcal R = \mathcal RA$. If $\varepsilon = 0$, then $A = \alpha\,O$ and $B = \beta\,O$ with numbers $\alpha, \beta > 0$ and an orthogonal matrix $O$ with $O\mathcal R = \mathcal RO$.
+\item[\textup{(ii)}] Conversely, the matrices $A, B$ of the two cases of \textup{(i)} satisfy $s_\delta(aA, bB) = s_\delta(a, b)$ for all rows $a, b$ and all integers $\delta$.
+\item[\textup{(iii)}] The orthogonal $q\times q$ matrices that commute with $\mathcal R$ are the matrices
+\[
+\mathrm{blockdiag}\big(\rot\phi_1, \dots, \rot\phi_{u/2},\, O'\big) \qquad\text{with } \phi_j \in \R \text{ and } O' \in O(q-u).
+\]
+They form a group of dimension $u/2 + (q-u)(q-u-1)/2$.
+\item[\textup{(iv)}] Write $y = (y^{\mathrm r}, y^{\mathrm s})$ with the first $u$ entries $y^{\mathrm r}$ and the last $q-u$ entries $y^{\mathrm s}$ of a row $y$, let $\mathcal R_u$ be the first $u\times u$ block of $\mathcal R$, and let $s'_\delta(a, b, b') = N(a)^{\mathrm r}\,\mathcal R_u^{\delta}\,(N(b)^{\mathrm r})^\top + N(a)^{\mathrm s}\,(N(b')^{\mathrm s})^\top$. Then \textup{(i)} holds with the hypothesis $s'_\delta(aA, bB, b'B) = s'_\delta(a, b, b')$ for all rows $a, b, b'$ and $\delta \in \{0, 1\}$, and the matrices of \textup{(i)} satisfy this identity for all integers $\delta$.
+\item[\textup{(v)}] The hypothesis of \textup{(i)} for $\delta = 0$ alone gives its conclusion if and only if $u = 0$. The hypothesis for $\delta \in \{1, 2\}$ gives it for every $u$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Recall that $\rot\phi = \big(\begin{smallmatrix}\cos\phi & \sin\phi\\ -\sin\phi & \cos\phi\end{smallmatrix}\big)$. The matrix $\mathcal R$ is orthogonal, so $\mathcal R^\delta$ is defined for every integer $\delta$ and $\mathcal R^{-1} = \mathcal R^\top$. In the case $\varepsilon = 0$, all rows to which $N$ is applied are nonzero, and ``for all rows'' means for all nonzero rows. If $y \neq 0$ and $A$ is invertible, then $yA \neq 0$, so all expressions below are defined. Let $e_1, \dots, e_q$ be the unit rows of $\R^q$.
+
+\emph{Step 1: three properties of $N$.} First, for $y \neq 0$ we have $N(y) = \nu(y)\,y$ with the positive number $\nu(y) = (\norm{y}^2/q + \varepsilon)^{-1/2}$. Second, $N(e_i) = \kappa\,e_i$ for all $i$ with the positive number $\kappa = (1/q + \varepsilon)^{-1/2}$. Third, let $O$ be an orthogonal matrix and $\alpha > 0$, and let $\alpha = 1$ if $\varepsilon > 0$. Then
+\begin{equation}\label{app-lem-qk-N}
+N(\alpha\,yO) = N(y)\,O \qquad\text{for all rows } y.
+\end{equation}
+Indeed $\norm{\alpha\,yO} = \alpha\norm{y}$. If $\varepsilon > 0$, then $\alpha = 1$ and $N(yO) = yO/\sqrt{\norm{y}^2/q + \varepsilon} = N(y)\,O$. If $\varepsilon = 0$, then $N(\alpha\,yO) = \sqrt q\,\alpha\,yO/(\alpha\norm{y}) = N(y)\,O$.
+
+\emph{Step 2: one bilinear form.} Let $M, A, B \in GL(q)$. We claim that
+\begin{equation}\label{app-lem-qk-form}
+N(aA)\,M\,N(bB)^\top = N(a)\,M\,N(b)^\top \qquad\text{for all rows } a, b
+\end{equation}
+if and only if there are numbers $\alpha, \beta > 0$ and orthogonal matrices $O_1, O_2$ with
+\begin{equation}\label{app-lem-qk-sol}
+A = \alpha\,O_1, \qquad B = \beta\,O_2, \qquad O_1MO_2^\top = M, \qquad\text{and}\qquad \alpha = \beta = 1 \text{ if } \varepsilon > 0.
+\end{equation}
+We also claim that $\alpha, \beta, O_1, O_2$ are determined by $A$ and $B$ alone. The second claim holds because $A = \alpha\,O_1$ implies $\norm{e_1A} = \alpha\norm{e_1O_1} = \alpha$ and $O_1 = A/\alpha$, and the same argument applies to $B$. If \eqref{app-lem-qk-sol} holds, then $N(aA) = N(a)\,O_1$ and $N(bB) = N(b)\,O_2$ by \eqref{app-lem-qk-N}. It follows that $N(aA)\,M\,N(bB)^\top = N(a)\,O_1MO_2^\top\,N(b)^\top = N(a)\,M\,N(b)^\top$, which is \eqref{app-lem-qk-form}. Steps 3 to 6 prove that \eqref{app-lem-qk-form} implies \eqref{app-lem-qk-sol}.
+
+\emph{Step 3: there is $C \in GL(q)$ with $N(aA) = N(a)\,C$ for all $a$.} Let $F_A$ and $F_B$ be the $q\times q$ matrices whose rows $i$ are $N(e_iA)$ and $N(e_iB)$. Take $b = e_i$ in \eqref{app-lem-qk-form}. Since $N(e_i) = \kappa\,e_i$, this gives $N(aA)\,M\,N(e_iB)^\top = \kappa\,N(a)\,M\,e_i^\top$ for $i = 1, \dots, q$. The left side is the entry $i$ of the row $N(aA)\,MF_B^\top$, and the right side is the entry $i$ of the row $\kappa\,N(a)\,M$. Hence
+\begin{equation}\label{app-lem-qk-row}
+N(aA)\,M\,F_B^\top = \kappa\,N(a)\,M \qquad\text{for all rows } a.
+\end{equation}
+For $a = e_1, \dots, e_q$ this gives $F_A\,M\,F_B^\top = \kappa^2M$. The right side is invertible, so $F_B$ is invertible. The matrix $C = \kappa\,M\,(F_B^\top)^{-1}M^{-1}$ is therefore defined and invertible, and \eqref{app-lem-qk-row} says that
+\begin{equation}\label{app-lem-qk-C}
+N(aA) = N(a)\,C \qquad\text{for all rows } a.
+\end{equation}
+
+\emph{Step 4: there is a number $\lambda > 0$ with $A = \lambda\,C$.} Let $a \neq 0$. Then $aA \neq 0$, and \eqref{app-lem-qk-C} reads $\nu(aA)\,aA = \nu(a)\,aC$. So $a\,AC^{-1} = \lambda(a)\,a$ with the positive number $\lambda(a) = \nu(a)/\nu(aA)$. Let $L = AC^{-1}$. We have $e_iL = \lambda(e_i)\,e_i$ for all $i$. For $i \neq j$ the row $(e_i + e_j)\,L = \lambda(e_i)\,e_i + \lambda(e_j)\,e_j$ is a multiple of $e_i + e_j$, so $\lambda(e_i) = \lambda(e_j)$. Hence $L = \lambda I$ with $\lambda = \lambda(e_1) > 0$, and $A = \lambda\,C$.
+
+\emph{Step 5: $A = \alpha\,O_1$ and $N(aA) = N(a)\,O_1$ for all $a$.} We insert $C = A/\lambda$ in \eqref{app-lem-qk-C}. For $a \neq 0$ this gives
+\[
+\frac{aA}{\sqrt{\norm{aA}^2/q + \varepsilon}} = \frac{aA}{\lambda\,\sqrt{\norm{a}^2/q + \varepsilon}}.
+\]
+Since $aA \neq 0$, it follows that
+\begin{equation}\label{app-lem-qk-norm}
+\norm{aA}^2/q + \varepsilon = \lambda^2\,\big(\norm{a}^2/q + \varepsilon\big) \qquad\text{for all } a \neq 0.
+\end{equation}
+Let $\varepsilon > 0$. Four times \eqref{app-lem-qk-norm} for $a$ minus \eqref{app-lem-qk-norm} for $2a$ gives $3\varepsilon = 3\lambda^2\varepsilon$, so $\lambda = 1$. Now let $\varepsilon \ge 0$ be arbitrary again and let $\alpha = \lambda$, so that $\alpha = 1$ if $\varepsilon > 0$. In both cases \eqref{app-lem-qk-norm} gives $\norm{aA} = \alpha\norm{a}$ for all $a$. So the matrix $O_1 = A/\alpha$ preserves the norm of every row. By the identity $2\,xy^\top = \norm{x+y}^2 - \norm{x}^2 - \norm{y}^2$ it preserves all products $xy^\top$ of rows $x$ and $y$, so $O_1O_1^\top = I$. Moreover $C = A/\lambda = O_1$, and \eqref{app-lem-qk-C} reads $N(aA) = N(a)\,O_1$.
+
+\emph{Step 6: the matrix $B$ and the equation for $M$.} A number is equal to its transpose, so \eqref{app-lem-qk-form} is the same as
+\[
+N(bB)\,M^\top N(aA)^\top = N(b)\,M^\top N(a)^\top \qquad\text{for all rows } a, b.
+\]
+This is \eqref{app-lem-qk-form} with $B, A, M^\top$ in the place of $A, B, M$. Steps 3 to 5 therefore give $B = \beta\,O_2$ with a number $\beta > 0$ and an orthogonal matrix $O_2$. They also give $\beta = 1$ if $\varepsilon > 0$, and $N(bB) = N(b)\,O_2$ for all $b$. Now \eqref{app-lem-qk-form} reads $N(a)\,O_1MO_2^\top\,N(b)^\top = N(a)\,M\,N(b)^\top$. For $a = e_i$ and $b = e_j$ this is the equation $\kappa^2\,(O_1MO_2^\top)_{ij} = \kappa^2M_{ij}$. Hence $O_1MO_2^\top = M$, and \eqref{app-lem-qk-sol} is proved.
+
+\emph{Part \textup{(i)}.} We apply Step 2 with $M = I$, which is the hypothesis for $\delta = 0$, and with $M = \mathcal R$, which is the hypothesis for $\delta = 1$. Both applications give $A = \alpha\,O_1$ and $B = \beta\,O_2$ with the same $\alpha, \beta, O_1, O_2$, because these are determined by $A$ and $B$. We obtain
+\[
+O_1O_2^\top = I \qquad\text{and}\qquad O_1\mathcal RO_2^\top = \mathcal R,
+\]
+and $\alpha = \beta = 1$ if $\varepsilon > 0$. The first equation gives $O_1 = O_2$, because $O_2^\top = O_2^{-1}$. Let $O = O_1$. The second equation then reads $O\mathcal RO^{-1} = \mathcal R$, which is $O\mathcal R = \mathcal RO$. For $\varepsilon = 0$ this is the claim. For $\varepsilon > 0$ we have $A = B = O$, which is the claim in this case.
+
+\emph{Part \textup{(ii)}.} Let $A = \alpha\,O$ and $B = \beta\,O$ with $\alpha, \beta > 0$ and an orthogonal matrix $O$ with $O\mathcal R = \mathcal RO$, and let $\alpha = \beta = 1$ if $\varepsilon > 0$. Multiplying $O\mathcal R = \mathcal RO$ by $\mathcal R^{-1}$ from the left and from the right gives $\mathcal R^{-1}O = O\mathcal R^{-1}$. By induction on $|\delta|$ it follows that $O\mathcal R^\delta = \mathcal R^\delta O$ for all integers $\delta$. Hence $O\mathcal R^\delta O^\top = \mathcal R^\delta$. So \eqref{app-lem-qk-sol} holds with $M = \mathcal R^\delta$ and $O_1 = O_2 = O$, and Step 2 gives $s_\delta(aA, bB) = s_\delta(a, b)$ for all rows $a, b$.
+
+\emph{Part \textup{(iii)}.} Let $J = \rot(\pi/2) = \big(\begin{smallmatrix}0 & 1\\ -1 & 0\end{smallmatrix}\big)$, so that $\rot\phi = \cos\phi\,I + \sin\phi\,J$ for all $\phi$. Any two matrices $\rot\phi$ and $\rot\vartheta_j$ are combinations of $I$ and $J$, so they commute. Hence a matrix $\mathrm{blockdiag}(\rot\phi_1, \dots, \rot\phi_{u/2}, O')$ with $O' \in O(q-u)$ commutes with $\mathcal R$ block by block. It is orthogonal because its blocks are.
+
+Conversely, let $O$ be orthogonal with $O\mathcal R = \mathcal RO$. Transposing gives $\mathcal R^\top O^\top = O^\top\mathcal R^\top$. Multiplying this by $O$ from the left and from the right gives $O\mathcal R^\top = \mathcal R^\top O$. So $O$ commutes with the diagonal matrix
+\[
+\mathcal R + \mathcal R^\top = \mathrm{blockdiag}\big(2\cos\vartheta_1\,I_2, \dots, 2\cos\vartheta_{u/2}\,I_2,\, 2\,I_{q-u}\big).
+\]
+Let $\gamma_1, \dots, \gamma_q$ be its diagonal entries. Comparing the entries $(i, k)$ of the two products gives $O_{ik}\,(\gamma_k - \gamma_i) = 0$. The function $\cos$ is injective on $(0, \pi)$ and the angles $\vartheta_j$ are pairwise distinct, so the numbers $2\cos\vartheta_j$ are pairwise distinct. They are different from $2$ because $\vartheta_j \in (0, \pi)$. Hence $\gamma_i \neq \gamma_k$ whenever $i$ and $k$ belong to different blocks. It follows that $O = \mathrm{blockdiag}(Q_1, \dots, Q_{u/2}, O')$ with $2\times2$ blocks $Q_j$ and a block $O'$ of size $q-u$. Since $OO^\top = I$, all these blocks are orthogonal. Since $O\mathcal R = \mathcal RO$, we have $Q_j\rot\vartheta_j = \rot\vartheta_j\,Q_j$, which says that $\sin\vartheta_j\,(Q_jJ - JQ_j) = 0$. Here $\sin\vartheta_j \neq 0$ because $\vartheta_j \in (0, \pi)$, so $Q_jJ = JQ_j$. Let $\xi_1, \xi_2$ be the entries of the first row of $Q_j$ and $\xi_3, \xi_4$ those of the second row. Then
+\[
+Q_jJ = \begin{pmatrix}-\xi_2 & \xi_1\\ -\xi_4 & \xi_3\end{pmatrix}
+\qquad\text{and}\qquad
+JQ_j = \begin{pmatrix}\xi_3 & \xi_4\\ -\xi_1 & -\xi_2\end{pmatrix},
+\]
+so $\xi_3 = -\xi_2$ and $\xi_4 = \xi_1$. This means that $Q_j = \xi_1I + \xi_2J$. Orthogonality gives $\xi_1^2 + \xi_2^2 = 1$, so there is $\phi_j \in \R$ with $\xi_1 = \cos\phi_j$ and $\xi_2 = \sin\phi_j$. Hence $Q_j = \rot\phi_j$, and $O$ has the form claimed in \textup{(iii)}.
+
+The matrices that commute with $\mathcal R$ and are orthogonal form a group, because products and inverses have the same two properties. By the description just proved, the blocks of these matrices range independently over the circle $\{\xi_1I + \xi_2J : \xi_1^2 + \xi_2^2 = 1\}$, which occurs $u/2$ times, and over $O(q-u)$. The circle is a manifold of dimension $1$, and $O(q-u)$ is a manifold of dimension $(q-u)(q-u-1)/2$. The group is the product of these manifolds, placed in different diagonal blocks, so its dimension is the sum $u/2 + (q-u)(q-u-1)/2$.
+
+\emph{Part \textup{(iv)}.} A product with an empty row is $0$, and this covers the cases $u = 0$ and $u = q$. Since $\mathcal R^\delta = \mathrm{blockdiag}(\mathcal R_u^\delta, I_{q-u})$, for all rows $x, y \in \R^q$ and all integers $\delta$ we have
+\[
+x\,\mathcal R^\delta y^\top = x^{\mathrm r}\,\mathcal R_u^\delta\,(y^{\mathrm r})^\top + x^{\mathrm s}\,(y^{\mathrm s})^\top.
+\]
+Hence $s'_\delta(a, b, b) = s_\delta(a, b)$. If $s'_\delta(aA, bB, b'B) = s'_\delta(a, b, b')$ for all rows $a, b, b'$ and $\delta \in \{0, 1\}$, then the case $b' = b$ is the hypothesis of \textup{(i)}, and the conclusion of \textup{(i)} follows.
+
+Now let $A = \alpha\,O$ and $B = \beta\,O$ be matrices of \textup{(i)}, with $\alpha = \beta = 1$ if $\varepsilon > 0$. By \textup{(iii)}, $O = \mathrm{blockdiag}(O_{\mathrm r}, O')$ with $O_{\mathrm r} = \mathrm{blockdiag}(\rot\phi_1, \dots, \rot\phi_{u/2})$ and $O' \in O(q-u)$. The matrix $O_{\mathrm r}$ is orthogonal and commutes with $\mathcal R_u$ block by block. As in \textup{(ii)} it commutes with $\mathcal R_u^\delta$ for all integers $\delta$, so $O_{\mathrm r}\mathcal R_u^\delta O_{\mathrm r}^\top = \mathcal R_u^\delta$. By \eqref{app-lem-qk-N} we have $N(aA) = N(a)\,O$, so $N(aA)^{\mathrm r} = N(a)^{\mathrm r}\,O_{\mathrm r}$ and $N(aA)^{\mathrm s} = N(a)^{\mathrm s}\,O'$. In the same way $N(bB)^{\mathrm r} = N(b)^{\mathrm r}\,O_{\mathrm r}$ and $N(b'B)^{\mathrm s} = N(b')^{\mathrm s}\,O'$. Therefore
+\begin{align*}
+s'_\delta(aA, bB, b'B) &= N(a)^{\mathrm r}\,O_{\mathrm r}\mathcal R_u^\delta O_{\mathrm r}^\top\,(N(b)^{\mathrm r})^\top + N(a)^{\mathrm s}\,O'O'^\top\,(N(b')^{\mathrm s})^\top\\
+&= s'_\delta(a, b, b').
+\end{align*}
+
+\emph{Part \textup{(v)}, the hypothesis for $\delta = 0$ alone.} For $M = I$ the equation $O_1MO_2^\top = M$ in \eqref{app-lem-qk-sol} means that $O_1 = O_2$. By Step 2 the hypothesis therefore holds if and only if $A = \alpha\,O$ and $B = \beta\,O$ with $\alpha, \beta > 0$ and an orthogonal matrix $O$, and $\alpha = \beta = 1$ if $\varepsilon > 0$. If $u = 0$, then $\mathcal R = I$, and every matrix commutes with $\mathcal R$. So the conclusion of \textup{(i)} holds. Let $u \ge 2$, and let $A = B = S$ with the matrix $S = \diag(1, -1, 1, \dots, 1)$. This matrix is orthogonal, so the hypothesis for $\delta = 0$ holds for every $\varepsilon \ge 0$. Multiplication by $S$ from the right changes the sign of the second column, and multiplication by $S$ from the left changes the sign of the second row. So $(\mathcal RS)_{12} = -\sin\vartheta_1$ and $(S\mathcal R)_{12} = \sin\vartheta_1$. These numbers are different because $\sin\vartheta_1 \neq 0$, so $S$ does not commute with $\mathcal R$. For $\varepsilon > 0$ the conclusion of \textup{(i)} therefore fails. For $\varepsilon = 0$ suppose that $S = \alpha\,O$ with $\alpha > 0$ and an orthogonal matrix $O$. Then $\alpha = 1$ and $O = S$, because $\alpha$ and $O$ are determined by $S$. This $O$ does not commute with $\mathcal R$, so the conclusion of \textup{(i)} fails as well.
+
+\emph{Part \textup{(v)}, the hypothesis for $\delta \in \{1, 2\}$.} We apply Step 2 with $M = \mathcal R$ and with $M = \mathcal R^2$. Both applications give $A = \alpha\,O_1$ and $B = \beta\,O_2$ with the same $\alpha, \beta, O_1, O_2$, and $\alpha = \beta = 1$ if $\varepsilon > 0$. We obtain
+\[
+O_1\mathcal RO_2^\top = \mathcal R \qquad\text{and}\qquad O_1\mathcal R^2O_2^\top = \mathcal R^2.
+\]
+Since $O_2^\top = O_2^{-1}$, these equations say that $O_2 = \mathcal R^{-1}O_1\mathcal R$ and $O_2 = \mathcal R^{-2}O_1\mathcal R^2$. Hence $\mathcal R^{-1}O_1\mathcal R = \mathcal R^{-2}O_1\mathcal R^2$. Multiplying by $\mathcal R^2$ from the left and by $\mathcal R^{-1}$ from the right gives $\mathcal RO_1 = O_1\mathcal R$. Then $O_2 = \mathcal R^{-1}O_1\mathcal R = O_1$. So the conclusion of \textup{(i)} holds with $O = O_1$.
+\end{proof}
+
+\begin{lemma}[A projection on the value]\label{lem:xsa}
+Let $n \ge 1$ and let $\tau \neq 0$ be a number. For rows $x \neq 0$ and $y$ in $\R^n$ let $\Pi_x(y) = y - \tau\,(y\,x^\top/\norm{x}^2)\,x$. A matrix $K \in GL(n)$ satisfies $\Pi_{xK}(yK) = \Pi_x(y)\,K$ for all $y$ and all $x \neq 0$ if and only if $KK^\top = c\,I$ for a number $c > 0$.
+\end{lemma}
+
+\begin{proof}
+Let $S = KK^\top$, a symmetric matrix. For $x \neq 0$ we have $xK \neq 0$ because $K$ is invertible, so $\Pi_{xK}$ is defined and $xSx^\top = \norm{xK}^2 > 0$. By definition,
+\[
+\Pi_{xK}(yK) = yK - \tau\,\frac{ySx^\top}{xSx^\top}\,xK
+\qquad\text{and}\qquad
+\Pi_x(y)\,K = yK - \tau\,\frac{yx^\top}{\norm{x}^2}\,xK.
+\]
+Since $\tau \neq 0$ and $xK \neq 0$, these two rows are equal if and only if
+\begin{equation}\label{app-lem-xsa-ratio}
+\frac{ySx^\top}{xSx^\top} = \frac{yx^\top}{\norm{x}^2}.
+\end{equation}
+
+\emph{Step 1: the condition is sufficient.} Let $S = c\,I$ with $c > 0$. Then the left side of \eqref{app-lem-xsa-ratio} is $c\,yx^\top/(c\norm{x}^2)$, which is the right side. So the identity of the lemma holds for all $y$ and all $x \neq 0$.
+
+\emph{Step 2: the condition is necessary.} Let \eqref{app-lem-xsa-ratio} hold for all $y$ and all $x \neq 0$. Fix $x \neq 0$, and let $e_1, \dots, e_n$ be the unit rows of $\R^n$. The equations \eqref{app-lem-xsa-ratio} for $y = e_1, \dots, e_n$ say that the columns $Sx^\top/(xSx^\top)$ and $x^\top/\norm{x}^2$ are equal. Transposing and using $S = S^\top$, we obtain $xS = \lambda(x)\,x$ with the positive number $\lambda(x) = xSx^\top/\norm{x}^2$. In particular $e_iS = \lambda(e_i)\,e_i$ for all $i$. For $i \neq j$ the row $(e_i + e_j)\,S = \lambda(e_i)\,e_i + \lambda(e_j)\,e_j$ is a multiple of $e_i + e_j$, so $\lambda(e_i) = \lambda(e_j)$. Hence $S = c\,I$ with $c = \lambda(e_1) > 0$.
+\end{proof}
+
+\begin{lemma}[Capped logits]\label{lem:cap}
+Let $\capf(z) = 23\,\sig((z+5)/7.5)$, applied entrywise, let $d \ge 1$ and $n \ge 2$, let $D, D' \in \R^{d\times n}$, and let $\Omega \subseteq \R^d$ be open.
+\begin{enumerate}
+\item[\textup{(i)}] We have $\operatorname{softmax}(yD') = \operatorname{softmax}(yD)$ for all $y \in \Omega$ if and only if $D' = D + u\,\one^\top$ for a column $u \in \R^d$.
+\item[\textup{(ii)}] Let $D$ have two different columns. Then $\operatorname{softmax}(\capf(yD')) = \operatorname{softmax}(\capf(yD))$ for all $y \in \Omega$ if and only if $D' = D$.
+\item[\textup{(iii)}] Let all columns of $D$ be equal. Then the identity of \textup{(ii)} holds for all $y \in \Omega$ if and only if all columns of $D'$ are equal.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Recall that $\sig(z) = 1/(1 + e^{-z})$ and that $\operatorname{softmax}(p)_j = e^{p_j}/\sum_{l=1}^{n}e^{p_l}$ for a row $p \in \R^n$. Let $D_1, \dots, D_n$ be the columns of $D$ and $D'_1, \dots, D'_n$ those of $D'$.
+
+\emph{Step 1: two rows with the same softmax.} For $p, p' \in \R^n$ we have $\operatorname{softmax}(p') = \operatorname{softmax}(p)$ if and only if $p'_j - p_j$ does not depend on $j$. Indeed, if $p'_j = p_j + \lambda$ for all $j$, then the numerator and the denominator of $\operatorname{softmax}(p')_j$ are those of $\operatorname{softmax}(p)_j$ multiplied by $e^\lambda$. Conversely, taking logarithms of $\operatorname{softmax}(p')_j = \operatorname{softmax}(p)_j$ gives $p'_j - p_j = \log\sum_le^{p'_l} - \log\sum_le^{p_l}$, which does not depend on $j$.
+
+\emph{Step 2: part \textup{(i)}.} By Step 1 the identity of \textup{(i)} holds on $\Omega$ if and only if $y\,(D'_j - D_j - D'_k + D_k) = 0$ for all $j, k$ and all $y \in \Omega$. If a column $a \in \R^d$ satisfies $ya = 0$ for all $y$ in the open set $\Omega$, then $a = 0$: we take $y_0 \in \Omega$ and a number $\epsilon > 0$ such that $y_0 + \epsilon e_i \in \Omega$ for all unit rows $e_i$ of $\R^d$, and subtracting gives $\epsilon\,e_ia = 0$ for all $i$. So the identity holds on $\Omega$ if and only if $D'_j - D_j = D'_k - D_k$ for all $j, k$. This means that there is a column $u \in \R^d$ with $D'_j = D_j + u$ for all $j$, which is $D' = D + u\,\one^\top$.
+
+\emph{Step 3: independence in one variable.} Let $s_1, \dots, s_N$ be pairwise distinct real numbers, let $c_1, \dots, c_N$ be real numbers, and let $T \subseteq \R$ be an open interval. We claim that if $\sum_{i=1}^{N}c_i\capf(s_it) = 0$ for all $t \in T$, then $c_1 = \dots = c_N = 0$.
+
+For a real number $s \neq 0$ let $q_s(t) = 1 + \exp(-(st+5)/7.5)$, a holomorphic function of $t \in \mathbb C$. It vanishes if and only if $(st+5)/7.5 = (2\nu+1)\pi\mathrm i$ for some integer $\nu$. So its zero set is
+\[
+Z_s = \big\{\,(-5 + 7.5\,(2\nu+1)\pi\mathrm i)/s \,:\, \nu \in \mathbb Z\,\big\}.
+\]
+This is a closed discrete subset of $\mathbb C$, and it is contained in the line $\operatorname{Re}t = -5/s$. Let $f_s = 23/q_s$. This function is holomorphic on $\mathbb C\setminus Z_s$, and $f_s(t) = \capf(st)$ for real $t$. Since $q_s(t) \to 0$ as $t$ tends to a point of $Z_s$, we have $|f_s(t)| \to \infty$ there. For $s = 0$ let $Z_0 = \emptyset$, and let $f_0$ be the constant function with the value $\capf(0) = 23\,\sig(5/7.5) > 0$.
+
+Let $Z = Z_{s_1}\cup\dots\cup Z_{s_N}$. This set is closed, discrete and countable, so $\mathbb C\setminus Z$ is open. It is also connected. Indeed, two points of $\mathbb C\setminus Z$ are joined by the paths that consist of two segments and turn at a point of the perpendicular bisector of the two points. Any two of these paths meet only at the end points, and there are uncountably many of them, so one of them does not meet $Z$. The real line is contained in $\mathbb C\setminus Z$, because $q_s(t) > 1$ for real $t$. The function $\Gamma = \sum_ic_if_{s_i}$ is holomorphic on $\mathbb C\setminus Z$ and vanishes on the interval $T$. By the identity theorem it vanishes on $\mathbb C\setminus Z$.
+
+Suppose that $c_{i_0} \neq 0$ for an index $i_0$ with $s_{i_0} \neq 0$. Let $t^* = (-5 + 7.5\,\pi\mathrm i)/s_{i_0}$, a point of $Z_{s_{i_0}}$. For $i \neq i_0$ with $s_i \neq 0$ we have $\operatorname{Re}t^* = -5/s_{i_0} \neq -5/s_i$, so $t^* \notin Z_{s_i}$. Since $Z_{s_i}$ is closed, $f_{s_i}$ is holomorphic near $t^*$, and hence it is bounded near $t^*$. If $s_i = 0$, then $f_{s_i}$ is constant and also bounded. Therefore
+\[
+|\Gamma(t)| \ge |c_{i_0}|\,|f_{s_{i_0}}(t)| - \sum_{i\neq i_0}|c_i|\,|f_{s_i}(t)| \to \infty
+\]
+as $t$ tends to $t^*$ in $\mathbb C\setminus Z$. This contradicts $\Gamma = 0$. Hence $c_i = 0$ for all $i$ with $s_i \neq 0$. There is at most one index $i$ with $s_i = 0$. For this index the hypothesis now reads $c_i\capf(0) = 0$, and $c_i = 0$ because $\capf(0) > 0$.
+
+\emph{Step 4: independence in several variables.} Let $a_1, \dots, a_N \in \R^d$ be pairwise distinct columns, and let $c_1, \dots, c_N$ be real numbers. We claim that if $\sum_{i=1}^{N}c_i\capf(ya_i) = 0$ for all $y \in \Omega$, then $c_1 = \dots = c_N = 0$. The polynomial $\prod_{i<j}y\,(a_i - a_j)$ in the entries of $y$ is a product of nonzero linear forms, so it is nonzero. A nonzero polynomial does not vanish on an open set, so there is $y_0 \in \Omega$ at which it is nonzero. Then the numbers $s_i = y_0a_i$ are pairwise distinct. Since $\Omega$ is open, there is an open interval $T$ that contains $1$ and satisfies $ty_0 \in \Omega$ for all $t \in T$. For $t \in T$ we have $\sum_ic_i\capf(s_it) = \sum_ic_i\capf((ty_0)\,a_i) = 0$. Step 3 gives $c_i = 0$ for all $i$.
+
+\emph{Step 5: two columns.} By Step 1 the identity of \textup{(ii)} holds on $\Omega$ if and only if
+\begin{equation}\label{app-lem-cap-star}
+\capf(yD'_j) - \capf(yD_j) - \capf(yD'_k) + \capf(yD_k) = 0 \qquad\text{for all } j, k \text{ and all } y \in \Omega.
+\end{equation}
+Assume that it holds, and fix $j$ and $k$. We claim that
+\begin{equation}\label{app-lem-cap-alt}
+\big(D'_j = D_j \text{ and } D'_k = D_k\big) \qquad\text{or}\qquad \big(D_j = D_k \text{ and } D'_j = D'_k\big).
+\end{equation}
+For columns $a, a' \in \R^d$ let $[a = a']$ be $1$ if $a = a'$ and $0$ otherwise. Let $a_1, \dots, a_N$ be the distinct columns among $D'_j, D_j, D'_k, D_k$, so that $N \le 4$. For $i = 1, \dots, N$ let $c_i = [a_i = D'_j] - [a_i = D_j] - [a_i = D'_k] + [a_i = D_k]$. The equation \eqref{app-lem-cap-star} for $j$ and $k$ says that $\sum_ic_i\capf(ya_i) = 0$ for all $y \in \Omega$. Step 4 gives $c_i = 0$ for all $i$. For every column $a \in \R^d$ we therefore have
+\begin{equation}\label{app-lem-cap-count}
+[a = D'_j] + [a = D_k] = [a = D_j] + [a = D'_k].
+\end{equation}
+For $a = D'_j$ the left side is at least $1$, so $D'_j = D_j$ or $D'_j = D'_k$. If $D'_j = D_j$, then \eqref{app-lem-cap-count} reduces to $[a = D_k] = [a = D'_k]$ for all $a$, so $D'_k = D_k$. This is the first alternative of \eqref{app-lem-cap-alt}. If $D'_j \neq D_j$, then $D'_j = D'_k$, and \eqref{app-lem-cap-count} reduces to $[a = D_k] = [a = D_j]$ for all $a$, so $D_k = D_j$. This is the second alternative.
+
+\emph{Step 6: part \textup{(ii)}.} If $D' = D$, the identity holds. Conversely, assume that the identity holds on $\Omega$, and let $D_k \neq D_l$ be two different columns of $D$. The second alternative of \eqref{app-lem-cap-alt} is excluded for the pair $k, l$, so $D'_k = D_k$ and $D'_l = D_l$. For any $j$ we have $D_j \neq D_k$ or $D_j \neq D_l$. We apply \eqref{app-lem-cap-alt} to the pair $j, k$ in the first case and to the pair $j, l$ in the second case. The second alternative is again excluded, so $D'_j = D_j$. Hence $D' = D$.
+
+\emph{Step 7: part \textup{(iii)}.} Let all columns of $D$ be equal. If all columns of $D'$ are equal, then $D_j = D_k$ and $D'_j = D'_k$ for all $j, k$, and \eqref{app-lem-cap-star} holds. Conversely, assume that the identity holds on $\Omega$. The second alternative of \eqref{app-lem-cap-alt} contains $D'_j = D'_k$. The first alternative gives $D'_j = D_j = D_k = D'_k$. So $D'_j = D'_k$ for all $j, k$, and all columns of $D'$ are equal.
+\end{proof}
+
+\noindent\emph{Remark.} The shift $5$ inside $\capf$ is used in Step 3, and without it \textup{(ii)} fails. Let $\capf_0(z) = 23\,\sig(z/7.5)$, which satisfies $\capf_0(-z) = 23 - \capf_0(z)$. Let $n = 2$, let $D$ have two columns $D_1 \neq D_2$ with $D_1 + D_2 \neq 0$, and let $D'$ have the columns $D'_1 = -D_2$ and $D'_2 = -D_1$. Then $D' \neq D$. For all $y \in \R^d$ and for $j = 1, 2$ we have $\capf_0(yD'_j) - \capf_0(yD_j) = 23 - \capf_0(yD_1) - \capf_0(yD_2)$. This number does not depend on $j$, so $\operatorname{softmax}(\capf_0(yD')) = \operatorname{softmax}(\capf_0(yD))$ for all $y \in \R^d$ by Step 1.
+
+\begin{lemma}[A coefficient and its offsets]\label{lem:offsets}
+Let $m, n \ge 1$. For a column $\beta \in \R^m$, a number $b$ and a matrix $\Delta \in \R^{m\times n}$ with the columns $\Delta_1, \dots, \Delta_n$, let $\kappa_g(h) = h\,\beta + b + h\,\Delta_g$ for rows $h \in \R^m$ and $g = 1, \dots, n$. Two triples $(\beta, b, \Delta)$ and $(\beta', b', \Delta')$ give the same $n$ functions on an open set of $h$ if and only if there is a column $t \in \R^m$ with
+\[
+\beta' = \beta + t, \qquad b' = b, \qquad \Delta'_g = \Delta_g - t \quad\text{for all } g.
+\]
+So exactly $m$ of the $m(n+1) + 1$ parameters are redundant.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: affine functions on an open set.} Let $a_0$ be a number and $a \in \R^m$ a column such that $a_0 + ha = 0$ for all rows $h$ in an open set $\Omega \subseteq \R^m$. We claim that $a_0 = 0$ and $a = 0$. Let $h_0 \in \Omega$, and let $\epsilon > 0$ be a number such that $h_0 + \epsilon e_j \in \Omega$ for all unit rows $e_1, \dots, e_m$ of $\R^m$. Subtracting the equation at $h_0$ from the equation at $h_0 + \epsilon e_j$ gives $\epsilon\,e_ja = 0$ for all $j$, so $a = 0$. The equation at $h_0$ then gives $a_0 = 0$.
+
+\emph{Step 2: the equivalence.} We have $\kappa_g(h) = b + h\,(\beta + \Delta_g)$. Let $\kappa'_g$ be the functions of the triple $(\beta', b', \Delta')$. By Step 1 applied to $\kappa'_g - \kappa_g$, the functions $\kappa'_g$ and $\kappa_g$ agree on an open set if and only if $b' = b$ and $\beta' + \Delta'_g = \beta + \Delta_g$. Assume that this is so for all $g$, and let $t = \beta' - \beta$. Then $\Delta'_g = \Delta_g + \beta - \beta' = \Delta_g - t$ for all $g$, and the three equations of the lemma hold. Conversely, if the three equations hold for a column $t$, then $b' = b$ and $\beta' + \Delta'_g = \beta + t + \Delta_g - t = \beta + \Delta_g$ for all $g$.
+
+\emph{Step 3: the number of redundant parameters.} The triples $(\beta, b, \Delta)$ form a space of dimension $m + 1 + mn = m(n+1) + 1$. The map that sends a triple to its functions $(\kappa_1, \dots, \kappa_n)$ is linear. By Step 2, applied to the zero triple, its kernel consists of the triples $(t, 0, -t\,\one^\top)$ with $t \in \R^m$ and the row $\one^\top$ of $n$ ones. The map $t \mapsto (t, 0, -t\,\one^\top)$ is linear and injective, so the kernel has dimension $m$. The set of all triples with the same functions as a given triple is a translate of the kernel, an affine space of dimension $m$. The image of the map has dimension $mn + 1$. So exactly $m$ of the $m(n+1) + 1$ parameters are redundant.
+\end{proof}
+
+\begin{lemma}[Tables behind affine coefficients]\label{lem:tables}
+Let $n, r, m, p \ge 1$. Let $Y_1, \dots, Y_p \in \R^{n\times r}$ be matrices, the \emph{tables}, let $w_1, \dots, w_p \in \R^m$ be columns and $b_1, \dots, b_p$ numbers, and for a row $h \in \R^m$ let
+\[
+\Phi(h) = \sum_{k=1}^{p}\big(h\,w_k + b_k\big)\,Y_k \in \R^{n\times r}.
+\]
+Let $A$ be the $(m+1)\times p$ matrix whose first row is $\bar b^\top = (b_1, \dots, b_p)$ and whose column $k$ continues with $w_k$. Assume that $Y_1, \dots, Y_p$ are linearly independent and that $A$ has rank $p$. Let $(Y'_k, w'_k, b'_k)$ be an arbitrary second set of data, with $\Phi'$ and $A'$ defined in the same way.
+\begin{enumerate}
+\item[\textup{(i)}] We have $\Phi' = \Phi$ on an open set of $h$ if and only if there is $M \in GL(p)$ with $Y'_a = \sum_cM_{ac}\,Y_c$ for all $a$ and $A' = A\,M^{-1}$. This $M$ is unique.
+\item[\textup{(ii)}] Let $F \subseteq \{1, \dots, p\}$. The second sets of data with $\Phi' = \Phi$ on an open set, $Y'_k = Y_k$ for all $k \notin F$ and $b'_k = b_k$ for all $k$ are those of \textup{(i)} for the matrices $M \in GL(p)$ whose rows $k \notin F$ are rows of the identity and with $M^\top\bar b = \bar b$. If $b_k \neq 0$ for some $k \in F$, these $M$ form a manifold of dimension $(|F| - 1)\,p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: the data as two matrices.} For a matrix $X \in \R^{n\times r}$ let $\operatorname{vec}(X) \in \R^{nr}$ be the row that lists its entries in a fixed order. Let $Z$ be the $p\times nr$ matrix with the rows $\operatorname{vec}(Y_1), \dots, \operatorname{vec}(Y_p)$, and let $Z'$ be the matrix that belongs to the second set in the same way. Since $Y_1, \dots, Y_p$ are linearly independent, $Z$ has rank $p$. For a matrix $M \in \R^{p\times p}$, the equations $Y'_a = \sum_cM_{ac}Y_c$ for all $a$ are equivalent to $Z' = MZ$.
+
+For a row $h \in \R^m$ let $\hat h = (1, h) \in \R^{m+1}$. The entry $k$ of the row $\hat hA$ is $b_k + h\,w_k$, so $\hat h\,AZ = \sum_k(h\,w_k + b_k)\operatorname{vec}(Y_k) = \operatorname{vec}\Phi(h)$. The same holds for the second set. Let $\Omega \subseteq \R^m$ be open. We claim that
+\begin{equation}\label{app-lem-tables-AZ}
+\Phi' = \Phi \text{ on } \Omega \iff A'Z' = AZ.
+\end{equation}
+The left side says that $\hat h\,(A'Z' - AZ) = 0$ for all $h \in \Omega$. This holds if $A'Z' = AZ$. For the other direction let $\eta_0$ be the first entry of a column of $A'Z' - AZ$, and let $\eta \in \R^m$ be the column of its other entries. Then $\eta_0 + h\,\eta = 0$ for all $h \in \Omega$. Let $h_0 \in \Omega$, and let $\epsilon > 0$ be a number such that $h_0 + \epsilon e_j \in \Omega$ for all unit rows $e_j$ of $\R^m$. Subtracting the equation at $h_0$ from the equation at $h_0 + \epsilon e_j$ gives $\epsilon\,e_j\eta = 0$ for all $j$, so $\eta = 0$. The equation at $h_0$ then gives $\eta_0 = 0$. So every column of $A'Z' - AZ$ is zero.
+
+\emph{Step 2: part \textup{(i)}.} By \eqref{app-lem-tables-AZ} we have to show that $A'Z' = AZ$ if and only if there is $M \in GL(p)$ with $Z' = MZ$ and $A' = AM^{-1}$. If there is such an $M$, then $A'Z' = AM^{-1}MZ = AZ$.
+
+Conversely, let $A'Z' = AZ$. The matrix $A$ has $p$ columns and rank $p$, so it has a left inverse $A^+$, a matrix with $A^+A = I$. Hence $Z = A^+AZ = A^+A'Z'$. So every row of $Z$ is a combination of the rows of $Z'$, and the row space of $Z$ is contained in the row space of $Z'$. The row space of $Z$ has dimension $p$, and $Z'$ has $p$ rows. The two row spaces are therefore equal, and $Z'$ has rank $p$, which means that $Y'_1, \dots, Y'_p$ are linearly independent. So every row of $Z'$ is a combination of the rows of $Z$, which means that $Z' = MZ$ with a $p\times p$ matrix $M$. Since $p = \operatorname{rank}Z' \le \operatorname{rank}M$, the matrix $M$ is invertible. The equation $A'Z' = AZ$ now reads $(A'M - A)\,Z = 0$. The matrix $Z$ has $p$ rows and rank $p$, so it has a right inverse, and it follows that $A'M = A$. Hence $A' = AM^{-1}$, and $A'$ has rank $p$. The matrix $M$ is unique, because the rows of $Z$ are linearly independent and $Z' = MZ$ gives the rows of $M$ as the coefficients of the rows of $Z'$.
+
+\emph{Step 3: the matrices of part \textup{(ii)}.} By \textup{(i)} the second sets with $\Phi' = \Phi$ on an open set are given by $Z' = MZ$ and $A' = AM^{-1}$ with $M \in GL(p)$. Let $e_1, \dots, e_p$ be the unit rows of $\R^p$. The equation $Y'_k = Y_k$ says that $(e_kM - e_k)\,Z = 0$. Since the rows of $Z$ are linearly independent, it is equivalent to $e_kM = e_k$, which says that the row $k$ of $M$ is the row $k$ of the identity. The first row of $A' = AM^{-1}$ is $\bar b^\top M^{-1}$. So $b'_k = b_k$ for all $k$ if and only if $\bar b^\top M^{-1} = \bar b^\top$. This is equivalent to $\bar b^\top = \bar b^\top M$, and hence to $M^\top\bar b = \bar b$. This proves the first claim of \textup{(ii)}.
+
+\emph{Step 4: the dimension.} Let $b_k \neq 0$ for some $k \in F$, and let $\mathcal L$ be the set of all $M \in \R^{p\times p}$ with $e_kM = e_k$ for all $k \notin F$ and $M^\top\bar b = \bar b$. The first condition fixes the rows $k \notin F$ and leaves the $|F|\,p$ entries $M_{ac}$ with $a \in F$ and $1 \le c \le p$ free. If it holds, then the entry $c$ of the equation $M^\top\bar b = \bar b$ says that
+\[
+\sum_{a\in F}M_{ac}\,b_a = \begin{cases} b_c & \text{if } c \in F,\\ 0 & \text{if } c \notin F.\end{cases}
+\]
+These are $p$ linear equations. The equation with the index $c$ contains only the unknowns $M_{ac}$ with $a \in F$, and its coefficients are the numbers $b_a$ with $a \in F$. These numbers are not all zero. So the $p$ equations have nonzero coefficient vectors in pairwise disjoint sets of unknowns, and they are linearly independent. They have the solution $M = I$. Hence $\mathcal L$ is an affine space of dimension $|F|\,p - p = (|F| - 1)\,p$. The matrices $M$ of \textup{(ii)} form the set $GL(p)\cap\mathcal L$. This set contains $I$, and it is open in $\mathcal L$ because $GL(p)$ is open in $\R^{p\times p}$. So it is a manifold of dimension $(|F| - 1)\,p$.
+\end{proof}
+
+\noindent\emph{Remark.} Part \textup{(i)} fails when $A$ has rank less than $p$, which is forced when $m + 1 < p$: there is then a column $v \neq 0$ with $Av = 0$, and the tables $Y'_a = Y_a - (v_a/v^\top v)\sum_cv_c\,Y_c$ with $w'_k = w_k$ and $b'_k = b_k$ give $\Phi' = \Phi$ but are linearly dependent because $\sum_av_a\,Y'_a = 0$, while the tables $\sum_cM_{ac}\,Y_c$ are linearly independent for every $M \in GL(p)$.
+
+\section{One design choice at a time}\label{app:alone}
+
+\Cref{tab:alone} adds each design choice alone to a small plain transformer \eqref{eq:plain} and compares the number of redundant parameters with the count that the lemmas of \cref{app:lemmas} give.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.06}\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{\textbf{Dimension of the symmetries}} & & \\
+\cmidrule(lr){2-6}
+\textbf{Transformer} & \textbf{stream} & \textbf{QK} & \textbf{VO} & \textbf{readout} & \textbf{other} & \textbf{Sum} & \textbf{Measured} \\
+\midrule
+plain \eqref{eq:plain} & $28$ & $64$ & $64$ & $8$ & $0$ & $164$ & $164$ \\
+\addlinespace[2pt]
+\multicolumn{8}{@{}l}{\emph{The stream}}\\
+\quad rows with signs, pool of $16$ & $0$ & $64$ & $64$ & $8$ & $0$ & $136$ & $136$ \\
+\quad rows with signs, pool of $3$ & $7$ & $64$ & $64$ & $8$ & $1$ & $144$ & $144$ \\
+\quad rows without signs & $28$ & $64$ & $64$ & $8$ & $8$ & $172$ & $172$ \\
+\quad final mix with a weight per group & $4$ & $64$ & $64$ & $8$ & $0$ & $140$ & $140$ \\
+\quad stream added to the values by slices & $12$ & $64$ & $33$ & $8$ & $0$ & $117$ & $117$ \\
+\quad gate on $3$ channels, one row & $23$ & $64$ & $64$ & $8$ & $0$ & $159$ & $159$ \\
+\quad gate on $3$ channels, three rows & $13$ & $64$ & $64$ & $8$ & $0$ & $149$ & $149$ \\
+\addlinespace[2pt]
+\multicolumn{8}{@{}l}{\emph{Queries and keys}}\\
+\quad normalized & $28$ & $24$ & $64$ & $8$ & $0$ & $124$ & $124$ \\
+\quad normalized, $\varepsilon = 0$ in this normalization & $28$ & $32$ & $64$ & $8$ & $0$ & $132$ & $132$ \\
+\quad rotary, all entries & $28$ & $16$ & $64$ & $8$ & $0$ & $116$ & $116$ \\
+\quad rotary, half of the entries & $28$ & $24$ & $64$ & $8$ & $0$ & $124$ & $124$ \\
+\quad normalized and rotary, all entries & $28$ & $8$ & $64$ & $8$ & $0$ & $108$ & $108$ \\
+\quad normalized and rotary, half of the entries & $28$ & $8$ & $64$ & $8$ & $0$ & $108$ & $108$ \\
+\quad paired heads & $28$ & $32$ & $32$ & $8$ & $0$ & $100$ & $100$ \\
+\quad paired, normalized, rotary on all entries & $28$ & $4$ & $32$ & $8$ & $0$ & $72$ & $72$ \\
+\addlinespace[2pt]
+\multicolumn{8}{@{}l}{\emph{Values, MLPs, readout, gains}}\\
+\quad projection on the value of the token & $28$ & $64$ & $28$ & $8$ & $0$ & $128$ & $128$ \\
+\quad embedding added to the values & $28$ & $64$ & $64$ & $8$ & $0$ & $164$ & $164$ \\
+\quad squared ReLU & $28$ & $64$ & $64$ & $8$ & $18$ & $182$ & $182$ \\
+\quad capped logits & $28$ & $64$ & $64$ & $0$ & $0$ & $156$ & $156$ \\
+\quad four gains per layer & $28$ & $64$ & $64$ & $8$ & $4$ & $168$ & $168$ \\
+\bottomrule
+\end{tabular}
+\caption{Redundant parameters of a plain transformer with $\dm = 8$, two heads of width $4$ and two layers of each kind, with one design choice added. Sum: the count from the lemmas of \cref{app:lemmas}. Measured: $\Par$ minus the rank of the Jacobian, the same in two draws of the weights.}
+\label{tab:alone}
+\end{table}
+
+\para{The transformer.} It has $\dm = 8$, two attention layers with $H = 2$ heads of width $d_h = 4$, each followed by a GELU MLP with $9$ hidden units, a causal mask, no positional signal, no biases, RMSNorm with $\varepsilon = 0.1$, and a vocabulary of $10$ tokens. Its symmetries (P1) to (P3) have the dimensions $\binom82 = 28$, $2\cdot2\cdot4^2 = 64$ for the queries and keys, $64$ for the values and outputs, and $8$.
+
+\para{The design choices.} Each row changes one thing, in the form that the record model has it (\cref{app:model}).
+\begin{itemize}
+\item \emph{Rows with signs.} The row $B[\beta_t]\odot S[\varsigma_t]$ of a table with $7$ rows is added to $E[z_t]$, with hashes of the last two tokens and a pool $S$ of random signs. With $16$ sign rows every two channels are told apart. With $3$ they fall into $7$ classes, and the rotations inside the classes stay; one channel has the same sign in all three rows, and on it a row can be moved between $E$ and $B$. Without signs this holds on all $8$ channels.
+\item \emph{Final mix.} After the last layer, two earlier states are added to the stream, each with one trained weight per group of two channels. The rotations inside the $4$ groups stay.
+\item \emph{Stream added to the values.} The heads of the last layer add $\mu$ times the slice $h_0|_i$ to their values, with a trained number $\mu$. The stream keeps the rotations inside the two slices, $2\binom42 = 12$. In this layer the changes of basis of the values follow them, and one scale is left, so the values and outputs keep $32 + 1$.
+\item \emph{Gate.} The stream starts at $E[z_t] + g_t\,E[z_{t-1}]$, where the gate $g_t$ is a trained combination of $\sig$ of one or of three trained linear functions of the first $3$ entries of $E[z_t]$. One row removes $\dm - 3$ dimensions (\cref{lem:leading}). Three rows leave the rotations of the first $3$ and of the last $5$ channels, $3 + 10$. This row needs a vocabulary of $40$ tokens: with $\nv$ tokens the gate is read at $\nv$ points only, and for $\nv = 10$ and $24$ we measure the stream at $30$ and $16$ dimensions.
+\item \emph{Queries and keys.} Normalized: $N$ with $\varepsilon = 0.1$ on every query and key, and the scale $1.3$. With $\varepsilon = 0$ in this normalization a query and a key can also be rescaled, which gives $\binom42 + 2$ per head; here the vocabulary has $24$ tokens, as with $10$ the first layer sees too few rows and we measure $136$. Rotary: two planes with the angles $0.77$ and $0.54$, or one plane with the other two entries not rotated. Paired: the two heads share one sequence, as in \cref{app:model}.
+\item \emph{Projection.} Every head subtracts $\tanh(\alpha_i)\,(yv^\top/\norm{v}^2)\,v$ with a trained number $\alpha_i$. A head keeps $\binom42 + 1$ for its values and outputs.
+\item \emph{Embedding added to the values.} A second table, read at the token, is added to the values of the last layer by slices. The table takes up every change of basis of the values, so nothing changes. In the record model the same table is read a second time, by the final mix.
+\item \emph{Gains.} $x \leftarrow r\,x + p\,\mathcal L(N(x))$ with trained $r$ and $p$ for every layer. Each $p$ is redundant with $\Wwrite$.
+\end{itemize}
+
+\section{Numerical checks}\label{app:numerics}
+
+\para{Small copies.} The definition of \cref{app:model} depends on the sizes of the record only through $H$, $d_h$, $\dhid$, $\nv$, the numbers of rows of $B$ and of $S$, the numbers of leading channels that the gates read, the number $m$ of hidden features of the four small nets ($64$ in the record) and the two windows. A \emph{copy} of the model keeps the eleven layers and every rule of \cref{app:model} and takes small values for these sizes (\cref{tab:copies}). The gates read the first $2$ or $3$ channels of the embedding and the first $1$ or $2$ of the stream, the table $B$ has $5$ or $7$ rows in each half, and the pool $S$ has $4$ or $6$ sign rows. The four hashes are random maps to these rows, the rotary angles are $1.1\cdot0.7^{j}$, the windows are $\omega_{\mathrm s} = 2$ and $\omega_{\mathrm l} = 4$, and every normalization has $\varepsilon = 0.1$. All weights are random and none is zero: the matrices have Gaussian entries, and the gains are drawn uniformly from intervals inside $(0.5, 1.4)$, except $\lambda_{\mathrm k}$, which is drawn from $(-0.8, 0.8)$. For a copy, the count \eqref{eq:count} has $10\,m$ in the place of $10\cdot64$.
+
+\para{The Jacobian.} For a copy with weights $\theta$ we draw sequences of $T = 6$ tokens, uniformly and as many as give $1.75\,\Par$ outputs. We compute the Jacobian $J$ of the map from $\theta$ to the logarithms of all outputs $F_\theta(z)_t$, by reverse-mode automatic differentiation in double precision, and its singular values. The rank of $J$ is read at the largest ratio between two consecutive singular values; \cref{tab:copies} gives the two singular values at this gap. For every map of \cref{app:sym} we compute its tangent directions at $\theta$. In every copy, $J$ sends each of them to zero, up to $10^{-16}$ of its largest singular value, and their span has the dimension $\mathcal N$ of \eqref{eq:count}. So the kernel of $J$ is this span exactly when $\Par - \operatorname{rank}J = \mathcal N$.
+
+\para{Rows that do not match (state of this draft).} Three things are not settled in this draft.
+\begin{itemize}
+\item In the second draw of copy 2 the kernel has $2$ dimensions more than $\mathcal N$. In our draws the stream grows through layer $10$, because the nets $\mu$ and $\nu$ read it without a normalization. In this draw, two hidden features of the net $\nu$ have arguments above $8$ in absolute value at every token of the batch. There a GELU is a ReLU up to rounding, and a ReLU feature can be rescaled. We have counted these features, and we have not yet compared the two rescalings with the kernel.
+\item In copy 3 the kernel has $2$ dimensions more than $\mathcal N$. On its batch every hidden unit is active at more than $3\,\dm$ tokens, no feature of a net is a ReLU in the sense above, and the sign rows tell all channels of a group apart. We have not yet identified these two directions.
+\item Copy 4 is not computed. Its pool of $4$ sign rows leaves two pairs of channels of one group that are not told apart, so by \cref{lem:signs} two rotations of its stream should be symmetries.
+\end{itemize}
+The copies will be drawn again, with the three nets that read the stream without a normalization rescaled, and with pools of $16$ sign rows for copies 3 and 4.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+ & & & & & & & & & & \multicolumn{2}{c}{\textbf{At the gap}} \\
+\cmidrule(l){11-12}
+\textbf{Copy} & $H$ & $d_h$ & $\dm$ & $\dhid$ & $m$ & $\nv$ & $\Par$ & $\mathcal N$ & $\Par - \operatorname{rank}J$ & \textbf{last} & \textbf{next} \\
+\midrule
+1, first draw & $2$ & $4$ & $8$ & $9$ & $3$ & $10$ & $3{,}945$ & $249$ & $249$ & $1\cdot10^{-8}$ & $6\cdot10^{-17}$ \\
+1, second draw & $2$ & $4$ & $8$ & $9$ & $3$ & $10$ & $3{,}945$ & $249$ & $249$ & $8\cdot10^{-9}$ & $7\cdot10^{-17}$ \\
+2, first draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $279$ & $1\cdot10^{-10}$ & $9\cdot10^{-17}$ \\
+2, second draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $281$ & $1\cdot10^{-11}$ & $8\cdot10^{-17}$ \\
+3 & $2$ & $8$ & $16$ & $17$ & $4$ & $18$ & $14{,}026$ & $518$ & $520$ & $2\cdot10^{-9}$ & $6\cdot10^{-17}$ \\
+4 & $4$ & $4$ & $16$ & $17$ & $3$ & $18$ & & $411$ & not computed & & \\
+\addlinespace[2pt]
+\multicolumn{12}{@{}l}{\emph{Variants of copy 1}}\\
+\multicolumn{7}{@{}l}{\quad GELU in the place of $\relu^2$} & $3{,}945$ & $150$ & $150$ & $3\cdot10^{-9}$ & $8\cdot10^{-17}$ \\
+\multicolumn{7}{@{}l}{\quad no cap on the logits} & $3{,}945$ & $257$ & $257$ & $1\cdot10^{-8}$ & $5\cdot10^{-17}$ \\
+\multicolumn{7}{@{}l}{\quad pool of $16$ sign rows} & $3{,}945$ & $249$ & $249$ & $2\cdot10^{-8}$ & $1\cdot10^{-16}$ \\
+\multicolumn{7}{@{}l}{\quad reserved rows as in the record} & $3{,}945$ & $249$ & $249$ & $1\cdot10^{-8}$ & $7\cdot10^{-17}$ \\
+\multicolumn{7}{@{}l}{\quad $\varepsilon = 0$ in every normalization} & $3{,}945$ & $294$ & $294$ & $5\cdot10^{-9}$ & $3\cdot10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\caption{Copies of the record model. $\mathcal N$: independent symmetries by \eqref{eq:count}, changed as the text says for the variants. At the gap: the last singular value of the Jacobian $J$ that counts for the rank and the next one, relative to the largest. The text explains the rows in which $\Par - \operatorname{rank}J$ is not $\mathcal N$.}
+\label{tab:copies}
+\end{table}
+
+\para{Variants.} Five variants of the first copy change one thing each (\cref{tab:copies}).
+\begin{itemize}
+\item With GELU in the place of the squared ReLU, the $11\,\dhid = 99$ rescalings (S3) are no symmetries, and the kernel has $99$ dimensions fewer.
+\item Without the cap, the shift (P3) of the readout returns, with $\dm = 8$ dimensions.
+\item A pool of $16$ sign rows changes nothing. With $4$ sign rows for $8$ channels the signs do not tell every two channels apart, and the groups, the slices and the leading channels remove what the signs leave.
+\item In the copies, n-grams are also hashed to the two reserved rows of $B$. A variant keeps these rows for the tokens without history and lets the row of the second token depend on this token alone, as the hash of the record does. The count is the same.
+\item With $\varepsilon = 0$ in every normalization, the kernel gains $17 + 14H = 45$ dimensions (\cref{sec:count}).
+\end{itemize}
+
+\section{Counts at the sizes of the record}\label{app:counts}
+
+\para{Parameters.} The function of \cref{app:model} reads the following numbers of entries.
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Embedding $E$ and readout $D$ & $2\times 38{,}633{,}472$ \\
+Value embeddings $\Ev1, \Ev2, \Ev8, \Ev{10}$ & $154{,}533{,}888$ \\
+N-gram table $B$ & $64{,}975{,}011{,}840$ \\
+\midrule
+Queries and keys & $5{,}308{,}416$ \\
+Values and outputs & $7{,}077{,}888$ \\
+MLPs & $47{,}579{,}136$ \\
+Gate nets, with $\gamma$ & $100{,}645$ \\
+Coefficient nets $\mu$, $\nu$, $\delta$ & $107{,}544$ \\
+$w_{\mathrm s}$ and $\Gamma^\ell$ & $228$ \\
+Gains & $50$ \\
+\midrule
+Layers, the last seven rows & $60{,}173{,}907$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The tensors of the code hold $10{,}817{,}440$ further entries that no forward pass reads: $6{,}488{,}064$ in the two tensors of the attention matrices, which have room for more matrices and give every layer the full width $d_h$; $4{,}325{,}376$ in a slot for an MLP in layer $7$, which has none; and $4{,}000$ outputs of the nets and gains that no layer uses. They are redundant in a trivial way, and we do not count them in $\Par$.
+
+\para{Symmetries.} By \eqref{eq:count}, (S1) has $384$ dimensions in the layers $1$ and $8$, $288$ in the paired layers and $24{,}576$ in the layers $3$ and $10$. In (S2), the pairs of the layers $0$ and $5$ have $98{,}304$, the heads of layer $3$ have $48{,}774$, and (c), (d), (e) have $7$. Of all symmetries, $32$ change a table: $3$ of (S2)(c), $3$ of (S2)(d), the $24$ of (S4)(b), and the lines 12 and 13 of (S5).
+
+\para{The plain transformer.} A transformer \eqref{eq:plain} with $\dm = 768$ and the heads of the record has $\binom{768}{2} = 294{,}528$ dimensions in (P1). In (P2) its queries and keys have $6\,(5\cdot64^2 + 2\cdot128^2) = 319{,}488$ dimensions and its values and outputs $6\,(5\cdot128^2 + 2\cdot64^2) = 540{,}672$. With the $768$ of (P3) this makes $1{,}155{,}456$.
+
+
+\end{document}
