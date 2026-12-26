@@ -11,24 +11,29 @@ plt.rcParams.update({'font.family': 'STIXGeneral', 'mathtext.fontset': 'stix', '
 STYLES = [('#2B5FC1', (0, (4, 1.6))), ('#C4420F', '-'), ('#1B7F5C', (0, (7, 1.3, 1.3, 1.3))), ('#7A3E9D', (0, (1.6, 1.1)))]
 
 def network_rows(ax):
-    """the two kinds of networks of Figure 1, from the input to the output; ax has the unit 1 inch in both directions"""
-    LIN, SOFT, MLP, IO = '#F7D8CA', '#D3DDF4', '#EBEBEB', 'white'
-    for y, kind, layers in ((.31, 'hybrids', ['linear', 'GELU'] * 3 + ['softmax', 'GELU']), (.10, 'standard', ['softmax', 'GELU'] * 4)):
+    """the two kinds of networks of Figure 1, from the input to the output, with the identity skip of every layer; ax has the unit 1 inch"""
+    LIN, SOFT, MLP, IO, LINE = '#F7D8CA', '#D3DDF4', '#EBEBEB', 'white', dict(color='.35', lw=.7)
+    for y, kind, layers in ((.345, 'hybrids', ['linear', 'GELU'] * 3 + ['softmax', 'GELU']), (.09, 'standard', ['softmax', 'GELU'] * 4)):
         ax.text(.02, y, kind, fontsize=8, va='center')
-        boxes = [('embedding', .53, IO)] + [(n, .385, {'linear': LIN, 'softmax': SOFT, 'GELU': MLP}[n]) for n in layers] + [('$N$', .17, IO), ('readout', .43, IO)]
-        x0 = x = .54; gap = (5.46 - x0 - sum(w for _, w, _ in boxes)) / (len(boxes) - 1); ax.plot([x0, 5.46], [y, y], color='.35', lw=.7, zorder=1)
+        boxes = [('embedding', .51, IO)] + [(n, .32 if n == 'GELU' else .37, {'linear': LIN, 'softmax': SOFT, 'GELU': MLP}[n]) for n in layers] + [('$N$', .16, IO), ('readout', .41, IO)]
+        x0 = x = .51; gap = (5.46 - x0 - sum(w for _, w, _ in boxes)) / (len(boxes) - 1); ax.plot([x0, 5.46], [y, y], zorder=1, **LINE)
         for name, w, fill in boxes:
-            ax.add_patch(plt.Rectangle((x, y - .073), w, .146, fc=fill, ec='.35', lw=.6, zorder=2)); ax.text(x + w/2, y - .004, name, fontsize=7.5, ha='center', va='center', zorder=3); x += w + gap
+            ax.add_patch(plt.Rectangle((x, y - .073), w, .146, fc=fill, ec='.35', lw=.6, zorder=2)); ax.text(x + w/2, y - .004, name, fontsize=7.5, ha='center', va='center', zorder=3)
+            if name in layers:      # the skip leaves the line before the layer and is added to its output behind it
+                a, b, r, h = x - .27*gap, x + w + .40*gap, .025, y + .115
+                ax.plot([a, a, a + .03, b - .03, b, b], [y, h - .03, h, h, h - .03, y + r], solid_joinstyle='round', zorder=1, **LINE)
+                ax.add_patch(plt.Circle((b, y), r, fc='white', ec='.35', lw=.6, zorder=2)); ax.plot([b - .6*r, b + .6*r], [y, y], zorder=3, **LINE); ax.plot([b, b], [y - .6*r, y + .6*r], zorder=3, **LINE)
+            x += w + gap
 
 def spectra_figure(npz, path):
-    # Shows: Functional dimension at the same number of parameters: a drawing of the two kinds of networks, and one line plot, index of the singular value across, value up on a log scale, four networks. The standard transformer drops to rounding level first.
+    # Shows: Functional dimension at the same number of parameters: a drawing of the two kinds of networks with a skip at every layer, and one line plot, index of the singular value across, value up on a log scale, four networks. The standard transformer drops to rounding level first.
     # Methods:
     # 1. Four small networks with random weights and the same number of parameters: a linear embedding, eight residual layers under pre-RMSNorm, an RMSNorm and a linear readout. Three hybrids have three linear attention layers and one softmax attention layer, the standard transformer has four softmax attention layers, each followed by a GELU layer.
     # 2. Exact Jacobian of the outputs in all parameters on a batch with twice as many outputs as parameters; singular values divided by the largest.
     # 3. Line: median over 20 draws of weights and inputs; band: smallest to largest value.
     # 4. Vertical lines and table: functional dimension predicted by the theorems.
-    Z = np.load(npz); W, H = 5.5, 2.06; fig = plt.figure(figsize=(W, H)); top = fig.add_axes([0, 1 - .42/H, 1, .42/H]); top.set_xlim(0, W); top.set_ylim(0, .42); top.axis('off'); network_rows(top)
-    ax = fig.add_axes([.52/W, .36/H, (W - .52 - .14)/W, (H - .36 - .50)/H]); T = ax.transAxes; P = Z['0'].shape[1]; x = np.arange(1, P + 1)
+    Z = np.load(npz); W, H, h = 5.5, 2.10, .47; fig = plt.figure(figsize=(W, H)); top = fig.add_axes([0, 1 - h/H, 1, h/H]); top.set_xlim(0, W); top.set_ylim(0, h); top.axis('off'); network_rows(top)
+    ax = fig.add_axes([.52/W, .36/H, (W - .52 - .14)/W, (H - .36 - h - .07)/H]); T = ax.transAxes; P = Z['0'].shape[1]; x = np.arange(1, P + 1)
     for x0, ha, head in ((.02, 'left', f'{P:,} parameters each'), (.47, 'right', 'functional\ndimension'), (.60, 'right', 'redundant\nparameters')):
         ax.text(x0, .545, head, transform=T, fontsize=8, ha=ha, va='center', linespacing=.95)
     for i, ((name, layers), (col, ls)) in enumerate(zip(NETWORKS, STYLES)):
