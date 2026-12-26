@@ -62,5 +62,8 @@ Formalized in Lean 4 (`lean/NanoRecord` of the repository, a library of its own 
 
 A second reader has compared the Lean statements with the text of the draft.
 
-To do:
-- reader pass of Appendix C (the proofs of the lemmas); the main text and the other appendices have had one.
+Not done:
+- Lean: that the maps have no other tangent directions than the vectors of Step 5, the statements that a set of
+  matrices is a manifold, one inclusion in the lemma on a weight per group, and the group with its dimension in
+  part (ii) of the lemma on leading channels.
+- On trained weights and at the sizes of the record nothing is measured.
