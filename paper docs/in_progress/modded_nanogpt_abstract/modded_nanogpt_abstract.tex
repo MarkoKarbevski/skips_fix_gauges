@@ -214,6 +214,8 @@ The maps \textup{(S1)} to \textup{(S5)} of \cref{app:sym} keep the function $F_\
 for the queries and keys, the values and outputs, the hidden units, the final mix and the gains, in this order. So the functional dimension of the record model is at most $\Par - \mathcal N$ at almost all weights at which these values have $\norm{v}^2 > 10^{-8}$ on the inputs. \prf{prf:sym}{app:prf-sym}
 \end{proposition}
 
+A token reads two of the $84.6$ million rows of the n-gram table. So on sequences with fewer than $42$ million tokens in all, more than $\mathcal N$ entries of this table are not read, and the bound follows from them alone. For every set of sequences, the proof shows that the tangent directions of the maps lie in the kernel of the Jacobian, under the same condition on $\norm{v}^2$ (Step 10 in \cref{app:prf-sym}).
+
 As a count of symmetries, $\mathcal N$ is only a lower bound for the number of redundant parameters. We measure that it is attained. The code of the model fixes its sizes only through $\dm = Hd_h$ and a few widths, so we build copies with $\dm = 8$ and $16$ and all eleven layers (\cref{app:numerics}). For each copy, formula \eqref{eq:count} gives a number $\mathcal N$ of independent symmetries, and we compute the exact Jacobian of the map from its parameters to its outputs on random sequences of six tokens.
 \begin{itemize}
 \item In all four copies the rank of the Jacobian is $\Par - \mathcal N$, and its kernel is the span of the tangent directions of (S1) to (S5) (\cref{tab:copies}).

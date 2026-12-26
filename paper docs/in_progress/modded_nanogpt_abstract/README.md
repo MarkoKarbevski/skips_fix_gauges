@@ -3,7 +3,7 @@
 A short paper on the redundant parameters of the fastest accepted model of the NanoGPT speedrun
 (modded-nanogpt, `master` at commit `4ea6b93`, record 92 of track 1, 0.665 minutes).
 
-- `modded_nanogpt_abstract.tex`, `.pdf`: the draft (6 pages of main text and two lines, references, appendices
+- `modded_nanogpt_abstract.tex`, `.pdf`: the draft (6 pages of main text and six lines, references, appendices
   A to G).
 - `figs/`: the two figures (symmetries by kind; computation graph of the record model).
 - `notes/network_spec.md`: the function that the model computes at inference, with general sizes.
