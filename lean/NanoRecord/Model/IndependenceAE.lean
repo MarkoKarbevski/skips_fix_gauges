@@ -13,11 +13,16 @@ dimension `𝒩 = 25,248 + 147,085 + 30,976 + 664 + 54 = 204,027`."
 * `ae_tangent_injective`: the sentence of the proposition, for the vectors of Step 5
   (`tangent`, `Model/Tangent.lean`) and for the total `𝒩`.
 
-Not stated in Lean: that these vectors are the derivatives of the maps at their base points (the
-proof of Step 5); that the tangent directions of each of the five items (S1) to (S5) alone span
-a space of the dimension of its term (the last claim of Step 8; the five terms themselves are
-`symCountItems` in `Model/Count.lean`); and the third sentence of the proposition, the bound on
-the functional dimension (Step 10).
+That each of these vectors is the derivative at `θ` of a curve of parameters that give the
+function of `θ` (the proof of Step 5) is `Model/Velocity.lean` with the four files
+`Model/Curves*.lean`.
+
+The third sentence of the proposition, the bound on the functional dimension (Step 10), is
+`Model/Bound.lean`.
+
+Not stated in Lean: that the tangent directions of each of the five items (S1) to (S5) alone
+span a space of the dimension of its term (the last claim of Step 8; the five terms themselves
+are `symCountItems` in `Model/Count.lean`).
 -/
 
 namespace NanoRecord

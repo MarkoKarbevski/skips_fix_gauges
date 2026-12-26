@@ -18,8 +18,10 @@ is `K̇ = blockdiag(φ̇_1 Ω, …)` (`rotDeriv`); for wide ones it is a pair of
 antisymmetric matrix `K̇'` on the stationary entries. The parameter of (S2)(b) is a pair of a
 number `ċ` and an antisymmetric matrix `Ȯ`, with `K̇ = ċ I + Ȯ`.
 
-That these vectors are the derivatives of the maps of `Model/Maps.lean` at their base points
-(the proof of Step 5) is not stated in this file.
+That each of these vectors is the derivative at `θ` of a curve of parameters that give the
+function of `θ` (the proof of Step 5) is stated in `Model/Velocity.lean` and proved in
+`Model/CurvesMatrix.lean`, `Model/CurvesScaleA.lean`, `Model/CurvesScaleB.lean` and
+`Model/CurvesAffine.lean`.
 -/
 
 namespace NanoRecord

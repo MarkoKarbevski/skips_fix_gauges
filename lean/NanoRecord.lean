@@ -23,3 +23,11 @@ import NanoRecord.Model.Count
 import NanoRecord.Model.Independence
 import NanoRecord.Model.GenericAE
 import NanoRecord.Model.IndependenceAE
+import NanoRecord.Model.Velocity
+import NanoRecord.Model.CurvesMatrix
+import NanoRecord.Model.CurvesScaleA
+import NanoRecord.Model.CurvesScaleB
+import NanoRecord.Model.CurvesAffine
+import NanoRecord.Model.Kernel
+import NanoRecord.Model.Differentiable
+import NanoRecord.Model.Bound

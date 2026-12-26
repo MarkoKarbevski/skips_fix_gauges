@@ -64,10 +64,10 @@ Where the Lean statements differ from the text of Appendix B:
   there are no others (`orthogonal_commute_rotary_iff`, `Lemmas/NormalizedScores.lean`, which is
   stated for the entries `(pl × Fin 2) ⊕ st`, so after a renaming of the entries).
 - **Several maps at once.** `forward_S1_*`, `forward_S2a_*`, `forward_S2b`,
-  `forward_S2b_orthogonal` and `forward_S5_line7_*` take one matrix or number for every head or pair, `forward_S3` one `λ` for
-  every hidden unit of every MLP, and `forward_S4a` one column for every source. The map of the
-  paper for one head, pair, unit or source is the case where the others are the identity, `1`
-  or `0`.
+  `forward_S2b_orthogonal` and `forward_S5_line7_*` take one matrix or number for every head or
+  pair, `forward_S3` one `λ` for every hidden unit of every MLP, and `forward_S4a` one column
+  for every source. The map of the paper for one head, pair, unit or source is the case where
+  the others are the identity, `1` or `0`.
 - **The condition `‖v‖² > 10⁻⁸`** is `ValuesAbove1` and `ValuesAbove3` (`Model/Maps.lean`), asked
   of `θ` and of its image, as Appendix B says ("before and after the map"). Lean asks it of the
   layer of the map only: of layer 3 for (S2)(b) and of layer 1 for (S2)(d), where the sentence of
@@ -102,14 +102,14 @@ order." It is formalized for the vectors that Step 5 of the proof lists, and for
 | The vectors of `ℝ^Par`, "Blocks" | the space of the parameters: `AttnParams.equivProd`, `Params.equivProd` with the sum and the multiples field by field | `Model/Space.lean` | compared |
 | Step 5, the families and their parameter spaces | `Dirs`; with `skewMat`, `rotDeriv` | `Model/Tangent.lean` | compared |
 | Step 5, the list of the tangent directions | `tangentFun`, linear by `isLinearMap_tangentFun`; as a linear map `tangent` (the `Λ_θ` of Step 8) | `Model/Tangent.lean` | proved, compared |
-| Step 5, "the dimensions of these spaces add up to `𝒩`"; equation (5) | `symCount`, `finrank_dirs`, `symCount_record`; at the sizes of the record `finrank_dirs_record`; the five terms `symCountItems`, `symCount_eq_sum`, `symCountItems_record` | `Model/Count.lean` | proved; the first three compared |
-| Step 5, the proof: the vectors are the derivatives of the maps at their base points | not stated | | |
+| Step 5, "the dimensions of these spaces add up to `𝒩`"; equation (5) | `symCount`, `finrank_dirs`, `symCount_record`; at the sizes of the record `finrank_dirs_record`; the five terms `symCountItems`, `symCount_eq_sum`, `symCountItems_record` | `Model/Count.lean` | proved, compared |
+| Step 5, the proof | in this form: each vector of the list is the velocity at `θ` of a curve of parameters that give the function of `θ`; the table of the curves below | `Model/Velocity.lean`, `Model/Curves*.lean` | proved, compared |
 | Steps 6, 7 and 8: for `θ ∈ 𝒢` the map `Λ_θ` is injective | `Generic`, `tangent_injective` | `Model/Independence.lean` | proved, compared |
 | Step 8: the span has the dimension `𝒩` | `finrank_range_tangent` | `Model/IndependenceAE.lean` | proved, compared |
 | Step 8, last claim: each of the five items alone | not stated | | |
 | Step 9: almost all `θ` lie in `𝒢` | `ae_generic` | `Model/GenericAE.lean` | proved, compared |
 | The second sentence, for the vectors of Step 5 and the total `𝒩` | `ae_tangent_injective` | `Model/IndependenceAE.lean` | proved, compared |
-| Step 10 and the third sentence, the bound on the functional dimension | not stated | | |
+| Step 10 and the third sentence, the bound on the functional dimension | the table of the third sentence below | `Model/Differentiable.lean`, `Model/Kernel.lean`, `Model/Bound.lean` | proved |
 
 Where these Lean statements differ from the text:
 
@@ -128,18 +128,131 @@ Where these Lean statements differ from the text:
 - **Parameters of the families.** The parameter of (S1) for narrow queries and keys is a row
   `φ̇` with the matrix `blockdiag(φ̇_j Ω)` (`rotDeriv`); for wide ones a pair of such a row and an
   antisymmetric matrix; for (S2)(b) a pair `(ċ, Ȯ)` with `K̇ = ċ I + Ȯ`.
+- **The five terms.** `symCountItems` is a list of five numbers, and `symCount_eq_sum` says that
+  their sum is `symCount`. Only the sum is tied to `Dirs`, by `finrank_dirs`: no statement says
+  that a term is the dimension of the parameter spaces of its item, or gives the dimension of
+  one of these spaces, such as `𝔨_ℓ`. The three parts of the first term stand in another order
+  than in equation (5).
+
+The proof of Step 5, with the first half of the paragraph "Directions in the kernel" of Step 10:
+"consider a differentiable curve of parameters of one family through its base point. If the maps
+on this curve near the base point keep `F_θ(z)` for all `z ∈ Z`, then `F` is constant along the
+curve of the images of `θ` near the base point."
+
+`Params.HasVelocity σ w` (`Model/Velocity.lean`) says that the curve `σ : ℝ → Params` has the
+derivative `w` at `0`, entry by entry, in each of the 39 fields of the parameters. The vectors
+`Tan.S1`, …, `Tan.L18` are the 28 summands of `tangentFun`, and `tangentFun_eq_sum` says that
+`tangentFun θ f` is their sum. Step 5 displays 30 formulas: `Tan.S1` holds the two of (S1),
+`Tan.L5` the two of line 5, and the two of line 7 are `Tan.L7a` and `Tan.L7b`. Each theorem
+`velocity_*` says, for every parameter `x` of its formula: there is a curve `σ` with `σ 0 = θ`
+and with the velocity `Tan.* θ x` such that `forward c (σ s) z = forward c θ z` for all `s` near
+`0`, all constants `c` and all sequences `z`. Six of the 30 theorems have a condition or a
+restricted parameter, which the table names.
+
+| Formula of Step 5 | Lean | File | State |
+|---|---|---|---|
+| The list is the sum of its formulas | `tangentFun_eq_sum` | `Model/Velocity.lean` | proved |
+| (S1) | `velocity_S1` | `Model/CurvesMatrix.lean` | proved |
+| (S2)(a) | `velocity_S2a` | `Model/CurvesMatrix.lean` | proved |
+| (S2)(b), on the sequences on which every value of layer 3 has `‖v‖² > 10⁻⁸` at `θ` | `velocity_S2b` | `Model/CurvesMatrix.lean` | proved |
+| (S2)(b) for `K̇ ∈ so(d_h)`, on all sequences | `velocity_S2b_orthogonal` | `Model/CurvesMatrix.lean` | proved |
+| (S2)(c), for `b_ν[3] ≠ 0` | `velocity_S2c` | `Model/CurvesScaleA.lean` | proved |
+| (S2)(d), on the sequences on which every value of layer 1 has `‖v‖² > 10⁻⁸` at `θ` | `velocity_S2d` | `Model/CurvesScaleA.lean` | proved |
+| (S2)(d) for the layers 2 and 8, on all sequences | `velocity_S2d_layers28` | `Model/CurvesScaleA.lean` | proved |
+| (S2)(e), (S3) | `velocity_S2e`, `velocity_S3` | `Model/CurvesScaleA.lean` | proved |
+| (S4)(a), (S4)(b) | `velocity_S4a`, `velocity_S4b` | `Model/CurvesAffine.lean` | proved |
+| (S5), lines 1 to 6 | `velocity_L1`, `velocity_L2`, `velocity_L3`, `velocity_L4`, `velocity_L5`, `velocity_L6` | `Model/CurvesScaleA.lean` | proved |
+| (S5), line 7 | `velocity_L7a` (layer 3), `velocity_L7b` (layer 10) | `Model/CurvesScaleB.lean` | proved |
+| (S5), line 8 and lines 10 to 17 | `velocity_L8`, `velocity_L10`, `velocity_L11`, `velocity_L12`, `velocity_L13`, `velocity_L14`, `velocity_L15`, `velocity_L16`, `velocity_L17` | `Model/CurvesScaleB.lean` | proved |
+| (S5), line 9 and line 18 | `velocity_L9`, `velocity_L18` | `Model/CurvesAffine.lean` | proved |
+
+A second reader has compared these statements with Step 5 and Step 10, vector by vector, with
+the ranges of the parameters and the hypotheses. The reader found no statement that says
+something else than this section claims; the statements say less than the proof of Step 5 in the
+points listed under "Not stated in Lean".
+
+Where these Lean statements differ from the text:
+
+- **The curve.** A theorem `velocity_*` says that a curve with the three properties exists. It
+  does not say that the parameters `σ s` are the images of `θ` under maps of the family, and it
+  names no curve of parameters of the family through the base point. In the proofs `σ s` is such
+  an image, for the maps of the theorems `forward_*` with the parameter `exp(s K̇)`, `1 + s ċ`,
+  `exp(s ċ) exp(s Ȯ)`, `1 + s Ṁ`, `s ι` or `λ_k + s ċ`; for (S2)(c) and (S4)(b) the proofs
+  apply the map of one pair or head to all of them in turn.
+- **One formula, all its indices.** A theorem takes one parameter for every head, pair, layer or
+  hidden unit of its formula, as the fields of `Dirs` do. The family of one index is the case
+  where the other parameters are zero.
+- **The condition `‖v‖² > 10⁻⁸`.** `velocity_S2b` and `velocity_S2d` ask it of `θ` only
+  (`ValuesAbove3`, `ValuesAbove1`), for one sequence at a time: the curve is the same for all
+  sequences, and how near to `0` the number `s` has to be depends on the sequence. This is the
+  argument of Step 10 that the image stays in the open set `U_Z`. Each of the two theorems asks
+  the condition of the layer of its map only, where `U_Z` asks it of the layers 1 and 3.
+  `velocity_S2b_orthogonal` and `velocity_S2d_layers28` are the cases that Step 10 names as free
+  of the condition.
+- **Leading channels.** `velocity_S2c` and `velocity_S4b` keep the function for the constants
+  whose leading channels lie in first groups, as `forward_S2c` and `forward_S4b` do.
+  `velocity_S2c` asks `b_ν[3] ≠ 0`, which Step 5 assumes. `velocity_S4b` does not ask it; where
+  `b_ν[3] = b_ν[7] = 0` its vector is zero, and the family (S4)(b) has more tangent directions
+  there than the list.
+- **The derivative** is taken entry by entry. Lean puts no norm on the space of the parameters
+  here; in finite dimension the derivative of a curve in `ℝ^Par` is the derivative of its
+  entries (`Params.HasVelocity.hasDerivAt_chart`, `Model/Kernel.lean`). The theorems
+  `velocity_*` do not ask that the type `NB` of the rows of the n-gram table is finite; for an
+  infinite `NB`, "entry by entry" is weaker than a derivative in a norm.
 
 Not stated in Lean:
 
-- that the vectors of `tangentFun` are the derivatives of the maps of `Model/Maps.lean` at their
-  base points, and that the spaces of `Dirs` are the tangent spaces of the sets of parameters of
-  the maps (the proof of Step 5); so no Lean statement connects the first sentence with the
-  second;
+- that `tangent θ f` is the velocity of one curve for every `f`: the curves are stated for the
+  28 formulas one at a time, and the composition of the families (paragraph "Families" of the
+  proof) is not formalized;
+- that the families have no other tangent directions than the vectors of the list, which is the
+  claim that the spaces of `Dirs` are the whole tangent spaces of the sets of parameters of the
+  maps (for example, that `𝔨_ℓ` is the tangent space of the group of the matrices `K` of (S1));
 - that the tangent directions of each of the five items alone span a space of the dimension of
-  its term;
-- the third sentence of Proposition 1, the bound `Par − 𝒩` on the functional dimension
-  (Step 10);
+  its term, and that a term of `symCountItems` is the dimension of the parameter spaces of its
+  item;
 - the further maps for `ε = 0` (Appendix B, last paragraph, and Section 5).
+
+Third sentence: "So the functional dimension of the record model is at most `Par − 𝒩` at almost
+all weights at which these values have `‖v‖² > 10⁻⁸` on the inputs." Its proof is Step 10.
+
+The parameters are read in a linear chart `e : E ≃ₗ[ℝ] Params` from a normed space `E` of finite
+dimension. The inputs are sequences `z_k` for `k` in a finite set, each with its constants `c k`.
+The Jacobian at `θ = e x` is the Fréchet derivative at `x` of
+`y ↦ (forward (c k) (e y) (z k))_k`, and its rank is the dimension of the range of this
+derivative.
+
+| Paper (Appendix B.1, Step 10) | Lean | File | State |
+|---|---|---|---|
+| "Differentiability": on `U_Z` the function is differentiable in `θ` | `differentiableAt_forward`; for finitely many sequences `differentiableAt_forward_batch` | `Model/Differentiable.lean` | proved |
+| "Directions in the kernel": the chain rule; for `θ ∈ U_Z` the tangent directions of all families lie in the kernel | `Params.HasVelocity.hasDerivAt_chart`; `fderiv_tangent_eq_zero` | `Model/Kernel.lean` | proved |
+| "Directions in the kernel", without the condition on the values: (S2)(b) with `K̇ ∈ so(d_h)`, and without S2d(1) | `fderiv_tangent_eq_zero_of_orthogonal` | `Model/Kernel.lean` | proved |
+| "Conclusion", first half: the rank is at most `Par − 𝒩 + H + 1` | `finrank_range_fderiv_add_le_of_differentiable`, at the `θ ∈ 𝒢` at which the function is differentiable | `Model/Kernel.lean` | proved |
+| "Conclusion", second half: for `θ ∈ U_Z ∩ 𝒢` the rank is at most `Par − 𝒩` | `finrank_range_fderiv_add_le`; at almost all `θ`: `ae_finrank_range_fderiv_add_le` | `Model/Kernel.lean` | proved |
+| The third sentence | `ae_rank_jacobian_le`; at the sizes of the record, with `𝒩 = 204,027`: `ae_rank_jacobian_le_record` | `Model/Bound.lean` | proved |
+| "The set `U_Z` is not empty"; `U_Z` is open | not stated | | |
+
+These statements have not yet been compared with the paper by a second reader.
+
+Where these Lean statements differ from the text:
+
+- **`Par`.** The space of `Params` has ten entries that `forward` does not read
+  (`forward_unread`), and `finrank ℝ E` counts them. So the `Par` of the paper is
+  `finrank ℝ E − 10`, and the bound `rank ≤ Par − 𝒩` is written `rank + 𝒩 + 10 ≤ finrank ℝ E`.
+  No Lean statement gives `finrank ℝ E` as a formula in the sizes.
+- **What the paper has through its model** is a hypothesis in Lean: `ε > 0`, a differentiable
+  activation of the small nets (GELU in the record), and gates that read leading channels in
+  first groups (the channels 1 to 6, in the group 0).
+- **The inputs.** Every sequence of the finite set may have its own constants and its own
+  length; the paper has one model.
+- **"Almost all weights at which …"** is `∀ᵐ x, (the values are above the threshold at e x on
+  all z_k) → …`: outside a set of measure zero, the bound holds at every `θ` of `U_Z`.
+- **Differentiability.** Lean states that the derivative exists at every `θ` of `U_Z`. That it
+  is continuous there is not stated, and neither is the claim that `F_θ(z)` is locally Lipschitz
+  and differentiable at almost all `θ` (Rademacher's theorem). So the first half of the
+  Conclusion is stated at the `θ ∈ 𝒢` at which the function is differentiable.
+- **The functional dimension.** The paper defines it as the rank of the Jacobian on a large
+  enough set of inputs. Lean bounds the rank for every finite set of sequences.
 
 ## The model (Appendix A)
 

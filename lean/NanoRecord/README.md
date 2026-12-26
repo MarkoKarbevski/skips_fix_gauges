@@ -34,6 +34,14 @@ proved, what is in work and what is not stated.
   the vectors that Step 5 of its proof lists: the space of the parameters, the tangent directions
   `Λ_θ`, their number `𝒩`, the injectivity of `Λ_θ` on the set `𝒢`, and that almost all
   parameters lie in `𝒢`.
+- `Model/Velocity.lean`, `Model/CurvesMatrix.lean`, `Model/CurvesScaleA.lean`,
+  `Model/CurvesScaleB.lean`, `Model/CurvesAffine.lean`: the proof of Step 5 and the first half
+  of "Directions in the kernel" of Step 10. Each vector of the list of Step 5 is the velocity
+  at `θ` of a curve of parameters that give the function of `θ`.
+- `Model/Differentiable.lean`, `Model/Kernel.lean`, `Model/Bound.lean`: the third sentence of
+  Proposition 1 (Step 10). The function is differentiable in the parameters where the values
+  under the projection are above the threshold, the tangent directions lie in the kernel of its
+  Jacobian, and at almost all such parameters the rank of the Jacobian is at most `Par − 𝒩`.
 - `checks/Axioms.lean`: the axioms behind every declaration of the library.
 
 ## Sizes and index types
