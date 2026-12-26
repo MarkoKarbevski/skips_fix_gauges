@@ -10,6 +10,12 @@ Lean.
 
 ## Proved in Lean
 
+- **Theorem 3,** with all layers, widths and counts written out (`Main.lean`): `funDim_hybrid_none`,
+  `funDim_hybrid_rms`. The layers are defined in `HybridLayer.lean`, with their maps
+  (`HybridLayer.spec`), their *layer symmetries* (`HybridLayer.sym`, the last row of Table 1 and
+  Appendix A), their numbers of parameters (`HybridLayer.params`, `HybridLayer.finrank_wt`) and the scope
+  of Appendix A (`HybridLayer.InScope`). It is a little more general than in the paper: the MLP layers of
+  a network may be of different kinds, and Mamba-3 without output normalization does not need `d_v ≤ d`.
 - **Proposition 1**, the equivalence and the five transitions with their matrices
   (`Memory/ChangeOfBasis.lean`, `Memory/Rotation.lean`): `readout_changeOfBasis_iff`, `follows_scalar`,
   `follows_diagonal_iff`, `follows_delta_iff`, `follows_delta_diagonal_iff`, `follows_rotation_iff`, and
@@ -44,11 +50,13 @@ Lean.
   normalization comes after the gate (`Layers/OutputNorm.lean`: `gatedNorm_hasSymmetries`,
   `gatedNorm_isolated`): a layer has the symmetries of its parts, and if the parts have no others, the
   layer is `Isolated`.
-- The softmax attention and MLP layers of `HyperLatent` are `Isolated` (`isolated_of_freeForm`).
+- The MLP layers of `HyperLatent` are `Isolated` (`isolated_of_freeForm`), and so is softmax attention
+  without an output gate (`Layers/Attention.lean`). The theorem of `HyperLatent` on attention asks for
+  `d ≤ H d_h`, but the scope here has only `d_h ≤ d`. So we apply it to a layer with `d` more heads, and a
+  part of an isolated layer is isolated (`isolated_of_sum` in `General/Sum.lean`).
 
 ## Not started
 
-- Theorem 3 with all layers and sizes written out. All its parts are above.
 - The dimensions in Proposition 1 for the other four transitions.
 - Proposition 2 as it stands in the paper, with the exact reductions, and Appendix C.
 - Theorem 4 and Corollary 5.
@@ -82,7 +90,7 @@ memory computes. The proof splits in two.
    or two rows that are not zero suffice. In Mamba-3 the inputs grow along a vector orthogonal to the
    columns `w^θ`, so that the angles of the rotation stay as they are.
 
-## Hypotheses used so far or planned
+## Hypotheses
 
 - `β_t > 0` in Proposition 1, and values of width at least 1.
 - Tokens are `Fin n` with `n ≥ max(c, 2)`, `c ≥ 1` taps, `d ≥ 2`, and heads, key channels and value
@@ -98,15 +106,12 @@ memory computes. The proof splits in two.
 
 - Theorem 4 needs the induction over the depth of `SkipsLean` with arbitrary later layers. It is open
   whether its statement can be used as it is for single layers in any order, or has to be stated again.
-- The general lemma on softmax weights in `HyperLatent` asks for `d ≤ H d_h` in ungated attention. The
-  scope of Theorem 3 in the paper has only `d_h ≤ d`. The plan is to add heads until `d ≤ H d_h` and to
-  remove them again: a layer with more heads is a sum of two layers.
 
 ## To do, in this order
 
-1. Theorem 3 with all layers and sizes.
-2. The dimensions in Proposition 1.
-3. Proposition 2 and the reductions of Appendix C.
-4. Theorem 4 and Corollary 5.
+1. A second reading of the statement of Theorem 3 against the paper.
+2. Theorem 4 and Corollary 5.
+3. The dimensions in Proposition 1, and the numbers of Table 2.
+4. Proposition 2 and the reductions of Appendix C.
 5. `STATEMENTS.md`, which puts every statement of the paper beside its Lean statement, and the check of
    the axioms.
