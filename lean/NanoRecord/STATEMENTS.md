@@ -92,11 +92,53 @@ The steps of the proof (Appendix B.1):
 | Step 4 (ii), the step with `α` | `projClamp_vecMul`; the remark on `c = 1` in the item (S2)(b): `projClamp_vecMul_orthogonal` | `Model/Steps.lean` | proved |
 | Step 4 (iii), and the items (S1), (S2), (S3), (S5) on one sublayer | the 21 theorems of `Model/Sublayers.lean` (listed in its head) | `Model/Sublayers.lean` | proved |
 
+Second sentence: "For almost all `θ` the tangent directions of the maps at `θ` are linearly
+independent, of total dimension `𝒩 = 25,248 + 147,085 + 30,976 + 664 + 54 = 204,027`, for the
+queries and keys, the values and outputs, the hidden units, the final mix and the gains, in this
+order." It is formalized for the vectors that Step 5 of the proof lists, and for the total:
+
+| Paper (Appendix B.1) | Lean | File | State |
+|---|---|---|---|
+| The vectors of `ℝ^Par`, "Blocks" | the space of the parameters: `AttnParams.equivProd`, `Params.equivProd` with the sum and the multiples field by field | `Model/Space.lean` | compared |
+| Step 5, the families and their parameter spaces | `Dirs`; with `skewMat`, `rotDeriv` | `Model/Tangent.lean` | compared |
+| Step 5, the list of the tangent directions | `tangentFun`, linear by `isLinearMap_tangentFun`; as a linear map `tangent` (the `Λ_θ` of Step 8) | `Model/Tangent.lean` | proved, compared |
+| Step 5, "the dimensions of these spaces add up to `𝒩`"; equation (5) | `symCount`, `finrank_dirs`, `symCount_record`; at the sizes of the record `finrank_dirs_record`; the five terms `symCountItems`, `symCount_eq_sum`, `symCountItems_record` | `Model/Count.lean` | proved; the first three compared |
+| Step 5, the proof: the vectors are the derivatives of the maps at their base points | not stated | | |
+| Steps 6, 7 and 8: for `θ ∈ 𝒢` the map `Λ_θ` is injective | `Generic`, `tangent_injective` | `Model/Independence.lean` | proved, compared |
+| Step 8: the span has the dimension `𝒩` | `finrank_range_tangent` | `Model/IndependenceAE.lean` | proved, compared |
+| Step 8, last claim: each of the five items alone | not stated | | |
+| Step 9: almost all `θ` lie in `𝒢` | `ae_generic` | `Model/GenericAE.lean` | proved, compared |
+| The second sentence, for the vectors of Step 5 and the total `𝒩` | `ae_tangent_injective` | `Model/IndependenceAE.lean` | proved, compared |
+| Step 10 and the third sentence, the bound on the functional dimension | not stated | | |
+
+Where these Lean statements differ from the text:
+
+- **"Almost all".** `ae_generic` and `ae_tangent_injective` are stated for an additive Haar
+  measure on any normed space `E` with a linear bijection onto the space of the parameters. The
+  Lebesgue measure on the coordinates is one case, and all cases have the same sets of measure
+  zero. The space is that of `Params`, with ten entries more than `ℝ^Par` (gains that `forward`
+  does not read).
+- **Sizes.** These two statements ask that the index types are finite and that there is a pair
+  of heads, a plane of the rotation, a token and a hidden feature of the small nets; otherwise
+  `𝒢` is empty.
+- **The set `𝒢`.** `Generic` writes "the rank of `P` is the number of its columns" as the
+  injectivity of `x ↦ P x`, and in the row 18 of the tables it asks for a nonzero entry of
+  `E^(ℓ)` in the first group of some slice, where the paper has the group 0. So `Generic` holds
+  on a set that contains `𝒢`.
+- **Parameters of the families.** The parameter of (S1) for narrow queries and keys is a row
+  `φ̇` with the matrix `blockdiag(φ̇_j Ω)` (`rotDeriv`); for wide ones a pair of such a row and an
+  antisymmetric matrix; for (S2)(b) a pair `(ċ, Ȯ)` with `K̇ = ċ I + Ȯ`.
+
 Not stated in Lean:
 
-- the second sentence of Proposition 1: for almost all `θ` the tangent directions of the maps are
-  linearly independent, of total dimension `𝒩`;
-- its last sentence, the bound `Par − 𝒩` on the functional dimension;
+- that the vectors of `tangentFun` are the derivatives of the maps of `Model/Maps.lean` at their
+  base points, and that the spaces of `Dirs` are the tangent spaces of the sets of parameters of
+  the maps (the proof of Step 5); so no Lean statement connects the first sentence with the
+  second;
+- that the tangent directions of each of the five items alone span a space of the dimension of
+  its term;
+- the third sentence of Proposition 1, the bound `Par − 𝒩` on the functional dimension
+  (Step 10);
 - the further maps for `ε = 0` (Appendix B, last paragraph, and Section 5).
 
 ## The model (Appendix A)

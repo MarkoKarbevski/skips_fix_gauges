@@ -29,6 +29,11 @@ proved, what is in work and what is not stated.
 - `Model/SymmetriesLocal.lean`, `Model/SymmetriesTables.lean`, `Model/SymmetriesLayer10.lean`,
   `Model/SymmetriesStream.lean`: the first sentence of Proposition 1, map by map: the maps keep
   the function.
+- `Model/Space.lean`, `Model/Tangent.lean`, `Model/Count.lean`, `Model/Independence.lean`,
+  `Model/GenericAE.lean`, `Model/IndependenceAE.lean`: the second sentence of Proposition 1, for
+  the vectors that Step 5 of its proof lists: the space of the parameters, the tangent directions
+  `Λ_θ`, their number `𝒩`, the injectivity of `Λ_θ` on the set `𝒢`, and that almost all
+  parameters lie in `𝒢`.
 - `checks/Axioms.lean`: the axioms behind every declaration of the library.
 
 ## Sizes and index types

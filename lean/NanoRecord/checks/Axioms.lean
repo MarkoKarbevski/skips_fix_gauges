@@ -130,3 +130,14 @@ run_cmd do
 #print axioms NanoRecord.forward_S5_line16
 #print axioms NanoRecord.forward_S5_line17
 #print axioms NanoRecord.forward_S5_last
+-- Proposition 1, second sentence: the tangent directions are independent
+#print axioms NanoRecord.isLinearMap_tangentFun
+#print axioms NanoRecord.symCount_record
+#print axioms NanoRecord.symCount_eq_sum
+#print axioms NanoRecord.symCountItems_record
+#print axioms NanoRecord.finrank_dirs
+#print axioms NanoRecord.finrank_dirs_record
+#print axioms NanoRecord.tangent_injective
+#print axioms NanoRecord.finrank_range_tangent
+#print axioms NanoRecord.ae_generic
+#print axioms NanoRecord.ae_tangent_injective

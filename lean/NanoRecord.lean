@@ -17,3 +17,9 @@ import NanoRecord.Model.SymmetriesLocal
 import NanoRecord.Model.SymmetriesTables
 import NanoRecord.Model.SymmetriesLayer10
 import NanoRecord.Model.SymmetriesStream
+import NanoRecord.Model.Space
+import NanoRecord.Model.Tangent
+import NanoRecord.Model.Count
+import NanoRecord.Model.Independence
+import NanoRecord.Model.GenericAE
+import NanoRecord.Model.IndependenceAE
