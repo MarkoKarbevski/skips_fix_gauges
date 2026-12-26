@@ -14,7 +14,10 @@ matrix in the first `d_h` rows. These are `(d_h - d_R)² + d_R` and `d_h²` entr
 * `chanNum`, `headRows`: the channels of a head and the rows of the write, in their order.
 * `queryEntries`, `softmaxEntries`: the entries with fixed values.
 * `softmaxLayer_f_changeBasis`: the two maps leave the layer unchanged.
-* `softmaxLayer_reducible`: the exact reduction.
+* `reducibleBy_queries`: the first map gives `W_Q` its entries. `firstRows`: the rows of `W_V` whose
+  inverse is the matrix `P'` of the second one.
+
+The reduction of the whole layer is in `LinearHybrid/Layers/Reduced.lean`.
 -/
 
 namespace LinearHybrid
@@ -36,7 +39,7 @@ def headRows (H p u : ℕ) : Fin H × RotChan (Fin p) (Fin u) ≃ Fin (H * (p * 
   (Equiv.prodCongr (Equiv.refl _) (chanNum p u)).trans finProdFinEquiv
 
 /-- In the same head the order of the rows is that of the channels. -/
-private theorem headRows_lt {i : Fin H} {l l' : RotChan (Fin p) (Fin u)}
+theorem headRows_lt {i : Fin H} {l l' : RotChan (Fin p) (Fin u)}
     (h : headRows H p u (i, l) < headRows H p u (i, l')) : chanNum p u l < chanNum p u l' := by
   have h1 : ((chanNum p u l : ℕ) + (p * 2 + u) * i) < (chanNum p u l' : ℕ) + (p * 2 + u) * i :=
     Fin.lt_def.1 h
@@ -49,7 +52,7 @@ def headBlocks {I K : Type} [DecidableEq I] (P : I → Matrix K K ℝ) : Matrix 
   Matrix.of fun x y => if x.1 = y.1 then P x.1 x.2 y.2 else 0
 
 /-- The product with such a matrix. -/
-private theorem mul_headBlocks {I K ι : Type} [Fintype I] [Fintype K] [DecidableEq I]
+theorem mul_headBlocks {I K ι : Type} [Fintype I] [Fintype K] [DecidableEq I]
     (X : Matrix ι (I × K) ℝ) (P : I → Matrix K K ℝ) (a : ι) (x : I × K) :
     (X * headBlocks P) a x = ∑ k, X a (x.1, k) * P x.1 k x.2 := by
   rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_eq_single x.1]
@@ -63,7 +66,7 @@ private theorem mul_headBlocks {I K ι : Type} [Fintype I] [Fintype K] [Decidabl
   · exact fun h => absurd (Finset.mem_univ _) h
 
 /-- The product of two such matrices. -/
-private theorem headBlocks_mul {I K : Type} [Fintype I] [Fintype K] [DecidableEq I]
+theorem headBlocks_mul {I K : Type} [Fintype I] [Fintype K] [DecidableEq I]
     (P P' : I → Matrix K K ℝ) :
     headBlocks P * headBlocks P' = headBlocks fun i => P i * P' i := by
   ext x y
@@ -75,7 +78,7 @@ private theorem headBlocks_mul {I K : Type} [Fintype I] [Fintype K] [DecidableEq
   · simp only [h, ite_false, zero_mul, Finset.sum_const_zero]
 
 /-- The blocks of the identity matrix. -/
-private theorem headBlocks_one {I K : Type} [DecidableEq I] [DecidableEq K] :
+theorem headBlocks_one {I K : Type} [DecidableEq I] [DecidableEq K] :
     headBlocks (fun _ : I => (1 : Matrix K K ℝ)) = 1 := by
   ext x y
   show (if x.1 = y.1 then (1 : Matrix K K ℝ) x.2 y.2 else 0) = _
@@ -347,12 +350,12 @@ theorem distinct_softmaxEntries : (softmaxEntries d H p u).Distinct :=
       (Entries.distinct_pi fun _ => Entries.distinct_idRows (chanNum p u).symm.injective))
 
 /-- The first `d_h` rows of a matrix with `d` rows, numbered by the channels of a head. -/
-private def firstRows (h : p * 2 + u ≤ d) {m : Type} (X : Matrix (Fin d) m ℝ) :
+def firstRows (h : p * 2 + u ≤ d) {m : Type} (X : Matrix (Fin d) m ℝ) :
     Matrix (RotChan (Fin p) (Fin u)) m ℝ :=
   X.submatrix (fun l => Fin.castLE h (chanNum p u l)) id
 
 /-- The first rows of `S X` for a lower triangular matrix `S`. -/
-private theorem firstRows_mul (h : p * 2 + u ≤ d) {m : Type} {S : Matrix (Fin d) (Fin d) ℝ}
+theorem firstRows_mul (h : p * 2 + u ≤ d) {m : Type} {S : Matrix (Fin d) (Fin d) ℝ}
     (hS : Lower id S) (X : Matrix (Fin d) m ℝ) : firstRows h (S * X)
       = S.submatrix (fun l => Fin.castLE h (chanNum p u l))
           (fun l => Fin.castLE h (chanNum p u l)) * firstRows h X := by
@@ -373,7 +376,7 @@ private theorem firstRows_mul (h : p * 2 + u ≤ d) {m : Type} {S : Matrix (Fin 
   rw [hS.1 _ _ h2, zero_mul]
 
 /-- The entries of `A W_V` are analytic in `A` and the weights. -/
-private theorem analytic_values {K : Type} [Fintype K] (i : Fin H) (k : Fin d) (l : K) :
+theorem analytic_values {K : Type} [Fintype K] (i : Fin H) (k : Fin d) (l : K) :
     AnalyticOnNhd ℝ (fun x : Matrix (Fin d) (Fin d) ℝ × ((Fin H → Matrix (Fin d) K ℝ) ×
       (Fin H → Matrix (Fin d) K ℝ) × (Fin H → Matrix (Fin d) K ℝ)) => (x.1 * x.2.2.2 i) k l)
         Set.univ := by
@@ -385,136 +388,5 @@ private theorem analytic_values {K : Type} [Fintype K] (i : Fin H) (k : Fin d) (
         (analyticOnNhd_snd.comp (analyticOnNhd_snd.comp analyticOnNhd_snd (Set.mapsTo_univ _ _))
           (Set.mapsTo_univ _ _)) (Set.mapsTo_univ _ _))
   exact (analytic_mul_entry k l).comp e1 (Set.mapsTo_univ _ _)
-
-/-- **The exact reduction of softmax attention without an output gate.** -/
-theorem softmaxLayer_reducible (hd : 0 < d) (h : p * 2 + u ≤ d) (ϑ : Fin p → ℝ) :
-    Reducible (softmaxLayer n (Fin d) (Fin H) (Fin p) (Fin u) ϑ) (softmaxEntries d H p u)
-      (headRows H p u) := by
-  classical
-  -- the queries of all heads
-  obtain ⟨test, ht, ⟨Q₀, hQ₀⟩, hred⟩ := ReducibleBy.pi (ι := Fin H) fun _ =>
-    reducibleBy_queries (d := d) (p := p) hd (by omega : u ≤ d)
-  refine ⟨fun A R => test A R.1 * ∏ i, (firstRows h (A * R.2.2 i)).det,
-    fun A R => headBlocks fun i => firstRows h (A * R.2.2 i), ?_, ?_, ?_, fun A R hR S hS => ?_⟩
-  · -- `test` is analytic
-    have e1 : AnalyticOnNhd ℝ (fun x : Matrix (Fin d) (Fin d) ℝ ×
-        ((Fin H → Matrix (Fin d) (RotChan (Fin p) (Fin u)) ℝ) ×
-          (Fin H → Matrix (Fin d) (RotChan (Fin p) (Fin u)) ℝ) ×
-            (Fin H → Matrix (Fin d) (RotChan (Fin p) (Fin u)) ℝ)) => (x.1, x.2.1)) Set.univ :=
-      analyticOnNhd_fst.prod (analyticOnNhd_fst.comp analyticOnNhd_snd (Set.mapsTo_univ _ _))
-    refine (ht.comp e1 (Set.mapsTo_univ _ _)).mul (Finset.analyticOnNhd_fun_prod _ fun i _ => ?_)
-    simp only [Matrix.det_apply']
-    exact Finset.analyticOnNhd_fun_sum _ fun s _ => analyticOnNhd_const.mul
-      (Finset.analyticOnNhd_fun_prod _ fun l _ => analytic_values i _ _)
-  · -- `next` is analytic
-    refine fun x _ => analyticAt_pi_iff.2 fun a => analyticAt_pi_iff.2 fun b => ?_
-    show AnalyticAt ℝ (fun x : Matrix (Fin d) (Fin d) ℝ ×
-        ((Fin H → Matrix (Fin d) (RotChan (Fin p) (Fin u)) ℝ) ×
-          (Fin H → Matrix (Fin d) (RotChan (Fin p) (Fin u)) ℝ) ×
-            (Fin H → Matrix (Fin d) (RotChan (Fin p) (Fin u)) ℝ)) =>
-      if a.1 = b.1 then (x.1 * x.2.2.2 a.1) (Fin.castLE h (chanNum p u a.2)) b.2 else 0) x
-    split_ifs
-    · exact analytic_values a.1 _ _ x (Set.mem_univ _)
-    · exact analyticAt_const
-  · -- weights with `test ≠ 0` and `next = 1` at `A = 1`
-    have h1 : firstRows h ((1 : Matrix (Fin d) (Fin d) ℝ) * Matrix.of fun (k : Fin d)
-        (l : RotChan (Fin p) (Fin u)) => if (k : ℕ) = chanNum p u l then (1 : ℝ) else 0) = 1 := by
-      rw [Matrix.one_mul]
-      ext l l'
-      rw [Matrix.one_apply]
-      exact ite_congr (propext ⟨fun e => (chanNum p u).injective (Fin.ext e),
-        fun e => by rw [e]; rfl⟩) (fun _ => rfl) fun _ => rfl
-    refine ⟨(Q₀, 0, fun _ => Matrix.of fun k l => if (k : ℕ) = chanNum p u l then 1 else 0), ?_,
-      fun W => ?_⟩
-    · refine mul_ne_zero hQ₀ (Finset.prod_ne_zero_iff.2 fun i _ => ?_)
-      exact fun e => one_ne_zero ((congrArg Matrix.det h1).trans Matrix.det_one ▸ e :
-        (1 : ℝ) = 0)
-    · have h2 : ∀ W : Matrix (Fin H × RotChan (Fin p) (Fin u)) (Fin d) ℝ,
-          headBlocks (fun _ : Fin H => firstRows h ((1 : Matrix (Fin d) (Fin d) ℝ) *
-            Matrix.of fun (k : Fin d) (l : RotChan (Fin p) (Fin u)) =>
-              if (k : ℕ) = chanNum p u l then (1 : ℝ) else 0)) * W = W := fun W => by
-        rw [h1, headBlocks_one, Matrix.one_mul]
-      exact h2 W
-  · obtain ⟨Q', h1, h2⟩ := hred A R.1 (left_ne_zero_of_mul hR) S hS
-    choose P hP hPc hQ' using h2
-    -- the first rows of the values after the change of basis
-    let S' : Matrix (RotChan (Fin p) (Fin u)) (RotChan (Fin p) (Fin u)) ℝ :=
-      S.submatrix (fun l => Fin.castLE h (chanNum p u l)) fun l => Fin.castLE h (chanNum p u l)
-    let M (i : Fin H) : Matrix (RotChan (Fin p) (Fin u)) (RotChan (Fin p) (Fin u)) ℝ :=
-      firstRows h (S * A * R.2.2 i)
-    have h3 : ∀ i, M i = S' * firstRows h (A * R.2.2 i) := fun i => by
-      show firstRows h (S * A * R.2.2 i) = _
-      rw [Matrix.mul_assoc]
-      exact firstRows_mul h hS _
-    have h4 : ∀ i, IsUnit (M i).det := fun i => by
-      have h5 : S'.det = (S.submatrix (Fin.castLE h) (Fin.castLE h)).det :=
-        Matrix.det_submatrix_equiv_self (chanNum p u) (S.submatrix (Fin.castLE h) (Fin.castLE h))
-      rw [h3, Matrix.det_mul, h5]
-      exact isUnit_iff_ne_zero.2 (mul_ne_zero (hS.det_first h) (Finset.prod_ne_zero_iff.1
-        (right_ne_zero_of_mul hR) i (Finset.mem_univ i)))
-    refine ⟨(Q', fun i => S * A * R.2.1 i * ((P i)⁻¹)ᵀ, fun i => S * A * R.2.2 i * (M i)⁻¹),
-      headBlocks fun _ => S', ?_, ?_, fun v => ?_⟩
-    · -- the entries
-      refine Entries.fixed_prod.2 ⟨h1, Entries.fixed_prod.2 ⟨Entries.fixed_none _,
-        Entries.fixed_pi.2 fun i => Entries.fixed_idRows.2 fun k j hk => ?_⟩⟩
-      have h5 := congrFun (congrFun (Matrix.mul_nonsing_inv (M i) (h4 i))
-        ((chanNum p u).symm ⟨k, hk⟩)) ((chanNum p u).symm j)
-      rw [Matrix.one_apply] at h5
-      have h6 : Fin.castLE h (chanNum p u ((chanNum p u).symm ⟨k, hk⟩)) = k := by
-        rw [Equiv.apply_symm_apply]
-        rfl
-      have h7 : (M i * (M i)⁻¹) ((chanNum p u).symm ⟨k, hk⟩) ((chanNum p u).symm j)
-          = (S * A * R.2.2 i * (M i)⁻¹) k ((chanNum p u).symm j) := by
-        show ∑ l, (S * A * R.2.2 i) (Fin.castLE h (chanNum p u ((chanNum p u).symm ⟨k, hk⟩))) l
-          * (M i)⁻¹ l _ = _
-        rw [h6]
-        rfl
-      refine h7.symm.trans (h5.trans (ite_congr (propext ⟨fun e => ?_, fun e => ?_⟩)
-        (fun _ => rfl) fun _ => rfl))
-      · exact congrArg Fin.val ((chanNum p u).symm.injective e)
-      · exact congrArg _ (Fin.ext e)
-    · -- the factors are lower triangular
-      refine ⟨fun x y hxy => ?_, fun x => ?_⟩
-      · show (if x.1 = y.1 then S' x.2 y.2 else 0) = 0
-        split_ifs with e
-        · refine hS.1 _ _ ?_
-          have h5 : headRows H p u (x.1, x.2) < headRows H p u (x.1, y.2) := by
-            rw [show ((x.1, y.2) : Fin H × RotChan (Fin p) (Fin u)) = y from Prod.ext e rfl]
-            exact hxy
-          exact Fin.lt_def.2 (Fin.lt_def.1 (headRows_lt h5))
-        · rfl
-      · show (if x.1 = x.1 then S' x.2 x.2 else 0) ≠ 0
-        rw [ite_eq_left rfl]
-        exact hS.2 _
-    · -- the numbers of the layer
-      obtain rfl : Q' = fun i => S * A * R.1 i * P i := funext hQ'
-      have h5 : (softmaxLayer n (Fin d) (Fin H) (Fin p) (Fin u) ϑ).f R (v * (S * A))
-          = (softmaxLayer n (Fin d) (Fin H) (Fin p) (Fin u) ϑ).f
-            (fun i => S * A * R.1 i, fun i => S * A * R.2.1 i, fun i => S * A * R.2.2 i) v := by
-        have h6 : ∀ W : Matrix (Fin d) (RotChan (Fin p) (Fin u)) ℝ,
-            v * (S * A) * W = v * (S * A * W) := fun W => Matrix.mul_assoc _ _ _
-        ext t x
-        show ∑ s, Skips.attnWeights (fun t s : Fin n => s ≤ t) (Skips.posScores _ _ _
-            (v * (S * A) * R.1 x.1) (v * (S * A) * R.2.1 x.1)) t s
-              * (v * (S * A) * R.2.2 x.1) s x.2 = _
-        rw [h6, h6, h6]
-        rfl
-      -- the factors `(M i)⁻¹` of the new values and the blocks `M i` cancel
-      have h6 : ∀ f f' : Matrix (Fin n) (Fin H × RotChan (Fin p) (Fin u)) ℝ,
-          (∀ t i k, f' t (i, k) = ∑ k', f t (i, k') * (M i)⁻¹ k' k) →
-            f = f' * (headBlocks (fun _ => S') *
-              headBlocks fun i => firstRows h (A * R.2.2 i)) := by
-        intro f f' hf
-        ext t ⟨i, k⟩
-        rw [headBlocks_mul, mul_headBlocks]
-        simp only [hf, Finset.sum_mul, mul_assoc, ← h3]
-        rw [Finset.sum_comm]
-        simp only [← Finset.mul_sum]
-        have h8 : ∀ k', ∑ l, (M i)⁻¹ k' l * M i l k = if k' = k then 1 else 0 := fun k' => by
-          rw [← Matrix.one_apply, ← Matrix.nonsing_inv_mul (M i) (h4 i), Matrix.mul_apply]
-        simp only [h8, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-      exact h5.trans (h6 _ _ fun t i k => softmaxLayer_f_changeBasis (n := n) ϑ
-        (fun i => S * A * R.1 i) (fun i => S * A * R.2.1 i) (fun i => S * A * R.2.2 i) (P := P)
-          (fun i => ⟨hP i, hPc i ϑ⟩) (fun i => (M i)⁻¹) v t i k)
 
 end LinearHybrid

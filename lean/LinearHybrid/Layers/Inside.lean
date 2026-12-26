@@ -1,7 +1,7 @@
 import LinearHybrid.HybridLayer
 import LinearHybrid.Layers.Moves
 import LinearHybrid.Layers.ReducedSoftmax
-import LinearHybrid.Networks.Identifiable
+import LinearHybrid.Networks.Maps
 
 /-!
 # The maps inside the layers, all together
@@ -1471,6 +1471,92 @@ theorem generically_surface (κ : HybridLayer) (hd : 0 < d) (h : κ.InScope T d)
   | swiglu => exact surface_gatedLayer hd
   | geglu => exact surface_gatedLayer hd
 
+/-- A factor of the reads and the maps (iii) on `W↓`. -/
+private theorem mul_mulFactor {ι D C H F : Type*} [Fintype D] [Fintype F] (Y : Matrix F F ℝ)
+    (A : Matrix ι D ℝ) (W : Matrix D (C ⊕ H ⊕ F) ℝ) : A * mulFactor Y W = mulFactor Y (A * W) := by
+  ext i c
+  rcases c with ch | h | f
+  · rfl
+  · rfl
+  · exact congrFun (congrFun
+      (Matrix.mul_assoc A (Matrix.of fun i a => W i (.inr (.inr a))) Y).symm i) f
+
+/-- A factor of the reads and numbers that multiply the columns. -/
+private theorem mul_scaledColumns {ι D K : Type*} [Fintype D] (g : K → ℝ) (A : Matrix ι D ℝ)
+    (W : Matrix D K ℝ) : A * (Matrix.of fun i j => g j * W i j : Matrix D K ℝ)
+      = Matrix.of fun i j => g j * (A * W) i j := by
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.of_apply, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun k _ => mul_left_comm _ _ _
+
+/-- Two factors of the reads. -/
+theorem changeReads_mul (κ : HybridLayer) (A B : Matrix (Fin d) (Fin d) ℝ) (R : (κ.spec T d).In) :
+    κ.changeReads T d A (κ.changeReads T d B R) = κ.changeReads T d (A * B) R := by
+  have h1 : ∀ {m : Type} (W : Matrix (Fin d) m ℝ), A * (B * W) = A * B * W :=
+    fun W => (Matrix.mul_assoc A B W).symm
+  cases κ with
+  | mamba2 => exact Prod.ext (Prod.ext (Prod.ext (h1 _) rfl) (Prod.ext (h1 _) rfl)) rfl
+  | softmax => exact Prod.ext (funext fun i => h1 _) (Prod.ext (funext fun i => h1 _)
+      (funext fun i => h1 _))
+  | tanh => exact h1 _
+  | gelu => exact h1 _
+  | swiglu => exact Prod.ext (h1 _) (h1 _)
+  | geglu => exact Prod.ext (h1 _) (h1 _)
+  | _ => exact Prod.ext (Prod.ext (h1 _) rfl) (Prod.ext (h1 _) rfl)
+
+/-- **The maps inside a layer commute with a factor of the reads,** because they act on the columns
+of the matrices that read. -/
+theorem Inside.changeReads {κ : HybridLayer} {q q' : (κ.spec T d).Wt} (h : κ.Inside T d q q')
+    (A : Matrix (Fin d) (Fin d) ℝ) :
+    κ.Inside T d (κ.changeReads T d A q.1, q.2) (κ.changeReads T d A q'.1, q'.2) := by
+  cases κ with
+  | gatedDeltaNet H G c dk dv grp a εq εk ε =>
+    obtain ⟨b, g, hb, hg, rfl⟩ := h
+    exact ⟨b, g, hb, hg, Prod.ext (Prod.ext (Prod.ext (mul_scaleCols b A q.1.1.1) rfl) rfl) rfl⟩
+  | kimiLinear H c dh r εq εk ε =>
+    obtain ⟨b, g, Y, Y', Z, Z', hb, hg, hY, hZ, rfl⟩ := h
+    exact ⟨b, g, Y, Y', Z, Z', hb, hg, hY, hZ, Prod.ext (Prod.ext (Prod.ext
+      ((mul_mulFactor Y A (scaleCols b q.1.1.1)).trans (congrArg _ (mul_scaleCols b A q.1.1.1)))
+        rfl) (Prod.ext (Matrix.mul_assoc A q.1.2.1 Z).symm rfl)) rfl⟩
+  | kimiK3 H c dh r εq εk ε =>
+    obtain ⟨b, g, Y, Y', μ, hb, hg, hY, hμ, rfl⟩ := h
+    exact ⟨b, g, Y, Y', μ, hb, hg, hY, hμ, Prod.ext (Prod.ext (Prod.ext
+      ((mul_mulFactor Y A (scaleCols b q.1.1.1)).trans (congrArg _ (mul_scaleCols b A q.1.1.1)))
+        rfl) rfl) rfl⟩
+  | mamba2 H G c dk dv grp ε =>
+    obtain ⟨b, g, hb, hg, rfl⟩ := h
+    exact ⟨b, g, hb, hg, Prod.ext (Prod.ext (Prod.ext (Prod.ext (mul_scaleCols b A q.1.1.1.1) rfl)
+      rfl) rfl) rfl⟩
+  | mamba3 H p u dv εq εk =>
+    obtain ⟨m, c, g, hm, hm', hc, hg, rfl⟩ := h
+    exact ⟨m, c, g, hm, hm', hc, hg, Prod.ext (Prod.ext (Prod.ext
+      (mul_scaleV A _ q.1.1.1) rfl) rfl) rfl⟩
+  | mamba3Norm H p u dv εq εk ε =>
+    obtain ⟨m, c, g, hm, hm', hc, hg, rfl⟩ := h
+    exact ⟨m, c, g, hm, hm', hc, hg, Prod.ext (Prod.ext (Prod.ext
+      (mul_scaleV A _ q.1.1.1) rfl) rfl) rfl⟩
+  | gatedSoftmax H G p u dv grp ϑ εq εk =>
+    obtain ⟨m, g, hm, hm', hg, rfl⟩ := h
+    exact ⟨m, g, hm, hm', hg, Prod.ext (Prod.ext (Prod.ext
+      (mul_scaleValues g A q.1.1.1) rfl) rfl) rfl⟩
+  | softmax H p u ϑ =>
+    obtain ⟨P, P', hP, rfl⟩ := h
+    exact ⟨P, P', hP, Prod.ext (Prod.ext (funext fun i => (Matrix.mul_assoc A _ _).symm)
+      (Prod.ext (funext fun i => (Matrix.mul_assoc A _ _).symm)
+        (funext fun i => (Matrix.mul_assoc A _ _).symm))) rfl⟩
+  | tanh m =>
+    obtain rfl : q' = q := h
+    rfl
+  | gelu m =>
+    obtain rfl : q' = q := h
+    rfl
+  | swiglu m =>
+    obtain ⟨g, hg, rfl⟩ := h
+    exact ⟨g, hg, Prod.ext (Prod.ext rfl (mul_scaledColumns g A q.1.2)) rfl⟩
+  | geglu m =>
+    obtain ⟨g, hg, rfl⟩ := h
+    exact ⟨g, hg, Prod.ext (Prod.ext rfl (mul_scaledColumns g A q.1.2)) rfl⟩
+
 /-- **The maps of a layer** that keep its function. -/
 noncomputable def maps (κ : HybridLayer) (hd : 0 < d) (h : κ.InScope T d) :
     LayerMaps (κ.spec T d) κ.sym where
@@ -1479,6 +1565,8 @@ noncomputable def maps (κ : HybridLayer) (hd : 0 < d) (h : κ.InScope T d) :
   out_eq := fun h v => h.out_eq v
   f_changeReads := κ.f_changeReads
   changeReads_one := κ.changeReads_one
+  changeReads_mul := κ.changeReads_mul
+  inside_changeReads := fun h A => h.changeReads A
   analytic_changeReads := κ.analytic_changeReads
   surface := κ.generically_surface hd h
 

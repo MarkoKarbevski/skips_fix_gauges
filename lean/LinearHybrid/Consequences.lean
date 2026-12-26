@@ -7,9 +7,9 @@ import LinearHybrid.MainReductions
 Paper, Section 6: "The maps (2) and those of Proposition 2 can be applied together, and fix as many
 entries as the theorems call redundant (Appendix C). By [Proposition 7 of the companion paper],
 whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the
-function can fix more entries. For almost all weights, no model with fewer parameters than the
-functional dimension computes the same function, if its outputs are locally Lipschitz in its
-parameters."
+function can fix more entries. A model with fewer parameters than the functional dimension, whose
+outputs are locally Lipschitz in its parameters, computes the function of the network only for a set
+of weights of measure zero."
 
 The first sentence is `LinearHybrid/MainReductions.lean`. `HyperLatent/General/Lossless.lean` has
 the other two for any analytic family. Here they are applied to residual hybrids and to hybrids
@@ -32,7 +32,8 @@ open scoped Matrix.Norms.Elementwise
 variable {T d dIn dOut L : ℕ} {κ : Fin L → HybridLayer} {χ : HiddenNorm L} {B : Type}
   [NormedAddCommGroup B] [NormedSpace ℝ B] [FiniteDimensional ℝ B]
 
-/-- **Residual hybrids: no smaller model.** -/
+/-- **Residual hybrids: no smaller model.** For almost all weights `θ`, no weights `β` of the other
+model give it the function of `θ`. -/
 theorem no_smaller_model_hybrid (hχ : χ.Pos) (hT : 2 ≤ T) (hd : 2 ≤ d) (hIn : d ≤ dIn)
     (hOut : d ≤ dOut) (hκ : ∀ ℓ, (κ ℓ).InScope T d)
     (μ : Measure (NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts (hybridSpec κ T d))))
@@ -63,7 +64,8 @@ theorem no_further_reduction_hybrid (hχ : χ.Pos) (hT : 2 ≤ T) (hd : 2 ≤ d)
   show _ < Skips.funDimOf (residualFam (hybridSpec κ T d) χ) θ
   omega
 
-/-- **Hybrids without skips: no smaller model.** -/
+/-- **Hybrids without skips: no smaller model.** For almost all weights `θ`, no weights `β` of the
+other model give it the function of `θ`. -/
 theorem no_smaller_model_hybrid_skipless (hχ : χ.Pos) (hT : 2 ≤ T) (hd : 2 ≤ d) (hIn : d ≤ dIn)
     (hOut : d ≤ dOut) (hκ : ∀ ℓ, (κ ℓ).InScope T d) (hw : ∀ ℓ, (κ ℓ).Wide d)
     (μ : Measure (NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts (hybridSpec κ T d))))

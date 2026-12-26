@@ -30,17 +30,19 @@ of Lean (`checks/Axioms.lean`).
 - **Proposition 2:** the maps (i) to (v) and those of Appendix A leave the layers unchanged. They are
   stated one by one, for the parts of the layers that they change, in `Layers/Moves.lean`, and all
   together for every layer in `Layers/Inside.lean` (`HybridLayer.Inside`, `HybridLayer.Inside.out_eq`).
-  For almost all weights of a layer there are weights with the same map and with the fixed entries
-  (`HybridLayer.generically_exists_reduced` in `MainReductions.lean`). The number of these entries is
+  For almost all weights of a layer these maps lead to weights with the fixed entries
+  (`HybridLayer.generically_exists_reduced` in `Layers/Reduced.lean`). The number of these entries is
   that of the layer symmetries (`HybridLayer.count_entries`).
 - **Appendix C, the reductions that reach the bound:** for almost all weights of a residual or a skipless
-  network there are weights with the same function and with all fixed entries
+  network the maps of the paper together (`HybridNamed`, `HybridSkiplessNamed` in `MainMaps.lean`) lead to
+  weights with the same function and with all fixed entries
   (`ae_exists_reduced_hybrid`, `ae_exists_reduced_hybrid_skipless`). The number of these entries and the
   functional dimension add up to the number of parameters (`funDim_add_count_hybrid`,
   `funDim_add_count_hybrid_skipless`).
-- **Section 6** (`Consequences.lean`): no reduction that keeps the function fixes more entries, and no
-  model with fewer parameters than the functional dimension computes the same function. The networks and
-  their layers are analytic, so the theorems of `HyperLatent` for any analytic family apply.
+- **Section 6** (`Consequences.lean`): no reduction that keeps the function fixes more entries, and a
+  model with fewer parameters than the functional dimension computes the function of the network only for
+  a set of weights of measure zero. The networks and their layers are analytic, so the theorems of
+  `HyperLatent` for any analytic family apply.
 - **Local identifiability** (Section 6 and Appendix C, `MainIdentifiable.lean`): for almost all weights
   `θ` of a residual or a skipless network, the weights near `θ` with the function of `θ` are exactly the
   images of `θ` under the maps of the paper (`ae_identifiable_hybrid`, `ae_identifiable_hybrid_skipless`):
@@ -149,11 +151,14 @@ columns, and then one large number at all gates is enough.
 
 ## The proof of the reductions
 
-`General/Reducible.lean` has one property for a layer: for almost all weights, and after any change of
-basis of the hidden states before the layer, there are weights with the fixed entries that compute the
-same map up to a factor on the left of the write, which is lower triangular with a nonzero diagonal. This
-property goes from the parts of the weights of a layer to the layer, and from the layers to a network.
-The factor on the write matters without skips, where the first `d` rows of the write are fixed as well.
+`Networks/Maps.lean` collects the maps of a layer: those inside the layer, which act on the columns of the
+matrices that read, and the changes of basis of the hidden states, which act on their rows. The two
+commute. The property `LayerMaps.Reducible` (`Networks/Reduced.lean`) says: for almost all weights, and
+after any change of basis of the hidden states before the layer, the maps inside the layer give the
+entries of the layer their fixed values, and they multiply the write by a factor on the left that is lower
+triangular with a nonzero diagonal. The factor matters without skips, where the first `d` rows of the
+write are fixed as well. `General/Reducible.lean` puts the reductions of the parts of the weights
+together (`Layers/ReducedParts.lean`), and `Layers/Reduced.lean` has the twelve kinds of layers.
 
 ## The proof of local identifiability
 
@@ -170,8 +175,7 @@ space of the hidden states.
 - Two second readers have compared the definitions and statements with the paper: first the layers,
   Theorems 3 and 4, Corollary 5, Proposition 1 and Lemmas 6 and 8, then the table of Proposition 1,
   Proposition 2, Appendix C, Section 6 and Table 2. One difference was found and repaired: gated softmax
-  attention had the same constants `ε` for all heads.
-- The reductions say that weights with the fixed entries and the same function exist. That they are
-  images under the maps of the paper is in the proofs, and not yet in the statements.
+  attention had the same constants `ε` for all heads. After the second reading the statements on the
+  reductions were made stronger: they now say that the maps of the paper lead to the fixed entries.
 - Lemma 7 is not stated in Lean in the form of the paper. In its place are the properties `Isolated` and
   `Chained`, which say what the two theorems need of a layer.

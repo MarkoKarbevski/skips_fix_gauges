@@ -107,8 +107,9 @@ theorem kimiLinear_lowRank (εq εk ε : Fin 32 → ℝ) :
       = (kimiLinear 32 4 128 128 εq εk ε).channels + 128 + 32768 := by
   norm_num [sym, channels]
 
-/-- "For one Gated DeltaNet layer of Qwen3-Next, in the place of `32` standard heads of width `128`
-and a wider GELU layer, the difference is `0.52`M." It is the difference of the layer symmetries. -/
+/-- "For one Gated DeltaNet layer of Qwen3-Next, in the place of `32` rotary softmax heads of width
+`128` and a wider GELU layer, the difference is `0.52`M." It is the difference of the layer
+symmetries. -/
 theorem difference_qwen3Next (ϑ : Fin 64 → ℝ) (grp : Fin 32 → Fin 16) (a : Act)
     (εq εk : Fin 16 → ℝ) (ε : Fin 32 → ℝ) :
     (softmax 32 64 0 ϑ).sym = (gatedDeltaNet 32 16 4 128 128 grp a εq εk ε).sym + 520064

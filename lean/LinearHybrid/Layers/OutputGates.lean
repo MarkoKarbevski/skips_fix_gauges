@@ -161,7 +161,8 @@ omit [Fintype T] in
 /-- **A change of basis that is undone:** when the input moves by `v Y` and the columns by `-Y M`,
 the products `v M` do not move. -/
 theorem hasDerivAt_moved {C : Type*} (v : Matrix T d ℝ) (M : Matrix d C ℝ) (Y : Matrix d d ℝ)
-    (t : T) (j : C) : HasDerivAt (fun r : ℝ => ((v + r • (v * Y)) * (M + r • -(Y * M))) t j) 0 0 := by
+    (t : T) (j : C) :
+    HasDerivAt (fun r : ℝ => ((v + r • (v * Y)) * (M + r • -(Y * M))) t j) 0 0 := by
   have h1 : ∀ r : ℝ, ((v + r • (v * Y)) * (M + r • -(Y * M))) t j
       = (v * M) t j - r ^ 2 * (v * Y * Y * M) t j := by
     intro r

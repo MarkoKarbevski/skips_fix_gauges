@@ -87,7 +87,8 @@ theorem mamba3Core_analytic (hq : 0 < εq) (hk : 0 < εk) :
   refine fun x _ => analyticAt_pi_iff.2 fun t => analyticAt_pi_iff.2 fun hj => ?_
   -- the entries of the products and of the other parameters
   have hZ : ∀ s c, AnalyticAt ℝ
-      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U => x.1 s c) x := fun s c => analyticAt_entry analyticAt_fst s c
+      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U => x.1 s c) x :=
+    fun s c => analyticAt_entry analyticAt_fst s c
   have e1 : AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
       x.2) x := analyticAt_snd
   have e2 := analyticAt_snd.comp e1
@@ -99,11 +100,11 @@ theorem mamba3Core_analytic (hq : 0 < εq) (hk : 0 < εk) :
   have hγK : ∀ l, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
       x.2.2.1 l) x := fun l => analyticAt_pi_iff.1 (analyticAt_fst.comp e2) l
   have hbQ : ∀ h l, AnalyticAt ℝ
-      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U => x.2.2.2.1 h l) x := fun h l =>
-    analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (analyticAt_fst.comp e3) h) l
+      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U => x.2.2.2.1 h l) x :=
+    fun h l => analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (analyticAt_fst.comp e3) h) l
   have hbK : ∀ h l, AnalyticAt ℝ
-      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U => x.2.2.2.2.1 h l) x := fun h l =>
-    analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (analyticAt_fst.comp e4) h) l
+      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U => x.2.2.2.2.1 h l) x :=
+    fun h l => analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (analyticAt_fst.comp e4) h) l
   have hb : ∀ h, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
       x.2.2.2.2.2.1 h) x := fun h => analyticAt_pi_iff.1 (analyticAt_fst.comp e5) h
   have hδ : ∀ h, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
@@ -232,8 +233,8 @@ private theorem scaled_written (ha : ∀ m, a (.inl (m, 0)) = a (.inl (m, 1))) (
   have e2 : stepSize (scaleV b Z t) (scaleE a c e) h = stepSize (Z t) e h := rfl
   have e3 : transition (scaleV b Z) (scaleE a c e) h t = transition Z e h t := rfl
   rw [written, written, e1, e2, e3, h1, h2, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-    transition_mul_diagonal ha, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul,
-    Matrix.smul_mul, Matrix.mul_assoc (diagonal a) (transition Z e h t)]
+    transition_mul_diagonal ha, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.mul_smul,
+    Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_assoc (diagonal a) (transition Z e h t)]
 
 /-- **The outputs after the rescalings:** they are multiplied by `c b`. -/
 theorem mamba3Core_p_scaled (ha0 : ∀ l, a l ≠ 0) (ha : ∀ m, a (.inl (m, 0)) = a (.inl (m, 1)))
@@ -451,7 +452,8 @@ private theorem dot_symDir (hq : 0 < εq) (hk : 0 < εk) (θ : (mamba3Core n H R
 
 /-- At generic weights `γ^K` has no zero entry and `δ` is not zero. -/
 private theorem generic_params [Nonempty H] :
-    Generically fun θ : (mamba3Core n H R U V εq εk).Wt d => (∀ l : RotChan R U, θ.2.2.1 l ≠ 0) ∧ ∃ h : H, θ.2.2.2.2.2.2 h ≠ 0 := by
+    Generically fun θ : (mamba3Core n H R U V εq εk).Wt d =>
+      (∀ l : RotChan R U, θ.2.2.1 l ≠ 0) ∧ ∃ h : H, θ.2.2.2.2.2.2 h ≠ 0 := by
   obtain ⟨h₀⟩ := ‹Nonempty H›
   refine Generically.and (Generically.all fun l => ?_) ?_
   · let f : (mamba3Core n H R U V εq εk).Wt d →ₗ[ℝ] ℝ :=

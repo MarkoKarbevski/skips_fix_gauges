@@ -1,6 +1,5 @@
-import HyperLatent.Networks.ChangeOfBasis
 import LinearHybrid.General.Reducible
-import LinearHybrid.Networks.Skipless
+import LinearHybrid.Networks.Maps
 import SkipsLean.Symmetry.Reduction
 
 /-!
@@ -12,20 +11,24 @@ together, and they fix as many entries as the theorems call redundant.
 *Residual networks.* First turn `d` columns of `D` into the identity by (2), or into a triangular
 matrix under pre-RMSNorm. Then apply the maps inside the layers. They do not move `D`. […]
 
-*Skipless networks.* Turn the first `d` rows of `E` into the identity, or into a triangular matrix.
-Then, for `ℓ = 1, …, L` in this order, apply the steps above in layer `ℓ` and turn the first `d`
-rows of its write into the identity, or into a triangular matrix. No step moves an entry that an
+*Skipless networks.* […] Turn the first `d` rows of `E` into the identity, or into a triangular
+matrix. Then, for `ℓ = 1, …, L` in this order, apply the steps above in layer `ℓ` and turn the first
+`d` rows of its write into the identity, or into a triangular matrix. No step moves an entry that an
 earlier one has set to a fixed value."
 
-This file has the part for layers of any kind. `Reducible` (`General/Reducible.lean`) is what it
-uses of one layer.
+This file has the part for layers of any kind that come with their maps (`LayerMaps`).
 
+* `LayerMaps.Reducible`: what the reduction of a network uses of one layer: its maps can give some
+  entries of the inner weights fixed values, also after a change of basis of the hidden states.
+  `LayerMaps.Reducible.of_diagonal`: the case of the layers whose maps multiply the rows of the
+  write by numbers. `LayerMaps.Reducible.generically`: the reduction of one layer by itself.
 * `leftEntries`, `topEntries`: the entries that a change of basis fixes in a matrix with `d` rows,
   and in one with `d` columns. There are `χ.dim d` of them.
 * `residualEntries`, `skiplessEntries`: the entries that are fixed in the whole network, with their
   numbers `count_residualEntries` and `count_skiplessEntries`.
-* `ae_exists_reduced_residual`, `ae_exists_reduced_skipless`: for almost all weights there are
-  weights with the same function that have the fixed values at all these entries.
+* `ae_exists_reduced_residual`, `ae_exists_reduced_skipless`: for almost all weights `θ` the maps
+  inside the layers and the changes of basis of the hidden states together lead to weights that have
+  the fixed values at all these entries.
 -/
 
 namespace LinearHybrid
@@ -34,6 +37,97 @@ open Matrix MeasureTheory HyperLatent
 open scoped Matrix.Norms.Elementwise
 
 variable {T : Type} [Fintype T] {d dIn dOut L : ℕ}
+
+/-! ### One layer -/
+
+/-- **What a reduction uses of a layer** with its maps `m`, for the entries `F` of its inner weights
+and a numbering `num` of the rows of its write. The reads of the layer are first multiplied from the
+left by `S A`, where `A` is a matrix that is known up to a lower triangular factor `S`. If a
+function `test` does not vanish at `A` and the inner weights `R`, the maps inside the layer then
+lead to inner weights `R'` with the fixed values, and they multiply the write from the left by a
+matrix `S' (next A R)`. Here `S'` is again lower triangular, and `test` and `next` are analytic. At
+`A = 1` there are weights with `test 1 R ≠ 0` and `next 1 R = 1`. -/
+def LayerMaps.Reducible {s : LayerSpec T (Fin d)} {sym : ℕ} (m : LayerMaps s sym)
+    (F : Entries s.In) {N : ℕ} (num : s.w → Fin N) : Prop :=
+  ∃ (test : Matrix (Fin d) (Fin d) ℝ → s.In → ℝ)
+    (next : Matrix (Fin d) (Fin d) ℝ → s.In → Matrix s.w s.w ℝ),
+    AnalyticOnNhd ℝ (fun x : Matrix (Fin d) (Fin d) ℝ × s.In => test x.1 x.2) Set.univ ∧
+    AnalyticOnNhd ℝ (fun x : Matrix (Fin d) (Fin d) ℝ × s.In => next x.1 x.2) Set.univ ∧
+    (∃ R, test 1 R ≠ 0 ∧ ∀ W : Matrix s.w (Fin d) ℝ, next 1 R * W = W) ∧
+    ∀ A R, test A R ≠ 0 → ∀ S : Matrix (Fin d) (Fin d) ℝ, Lower id S →
+      ∃ (R' : s.In) (S' : Matrix s.w s.w ℝ), F.Fixed R' ∧ Lower num S' ∧
+        ∀ W : Matrix s.w (Fin d) ℝ,
+          m.inside (m.changeReads (S * A) R, W) (R', S' * next A R * W)
+
+namespace LayerMaps
+
+variable {s : LayerSpec T (Fin d)} {sym : ℕ} {m : LayerMaps s sym} {F : Entries s.In}
+
+omit [Fintype T] in
+/-- **From the parts to the layer:** if the maps inside the layer divide the rows of the write by
+nonzero numbers `g j`, then `next = 1`. -/
+theorem Reducible.of_diagonal (h : ReducibleBy F fun (B : Matrix (Fin d) (Fin d) ℝ) R R' =>
+      ∃ g : s.w → ℝ, (∀ j, g j ≠ 0) ∧ ∀ W : Matrix s.w (Fin d) ℝ,
+        m.inside (m.changeReads B R, W) (R', Matrix.of fun j k => W j k / g j)) {N : ℕ}
+    (num : s.w → Fin N) : m.Reducible F num := by
+  classical
+  obtain ⟨test, h1, ⟨R, h2⟩, h3⟩ := h
+  refine ⟨test, fun _ _ => 1, h1, analyticOnNhd_const, ⟨R, h2, fun W => Matrix.one_mul W⟩,
+    fun A R hR S hS => ?_⟩
+  obtain ⟨R', h4, g, h5, h6⟩ := h3 A R hR S hS
+  refine ⟨R', diagonal fun j => (g j)⁻¹, h4,
+    ⟨fun i j hij => diagonal_apply_ne _ ?_, fun i => ?_⟩, fun W => ?_⟩
+  · rintro rfl
+    exact lt_irrefl _ hij
+  · rw [diagonal_apply_eq]
+    exact inv_ne_zero (h5 i)
+  · have h7 : (diagonal fun j => (g j)⁻¹) * (1 : Matrix s.w s.w ℝ) * W
+        = Matrix.of fun j k => W j k / g j := by
+      ext j k
+      rw [Matrix.mul_one, Matrix.diagonal_mul, Matrix.of_apply, div_eq_inv_mul]
+    rw [h7]
+    exact h6 W
+
+omit [Fintype T] in
+/-- The same entries, or fewer of them, in another form. -/
+theorem Reducible.of_fixed {F' : Entries s.In} {N : ℕ} {num : s.w → Fin N} (h : m.Reducible F num)
+    (hF : ∀ R, F.Fixed R → F'.Fixed R) : m.Reducible F' num := by
+  obtain ⟨test, next, h1, h2, h3, h4⟩ := h
+  refine ⟨test, next, h1, h2, h3, fun A R hR S hS => ?_⟩
+  obtain ⟨R', S', h5, h6⟩ := h4 A R hR S hS
+  exact ⟨R', S', hF _ h5, h6⟩
+
+omit [Fintype T] in
+/-- **The reduction of one layer by itself:** at generic weights the maps inside the layer lead to
+weights with the fixed values. -/
+theorem Reducible.generically {N : ℕ} {num : s.w → Fin N} (h : m.Reducible F num) :
+    Generically fun q : s.Wt => ∃ q' : s.Wt, m.inside q q' ∧ F.Fixed q'.1 := by
+  obtain ⟨test, next, h1, -, ⟨R, h2, -⟩, h3⟩ := h
+  refine ⟨fun q => test 1 q.1, ?_, ⟨(R, 0), h2⟩, fun q hq => ?_⟩
+  · have e1 : AnalyticOnNhd ℝ (fun q : s.Wt => ((1 : Matrix (Fin d) (Fin d) ℝ), q.1)) Set.univ :=
+      analyticOnNhd_const.prod analyticOnNhd_fst
+    exact h1.comp e1 (Set.mapsTo_univ _ _)
+  · obtain ⟨R', S', h4, -, h5⟩ := h3 1 q.1 hq 1 lower_one
+    have h6 := h5 q.2
+    rw [Matrix.mul_one, m.changeReads_one] at h6
+    exact ⟨_, h6, h4⟩
+
+omit [Fintype T] in
+/-- **The maps inside the layer before a change of basis:** if they lead from the weights in the new
+basis `G` to `(R', W')`, then they lead from the old weights to `R'` in the old basis and `W'`. -/
+theorem inside_of_changeReads {G : Matrix (Fin d) (Fin d) ℝ} (hG : IsUnit G.det) {R R' : s.In}
+    {W W' : Matrix s.w (Fin d) ℝ} (h : m.inside (m.changeReads G⁻¹ R, W) (R', W')) :
+    m.inside (R, W) (m.changeReads G R', W') := by
+  have h1 := m.inside_changeReads h G
+  rwa [m.changeReads_mul, Matrix.mul_nonsing_inv G hG, m.changeReads_one] at h1
+
+omit [Fintype T] in
+/-- The new basis undoes the old one. -/
+theorem changeReads_inv {G : Matrix (Fin d) (Fin d) ℝ} (hG : IsUnit G.det) (R : s.In) :
+    m.changeReads G⁻¹ (m.changeReads G R) = R := by
+  rw [m.changeReads_mul, Matrix.nonsing_inv_mul G hG, m.changeReads_one]
+
+end LayerMaps
 
 /-! ### The fixed entries -/
 
@@ -315,80 +409,6 @@ private theorem isUnit_det_rdc {χ : HiddenNorm L} {G : Matrix (Fin d) (Fin d) �
 
 end Choice
 
-/-! ### Helpers: the function in the new basis -/
-
-section Basis
-
-omit [Fintype T] in
-/-- **A layer in the new basis:** if the inner weights `R'` compute the numbers of `R` up to a
-factor `P`, then the write `P W G'` gives `𝓛'(v G) = 𝓛(v) G'`. -/
-private theorem out_basis_rdc (s : LayerSpec T (Fin d)) {G : Matrix (Fin d) (Fin d) ℝ}
-    (hG : IsUnit G.det) {q : s.Wt} {R' : s.In} {P : Matrix s.w s.w ℝ}
-    (h : ∀ v, s.f q.1 (v * G⁻¹) = s.f R' v * P) (G' : Matrix (Fin d) (Fin d) ℝ)
-    (v : Matrix T (Fin d) ℝ) :
-    s.out (R', P * q.2 * G') (v * G) = s.out q v * G' := by
-  have h1 := h (v * G)
-  rw [Matrix.mul_nonsing_inv_cancel_right G v hG] at h1
-  show s.f R' (v * G) * (P * q.2 * G') = s.f q.1 v * q.2 * G'
-  rw [h1]
-  simp only [Matrix.mul_assoc]
-
-omit [Fintype T] in
-/-- **A residual network in the new basis** `h_ℓ G` has the same function. -/
-private theorem residualFam_basis_rdc {κ : Fin L → LayerSpec T (Fin d)} {χ : HiddenNorm L}
-    {G : Matrix (Fin d) (Fin d) ℝ} (hG : χ.Passes G) {w w' : LayerWts κ}
-    (h : ∀ ℓ v, (κ ℓ).out (w' ℓ) (v * G) = (κ ℓ).out (w ℓ) v * G)
-    (E : Matrix (Fin dIn) (Fin d) ℝ) (D : Matrix (Fin d) (Fin dOut) ℝ) :
-    residualFam κ χ ((E * G, w', G⁻¹ * D) : NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ))
-      = residualFam κ χ ((E, w, D) : NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ)) := by
-  have hχ : ∀ ℓ (v : Matrix T (Fin d) ℝ), χ.map ℓ (v * G) = χ.map ℓ v * G := fun ℓ v =>
-    Normalization.map_mul (hG.get ℓ) v
-  funext x
-  -- the hidden states are `h_ℓ G`
-  have hh : ∀ ℓ, residualHidden (lyr κ w') χ.map (x * (E * G)) ℓ
-      = residualHidden (lyr κ w) χ.map (x * E) ℓ * G := by
-    intro ℓ
-    induction ℓ using Fin.induction with
-    | zero => exact (Matrix.mul_assoc _ _ _).symm
-    | succ ℓ ih =>
-      have h1 : ∀ v, lyr κ w' ℓ (v * G) = lyr κ w ℓ v * G := h ℓ
-      rw [residualHidden_succ, residualHidden_succ, ih, hχ, h1, Matrix.add_mul]
-  show χ.map (Fin.last L) (residualHidden (lyr κ w') χ.map (x * (E * G)) (Fin.last L)) * (G⁻¹ * D)
-    = χ.map (Fin.last L) (residualHidden (lyr κ w) χ.map (x * E) (Fin.last L)) * D
-  rw [hh, hχ, Matrix.mul_assoc, Matrix.mul_nonsing_inv_cancel_left G D (isUnit_det_rdc hG)]
-
-omit [Fintype T] in
-/-- **A skipless network in the new bases** `h_ℓ G_ℓ` has the same function. -/
-private theorem skiplessFam_basis_rdc {κ : Fin L → LayerSpec T (Fin d)} {χ : HiddenNorm L}
-    {G : Fin (L + 1) → Matrix (Fin d) (Fin d) ℝ} (hG : ∀ ℓ, χ.Passes (G ℓ)) {w w' : LayerWts κ}
-    (h : ∀ ℓ v, (κ ℓ).out (w' ℓ) (v * G ℓ.castSucc) = (κ ℓ).out (w ℓ) v * G ℓ.succ)
-    (E : Matrix (Fin dIn) (Fin d) ℝ) (D : Matrix (Fin d) (Fin dOut) ℝ) :
-    skiplessFam κ χ ((E * G 0, w', (G (Fin.last L))⁻¹ * D) :
-        NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ))
-      = skiplessFam κ χ ((E, w, D) : NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ)) := by
-  have hχ : ∀ ℓ (v : Matrix T (Fin d) ℝ), χ.map ℓ (v * G ℓ) = χ.map ℓ v * G ℓ := fun ℓ v =>
-    Normalization.map_mul ((hG ℓ).get ℓ) v
-  funext x
-  -- the hidden states are `h_ℓ G_ℓ`
-  have hh : ∀ ℓ, skiplessHidden (lyr κ w') χ.map (x * (E * G 0)) ℓ
-      = skiplessHidden (lyr κ w) χ.map (x * E) ℓ * G ℓ := by
-    intro ℓ
-    induction ℓ using Fin.induction with
-    | zero => exact (Matrix.mul_assoc _ _ _).symm
-    | succ ℓ ih =>
-      have h1 : ∀ v, lyr κ w' ℓ (v * G ℓ.castSucc) = lyr κ w ℓ v * G ℓ.succ := h ℓ
-      show lyr κ w' ℓ (χ.map ℓ.castSucc
-          (skiplessHidden (lyr κ w') χ.map (x * (E * G 0)) ℓ.castSucc))
-        = lyr κ w ℓ (χ.map ℓ.castSucc
-          (skiplessHidden (lyr κ w) χ.map (x * E) ℓ.castSucc)) * G ℓ.succ
-      rw [ih, hχ, h1]
-  show χ.map (Fin.last L) (skiplessHidden (lyr κ w') χ.map (x * (E * G 0)) (Fin.last L))
-      * ((G (Fin.last L))⁻¹ * D)
-    = χ.map (Fin.last L) (skiplessHidden (lyr κ w) χ.map (x * E) (Fin.last L)) * D
-  rw [hh, hχ, Matrix.mul_assoc, Matrix.mul_nonsing_inv_cancel_left _ D (isUnit_det_rdc (hG _))]
-
-end Basis
-
 /-! ### Helpers: analytic functions of the weights -/
 
 section Weights
@@ -449,13 +469,13 @@ end Weights
 /-! ### The reductions -/
 
 omit [Fintype T] in
-/-- **The reduction of a residual network,** for almost all weights: there are weights `θ'` with the
-same function that have the fixed values at all entries of `residualEntries`. -/
-theorem ae_exists_reduced_residual (hκ : ∀ ℓ, Reducible (κ ℓ) (F ℓ) (num ℓ)) (χ : HiddenNorm L)
-    (hOut : d ≤ dOut) (μ : Measure (NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ)))
-    [μ.IsAddHaarMeasure] :
-    ∀ᵐ θ ∂μ, ∃ θ', residualFam κ χ θ' = residualFam κ χ θ
-      ∧ (residualEntries κ F χ hOut).Fixed θ' := by
+/-- **The reduction of a residual network,** for almost all weights `θ`: the maps inside the layers
+and the change of basis (2) lead to weights `θ'` that have the fixed values at all entries of
+`residualEntries`. -/
+theorem ae_exists_reduced_residual {sym : Fin L → ℕ} (m : ∀ ℓ, LayerMaps (κ ℓ) (sym ℓ))
+    (hκ : ∀ ℓ, (m ℓ).Reducible (F ℓ) (num ℓ)) (χ : HiddenNorm L) (hOut : d ≤ dOut)
+    (μ : Measure (NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ))) [μ.IsAddHaarMeasure] :
+    ∀ᵐ θ ∂μ, ∃ θ', ResidualNamed m χ θ θ' ∧ (residualEntries κ F χ hOut).Fixed θ' := by
   choose test next ht _ h1 hred using hκ
   -- the first `d` columns `D₁` of the readout and their adjugate are analytic
   have hD : AnalyticOnNhd ℝ (fun θ : NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ) =>
@@ -501,10 +521,13 @@ theorem ae_exists_reduced_residual (hκ : ∀ ℓ, Reducible (κ ℓ) (F ℓ) (n
   choose R' S' hR' _ hf using hstep
   refine ⟨((E * G, fun ℓ => (R' ℓ, S' ℓ * next ℓ D₁.adjugate (w ℓ).1 * (w ℓ).2 * G), G⁻¹ * D) :
     NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ)), ?_, ?_⟩
-  · refine residualFam_basis_rdc hG (fun ℓ v => ?_) E D
-    refine out_basis_rdc (κ ℓ) (isUnit_det_rdc hG) (fun v => ?_) G v
-    rw [hinv]
-    exact hf ℓ v
+  · have hdetG := isUnit_det_rdc hG
+    refine ⟨G, fun ℓ => ((m ℓ).changeReads G (R' ℓ), S' ℓ * next ℓ D₁.adjugate (w ℓ).1 * (w ℓ).2),
+      hG, fun ℓ => LayerMaps.inside_of_changeReads hdetG ?_, ?_⟩
+    · rw [hinv]
+      exact hf ℓ (w ℓ).2
+    · exact Prod.ext rfl (Prod.ext (funext fun ℓ =>
+        Prod.ext (LayerMaps.changeReads_inv hdetG (R' ℓ)).symm rfl) rfl)
   · exact Entries.fixed_net.2 ⟨Entries.fixed_none _, Entries.fixed_pi.2 fun ℓ =>
       Entries.fixed_prod.2 ⟨hR' ℓ, Entries.fixed_none _⟩, fixed_leftEntries_rdc χ hfix⟩
 
@@ -566,17 +589,18 @@ omit [Fintype T] in
 there are new inner weights with the fixed values, and a change of basis `G'` of its output that
 reduces the write and whose inverse has the same form. Here `X` is the matrix `next A R` of
 `Reducible`. -/
-private theorem exists_step_rdc {s : LayerSpec T (Fin d)} {F : Entries s.In} {N : ℕ}
+private theorem exists_step_rdc {s : LayerSpec T (Fin d)} {sym : ℕ} (m : LayerMaps s sym)
+    {F : Entries s.In} {N : ℕ}
     {num : s.w → Fin N} (hnum : Function.Injective num) {r : Fin d → s.w}
     (hr : ∀ i, (num (r i) : ℕ) = i) (χ : HiddenNorm L) {R : s.In}
     {A : Matrix (Fin d) (Fin d) ℝ} {X : Matrix s.w s.w ℝ}
     (hred : ∀ S : Matrix (Fin d) (Fin d) ℝ, Lower id S →
       ∃ (R' : s.In) (S' : Matrix s.w s.w ℝ), F.Fixed R' ∧ Lower num S' ∧
-        ∀ v : Matrix T (Fin d) ℝ, s.f R (v * (S * A)) = s.f R' v * (S' * X))
+        ∀ W : Matrix s.w (Fin d) ℝ, m.inside (m.changeReads (S * A) R, W) (R', S' * X * W))
     (W : Matrix s.w (Fin d) ℝ) (hdet : ((X * W).submatrix r id).det ≠ 0)
     {G : Matrix (Fin d) (Fin d) ℝ} (hG : ∃ S, Lower id S ∧ G⁻¹ = S * A) :
     ∃ (R' : s.In) (P : Matrix s.w s.w ℝ) (G' : Matrix (Fin d) (Fin d) ℝ), F.Fixed R'
-      ∧ (∀ v, s.f R (v * G⁻¹) = s.f R' v * P) ∧ (topEntries χ r).Fixed (P * W * G')
+      ∧ m.inside (m.changeReads G⁻¹ R, W) (R', P * W) ∧ (topEntries χ r).Fixed (P * W * G')
       ∧ χ.Passes G' ∧ ∃ S, Lower id S ∧ G'⁻¹ = S * (X * W).submatrix r id := by
   obtain ⟨S, hS, hGS⟩ := hG
   obtain ⟨R', S', hR', hS', hf⟩ := hred S hS
@@ -588,10 +612,10 @@ private theorem exists_step_rdc {s : LayerSpec T (Fin d)} {F : Entries s.In} {N 
     exact mul_ne_zero hS''.det_ne_zero_rdc hdet
   -- `G'` reduces `M`
   obtain ⟨G', hG', hS₀, hfix⟩ := exists_passes_right_rdc χ hM
-  refine ⟨R', S' * X, G', hR', fun v => ?_, fixed_topEntries_rdc χ ?_, hG', _,
+  refine ⟨R', S' * X, G', hR', ?_, fixed_topEntries_rdc χ ?_, hG', _,
     hS₀.inv_rdc.mul_rdc hS'', ?_⟩
   · rw [hGS]
-    exact hf v
+    exact hf W
   · have h : (S' * X * W * G').submatrix r id = (S' * (X * W)).submatrix r id * G' := by
       rw [Matrix.mul_assoc S' X W]
       rfl
@@ -603,15 +627,16 @@ private theorem exists_step_rdc {s : LayerSpec T (Fin d)} {F : Entries s.In} {N 
 end Chain
 
 omit [Fintype T] in
-/-- **The reduction of a skipless network,** for almost all weights: there are weights `θ'` with the
-same function that have the fixed values at all entries of `skiplessEntries`. The rows `r ℓ i` of
-the write of layer `ℓ` are the first `d` in the numbering `num ℓ`. -/
-theorem ae_exists_reduced_skipless (hκ : ∀ ℓ, Reducible (κ ℓ) (F ℓ) (num ℓ))
-    (hnum : ∀ ℓ, Function.Injective (num ℓ)) (χ : HiddenNorm L) (hIn : d ≤ dIn)
+/-- **The reduction of a skipless network,** for almost all weights `θ`: the maps inside the layers
+and a change of basis of every hidden state lead to weights `θ'` that have the fixed values at all
+entries of `skiplessEntries`. The rows `r ℓ i` of the write of layer `ℓ` are the first `d` in the
+numbering `num ℓ`. -/
+theorem ae_exists_reduced_skipless {sym : Fin L → ℕ} (m : ∀ ℓ, LayerMaps (κ ℓ) (sym ℓ))
+    (hκ : ∀ ℓ, (m ℓ).Reducible (F ℓ) (num ℓ)) (hnum : ∀ ℓ, Function.Injective (num ℓ))
+    (χ : HiddenNorm L) (hIn : d ≤ dIn)
     {r : ∀ ℓ, Fin d → (κ ℓ).w} (hr : ∀ ℓ i, (num ℓ (r ℓ i) : ℕ) = i)
     (μ : Measure (NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ))) [μ.IsAddHaarMeasure] :
-    ∀ᵐ θ ∂μ, ∃ θ', skiplessFam κ χ θ' = skiplessFam κ χ θ
-      ∧ (skiplessEntries κ F χ hIn r).Fixed θ' := by
+    ∀ᵐ θ ∂μ, ∃ θ', SkiplessNamed m χ θ θ' ∧ (skiplessEntries κ F χ hIn r).Fixed θ' := by
   choose test next ht hn h1 hred using hκ
   have hE : AnalyticOnNhd ℝ (fun θ : NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ) =>
       θ.1.submatrix (Fin.castLE hIn) id) Set.univ :=
@@ -671,9 +696,9 @@ theorem ae_exists_reduced_skipless (hκ : ∀ ℓ, Reducible (κ ℓ) (F ℓ) (n
   -- one layer after the other
   have hstep : ∀ ℓ (G : State ℓ.castSucc), ∃ (R' : (κ ℓ).In) (P : Matrix (κ ℓ).w (κ ℓ).w ℝ)
       (G' : State ℓ.succ), (F ℓ).Fixed R'
-        ∧ (∀ v, (κ ℓ).f (w ℓ).1 (v * G.1⁻¹) = (κ ℓ).f R' v * P)
+        ∧ (m ℓ).inside ((m ℓ).changeReads G.1⁻¹ (w ℓ).1, (w ℓ).2) (R', P * (w ℓ).2)
         ∧ (topEntries χ (r ℓ)).Fixed (P * (w ℓ).2 * G'.1) := fun ℓ G => by
-    obtain ⟨R', P, G', h2, h3, h4, h5, h6⟩ := exists_step_rdc (hnum ℓ) (hr ℓ) χ
+    obtain ⟨R', P, G', h2, h3, h4, h5, h6⟩ := exists_step_rdc (m ℓ) (hnum ℓ) (hr ℓ) χ
       (hred ℓ (A ℓ.castSucc) (w ℓ).1 (htest ℓ)) (w ℓ).2 (hdet ℓ.succ) G.2.2
     exact ⟨R', P, ⟨G', h5, h6⟩, h2, h3, h4⟩
   choose R' P G' hR' hf hfix using hstep
@@ -682,9 +707,12 @@ theorem ae_exists_reduced_skipless (hκ : ∀ ℓ, Reducible (κ ℓ) (F ℓ) (n
   refine ⟨((E * (G 0).1, fun ℓ => (R' ℓ (G ℓ.castSucc),
       P ℓ (G ℓ.castSucc) * (w ℓ).2 * (G ℓ.succ).1), (G (Fin.last L)).1⁻¹ * D) :
     NetParams (Fin d) (Fin dIn) (Fin dOut) (LayerWts κ)), ?_, ?_⟩
-  · exact skiplessFam_basis_rdc (G := fun ℓ => (G ℓ).1) (fun ℓ => (G ℓ).2.1) (fun ℓ v =>
-      out_basis_rdc (κ ℓ) (isUnit_det_rdc (G ℓ.castSucc).2.1) (hf ℓ (G ℓ.castSucc))
-        (G ℓ.succ).1 v) E D
+  · have hdetG := fun ℓ => isUnit_det_rdc (G ℓ).2.1
+    exact ⟨fun ℓ => (G ℓ).1, fun ℓ => ((m ℓ).changeReads (G ℓ.castSucc).1 (R' ℓ (G ℓ.castSucc)),
+      P ℓ (G ℓ.castSucc) * (w ℓ).2), fun ℓ => (G ℓ).2.1, fun ℓ =>
+        LayerMaps.inside_of_changeReads (hdetG _) (hf ℓ (G ℓ.castSucc)),
+      Prod.ext rfl (Prod.ext (funext fun ℓ =>
+        Prod.ext (LayerMaps.changeReads_inv (hdetG _) _).symm rfl) rfl)⟩
   · exact Entries.fixed_net.2 ⟨fixed_topEntries_rdc χ hfix₀, Entries.fixed_pi.2 fun ℓ =>
       Entries.fixed_prod.2 ⟨hR' ℓ _, hfix ℓ (G ℓ.castSucc)⟩, Entries.fixed_none _⟩
 

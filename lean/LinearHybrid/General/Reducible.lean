@@ -13,14 +13,13 @@ factor: it is `S A`, where the entries of `A` are polynomials in the weights and
 the condition on the weights of the layer may depend on `A`, and it may not depend on `S`.
 
 * `Lower`: lower triangular matrices with nonzero diagonal entries.
-* `Reducible`: what a reduction of a network uses of a layer.
-* `ReducibleBy F R`: the same for any space of weights `E`, with entries `F`, and for a relation `R
-  B θ θ'` that says that the weights `θ'` do for an input `v` what the weights `θ` do for `v B`.
+* `ReducibleBy F R`: weights `θ` in a space `E` can get fixed values at the entries `F` by maps that
+  the relation `R B θ θ'` describes, after the reads have been multiplied by `B`.
 * `ReducibleBy.prod`, `ReducibleBy.pi`, `ReducibleBy.extend`, `ReducibleBy.comap`,
   `ReducibleBy.free`, `ReducibleBy.mono`: weights that consist of several parts.
-* `Reducible.of_diagonal`: from `ReducibleBy` to `Reducible`, for the layers whose maps multiply the
-  rows of the write by numbers.
-* `Reducible.generically`: the reduction of one layer by itself.
+
+What a reduction of a network uses of a whole layer is `LayerMaps.Reducible`
+(`LinearHybrid/Networks/Reduced.lean`).
 -/
 
 namespace LinearHybrid
@@ -28,33 +27,16 @@ namespace LinearHybrid
 open Matrix HyperLatent
 open scoped Matrix.Norms.Elementwise
 
-variable {T : Type} {d : ℕ}
+variable {d : ℕ}
 
 /-- **Lower triangular with nonzero diagonal entries,** for a numbering `num` of the rows. -/
 def Lower {w : Type} {N : ℕ} (num : w → Fin N) (S : Matrix w w ℝ) : Prop :=
   (∀ i j, num i < num j → S i j = 0) ∧ ∀ i, S i i ≠ 0
 
-/-- **What a reduction uses of a layer** `𝓛(v) = f(R, v) W`, for the entries `F` of its inner
-weights and a numbering `num` of the rows of its write `W`. The reads of the layer are multiplied
-from the left by `S A`, where `A` is a matrix that is known up to a lower triangular factor `S`. If
-a function `test` does not vanish at `A` and the inner weights `R`, there are inner weights `R'`
-with the fixed values that compute the same numbers up to a matrix `S' (next A R)`, which can be
-moved into the write. Here `S'` is again lower triangular, and `test` and `next` are analytic. At `A
-= 1` there are weights with `test 1 R ≠ 0` and `next 1 R = 1`. -/
-def Reducible (s : LayerSpec T (Fin d)) (F : Entries s.In) {N : ℕ} (num : s.w → Fin N) : Prop :=
-  ∃ (test : Matrix (Fin d) (Fin d) ℝ → s.In → ℝ)
-    (next : Matrix (Fin d) (Fin d) ℝ → s.In → Matrix s.w s.w ℝ),
-    AnalyticOnNhd ℝ (fun x : Matrix (Fin d) (Fin d) ℝ × s.In => test x.1 x.2) Set.univ ∧
-    AnalyticOnNhd ℝ (fun x : Matrix (Fin d) (Fin d) ℝ × s.In => next x.1 x.2) Set.univ ∧
-    (∃ R, test 1 R ≠ 0 ∧ ∀ W : Matrix s.w (Fin d) ℝ, next 1 R * W = W) ∧
-    ∀ A R, test A R ≠ 0 → ∀ S : Matrix (Fin d) (Fin d) ℝ, Lower id S →
-      ∃ (R' : s.In) (S' : Matrix s.w s.w ℝ), F.Fixed R' ∧ Lower num S' ∧
-        ∀ v : Matrix T (Fin d) ℝ, s.f R (v * (S * A)) = s.f R' v * (S' * next A R)
-
-/-- **Weights with fixed entries that do the same.** `F` are entries of the weights `E`, and `R B θ
-θ'` says that `θ'` does for an input `v` what `θ` does for the input `v B`. If `test` does not
+/-- **Weights with fixed entries.** `F` are entries of the weights `E`, and `R B θ θ'` says how the
+weights `θ'` come from the weights `θ`, whose reads are first multiplied by `B`. If `test` does not
 vanish at `A` and `θ`, then for every lower triangular matrix `S` there are weights `θ'` with the
-fixed values that do for `v` what `θ` does for `v S A`. -/
+fixed values and with `R (S A) θ θ'`. -/
 def ReducibleBy {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (F : Entries E)
     (R : Matrix (Fin d) (Fin d) ℝ → E → E → Prop) : Prop :=
   ∃ test : Matrix (Fin d) (Fin d) ℝ → E → ℝ,
@@ -163,34 +145,6 @@ theorem pi {ι : Type} [Fintype ι] {E : ι → Type} [∀ i, NormedAddCommGroup
 
 end ReducibleBy
 
-/-- **From the parts to the layer:** if the maps inside a layer multiply the numbers that it writes
-by nonzero numbers `a j`, which are moved into the rows of the write, then `next = 1`. -/
-theorem Reducible.of_diagonal {s : LayerSpec T (Fin d)} {F : Entries s.In}
-    (h : ReducibleBy F fun (B : Matrix (Fin d) (Fin d) ℝ) R R' => ∃ a : s.w → ℝ, (∀ j, a j ≠ 0) ∧
-      ∀ (v : Matrix T (Fin d) ℝ) t j, s.f R (v * B) t j = a j * s.f R' v t j) {N : ℕ}
-    (num : s.w → Fin N) : Reducible s F num := by
-  classical
-  obtain ⟨test, h1, ⟨R, h2⟩, h3⟩ := h
-  refine ⟨test, fun _ _ => 1, h1, analyticOnNhd_const, ⟨R, h2, fun W => Matrix.one_mul W⟩,
-    fun A R hR S hS => ?_⟩
-  obtain ⟨R', h4, a, h5, h6⟩ := h3 A R hR S hS
-  refine ⟨R', diagonal a, h4, ⟨fun i j hij => diagonal_apply_ne _ ?_, fun i => ?_⟩, fun v => ?_⟩
-  · rintro rfl
-    exact lt_irrefl _ hij
-  · rw [diagonal_apply_eq]
-    exact h5 i
-  · ext t j
-    rw [Matrix.mul_one, Matrix.mul_diagonal, h6, mul_comm]
-
-/-- The same entries, or fewer of them, in another form. -/
-theorem Reducible.of_fixed {s : LayerSpec T (Fin d)} {F F' : Entries s.In} {N : ℕ}
-    {num : s.w → Fin N} (h : Reducible s F num) (hF : ∀ R, F.Fixed R → F'.Fixed R) :
-    Reducible s F' num := by
-  obtain ⟨test, next, h1, h2, h3, h4⟩ := h
-  refine ⟨test, next, h1, h2, h3, fun A R hR S hS => ?_⟩
-  obtain ⟨R', S', h5, h6⟩ := h4 A R hR S hS
-  exact ⟨R', S', hF _ h5, h6⟩
-
 /-! ### Lower triangular matrices and first rows -/
 
 /-- The first rows of a product `S X` with a lower triangular matrix: row `i` is a combination of
@@ -238,30 +192,10 @@ theorem Lower.isUnit_first {S : Matrix (Fin d) (Fin d) ℝ} (hS : Lower id S) {r
   rw [h1, Matrix.det_mul]
   exact mul_ne_zero (hS.det_first hr) hX
 
-/-! ### One layer -/
-
 /-- The identity matrix is lower triangular. -/
 theorem lower_one : Lower id (1 : Matrix (Fin d) (Fin d) ℝ) :=
   ⟨fun i j h => Matrix.one_apply_ne (ne_of_lt h), fun i => by
     rw [Matrix.one_apply_eq]
     exact one_ne_zero⟩
-
-/-- **The reduction of one layer without a change of basis:** at generic weights there are weights
-that compute the same map and have the fixed values. -/
-theorem Reducible.generically {s : LayerSpec T (Fin d)} {F : Entries s.In} {N : ℕ}
-    {num : s.w → Fin N} (h : Reducible s F num) :
-    Generically fun q : s.Wt => ∃ q' : s.Wt, (∀ v, s.out q' v = s.out q v) ∧ F.Fixed q'.1 := by
-  obtain ⟨test, next, h1, -, ⟨R, h2, -⟩, h3⟩ := h
-  refine ⟨fun q => test 1 q.1, ?_, ⟨(R, 0), h2⟩, fun q hq => ?_⟩
-  · have e1 : AnalyticOnNhd ℝ (fun q : s.Wt => ((1 : Matrix (Fin d) (Fin d) ℝ), q.1)) Set.univ :=
-      analyticOnNhd_const.prod analyticOnNhd_fst
-    exact h1.comp e1 (Set.mapsTo_univ _ _)
-  · obtain ⟨R', S', h4, -, h5⟩ := h3 1 q.1 hq 1 lower_one
-    refine ⟨(R', S' * next 1 q.1 * q.2), fun v => ?_, h4⟩
-    have h6 := h5 v
-    rw [Matrix.mul_one, Matrix.mul_one] at h6
-    show s.f R' v * (S' * next 1 q.1 * q.2) = s.f q.1 v * q.2
-    rw [h6]
-    exact (Matrix.mul_assoc _ _ _).symm
 
 end LinearHybrid

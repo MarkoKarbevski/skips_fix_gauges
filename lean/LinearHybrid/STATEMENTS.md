@@ -27,8 +27,8 @@ finite batches of inputs.
 | Proposition 2, the maps (v) | `Forget.bounded_scale`, with `deltaCore_congr_forget` | `Layers/Moves.lean` |
 | the maps of softmax attention with an output gate (Appendix A) | `softmaxCore_scaleGains`, `gatedSoftmax_scaleValues` | `Layers/Moves.lean` |
 | Proposition 2, "the following maps leave a layer unchanged", all together for every layer | `HybridLayer.Inside`, `HybridLayer.Inside.out_eq` | `Layers/Inside.lean` |
-| Proposition 2, the exact reduction | `HybridLayer.generically_exists_reduced`; the entries and their values `HybridLayer.entries` | `MainReductions.lean` |
-| Proposition 2, "they fix as many entries as Table 1 counts" | `HybridLayer.count_entries`; the entries are independent `HybridLayer.distinct_entries` | `MainReductions.lean` |
+| Proposition 2, the exact reduction | `HybridLayer.generically_exists_reduced`; the entries and their values `HybridLayer.entries` | `Layers/Reduced.lean` |
+| Proposition 2, "they fix as many entries as Table 1 counts" | `HybridLayer.count_entries`; the entries are independent `HybridLayer.distinct_entries` | `Layers/Reduced.lean` |
 | **Theorem 3** | `funDim_hybrid_none`, `funDim_hybrid_rms`; both cases in one statement `funDim_hybrid` | `Main.lean` |
 | Theorem 3, for any layers with the property `Isolated` | `ae_funDimOf_residualFam_of_isolated` | `General/Isolated.lean` |
 | **Theorem 4** | `funDim_skipless_none`, `funDim_skipless_rms`; both cases in one statement `funDim_skipless` | `MainSkipless.lean` |
@@ -65,15 +65,16 @@ finite batches of inputs.
 
 | Paper | Lean | File |
 |---|---|---|
-| the maps applied together (Appendix C) | `ae_exists_reduced_hybrid`, `ae_exists_reduced_hybrid_skipless`; for any layers `ae_exists_reduced_residual`, `ae_exists_reduced_skipless` | `MainReductions.lean`; `Networks/Reduced.lean` |
+| "The maps (2) and those of Proposition 2" together, for a whole network | `HybridNamed`, `HybridSkiplessNamed`; they keep the function: `HybridNamed.residualFam_eq`, `HybridSkiplessNamed.skiplessFam_eq`; for any layers that come with their maps `ResidualNamed`, `SkiplessNamed` | `MainMaps.lean`; `Networks/Maps.lean` |
+| the reductions with these maps (Appendix C) | `ae_exists_reduced_hybrid`, `ae_exists_reduced_hybrid_skipless`; for any layers that come with their maps `ae_exists_reduced_residual`, `ae_exists_reduced_skipless` | `MainReductions.lean`; `Networks/Reduced.lean` |
 | "they fix as many entries as the theorems call redundant" | the entries `hybridEntries`, `hybridSkiplessEntries`; their number `count_hybridEntries`, `count_hybridSkiplessEntries`; they are independent `distinct_hybridEntries`, `distinct_hybridSkiplessEntries`; with the functional dimension they add up to all parameters `funDim_add_count_hybrid`, `funDim_add_count_hybrid_skipless` | `MainReductions.lean` |
 | no reduction that keeps the function can fix more entries | `no_further_reduction_hybrid`, `no_further_reduction_hybrid_skipless` | `Consequences.lean` |
-| no model with fewer parameters than the functional dimension computes the same function | `no_smaller_model_hybrid`, `no_smaller_model_hybrid_skipless` | `Consequences.lean` |
+| a model with fewer parameters than the functional dimension computes the function of the network only for a set of weights of measure zero | `no_smaller_model_hybrid`, `no_smaller_model_hybrid_skipless` | `Consequences.lean` |
 | two networks with the same `d` and as many parameters differ by the layer symmetries | `funDim_eq_add_of_params_eq` | `Consequences.lean` |
 | Table 2 | `table2_qwen3Next`, `table2_qwen3Next_softmax`, `table2_qwen35`, `table2_kimiLinear`, `table2_kimiK3`, `table2_nemotron`, `table2_mamba3`; its last column `table2_standard` | `Numbers.lean` |
-| "The layers of Table 2 meet these conditions" (Appendix A) | `table2_inScope` | `Numbers.lean` |
+| "The layers of Table 2 meet these conditions", with the sizes of Table 3 (Appendix A) | `table2_inScope` | `Numbers.lean` |
 | the numbers in the text of Section 6 | `kimiLinear_lowRank`, `difference_qwen3Next`, `skip_qwen3Next` | `Numbers.lean` |
-| local identifiability | `ae_identifiable_hybrid`, `ae_identifiable_hybrid_skipless`; "these changes" `HybridNamed`, `HybridSkiplessNamed`, which keep the function: `HybridNamed.residualFam_eq`, `HybridSkiplessNamed.skiplessFam_eq`; for any layers that come with their maps `ae_identifiable_residual`, `ae_identifiable_skipless` | `MainIdentifiable.lean`; `Networks/Identifiable.lean` |
+| local identifiability; "these changes" are `HybridNamed` and `HybridSkiplessNamed` | `ae_identifiable_hybrid`, `ae_identifiable_hybrid_skipless`; for any layers that come with their maps `ae_identifiable_residual`, `ae_identifiable_skipless` | `MainIdentifiable.lean`; `Networks/Identifiable.lean` |
 | "the maps of this paper near the identity already give a submanifold of this dimension" | for one layer `HybridLayer.generically_surface`; the notion `Surface` | `Layers/Inside.lean`; `General/Surface.lean` |
 
 ## Where the Lean statements differ from the paper
@@ -95,9 +96,14 @@ In another form:
   in a set `Γ`, and of the key, and (4) is asked for all of them. The dimension of a group of matrices
   is that of its Lie algebra: the space of the matrices `X` with `exp(sX)` in the group for all `s`.
 - **Proposition 2.** The numbers `λ` of one kind are applied at once, one for every channel, gain or
-  head. The reduction is stated by its result: for almost all weights there are weights with the same map
-  that have the fixed values. In `HybridLayer.reducible` it comes together with a change of basis of the
-  hidden states, as Appendix C needs it.
+  head. The exact reduction says that for almost all weights the maps inside the layer lead to weights
+  with the fixed values, and it does not name the numbers that do it: these are in the proofs. In
+  `HybridLayer.reducible` it comes together with a change of basis of the hidden states, as Appendix C
+  needs it.
+- **Appendix C.** The maps inside the layers are applied first and the changes of basis of the hidden
+  states after them. The paper has another order, with the same images: the maps inside a layer act on
+  the columns of the matrices that read, and the changes of basis on their rows
+  (`HybridLayer.Inside.changeReads`).
 - **Local identifiability** says that near `θ` the weights with the function of `θ` are exactly the images
   of `θ` under these changes. That a change near the identity is enough is a part of the proof, and the
   statement does not say it.

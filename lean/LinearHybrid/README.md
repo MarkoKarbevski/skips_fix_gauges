@@ -16,8 +16,8 @@ declarations with `lake env lean LinearHybrid/checks/Axioms.lean`.
 - `Main.lean`: **Theorem 3**, the functional dimension of residual hybrids.
 - `MainSkipless.lean`: **Theorem 4**, the functional dimension of hybrids without skips, and
   **Corollary 5**.
-- `MainReductions.lean`: the exact reduction of **Proposition 2**, and **Appendix C**, the reductions of
-  whole networks.
+- `MainMaps.lean`: the maps of the paper together, for a whole network, and that they keep its function.
+- `MainReductions.lean`: **Appendix C**, the reductions of whole networks with these maps.
 - `Consequences.lean`: **Section 6**, no lossless reduction goes further.
 - `MainIdentifiable.lean`: **Section 6** and Appendix C, local identifiability.
 - `HybridLayer.lean`: the layers with their widths, their counts and the scope.
@@ -33,9 +33,12 @@ declarations with `lake env lean LinearHybrid/checks/Axioms.lean`.
   for abstract layers, and the property for a part of a layer.
 - `General/Chained.lean`, `Networks/Skipless.lean`: the property of one layer that Theorem 4 needs, and
   Theorem 4 for abstract layers.
-- `General/Entries.lean`: entries of the weights with fixed values, for the exact reductions.
-- `General/Reducible.lean`, `Networks/Reduced.lean`: the property of one layer behind the exact
-  reductions, and the reductions of networks with any such layers.
+- `Networks/Maps.lean`: layers that come with their maps, and the changes of the weights of a network
+  that these maps and the changes of basis of the hidden states give.
+- `General/Entries.lean`, `General/Reducible.lean`: entries of the weights with fixed values, and maps
+  that reach them, for the parts of the weights.
+- `Networks/Reduced.lean`: the property of one layer behind the exact reductions, and the reductions of
+  networks with any such layers.
 - `General/Surface.lean`, `Networks/Identifiable.lean`: surfaces of symmetries, and local
   identifiability of networks with any layers that come with their maps.
 - `General/GenericKernel.lean`, `General/Tangent.lean`: linear maps that depend analytically on a
@@ -54,8 +57,8 @@ declarations with `lake env lean LinearHybrid/checks/Axioms.lean`.
 - `Layers/Attention.lean`: softmax attention without an output gate.
 - `Layers/Moves.lean`, `Layers/Inside.lean`: the maps of **Proposition 2**, one by one, and all together
   for every layer.
-- `Layers/ReducedParts.lean`, `Layers/Reduced.lean`, `Layers/ReducedSoftmax.lean`: the exact reductions
-  of the parts of the layers, of the layers with output gates and the MLP layers, and of softmax
+- `Layers/Reduced.lean`: the exact reduction of **Proposition 2** for every layer, with
+  `Layers/ReducedParts.lean` for the parts of the layers and `Layers/ReducedSoftmax.lean` for softmax
   attention without an output gate.
 - `Layers/Gains.lean`: Lemma 8.
 - `Layers/Modules.lean`: the output gates and forget gates of all models.
