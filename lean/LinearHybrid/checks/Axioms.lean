@@ -76,6 +76,17 @@ run_cmd do
 #print axioms LinearHybrid.funDim_skipless_rms
 #print axioms LinearHybrid.funDim_residual_eq_skipless_none
 #print axioms LinearHybrid.funDim_residual_eq_skipless_rms
+-- Proposition 9 and Theorem 10
+#print axioms LinearHybrid.funDim_hybrid_softmax
+#print axioms LinearHybrid.funDim_hybrid_softmax_none
+#print axioms LinearHybrid.funDim_hybrid_softmax_rms
+#print axioms LinearHybrid.funDim_skipless_softmax
+#print axioms LinearHybrid.funDim_skipless_softmax_none
+#print axioms LinearHybrid.funDim_skipless_softmax_rms
+#print axioms LinearHybrid.funDimWords_hybrid
+#print axioms LinearHybrid.funDimWords_hybrid_none
+#print axioms LinearHybrid.funDimWords_hybrid_rms
+#print axioms LinearHybrid.funDimWords_eq_funDimOf_hybrid
 -- Lemma 6, the properties in the place of Lemma 7, and Lemma 8
 #print axioms LinearHybrid.freeNumbers
 #print axioms LinearHybrid.finrank_iInf_ker_le_of_freeNumbers

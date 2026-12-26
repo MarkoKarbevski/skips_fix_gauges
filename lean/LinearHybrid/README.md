@@ -19,6 +19,8 @@ declarations with `lake env lean LinearHybrid/checks/Axioms.lean`.
 - `MainMaps.lean`: the maps of the paper together, for a whole network, and that they keep its function.
 - `MainReductions.lean`: **Appendix C**, the reductions of whole networks with these maps.
 - `Consequences.lean`: **Section 6**, no lossless reduction goes further.
+- `MainWords.lean`: **Appendix G**, a softmax at the end (**Proposition 9**) and one-hot inputs
+  (**Theorem 10**).
 - `MainIdentifiable.lean`: **Section 6** and Appendix C, local identifiability.
 - `HybridLayer.lean`: the layers with their widths, their counts and the scope.
 - `Memory/Defs.lean`: the memory of a head, equation (3).
@@ -69,3 +71,10 @@ declarations with `lake env lean LinearHybrid/checks/Axioms.lean`.
   `Layers/GatedStep.lean`, `Layers/GatedForm.lean`, `Layers/Varies.lean`, `Layers/GoodWeights.lean`,
   `Layers/GatedChained.lean`: the step of the proof of Theorem 4 for a layer with output gates.
 - `Layers/ChainedOld.lean`: the same step for the softmax and MLP layers of the companion paper.
+- `Words/Defs.lean`: the functional dimension on one-hot inputs, and the property of the first layer
+  that Theorem 10 needs.
+- `Words/Readout.lean`, `Words/Network.lean`: Theorem 10 for any layers, if the first one has this
+  property.
+- `Words/Finite.lean`, `Words/SkipMap.lean`, `Words/Affine.lean`, `Words/Motion.lean`,
+  `Words/Memories.lean`, `Words/WordStep.lean`, `Words/FirstLayer.lean`: the layers with output gates
+  have this property.

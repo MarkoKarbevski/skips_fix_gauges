@@ -37,6 +37,9 @@ finite batches of inputs.
 | **Lemma 6** (Free numbers) | (a) `freeNumbers`; (b) `finrank_iInf_ker_le_of_freeNumbers`; the assumption on the rates `Rates`, the map `𝒮` `LocalChart` | `General/FreeNumbers.lean` |
 | **Lemma 7** (One layer), in the form that the theorems use | at generic weights a layer has its symmetries `HybridLayer.hasSymmetries`; for Theorem 3 it has no others `HybridLayer.isolated`; for Theorem 4 `HybridLayer.chained` | `Main.lean`; `MainSkipless.lean` |
 | **Lemma 8** (Gains) | `ae_gains`; for all gains with two explicit properties `gains` | `Layers/Gains.lean` |
+| **Proposition 9** (Softmax output) | for Theorem 3 `funDim_hybrid_softmax_none`, `funDim_hybrid_softmax_rms`; for Theorem 4 `funDim_skipless_softmax_none`, `funDim_skipless_softmax_rms`; both cases in one statement `funDim_hybrid_softmax`, `funDim_skipless_softmax` | `MainWords.lean` |
+| **Theorem 10** (One-hot inputs) | `funDimWords_hybrid_none`, `funDimWords_hybrid_rms`; both cases in one statement `funDimWords_hybrid`; the functional dimension on one-hot inputs is that on real inputs `funDimWords_eq_funDimOf_hybrid` | `MainWords.lean` |
+| Theorem 10, for any layers if the first one has the property `ReadsWords` | `exists_ae_funDimWords_residualFam`; the layers with output gates have it `HybridLayer.readsWords` | `Words/Network.lean`; `MainWords.lean` |
 
 ## Definitions and equations
 
@@ -60,6 +63,10 @@ finite batches of inputs.
 | (8) and (9), the step "The memory" of Lemma 7 | `Core.Rigid`, `Core.NormRigid`; `deltaCore_normRigid`, `mamba2Core_rigid`, `mamba3Core_rigid`, `mamba3Core_normRigid`, `softmaxCore_rigid` | `Layers/Core.lean`; `Layers/Delta.lean`, `Layers/Mamba2.lean`, `Layers/Mamba3.lean`, `Layers/Softmax.lean` |
 | (12) for one layer and all others | `Isolated` | `General/Isolated.lean` |
 | (13), (14), (G1) and (G2) | `Rest.pairs`, `Rest.Regular`, `Chained` | `General/Chained.lean` |
+| a sequence of words as an input; the functional dimension on one-hot inputs | `Skips.oneHot`; `funDimWords` | `SkipsLean/OneHot/Defs.lean`; `Words/Defs.lean` |
+| the softmax of every row | `Skips.softmaxRows` | `SkipsLean/OneHot/Softmax.lean` |
+| "a linear attention layer or a softmax attention layer with an output gate" | `HybridLayer.IsGated` | `MainWords.lean` |
+| from (15) to (18), the motions of the word vectors | `WordWeights.exists_basisChange` | `Words/Motion.lean` |
 
 ## Section 6 and Appendix C
 
@@ -94,6 +101,8 @@ More general:
 - The reductions of Appendix C need neither `T ≥ 2` nor positive constants `ε`.
 - A smaller model (Section 6) may have any set of parameters in a space of smaller dimension, and its
   outputs are locally Lipschitz for each input separately.
+- Theorem 10 has one bound `n₀` on the vocabulary for all numbers of outputs and for both of its
+  parts.
 
 In another form:
 
@@ -124,3 +133,5 @@ Not stated in Lean:
   Figure 3 in Section 4.
 - Appendix D, whose counts are measured and not proved in the paper either, and the numerical checks of
   Appendix E.
+- The values of networks without skips on one-hot inputs (the end of Appendix G), which are measured and
+  not proved in the paper either, and the remark there on MLP layers before the first attention layer.

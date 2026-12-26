@@ -94,6 +94,10 @@ of Lean (`checks/Axioms.lean`).
   `Layers/Varies.lean` has what it needs of the memories: every channel depends on earlier tokens, the
   numbers of a token depend only on earlier rows, and they see all motions of the row of their token.
 - The softmax and MLP layers of the companion paper are `Chained` (`Layers/ChainedOld.lean`).
+- **Proposition 9 and Theorem 10** (`MainWords.lean`): a softmax at the end costs `d` more parameters in
+  Theorems 3 and 4 (`funDim_hybrid_softmax`, `funDim_skipless_softmax`), and for a large vocabulary the
+  functional dimension on one-hot inputs is the value of Theorem 3 (`funDimWords_hybrid`). The softmax is
+  treated in `HyperLatent` for any network that ends with the readout (`ae_funDimOf_softmaxFam`).
 
 ## The proof of Theorem 3 (a shorter way than in the paper)
 
@@ -141,6 +145,31 @@ again without a change. For (G1) the paper lets the gates stand still. In Lean t
 Linear, whose gates have a small rank, and for Mamba-2. For the other layers the gates have at least `d`
 columns, and then one large number at all gates is enough.
 
+## The proof of Theorem 10
+
+The proof is that of the paper. One property of the first layer stands in the middle:
+
+> **ReadsWords.** For every generic property of the weights there are weights `q` of the layer with this
+> property and a row `y` such that the following holds for every later part `r` of a network, if the
+> derivative of its output is injective at the state with all rows equal to `y`. For every vocabulary
+> that is large enough there are a table and weights of the layer at which the directions that are flat
+> on all sequences of words form a space of at most the dimension of the pairs of equation (13) at `q`.
+
+`Words/Network.lean` derives Theorem 10 from this property and from what Theorem 3 uses of the layers.
+The steps "The bounds" and "The readout" are in `Words/Readout.lean`, "From words to functions" in
+`Words/Finite.lean`, "Words with free numbers" in `Words/SkipMap.lean`, and the steps from "Closed gates"
+to "The count" in `Words/Motion.lean` and `Words/Affine.lean`. `Words/WordStep.lean` puts them together,
+and `Words/FirstLayer.lean` shows that one choice of the weights has all properties that the proof needs.
+There are three differences from the paper.
+
+1. *One open gate.* The paper compares the powers of the number `ς` of the gate in equation (16). In Lean
+   the gated number `f` takes the place of `ς`, and the equation is compared at two states with the same
+   word at token `t` and with different numbers `P_k`. So `δ(e, ς)` need not be analytic in `ς`.
+2. *The constant `c`* for Kimi Linear. The paper looks at the word vectors `e` with `χ(e) w = 0`, and Lean
+   at small word vectors (`Words/Memories.lean` explains it).
+3. *The readout.* The count for `d` and for `d + 1` outputs gives the count for every larger number of
+   outputs.
+
 ## Hypotheses
 
 - `β_t > 0` in Proposition 1, and values of width at least 1.
@@ -175,9 +204,10 @@ space of the hidden states.
 ## Concerns
 
 - All definitions and statements have been compared with the paper by readers who did not write them, in
-  three readings: the layers, Theorems 3 and 4, Corollary 5, Proposition 1 and Lemmas 6 and 8; then
+  four readings: the layers, Theorems 3 and 4, Corollary 5, Proposition 1 and Lemmas 6 and 8; then
   Proposition 2, Appendix C, Section 6, Table 2 and local identifiability; then the reductions again,
-  after they were made stronger, with Tables 2 and 3 and Section 6. One difference was found and repaired:
-  gated softmax attention had the same constants `ε` for all heads.
+  after they were made stronger, with Tables 2 and 3 and Section 6; then Proposition 9 and Theorem 10.
+  Two differences were found and repaired. Gated softmax attention had the same constants `ε` for all
+  heads in Lean. The paper did not say that the bound of Theorem 10 also depends on the normalizations.
 - Lemma 7 is not stated in Lean in the form of the paper. In its place are the properties `Isolated` and
   `Chained`, which say what the two theorems need of a layer.
