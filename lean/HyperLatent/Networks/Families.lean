@@ -13,8 +13,8 @@ the networks have the same form `(E, m, D)`: the embedding, a middle part `m`, a
 (`NetParams`). The middle part is
 * the weights of the layers for the residual network (`residualFam`);
 * the weights of the layers and the connections `(a_ℓ, A_ℓ, b_ℓ)_ℓ` for static hyper-connections
-  (`staticFam`), "the `n² + 2n` numbers `a_ℓ`, `A_ℓ` and `b_ℓ` are parameters, the same for every
-  token";
+  (`staticFam`), "the `n² + 2n` numbers in `a_ℓ`, `A_ℓ` and `b_ℓ` are parameters", the same for
+  every token;
 * the weights of the layers and the family `C = (C_kj)` for the dense network (`denseFam`).
 
 `χ : HiddenNorm L` are the normalizations of the hidden states: the identity, or in a pre-RMSNorm

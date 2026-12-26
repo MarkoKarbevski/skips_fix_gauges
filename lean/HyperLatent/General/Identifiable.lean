@@ -4,7 +4,7 @@ import SkipsLean.Generic.LevelSetOrbit
 /-!
 # Local identifiability of a family of functions
 
-Paper, Appendix E, "Local identifiability": "By Karbevski and Mijoski (2026, Appendix F), near
+Paper, Appendix E, "Local identifiability": "By Karbevski (2026, Appendix F), near
 almost all weights `θ` the weights with the function of `θ` form a submanifold whose dimension is
 `Params` minus the functional dimension. The maps of this paper near the identity […] already give a
 submanifold of this dimension. So no other weights near `θ` have the same function."

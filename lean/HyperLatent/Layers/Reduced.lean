@@ -7,7 +7,7 @@ import SkipsLean.Lossless.ExplicitGated
 # The reduction inside a layer: which entries it fixes
 
 Paper, Proposition 1 (the normal form) for MLA, and, for the other layers, "the reductions of
-Karbevski and Mijoski (2026, Appendix B) inside the other layers": the first `d_h` rows of `W_Q,i`
+Karbevski (2026, Appendix B) inside the other layers": the first `d_h` rows of `W_Q,i`
 and of `W_V,i` of an attention head become the identity, or with rotary embeddings the first row of
 `W_Q,i` becomes `(1, 0, …, 1, 0)` and the first `d_h` rows of `W_V,i` the identity; the first entry
 of `e_j` becomes `1` for every hidden unit of a gated layer; and nothing is fixed in `tanh` and GELU

@@ -62,7 +62,7 @@ noncomputable def smallGateDir (n : ℕ) (d : Type) [Fintype d] (τ : ℝ) :
 
 omit [Fintype d] in
 /-- A matrix `φ` is determined by `r • φ̄ / n + r' • ψ`, for `r, r' ≠ 0`. -/
-private theorem blocks_injective_mhl {c : Type} {r r' : ℝ} (hr : r ≠ 0) (hr' : r' ≠ 0)
+theorem blocks_injective_mhl {c : Type} {r r' : ℝ} (hr : r ≠ 0) (hr' : r' ≠ 0)
     {φ φ' : Matrix (Fin n × d) c ℝ}
     (h : r • blockConst n (blockSum φ) + r' • blockDiff φ
       = r • blockConst n (blockSum φ') + r' • blockDiff φ') : φ = φ' := by
@@ -149,26 +149,26 @@ section Analytic
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 /-- A matrix-valued map is analytic if its entries are. -/
-private theorem analytic_of_entries_mhl {l m : Type*} [Fintype l] [Fintype m]
+theorem analytic_of_entries_mhl {l m : Type*} [Fintype l] [Fintype m]
     {f : P → Matrix l m ℝ} (h : ∀ i j, AnalyticOnNhd ℝ (fun p => f p i j) Set.univ) :
     AnalyticOnNhd ℝ f Set.univ :=
   AnalyticOnNhd.pi fun i => AnalyticOnNhd.pi fun j => h i j
 
 /-- The entries of an analytic matrix-valued map are analytic. -/
-private theorem analytic_entry_mhl {l m : Type*} [Fintype l] [Fintype m]
+theorem analytic_entry_mhl {l m : Type*} [Fintype l] [Fintype m]
     {f : P → Matrix l m ℝ} (h : AnalyticOnNhd ℝ f Set.univ) (i : l) (j : m) :
     AnalyticOnNhd ℝ (fun p => f p i j) Set.univ :=
   analyticOnNhd_pi_iff.1 (analyticOnNhd_pi_iff.1 h i) j
 
 /-- A normalization with a positive constant is real-analytic. -/
-private theorem analytic_map_mhl {χ : Normalization} (hχ : χ.Pos) :
+theorem analytic_map_mhl {χ : Normalization} (hχ : χ.Pos) :
     AnalyticOnNhd ℝ (χ.map : Matrix T d ℝ → Matrix T d ℝ) Set.univ := by
   cases χ with
   | none => exact analyticOnNhd_id
   | rms ε => exact Skips.analyticOnNhd_rmsNorm hχ
 
 /-- `√` is analytic at a positive number, where it agrees with `x ↦ exp (log x / 2)`. -/
-private theorem analyticAt_sqrt_mhl {x : ℝ} (hx : 0 < x) : AnalyticAt ℝ Real.sqrt x := by
+theorem analyticAt_sqrt_mhl {x : ℝ} (hx : 0 < x) : AnalyticAt ℝ Real.sqrt x := by
   have h : AnalyticAt ℝ (Real.exp ∘ fun y => Real.log y * (1 / 2)) x :=
     ((analyticAt_log hx).mul analyticAt_const).rexp
   refine h.congr ?_
@@ -178,7 +178,7 @@ private theorem analyticAt_sqrt_mhl {x : ℝ} (hx : 0 < x) : AnalyticAt ℝ Real
 
 omit [Fintype T] in
 /-- `ς(u_t) = ‖u_t‖² / d + ε > 0`. -/
-private theorem sigma_pos_mhl {ε : ℝ} (hε : 0 < ε) (u : Matrix T d ℝ) (t : T) :
+theorem sigma_pos_mhl {ε : ℝ} (hε : 0 < ε) (u : Matrix T d ℝ) (t : T) :
     0 < (u t ⬝ᵥ u t) / (Fintype.card d : ℝ) + ε := by
   have h : 0 ≤ (u t ⬝ᵥ u t) / (Fintype.card d : ℝ) :=
     div_nonneg (Finset.sum_nonneg fun j _ => mul_self_nonneg (u t j)) (Nat.cast_nonneg _)
@@ -186,7 +186,7 @@ private theorem sigma_pos_mhl {ε : ℝ} (hε : 0 < ε) (u : Matrix T d ℝ) (t 
 
 omit [Fintype T] in
 /-- The factor `ς(u_t)^{-1/2}` depends analytically on parameters. -/
-private theorem analytic_rmsFactor_mhl {ε : ℝ} (hε : 0 < ε) {u : P → Matrix T d ℝ} {t : T}
+theorem analytic_rmsFactor_mhl {ε : ℝ} (hε : 0 < ε) {u : P → Matrix T d ℝ} {t : T}
     (hu : ∀ j, AnalyticOnNhd ℝ (fun p => u p t j) Set.univ) :
     AnalyticOnNhd ℝ (fun p => rmsFactor ε (u p) t) Set.univ := by
   intro p hp
@@ -199,7 +199,7 @@ private theorem analytic_rmsFactor_mhl {ε : ℝ} (hε : 0 < ε) {u : P → Matr
 
 omit [Fintype T] in
 /-- The numbers `(ĥ φ)_t` of a gate depend analytically on parameters. -/
-private theorem analytic_gate_mhl {c : Type} {εg : ℝ} (hεg : 0 < εg)
+theorem analytic_gate_mhl {c : Type} {εg : ℝ} (hεg : 0 < εg)
     {h : P → Fin n → Matrix T d ℝ} (hh : ∀ i t j, AnalyticOnNhd ℝ (fun p => h p i t j) Set.univ)
     {φ : P → Matrix (Fin n × d) c ℝ}
     (hφ : ∀ q e, AnalyticOnNhd ℝ (fun p => φ p q e) Set.univ) (t : T) (e : c) :
@@ -212,7 +212,7 @@ private theorem analytic_gate_mhl {c : Type} {εg : ℝ} (hεg : 0 < εg)
 
 omit [Fintype T] [Fintype d] in
 /-- A step `A h + b o` depends analytically on parameters. -/
-private theorem analytic_step_mhl {c : P → Connections T n}
+theorem analytic_step_mhl {c : P → Connections T n}
     (hA : ∀ t i m, AnalyticOnNhd ℝ (fun p => (c p).A t i m) Set.univ)
     (hb : ∀ t i, AnalyticOnNhd ℝ (fun p => (c p).b t i) Set.univ)
     {h : P → Fin n → Matrix T d ℝ} (hh : ∀ i t j, AnalyticOnNhd ℝ (fun p => h p i t j) Set.univ)
@@ -223,7 +223,7 @@ private theorem analytic_step_mhl {c : P → Connections T n}
     ((hb t i).mul (ho t j))
 
 /-- What a layer writes depends analytically on parameters. -/
-private theorem analytic_out_mhl {s : LayerSpec T d}
+theorem analytic_out_mhl {s : LayerSpec T d}
     (hs : AnalyticOnNhd ℝ (fun p : s.Wt × Matrix T d ℝ => s.out p.1 p.2) Set.univ)
     {χ : Normalization} (hχ : χ.Pos) {q : P → s.Wt} (hq : AnalyticOnNhd ℝ q Set.univ)
     {c : P → Connections T n} (ha : ∀ t i, AnalyticOnNhd ℝ (fun p => (c p).a t i) Set.univ)
@@ -239,7 +239,7 @@ private theorem analytic_out_mhl {s : LayerSpec T d}
   exact analytic_entry_mhl h3 t j
 
 /-- The matrix `𝒮(Ω)` depends analytically on parameters. -/
-private theorem analytic_sinkhorn_mhl {Ω : P → Matrix (Fin n) (Fin n) ℝ}
+theorem analytic_sinkhorn_mhl {Ω : P → Matrix (Fin n) (Fin n) ℝ}
     (h : ∀ r m, AnalyticOnNhd ℝ (fun p => Ω p r m) Set.univ) (r m : Fin n) :
     AnalyticOnNhd ℝ (fun p => sinkhorn (Ω p) r m) Set.univ :=
   analytic_entry_mhl (analyticOnNhd_sinkhorn.comp (analytic_of_entries_mhl h)
@@ -317,19 +317,19 @@ variable {c : Type}
 
 omit [Fintype T] in
 /-- The entries of `ĥ`: the streams divided by the root mean square of all of them. -/
-private theorem gateState_apply_mhl (εg : ℝ) (h : Fin n → Matrix T d ℝ) (t : T) (q : Fin n × d) :
+theorem gateState_apply_mhl (εg : ℝ) (h : Fin n → Matrix T d ℝ) (t : T) (q : Fin n × d) :
     gateState εg h t q = rmsFactor εg (stackRows h) t * h q.1 t q.2 := rfl
 
 omit [Fintype T] in
 /-- The row `(h φ)_t`, as a sum over the streams. -/
-private theorem stackRows_mul_mhl (h : Fin n → Matrix T d ℝ) (φ : Matrix (Fin n × d) c ℝ) (t : T)
+theorem stackRows_mul_mhl (h : Fin n → Matrix T d ℝ) (φ : Matrix (Fin n × d) c ℝ) (t : T)
     (e : c) : (stackRows h * φ) t e = ∑ i, ∑ j, h i t j * φ (i, j) e := by
   rw [Matrix.mul_apply, Fintype.sum_prod_type]
   rfl
 
 omit [Fintype T] in
 /-- `ĥ φ` is `h φ`, divided by the root mean square. -/
-private theorem gateState_mul_mhl (εg : ℝ) (h : Fin n → Matrix T d ℝ) (φ : Matrix (Fin n × d) c ℝ)
+theorem gateState_mul_mhl (εg : ℝ) (h : Fin n → Matrix T d ℝ) (φ : Matrix (Fin n × d) c ℝ)
     (t : T) (e : c) :
     (gateState εg h * φ) t e = rmsFactor εg (stackRows h) t * (stackRows h * φ) t e := by
   simp only [Matrix.mul_apply, gateState_apply_mhl, Finset.mul_sum, mul_assoc]
@@ -337,7 +337,7 @@ private theorem gateState_mul_mhl (εg : ℝ) (h : Fin n → Matrix T d ℝ) (φ
 
 omit [Fintype d] in
 /-- The block differences add up to zero. -/
-private theorem sum_blockDiff_mhl (φ : Matrix (Fin n × d) c ℝ) (j : d) (e : c) :
+theorem sum_blockDiff_mhl (φ : Matrix (Fin n × d) c ℝ) (j : d) (e : c) :
     ∑ i, blockDiff φ (i, j) e = 0 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp only [Finset.univ_eq_empty, Finset.sum_empty]
@@ -349,7 +349,7 @@ private theorem sum_blockDiff_mhl (φ : Matrix (Fin n × d) c ℝ) (j : d) (e : 
 
 omit [Fintype T] in
 /-- Equal streams do not see the block differences: only `δ` acts in the state `𝟏 u + τ δ`. -/
-private theorem stackRows_mul_blockDiff_mhl (u : Matrix T d ℝ) (τ : ℝ) (δ : Fin n → Matrix T d ℝ)
+theorem stackRows_mul_blockDiff_mhl (u : Matrix T d ℝ) (τ : ℝ) (δ : Fin n → Matrix T d ℝ)
     (φ : Matrix (Fin n × d) c ℝ) (t : T) (e : c) :
     (stackRows (fun i => u + τ • δ i) * blockDiff φ) t e
       = τ * (stackRows δ * blockDiff φ) t e := by
@@ -361,14 +361,14 @@ private theorem stackRows_mul_blockDiff_mhl (u : Matrix T d ℝ) (τ : ℝ) (δ 
 
 omit [Fintype T] in
 /-- On a matrix with equal blocks only the sum of the streams acts. -/
-private theorem stackRows_mul_blockConst_mhl (h : Fin n → Matrix T d ℝ) (φ : Matrix d c ℝ) (t : T)
+theorem stackRows_mul_blockConst_mhl (h : Fin n → Matrix T d ℝ) (φ : Matrix d c ℝ) (t : T)
     (e : c) : (stackRows h * blockConst n φ) t e = ∑ j, (∑ i, h i t j) * (φ j e / n) := by
   rw [stackRows_mul_mhl, Finset.sum_comm]
   simp only [Finset.sum_mul, blockConst, of_apply]
 
 omit [Fintype T] in
 /-- For `n` equal streams, `ς` is the one of a stream. -/
-private theorem rmsFactor_stackRows_mhl (hn : 1 ≤ n) (εg : ℝ) (u : Matrix T d ℝ) (t : T) :
+theorem rmsFactor_stackRows_mhl (hn : 1 ≤ n) (εg : ℝ) (u : Matrix T d ℝ) (t : T) :
     rmsFactor εg (stackRows fun _ : Fin n => u) t = rmsFactor εg u t := by
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
   have h1 : stackRows (fun _ : Fin n => u) t ⬝ᵥ stackRows (fun _ : Fin n => u) t
@@ -380,7 +380,7 @@ private theorem rmsFactor_stackRows_mhl (hn : 1 ≤ n) (εg : ℝ) (u : Matrix T
 
 omit [Fintype T] in
 /-- For `n` equal streams `u`, `ĥ (φ̄ / n, …, φ̄ / n) = û φ̄`. -/
-private theorem gateState_mul_blockConst_mhl (hn : 1 ≤ n) (εg : ℝ) (u : Matrix T d ℝ)
+theorem gateState_mul_blockConst_mhl (hn : 1 ≤ n) (εg : ℝ) (u : Matrix T d ℝ)
     (φ : Matrix d c ℝ) (t : T) (e : c) :
     (gateState εg (fun _ : Fin n => u) * blockConst n φ) t e = (Skips.rmsNorm εg u * φ) t e := by
   have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
@@ -393,7 +393,7 @@ private theorem gateState_mul_blockConst_mhl (hn : 1 ≤ n) (εg : ℝ) (u : Mat
 
 omit [Fintype T] in
 /-- For equal streams `u`, `ĥ ψ = 0`. -/
-private theorem gateState_mul_blockDiff_mhl (εg : ℝ) (u : Matrix T d ℝ)
+theorem gateState_mul_blockDiff_mhl (εg : ℝ) (u : Matrix T d ℝ)
     (φ : Matrix (Fin n × d) c ℝ) (t : T) (e : c) :
     (gateState εg (fun _ : Fin n => u) * blockDiff φ) t e = 0 := by
   have h1 := stackRows_mul_blockDiff_mhl u 0 (fun _ => 0) φ t e
@@ -401,13 +401,13 @@ private theorem gateState_mul_blockDiff_mhl (εg : ℝ) (u : Matrix T d ℝ)
   rw [gateState_mul_mhl, h1, mul_zero]
 
 /-- The derivative of `ĥ` at `n` equal streams `u`, along the change `v` of the streams. -/
-private noncomputable def stateDir (εg : ℝ) (u : Matrix T d ℝ) (v : Fin n → Matrix T d ℝ) :
+noncomputable def stateDir (εg : ℝ) (u : Matrix T d ℝ) (v : Fin n → Matrix T d ℝ) :
     Matrix T (Fin n × d) ℝ :=
   fderiv ℝ (Skips.rmsNorm εg) (stackRows fun _ : Fin n => u) (stackRows v)
 
 /-- The derivative of `ĥ` in the formula of RMSNorm: the change `v`, and a multiple of `𝟏 u` with
 the factor `⟨u, ∑_i v_i⟩`. -/
-private theorem stateDir_apply_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg) (u : Matrix T d ℝ)
+theorem stateDir_apply_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg) (u : Matrix T d ℝ)
     (v : Fin n → Matrix T d ℝ) (t : T) (q : Fin n × d) :
     stateDir εg u v t q = rmsFactor εg u t * v q.1 t q.2
       - ((∑ j, u t j * ∑ i, v i t j) / (Fintype.card (Fin n × d) : ℝ) * rmsFactor εg u t ^ 3)
@@ -423,7 +423,7 @@ private theorem stateDir_apply_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg) (
 
 /-- Changes of the streams that add up to zero do not act through equal blocks: "`vec(𝟏 u)` is
 orthogonal to `vec(Γ_ℓ)`, the norm of `vec(h_ℓ)` does not move to this order". -/
-private theorem stateDir_mul_blockConst_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg)
+theorem stateDir_mul_blockConst_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg)
     (u : Matrix T d ℝ) {v : Fin n → Matrix T d ℝ} (hv : ∀ t j, ∑ i, v i t j = 0)
     (φ : Matrix d c ℝ) (t : T) (e : c) : (stateDir εg u v * blockConst n φ) t e = 0 := by
   have h1 : ∀ q, stateDir εg u v t q = rmsFactor εg u t * v q.1 t q.2 := fun q => by
@@ -436,7 +436,7 @@ private theorem stateDir_mul_blockConst_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0
   exact mul_eq_zero_of_right _ h2
 
 /-- On block differences only the change `v` itself acts. -/
-private theorem stateDir_mul_blockDiff_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg)
+theorem stateDir_mul_blockDiff_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg)
     (u : Matrix T d ℝ) (v : Fin n → Matrix T d ℝ) (φ : Matrix (Fin n × d) c ℝ) (t : T) (e : c) :
     (stateDir εg u v * blockDiff φ) t e
       = rmsFactor εg u t * (stackRows v * blockDiff φ) t e := by
@@ -454,7 +454,7 @@ end Blocks
 
 /-- The numbers of a read or write gate in the variables `τ` and `σ`, at the streams `u + τ δ_i`,
 when `τ² σ` times the rescaled direction is added to the parameters. -/
-private noncomputable def gateVal (εg : ℝ) {c : Type} (φ : Matrix d c ℝ)
+noncomputable def gateVal (εg : ℝ) {c : Type} (φ : Matrix d c ℝ)
     (φd : Matrix (Fin n × d) c ℝ) (βd : c → ℝ) (αd : ℝ) (p : ℝ × ℝ) (u : Matrix T d ℝ)
     (δ : Fin n → Matrix T d ℝ) (t : T) (e : c) : ℝ :=
   (1 + p.1 ^ 2 * p.2 * αd) * (gateState εg (fun i => u + p.1 • δ i)
@@ -463,7 +463,7 @@ private noncomputable def gateVal (εg : ℝ) {c : Type} (φ : Matrix d c ℝ)
 
 /-- The logits in the variables `τ` and `σ`. The block differences would have the factor `τ⁻¹ σ`,
 and they see `τ δ`, so no negative power of `τ` is left. -/
-private noncomputable def logitVal (εg : ℝ) (φ : Matrix d (Fin n × Fin n) ℝ)
+noncomputable def logitVal (εg : ℝ) (φ : Matrix d (Fin n × Fin n) ℝ)
     (φd : Matrix (Fin n × d) (Fin n × Fin n) ℝ) (βd : Matrix (Fin n) (Fin n) ℝ) (αd : ℝ)
     (p : ℝ × ℝ) (u : Matrix T d ℝ) (δ : Fin n → Matrix T d ℝ) (t : T) :
     Matrix (Fin n) (Fin n) ℝ :=
@@ -474,7 +474,7 @@ private noncomputable def logitVal (εg : ℝ) (φ : Matrix d (Fin n × Fin n) �
     + p.2 * βd r m
 
 /-- The connections of a layer in the variables `τ` and `σ`. -/
-private noncomputable def rescConn (εg : ℝ) (g : GateBar n d) (ζ : GateIn n d) (p : ℝ × ℝ)
+noncomputable def rescConn (εg : ℝ) (g : GateBar n d) (ζ : GateIn n d) (p : ℝ × ℝ)
     (u : Matrix T d ℝ) (δ : Fin n → Matrix T d ℝ) : Connections T n where
   a t i := Real.sigmoid (gateVal εg g.1 ζ.1.1 ζ.1.2.1 ζ.1.2.2 p u δ t i)
   A t := sinkhorn (logitVal εg g.2.2 ζ.2.2.1 ζ.2.2.2.1 ζ.2.2.2.2 p u δ t)
@@ -482,7 +482,7 @@ private noncomputable def rescConn (εg : ℝ) (g : GateBar n d) (ζ : GateIn n 
 
 omit [Fintype T] in
 /-- The numbers of a gate of the network are those of `gateVal`, for `τ ≠ 0`. -/
-private theorem gate_eq_gateVal_mhl {c : Type} (εg : ℝ) (φ : Matrix d c ℝ)
+theorem gate_eq_gateVal_mhl {c : Type} (εg : ℝ) (φ : Matrix d c ℝ)
     (φd : Matrix (Fin n × d) c ℝ) (βd : c → ℝ) (αd : ℝ) {τ : ℝ} (hτ : τ ≠ 0) (σ : ℝ)
     (u : Matrix T d ℝ) (δ : Fin n → Matrix T d ℝ) (t : T) (e : c) :
     (1 + τ ^ 2 * σ * αd) * (gateState εg (fun i => u + τ • δ i) * (blockConst n φ
@@ -494,7 +494,7 @@ private theorem gate_eq_gateVal_mhl {c : Type} (εg : ℝ) (φ : Matrix d c ℝ)
 
 omit [Fintype T] in
 /-- The logits of the network are those of `logitVal`, for `τ ≠ 0`. -/
-private theorem logit_eq_logitVal_mhl (εg : ℝ) (φ : Matrix d (Fin n × Fin n) ℝ)
+theorem logit_eq_logitVal_mhl (εg : ℝ) (φ : Matrix d (Fin n × Fin n) ℝ)
     (φd : Matrix (Fin n × d) (Fin n × Fin n) ℝ) (βd : Matrix (Fin n) (Fin n) ℝ) (αd : ℝ) {τ : ℝ}
     (hτ : τ ≠ 0) (σ : ℝ) (u : Matrix T d ℝ) (δ : Fin n → Matrix T d ℝ) (t : T) :
     (Matrix.of fun r m => (1 + τ ^ 2 * σ * αd) * (gateState εg (fun i => u + τ • δ i)
@@ -518,7 +518,7 @@ private theorem logit_eq_logitVal_mhl (εg : ℝ) (φ : Matrix d (Fin n × Fin n
 omit [Fintype T] in
 /-- **For `τ ≠ 0` the connections of the network,** at the parameters `gatePoint g` moved by `τ² σ`
 times the rescaled direction and at the streams `u + τ δ_i`, are those of `rescConn`. -/
-private theorem mhcConn_eq_rescConn_mhl (εg : ℝ) (g : GateBar n d) (ζ : GateIn n d) {τ : ℝ}
+theorem mhcConn_eq_rescConn_mhl (εg : ℝ) (g : GateBar n d) (ζ : GateIn n d) {τ : ℝ}
     (hτ : τ ≠ 0) (σ : ℝ) (u : Matrix T d ℝ) (δ : Fin n → Matrix T d ℝ) :
     mhcConn εg (gatePoint g + (τ ^ 2 * σ) • smallGateDir n d τ ζ) (fun i => u + τ • δ i)
       = rescConn εg g ζ (τ, σ) u δ := by
@@ -535,12 +535,12 @@ variable (κ : Fin L → LayerSpec T d) (χ : HiddenNorm L) (εg : Fin L → ℝ
   (ζ : Fin L → GateIn n d)
 
 /-- The first state `u = x (E + τ² σ Ė)`. -/
-private def rescIn (p : ℝ × ℝ) : Matrix T d ℝ := x * (E + (p.1 ^ 2 * p.2) • Ed)
+def rescIn (p : ℝ × ℝ) : Matrix T d ℝ := x * (E + (p.1 ^ 2 * p.2) • Ed)
 
 /-- The output of the layer `k` in the variables `τ` and `σ`, without the factor `τ` of its write,
 when the streams are `u + τ δ_i`. It reads through its own normalization `χ k.castSucc`, and its
 gates have the constant `εg k`. -/
-private noncomputable def rescOut (p : ℝ × ℝ) (k : Fin L) (δ : Fin n → Matrix T d ℝ) :
+noncomputable def rescOut (p : ℝ × ℝ) (k : Fin L) (δ : Fin n → Matrix T d ℝ) :
     Matrix T d ℝ :=
   (κ k).out (w k + (p.1 * p.2) • wd k)
     ((χ k.castSucc).map ((rescConn (εg k) (g k) (ζ k) p (rescIn x E Ed p) δ).read
@@ -548,19 +548,19 @@ private noncomputable def rescOut (p : ℝ × ℝ) (k : Fin L) (δ : Fin n → M
 
 /-- **The rescaled hidden states** `δ_ℓ = (h_ℓ - 𝟏 u) / τ` in the variables `τ` and `σ`, by a
 recursion without negative powers of `τ`. -/
-private noncomputable def rescState (p : ℝ × ℝ) : Fin (L + 1) → Fin n → Matrix T d ℝ :=
+noncomputable def rescState (p : ℝ × ℝ) : Fin (L + 1) → Fin n → Matrix T d ℝ :=
   Fin.induction 0 fun k δ => (rescConn (εg k) (g k) (ζ k) p (rescIn x E Ed p) δ).step δ
     (rescOut κ χ εg x E Ed w wd g ζ p k δ)
 
 /-- What the layer `k` adds to the sum of the streams, divided by `τ`: `b̄_k ⊙ 𝓛_k(…)`. -/
-private noncomputable def rescTerm (k : Fin L) (p : ℝ × ℝ) : Matrix T d ℝ :=
+noncomputable def rescTerm (k : Fin L) (p : ℝ × ℝ) : Matrix T d ℝ :=
   Matrix.of fun t j => (∑ i, (rescConn (εg k) (g k) (ζ k) p (rescIn x E Ed p)
       (rescState κ χ εg x E Ed w wd g ζ p k.castSucc)).b t i)
     * rescOut κ χ εg x E Ed w wd g ζ p k (rescState κ χ εg x E Ed w wd g ζ p k.castSucc) t j
 
 omit [Fintype T] in
 /-- The recursion of the rescaled hidden states. -/
-private theorem rescState_succ_mhl (p : ℝ × ℝ) (k : Fin L) :
+theorem rescState_succ_mhl (p : ℝ × ℝ) (k : Fin L) :
     rescState κ χ εg x E Ed w wd g ζ p k.succ
       = (rescConn (εg k) (g k) (ζ k) p (rescIn x E Ed p)
           (rescState κ χ εg x E Ed w wd g ζ p k.castSucc)).step
@@ -570,7 +570,7 @@ private theorem rescState_succ_mhl (p : ℝ × ℝ) (k : Fin L) :
 
 omit [Fintype T] [Fintype d] in
 /-- A doubly stochastic mixing keeps `𝟏 u`: "As `A_ℓ 𝟏 = 𝟏`, the hidden states are …". -/
-private theorem step_add_smul_mhl {c : Connections T n} (hA : ∀ t i, ∑ m, c.A t i m = 1)
+theorem step_add_smul_mhl {c : Connections T n} (hA : ∀ t i, ∑ m, c.A t i m = 1)
     (u : Matrix T d ℝ) (τ : ℝ) (δ : Fin n → Matrix T d ℝ) (o : Matrix T d ℝ) :
     c.step (fun i => u + τ • δ i) (τ • o) = fun i => u + τ • c.step δ o i := by
   funext i
@@ -581,14 +581,14 @@ private theorem step_add_smul_mhl {c : Connections T n} (hA : ∀ t i, ∑ m, c.
 
 omit [Fintype T] in
 /-- The rows of the mixing matrix of `rescConn` add up to one. -/
-private theorem sum_rescConn_A_mhl (ε : ℝ) (g : GateBar n d) (ζ : GateIn n d)
+theorem sum_rescConn_A_mhl (ε : ℝ) (g : GateBar n d) (ζ : GateIn n d)
     (p : ℝ × ℝ) (u : Matrix T d ℝ) (δ : Fin n → Matrix T d ℝ) (t : T) (i : Fin n) :
     ∑ m, (rescConn ε g ζ p u δ).A t i m = 1 :=
   sum_row_of_mem_doublyStochastic (isScaling_sinkhorn _).mem i
 
 omit [Fintype T] in
 /-- The columns of the mixing matrix of `rescConn` add up to one. -/
-private theorem sum_col_rescConn_A_mhl (ε : ℝ) (g : GateBar n d) (ζ : GateIn n d)
+theorem sum_col_rescConn_A_mhl (ε : ℝ) (g : GateBar n d) (ζ : GateIn n d)
     (p : ℝ × ℝ) (u : Matrix T d ℝ) (δ : Fin n → Matrix T d ℝ) (t : T) (m : Fin n) :
     ∑ i, (rescConn ε g ζ p u δ).A t i m = 1 :=
   sum_col_of_mem_doublyStochastic (isScaling_sinkhorn _).mem m
@@ -596,7 +596,7 @@ private theorem sum_col_rescConn_A_mhl (ε : ℝ) (g : GateBar n d) (ζ : GateIn
 omit [Fintype T] in
 /-- **For `τ ≠ 0` the hidden states of the network,** at the parameters moved by `τ² σ` times the
 rescaled direction, are `u + τ δ_ℓ`. -/
-private theorem streamHidden_eq_mhl {τ : ℝ} (hτ : τ ≠ 0) (σ : ℝ) (ℓ : Fin (L + 1)) :
+theorem streamHidden_eq_mhl {τ : ℝ} (hτ : τ ≠ 0) (σ : ℝ) (ℓ : Fin (L + 1)) :
     streamHidden (lyr κ fun ℓ => ((w ℓ).1, τ • (w ℓ).2)
           + (τ ^ 2 * σ) • ((τ⁻¹ • (wd ℓ).1, (wd ℓ).2) : (κ ℓ).Wt)) χ.map
         (fun ℓ h => mhcConn (εg ℓ) (gatePoint (g ℓ) + (τ ^ 2 * σ) • smallGateDir n d τ (ζ ℓ)) h)
@@ -624,7 +624,7 @@ private theorem streamHidden_eq_mhl {τ : ℝ} (hτ : τ ≠ 0) (σ : ℝ) (ℓ 
 
 omit [Fintype T] in
 /-- "[…] the sum of the streams satisfies `𝟏^⊤ h_ℓ = 𝟏^⊤ h_{ℓ-1} + (𝟏^⊤ b_ℓ) τ 𝓛_ℓ(⋅)`." -/
-private theorem sum_rescState_succ_mhl (p : ℝ × ℝ) (k : Fin L) :
+theorem sum_rescState_succ_mhl (p : ℝ × ℝ) (k : Fin L) :
     ∑ i, rescState κ χ εg x E Ed w wd g ζ p k.succ i
       = ∑ i, rescState κ χ εg x E Ed w wd g ζ p k.castSucc i
         + rescTerm κ χ εg x E Ed w wd g ζ k p := by
@@ -636,7 +636,7 @@ private theorem sum_rescState_succ_mhl (p : ℝ × ℝ) (k : Fin L) :
   simp only [← Finset.sum_mul, sum_col_rescConn_A_mhl, one_mul]
 
 /-- A sequence that starts at zero is the sum of its steps. -/
-private theorem last_eq_sum_mhl {G : Type*} [AddCommMonoid G] {L : ℕ} (f : Fin (L + 1) → G)
+theorem last_eq_sum_mhl {G : Type*} [AddCommMonoid G] {L : ℕ} (f : Fin (L + 1) → G)
     (s : Fin L → G) (h0 : f 0 = 0) (h : ∀ k, f k.succ = f k.castSucc + s k) :
     f (Fin.last L) = ∑ k, s k := by
   induction L with
@@ -648,7 +648,7 @@ private theorem last_eq_sum_mhl {G : Type*} [AddCommMonoid G] {L : ℕ} (f : Fin
 
 omit [Fintype T] in
 /-- The sum of the rescaled streams after the last layer. -/
-private theorem sum_rescState_last_mhl (p : ℝ × ℝ) :
+theorem sum_rescState_last_mhl (p : ℝ × ℝ) :
     ∑ i, rescState κ χ εg x E Ed w wd g ζ p (Fin.last L) i
       = ∑ k, rescTerm κ χ εg x E Ed w wd g ζ k p :=
   last_eq_sum_mhl (fun ℓ => ∑ i, rescState κ χ εg x E Ed w wd g ζ p ℓ i) _
@@ -657,7 +657,7 @@ private theorem sum_rescState_last_mhl (p : ℝ × ℝ) :
 omit [Fintype T] in
 /-- **The output of the network for `τ ≠ 0`,** at the parameters moved by `τ² σ` times the rescaled
 direction. -/
-private theorem mhcFam_eq_mhl (D Dd : Matrix d dOut ℝ) {τ : ℝ} (hτ : τ ≠ 0) (σ : ℝ) :
+theorem mhcFam_eq_mhl (D Dd : Matrix d dOut ℝ) {τ : ℝ} (hτ : τ ≠ 0) (σ : ℝ) :
     mhcFam κ χ εg n (smallMhc κ E w g D τ
         + (τ ^ 2 * σ) • smallMhcDir κ n τ (Ed, (wd, ζ), Dd)) x
       = (χ (Fin.last L)).map ((n : ℝ) • rescIn x E Ed (τ, σ)
@@ -681,7 +681,7 @@ end Rescaled
 
 omit [Fintype T] in
 /-- The numbers of a gate are analytic in `τ`, `σ` where the streams are. -/
-private theorem analytic_gateVal_mhl {c : Type} {εg : ℝ} (hεg : 0 < εg) (φ : Matrix d c ℝ)
+theorem analytic_gateVal_mhl {c : Type} {εg : ℝ} (hεg : 0 < εg) (φ : Matrix d c ℝ)
     (φd : Matrix (Fin n × d) c ℝ) (βd : c → ℝ) (αd : ℝ) {u : ℝ × ℝ → Matrix T d ℝ}
     (hu : ∀ t j, AnalyticOnNhd ℝ (fun p => u p t j) Set.univ)
     {δ : ℝ × ℝ → Fin n → Matrix T d ℝ}
@@ -700,7 +700,7 @@ private theorem analytic_gateVal_mhl {c : Type} {εg : ℝ} (hεg : 0 < εg) (φ
 
 omit [Fintype T] in
 /-- The logits are analytic in `τ`, `σ` where the streams are. -/
-private theorem analytic_logitVal_mhl {εg : ℝ} (hεg : 0 < εg) (φ : Matrix d (Fin n × Fin n) ℝ)
+theorem analytic_logitVal_mhl {εg : ℝ} (hεg : 0 < εg) (φ : Matrix d (Fin n × Fin n) ℝ)
     (φd : Matrix (Fin n × d) (Fin n × Fin n) ℝ) (βd : Matrix (Fin n) (Fin n) ℝ) (αd : ℝ)
     {u : ℝ × ℝ → Matrix T d ℝ} (hu : ∀ t j, AnalyticOnNhd ℝ (fun p => u p t j) Set.univ)
     {δ : ℝ × ℝ → Fin n → Matrix T d ℝ}
@@ -730,7 +730,7 @@ variable {κ : Fin L → LayerSpec T d}
 
 omit [Fintype T] [Fintype d] in
 /-- The first state is analytic in `τ`, `σ`. -/
-private theorem analytic_rescIn_mhl (t : T) (j : d) :
+theorem analytic_rescIn_mhl (t : T) (j : d) :
     AnalyticOnNhd ℝ (fun p => rescIn x E Ed p t j) Set.univ := by
   simp only [rescIn, Matrix.mul_apply]
   exact Finset.analyticOnNhd_fun_sum _ fun q _ => analyticOnNhd_const.mul
@@ -739,7 +739,7 @@ private theorem analytic_rescIn_mhl (t : T) (j : d) :
 
 include hκ hχ hεg in
 /-- The output of a layer is analytic in `τ`, `σ` where the streams are. -/
-private theorem analytic_rescOut_mhl (k : Fin L) {δ : ℝ × ℝ → Fin n → Matrix T d ℝ}
+theorem analytic_rescOut_mhl (k : Fin L) {δ : ℝ × ℝ → Fin n → Matrix T d ℝ}
     (hδ : ∀ i t j, AnalyticOnNhd ℝ (fun p => δ p i t j) Set.univ) (t : T) (j : d) :
     AnalyticOnNhd ℝ (fun p => rescOut κ χ εg x E Ed w wd g ζ p k (δ p) t j) Set.univ := by
   have hq : AnalyticOnNhd ℝ (fun p : ℝ × ℝ => w k + (p.1 * p.2) • wd k) Set.univ :=
@@ -752,7 +752,7 @@ private theorem analytic_rescOut_mhl (k : Fin L) {δ : ℝ × ℝ → Fin n → 
 
 include hκ hχ hεg in
 /-- **The rescaled hidden states are analytic in `τ`, `σ`,** also at `τ = 0`. -/
-private theorem analytic_rescState_mhl (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
+theorem analytic_rescState_mhl (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
     AnalyticOnNhd ℝ (fun p => rescState κ χ εg x E Ed w wd g ζ p ℓ i t j) Set.univ := by
   induction ℓ using Fin.induction generalizing i t j with
   | zero => exact analyticOnNhd_const
@@ -767,7 +767,7 @@ private theorem analytic_rescState_mhl (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (
 
 include hκ hχ hεg in
 /-- The terms of the layers in the sum of the streams are analytic in `τ`, `σ`. -/
-private theorem analytic_rescTerm_mhl (k : Fin L) (t : T) (j : d) :
+theorem analytic_rescTerm_mhl (k : Fin L) (t : T) (j : d) :
     AnalyticOnNhd ℝ (fun p => rescTerm κ χ εg x E Ed w wd g ζ k p t j) Set.univ := by
   have h1 := analytic_rescState_mhl hκ hχ hεg x E Ed w wd g ζ k.castSucc
   have h2 : AnalyticOnNhd ℝ (fun p => ∑ i, (rescConn (εg k) (g k) (ζ k) p (rescIn x E Ed p)
@@ -780,7 +780,7 @@ end Rescaled
 
 /-- **The mixed derivative.** If `f(0, σ)` does not depend on `σ`, then `∂_σ f(τ, 0) / τ` converges
 to the derivative in `σ` of `g(σ) = ∂_τ f(0, σ)`, since the second derivative is symmetric. -/
-private theorem tendsto_mixed_mhl {f : ℝ × ℝ → ℝ} (hf : AnalyticOnNhd ℝ f Set.univ) {g : ℝ → ℝ}
+theorem tendsto_mixed_mhl {f : ℝ × ℝ → ℝ} (hf : AnalyticOnNhd ℝ f Set.univ) {g : ℝ → ℝ}
     {c : ℝ} (h0 : ∀ σ, f (0, σ) = f (0, 0)) (hg : ∀ σ, HasDerivAt (fun τ => f (τ, σ)) (g σ) 0)
     (hc : HasDerivAt g c 0) :
     Tendsto (fun τ => τ⁻¹ * fderiv ℝ f (τ, 0) (0, 1)) (𝓝[≠] 0) (𝓝 c) := by
@@ -829,7 +829,7 @@ variable {V F G : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCo
   [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 /-- The derivative in the first variable is the joint derivative along `(η, 0)`. -/
-private theorem fderiv_fst_mhl {Φ : V → F → G} {a : V} {b : F}
+theorem fderiv_fst_mhl {Φ : V → F → G} {a : V} {b : F}
     (h : DifferentiableAt ℝ (fun p : V × F => Φ p.1 p.2) (a, b)) (η : V) :
     fderiv ℝ (fun q => Φ q b) a η = fderiv ℝ (fun p : V × F => Φ p.1 p.2) (a, b) (η, 0) := by
   have h1 := h.hasFDerivAt.comp a (hasFDerivAt_prodMk_left (𝕜 := ℝ) a b)
@@ -838,7 +838,7 @@ private theorem fderiv_fst_mhl {Φ : V → F → G} {a : V} {b : F}
   rfl
 
 /-- The derivative in the second variable is the joint derivative along `(0, η)`. -/
-private theorem fderiv_snd_mhl {Φ : V → F → G} {a : V} {b : F}
+theorem fderiv_snd_mhl {Φ : V → F → G} {a : V} {b : F}
     (h : DifferentiableAt ℝ (fun p : V × F => Φ p.1 p.2) (a, b)) (η : F) :
     fderiv ℝ (Φ a) b η = fderiv ℝ (fun p : V × F => Φ p.1 p.2) (a, b) (0, η) := by
   have h1 := h.hasFDerivAt.comp b (hasFDerivAt_prodMk_right (𝕜 := ℝ) a b)
@@ -847,7 +847,7 @@ private theorem fderiv_snd_mhl {Φ : V → F → G} {a : V} {b : F}
   rfl
 
 /-- The chain rule for a map of two variables along a curve. -/
-private theorem hasDerivAt_two_mhl {Φ : V → F → G} {a : ℝ → V} {b : ℝ → F} {a₀ a' : V} {b₀ b' : F}
+theorem hasDerivAt_two_mhl {Φ : V → F → G} {a : ℝ → V} {b : ℝ → F} {a₀ a' : V} {b₀ b' : F}
     (h : DifferentiableAt ℝ (fun p : V × F => Φ p.1 p.2) (a₀, b₀)) (ha : HasDerivAt a a' 0)
     (hb : HasDerivAt b b' 0) (ha0 : a 0 = a₀) (hb0 : b 0 = b₀) :
     HasDerivAt (fun s => Φ (a s) (b s))
@@ -860,14 +860,14 @@ private theorem hasDerivAt_two_mhl {Φ : V → F → G} {a : ℝ → V} {b : ℝ
   exact h1
 
 /-- A continuous linear map along a curve. -/
-private theorem hasDerivAt_clm_mhl (A : V →L[ℝ] F) {v : ℝ → V} {v' : V} {s : ℝ}
+theorem hasDerivAt_clm_mhl (A : V →L[ℝ] F) {v : ℝ → V} {v' : V} {s : ℝ}
     (h : HasDerivAt v v' s) : HasDerivAt (fun s => A (v s)) (A v') s :=
   A.hasFDerivAt.comp_hasDerivAt s h
 
 end Generic
 
 /-- The product rule for an entry of a product of matrices. -/
-private theorem hasDerivAt_mul_apply_mhl {l q c : Type*} [Fintype q] {A : ℝ → Matrix l q ℝ}
+theorem hasDerivAt_mul_apply_mhl {l q c : Type*} [Fintype q] {A : ℝ → Matrix l q ℝ}
     {M : ℝ → Matrix q c ℝ} {A' : Matrix l q ℝ} {M' : Matrix q c ℝ} {s : ℝ} {t : l} {e : c}
     (hA : ∀ k, HasDerivAt (fun s => A s t k) (A' t k) s)
     (hM : ∀ k, HasDerivAt (fun s => M s k e) (M' k e) s) :
@@ -877,7 +877,7 @@ private theorem hasDerivAt_mul_apply_mhl {l q c : Type*} [Fintype q] {A : ℝ �
   exact h
 
 /-- `a(τ) + τ f(τ)` has the derivative `f(0)` at `0`, if `a'(0) = 0`. -/
-private theorem hasDerivAt_add_mul_mhl {a f : ℝ → ℝ} (ha : HasDerivAt a 0 0)
+theorem hasDerivAt_add_mul_mhl {a f : ℝ → ℝ} (ha : HasDerivAt a 0 0)
     (hf : DifferentiableAt ℝ f 0) : HasDerivAt (fun τ => a τ + τ * f τ) (f 0) 0 := by
   have h := ha.fun_add ((hasDerivAt_id (0 : ℝ)).fun_mul hf.hasDerivAt)
   simpa only [id_eq, zero_add, one_mul, zero_mul, add_zero] using h
@@ -888,7 +888,7 @@ variable {c : Type} (φ : Matrix d c ℝ) (φd : Matrix (Fin n × d) c ℝ) (βd
 
 omit [Fintype T] in
 /-- At `τ = 0` the numbers of a gate are `û φ̄`. -/
-private theorem gateVal_zero_mhl (hn : 1 ≤ n) (εg σ : ℝ) (u : Matrix T d ℝ)
+theorem gateVal_zero_mhl (hn : 1 ≤ n) (εg σ : ℝ) (u : Matrix T d ℝ)
     (δ : Fin n → Matrix T d ℝ) (t : T) (e : c) :
     gateVal εg φ φd βd αd (0, σ) u δ t e = (Skips.rmsNorm εg u * φ) t e := by
   simp only [gateVal, zero_smul, add_zero, zero_mul, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
@@ -897,13 +897,13 @@ private theorem gateVal_zero_mhl (hn : 1 ≤ n) (εg σ : ℝ) (u : Matrix T d �
 
 /-- The derivative of the numbers of a gate in `τ`, at `τ = 0`, where the streams are
 `u + τ v_i`. -/
-private noncomputable def gateDot (εg : ℝ) (u : Matrix T d ℝ) (v : Fin n → Matrix T d ℝ) (σ : ℝ)
+noncomputable def gateDot (εg : ℝ) (u : Matrix T d ℝ) (v : Fin n → Matrix T d ℝ) (σ : ℝ)
     (t : T) (e : c) : ℝ :=
   (stateDir εg u v * (blockConst n φ + σ • blockDiff φd)) t e
     + σ * ((Skips.rmsNorm εg u * blockSum φd) t e + βd e)
 
 /-- **The derivative of a gate in `τ`** at `τ = 0`, for a fixed `σ`. -/
-private theorem hasDerivAt_gateVal_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg) (σ : ℝ)
+theorem hasDerivAt_gateVal_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg) (σ : ℝ)
     {u : Matrix T d ℝ} {U : ℝ → Matrix T d ℝ} (hU : U 0 = u) {δ : ℝ → Fin n → Matrix T d ℝ}
     (hh : ∀ i t j, HasDerivAt (fun τ => (U τ + τ • δ τ i) t j) (δ 0 i t j) 0) (t : T) (e : c) :
     HasDerivAt (fun τ => gateVal εg φ φd βd αd (τ, σ) (U τ) (δ τ) t e)
@@ -940,7 +940,7 @@ private theorem hasDerivAt_gateVal_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < ε
 
 /-- **The mixed derivative of a gate** is `gateDir`, if the changes `Γ_i` of the streams along `σ`
 add up to zero. -/
-private theorem hasDerivAt_gateDot_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg) (u : Matrix T d ℝ)
+theorem hasDerivAt_gateDot_mhl (hn : 1 ≤ n) {εg : ℝ} (hεg : 0 < εg) (u : Matrix T d ℝ)
     {v : ℝ → Fin n → Matrix T d ℝ} {Γ : Fin n → Matrix T d ℝ}
     (hv : ∀ i t j, HasDerivAt (fun σ => v σ i t j) (Γ i t j) 0) (hΓ : ∀ t j, ∑ i, Γ i t j = 0)
     (t : T) (e : c) :
@@ -991,14 +991,14 @@ variable {κ : Fin L → LayerSpec T d}
 
 omit [Fintype T] [Fintype d] in
 /-- The first state at `τ = 0`. -/
-private theorem rescIn_zero_mhl (σ : ℝ) : rescIn x E Ed (0, σ) = x * E := by
+theorem rescIn_zero_mhl (σ : ℝ) : rescIn x E Ed (0, σ) = x * E := by
   simp only [rescIn, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, zero_smul,
     add_zero]
 
 omit [Fintype T] in
 include hn in
 /-- The read gates at `τ = 0`. -/
-private theorem rescConn_a_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) (t : T)
+theorem rescConn_a_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) (t : T)
     (i : Fin n) : (rescConn (εg k) (g k) (ζ k) (0, σ) (rescIn x E Ed (0, σ)) δ).a t i
       = (trueData κ χ εg w g (x * E)).a k t i := by
   rw [rescIn_zero_mhl]
@@ -1007,7 +1007,7 @@ private theorem rescConn_a_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (
 omit [Fintype T] in
 include hn in
 /-- The write gates at `τ = 0`. -/
-private theorem rescConn_b_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) (t : T)
+theorem rescConn_b_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) (t : T)
     (i : Fin n) : (rescConn (εg k) (g k) (ζ k) (0, σ) (rescIn x E Ed (0, σ)) δ).b t i
       = (trueData κ χ εg w g (x * E)).b k t i := by
   rw [rescIn_zero_mhl]
@@ -1017,7 +1017,7 @@ private theorem rescConn_b_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (
 omit [Fintype T] in
 include hn in
 /-- What a layer reads at `τ = 0`: `ā u`. -/
-private theorem rescRead_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) :
+theorem rescRead_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) :
     (rescConn (εg k) (g k) (ζ k) (0, σ) (rescIn x E Ed (0, σ)) δ).read
         (fun i => rescIn x E Ed (0, σ) + (0 : ℝ) • δ i)
       = scaleRows (fun t => ∑ i, (trueData κ χ εg w g (x * E)).a k t i) (x * E) := by
@@ -1031,7 +1031,7 @@ private theorem rescRead_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k 
 omit [Fintype T] in
 include hn in
 /-- The output of a layer at `τ = 0`. -/
-private theorem rescOut_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) :
+theorem rescOut_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) :
     rescOut κ χ εg x E Ed w wd g ζ (0, σ) k δ = (trueData κ χ εg w g (x * E)).o k := by
   simp only [rescOut]
   rw [rescRead_zero_mhl (κ := κ) (χ := χ) hn x E Ed w g ζ σ δ k, zero_mul, zero_smul, add_zero]
@@ -1040,7 +1040,7 @@ private theorem rescOut_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k :
 omit [Fintype T] in
 include hn in
 /-- The logits at `τ = 0`: `Ω_k`, plus `σ` times the change in equation (15). -/
-private theorem logitVal_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) (t : T)
+theorem logitVal_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k : Fin L) (t : T)
     (r m : Fin n) :
     logitVal (εg k) (g k).2.2 (ζ k).2.2.1 (ζ k).2.2.2.1 (ζ k).2.2.2.2 (0, σ)
         (rescIn x E Ed (0, σ)) δ t r m
@@ -1058,7 +1058,7 @@ private theorem logitVal_zero_mhl (σ : ℝ) (δ : Fin n → Matrix T d ℝ) (k 
 omit [Fintype T] in
 include hn in
 /-- The mixing matrix at `τ = 0` and `σ = 0`: `A_k`. -/
-private theorem rescConn_A_zero_mhl (δ : Fin n → Matrix T d ℝ) (k : Fin L) (t : T) :
+theorem rescConn_A_zero_mhl (δ : Fin n → Matrix T d ℝ) (k : Fin L) (t : T) :
     (rescConn (εg k) (g k) (ζ k) (0, 0) (rescIn x E Ed (0, 0)) δ).A t
       = sinkhorn ((trueData κ χ εg w g (x * E)).Ω k t) := by
   refine congrArg sinkhorn (Matrix.ext fun r m => ?_)
@@ -1068,7 +1068,7 @@ omit [Fintype T] in
 include hn in
 /-- **The derivative of the mixing matrix in `σ`,** at `τ = 0`: `Ȧ_k`, for streams with the value
 `Δ` at `σ = 0`. -/
-private theorem hasDerivAt_rescConn_A_mhl {δ : ℝ → Fin n → Matrix T d ℝ} (k : Fin L)
+theorem hasDerivAt_rescConn_A_mhl {δ : ℝ → Fin n → Matrix T d ℝ} (k : Fin L)
     (hδ0 : δ 0 = (trueData κ χ εg w g (x * E)).delta k.castSucc)
     (hδ : ∀ i t j, DifferentiableAt ℝ (fun σ => δ σ i t j) 0) (t : T) (i m : Fin n) :
     HasDerivAt (fun σ => (rescConn (εg k) (g k) (ζ k) (0, σ) (rescIn x E Ed (0, σ)) (δ σ)).A t i m)
@@ -1097,7 +1097,7 @@ private theorem hasDerivAt_rescConn_A_mhl {δ : ℝ → Fin n → Matrix T d ℝ
 omit [Fintype T] in
 include hn in
 /-- The recursion of the rescaled states at `τ = 0`. -/
-private theorem rescState_zero_succ_mhl (σ : ℝ) (k : Fin L) (i : Fin n) (t : T) (j : d) :
+theorem rescState_zero_succ_mhl (σ : ℝ) (k : Fin L) (i : Fin n) (t : T) (j : d) :
     rescState κ χ εg x E Ed w wd g ζ (0, σ) k.succ i t j
       = ∑ m, (rescConn (εg k) (g k) (ζ k) (0, σ) (rescIn x E Ed (0, σ))
           (rescState κ χ εg x E Ed w wd g ζ (0, σ) k.castSucc)).A t i m
@@ -1109,7 +1109,7 @@ private theorem rescState_zero_succ_mhl (σ : ℝ) (k : Fin L) (i : Fin n) (t : 
 omit [Fintype T] in
 include hn in
 /-- **The rescaled states at `τ = 0`** are `Δ_ℓ`, and their derivative in `σ` is `Γ_ℓ`. -/
-private theorem rescState_zero_mhl (ℓ : Fin (L + 1)) :
+theorem rescState_zero_mhl (ℓ : Fin (L + 1)) :
     rescState κ χ εg x E Ed w wd g ζ (0, 0) ℓ = (trueData κ χ εg w g (x * E)).delta ℓ
       ∧ ∀ i t j, HasDerivAt (fun σ => rescState κ χ εg x E Ed w wd g ζ (0, σ) ℓ i t j)
         ((trueData κ χ εg w g (x * E)).gamma εg (x * E) ζ ℓ i t j) 0 := by
@@ -1153,7 +1153,7 @@ variable {κ : Fin L → LayerSpec T d}
 
 /-- The derivative in `τ`, at `τ = 0`, of what the layer `k` reads, when the streams are
 `u + τ v_i`. Here `εg` is the constant of the gates of this layer. -/
-private noncomputable def readDot (F : FirstOrder κ n) (εg : ℝ) (φ : Matrix d (Fin n) ℝ)
+noncomputable def readDot (F : FirstOrder κ n) (εg : ℝ) (φ : Matrix d (Fin n) ℝ)
     (ζ : GateIn n d) (u : Matrix T d ℝ) (k : Fin L) (v : Fin n → Matrix T d ℝ) (σ : ℝ) :
     Matrix T d ℝ :=
   Matrix.of fun t j => (∑ i, F.a k t i * (1 - F.a k t i)
@@ -1161,7 +1161,7 @@ private noncomputable def readDot (F : FirstOrder κ n) (εg : ℝ) (φ : Matrix
 
 /-- The derivative in `τ`, at `τ = 0`, of the term of the layer `k`, when the streams are
 `u + τ v_i`. Here `χ` is the normalization of this layer and `εg` the constant of its gates. -/
-private noncomputable def termDot (F : FirstOrder κ n) (χ : Normalization) (εg : ℝ)
+noncomputable def termDot (F : FirstOrder κ n) (χ : Normalization) (εg : ℝ)
     (g : GateBar n d) (ζ : GateIn n d) (u : Matrix T d ℝ) (k : Fin L) (q : (κ k).Wt)
     (v : Fin n → Matrix T d ℝ) (σ : ℝ) : Matrix T d ℝ :=
   Matrix.of fun t j => (∑ i, F.b k t i * (1 - F.b k t i / 2)
@@ -1172,7 +1172,7 @@ private noncomputable def termDot (F : FirstOrder κ n) (χ : Normalization) (ε
 
 include hκ hχ hεg in
 /-- The streams along `τ`, for a fixed `σ`. -/
-private theorem hasDerivAt_streams_mhl (σ : ℝ) (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
+theorem hasDerivAt_streams_mhl (σ : ℝ) (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
     HasDerivAt (fun τ => (rescIn x E Ed (τ, σ)
         + τ • rescState κ χ εg x E Ed w wd g ζ (τ, σ) ℓ i) t j)
       (rescState κ χ εg x E Ed w wd g ζ (0, σ) ℓ i t j) 0 := by
@@ -1197,7 +1197,7 @@ private theorem hasDerivAt_streams_mhl (σ : ℝ) (ℓ : Fin (L + 1)) (i : Fin n
 
 include hκ hχ hεg hn in
 /-- **The derivative of the term of a layer in `τ`,** at `τ = 0`, for a fixed `σ`. -/
-private theorem hasDerivAt_rescTerm_mhl (σ : ℝ) (k : Fin L) (t : T) (j : d) :
+theorem hasDerivAt_rescTerm_mhl (σ : ℝ) (k : Fin L) (t : T) (j : d) :
     HasDerivAt (fun τ => rescTerm κ χ εg x E Ed w wd g ζ k (τ, σ) t j)
       (termDot (trueData κ χ εg w g (x * E)) (χ k.castSucc) (εg k) (g k) (ζ k) (x * E) k (wd k)
         (rescState κ χ εg x E Ed w wd g ζ (0, σ) k.castSucc) σ t j) 0 := by
@@ -1265,7 +1265,7 @@ private theorem hasDerivAt_rescTerm_mhl (σ : ℝ) (k : Fin L) (t : T) (j : d) :
 
 include hεg hn in
 /-- **The mixed derivative of the term of a layer** is `Ψ_k` of equation (17). -/
-private theorem hasDerivAt_termDot_mhl (k : Fin L) (t : T) (j : d) :
+theorem hasDerivAt_termDot_mhl (k : Fin L) (t : T) (j : d) :
     HasDerivAt (fun σ => termDot (trueData κ χ εg w g (x * E)) (χ k.castSucc) (εg k) (g k)
         (ζ k) (x * E) k (wd k) (rescState κ χ εg x E Ed w wd g ζ (0, σ) k.castSucc) σ t j)
       ((trueData κ χ εg w g (x * E)).psiLayer χ εg (x * E) k (wd, ζ) t j) 0 := by
@@ -1305,7 +1305,7 @@ private theorem hasDerivAt_termDot_mhl (k : Fin L) (t : T) (j : d) :
 
 include hκ hχ hεg hn in
 /-- **`τ⁻¹ ∂_σ` of the terms of the layers converges to `Ψ`,** entry by entry. -/
-private theorem tendsto_rescTerm_mhl (t : T) (j : d) :
+theorem tendsto_rescTerm_mhl (t : T) (j : d) :
     Tendsto (fun τ => τ⁻¹ * fderiv ℝ
         (fun p => (∑ k, rescTerm κ χ εg x E Ed w wd g ζ k p) t j) (τ, 0) (0, 1)) (𝓝[≠] 0)
       (𝓝 ((trueData κ χ εg w g (x * E)).psi χ εg (x * E) (wd, ζ) t j)) := by
@@ -1330,7 +1330,7 @@ end Rescaled
 omit [Fintype dOut] in
 /-- The derivative of a normalization is continuous in the point and the direction together, and
 so is the derivative of the readout. -/
-private theorem continuous_readout_mhl {χ : Normalization} (hχ : χ.Pos) (D Dd : Matrix d dOut ℝ) :
+theorem continuous_readout_mhl {χ : Normalization} (hχ : χ.Pos) (D Dd : Matrix d dOut ℝ) :
     Continuous fun p : Matrix T d ℝ × Matrix T d ℝ =>
       fderiv ℝ (χ.map : Matrix T d ℝ → Matrix T d ℝ) p.1 p.2 * D + χ.map p.1 * Dd := by
   have h1 : ContDiff ℝ 1 (χ.map : Matrix T d ℝ → Matrix T d ℝ) :=
@@ -1351,20 +1351,20 @@ variable {κ : Fin L → LayerSpec T d}
   (D Dd : Matrix d dOut ℝ)
 
 /-- The sum of the terms of all layers. -/
-private noncomputable def rescSum (κ : Fin L → LayerSpec T d) (χ : HiddenNorm L) (εg : Fin L → ℝ)
+noncomputable def rescSum (κ : Fin L → LayerSpec T d) (χ : HiddenNorm L) (εg : Fin L → ℝ)
     (x : Matrix T dIn ℝ) (E Ed : Matrix dIn d ℝ) (w wd : LayerWts κ) (g : Fin L → GateBar n d)
     (ζ : Fin L → GateIn n d) (p : ℝ × ℝ) : Matrix T d ℝ :=
   ∑ k, rescTerm κ χ εg x E Ed w wd g ζ k p
 
 /-- The derivative in `σ`, at `σ = 0`, of the sum of the terms of all layers. -/
-private noncomputable def rescSumDir (κ : Fin L → LayerSpec T d) (χ : HiddenNorm L) (εg : Fin L → ℝ)
+noncomputable def rescSumDir (κ : Fin L → LayerSpec T d) (χ : HiddenNorm L) (εg : Fin L → ℝ)
     (x : Matrix T dIn ℝ) (E Ed : Matrix dIn d ℝ) (w wd : LayerWts κ) (g : Fin L → GateBar n d)
     (ζ : Fin L → GateIn n d) (τ : ℝ) : Matrix T d ℝ :=
   Matrix.of fun t j => fderiv ℝ (fun p => rescSum κ χ εg x E Ed w wd g ζ p t j) (τ, 0) (0, 1)
 
 include hκ hχ hεg in
 /-- The sum of the terms of all layers is analytic in `τ`, `σ`. -/
-private theorem analytic_rescSum_mhl (t : T) (j : d) :
+theorem analytic_rescSum_mhl (t : T) (j : d) :
     AnalyticOnNhd ℝ (fun p => rescSum κ χ εg x E Ed w wd g ζ p t j) Set.univ := by
   simp only [rescSum, Matrix.sum_apply]
   exact Finset.analyticOnNhd_fun_sum _ fun k _ =>
@@ -1372,7 +1372,7 @@ private theorem analytic_rescSum_mhl (t : T) (j : d) :
 
 include hκ hχ hεg in
 /-- **The derivative of the output for `τ ≠ 0`,** along the rescaled direction. -/
-private theorem fderiv_mhcFam_mhl {τ : ℝ} (hτ : τ ≠ 0) :
+theorem fderiv_mhcFam_mhl {τ : ℝ} (hτ : τ ≠ 0) :
     fderiv ℝ (fun θ => mhcFam κ χ εg n θ x) (smallMhc κ E w g D τ)
         (smallMhcDir κ n τ (Ed, (wd, ζ), Dd))
       = fderiv ℝ ((χ (Fin.last L)).map : Matrix T d ℝ → Matrix T d ℝ)
@@ -1492,20 +1492,20 @@ section Bounded
 variable {ι : Type*}
 
 /-- A family of numbers is bounded. -/
-private def BddFam (f : ι → ℝ) : Prop := ∃ C, ∀ u, |f u| ≤ C
+def BddFam (f : ι → ℝ) : Prop := ∃ C, ∀ u, |f u| ≤ C
 
 /-- A constant family is bounded. -/
-private theorem BddFam.const (c : ℝ) : BddFam fun _ : ι => c := ⟨|c|, fun _ => le_rfl⟩
+theorem BddFam.const (c : ℝ) : BddFam fun _ : ι => c := ⟨|c|, fun _ => le_rfl⟩
 
 /-- Sums of bounded families are bounded. -/
-private theorem BddFam.add {f f' : ι → ℝ} (hf : BddFam f) (hf' : BddFam f') :
+theorem BddFam.add {f f' : ι → ℝ} (hf : BddFam f) (hf' : BddFam f') :
     BddFam fun u => f u + f' u := by
   obtain ⟨C, hC⟩ := hf
   obtain ⟨C', hC'⟩ := hf'
   exact ⟨C + C', fun u => (abs_add_le _ _).trans (add_le_add (hC u) (hC' u))⟩
 
 /-- Products of bounded families are bounded. -/
-private theorem BddFam.mul {f f' : ι → ℝ} (hf : BddFam f) (hf' : BddFam f') :
+theorem BddFam.mul {f f' : ι → ℝ} (hf : BddFam f) (hf' : BddFam f') :
     BddFam fun u => f u * f' u := by
   obtain ⟨C, hC⟩ := hf
   obtain ⟨C', hC'⟩ := hf'
@@ -1514,20 +1514,20 @@ private theorem BddFam.mul {f f' : ι → ℝ} (hf : BddFam f) (hf' : BddFam f')
   exact mul_le_mul (hC u) (hC' u) (abs_nonneg _) ((abs_nonneg _).trans (hC u))
 
 /-- Differences of bounded families are bounded. -/
-private theorem BddFam.sub {f f' : ι → ℝ} (hf : BddFam f) (hf' : BddFam f') :
+theorem BddFam.sub {f f' : ι → ℝ} (hf : BddFam f) (hf' : BddFam f') :
     BddFam fun u => f u - f' u := by
   have h := hf.add ((BddFam.const (-1)).mul hf')
   simpa only [neg_mul, one_mul, ← sub_eq_add_neg] using h
 
 /-- Finite sums of bounded families are bounded. -/
-private theorem BddFam.sum {κ : Type*} (s : Finset κ) {f : κ → ι → ℝ} (h : ∀ k, BddFam (f k)) :
+theorem BddFam.sum {κ : Type*} (s : Finset κ) {f : κ → ι → ℝ} (h : ∀ k, BddFam (f k)) :
     BddFam fun u => ∑ k ∈ s, f k u := by
   choose C hC using h
   exact ⟨∑ k ∈ s, C k, fun u => (Finset.abs_sum_le_sum_abs _ _).trans
     (Finset.sum_le_sum fun k _ => hC k u)⟩
 
 /-- Matrices with bounded entries are bounded. -/
-private theorem exists_norm_le_mhl {l m : Type*} [Fintype l] [Fintype m] {f : ι → Matrix l m ℝ}
+theorem exists_norm_le_mhl {l m : Type*} [Fintype l] [Fintype m] {f : ι → Matrix l m ℝ}
     (h : ∀ i j, BddFam fun u => f u i j) : ∃ C, ∀ u, ‖f u‖ ≤ C := by
   choose C hC using h
   refine ⟨∑ i, ∑ j, |C i j|, fun u => ?_⟩
@@ -1540,7 +1540,7 @@ private theorem exists_norm_le_mhl {l m : Type*} [Fintype l] [Fintype m] {f : ι
       (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ i))
 
 /-- A continuous function of bounded points of a proper space is bounded. -/
-private theorem BddFam.comp_continuous {V : Type*} [NormedAddCommGroup V] [ProperSpace V]
+theorem BddFam.comp_continuous {V : Type*} [NormedAddCommGroup V] [ProperSpace V]
     {G : V → ℝ} (hG : Continuous G) {f : ι → V} (hf : ∃ C, ∀ u, ‖f u‖ ≤ C) :
     BddFam fun u => G (f u) := by
   obtain ⟨B, hB⟩ := hf
@@ -1549,7 +1549,7 @@ private theorem BddFam.comp_continuous {V : Type*} [NormedAddCommGroup V] [Prope
 
 omit [Fintype T] in
 /-- The factor `ς(u)^{-1/2}` is bounded. -/
-private theorem bdd_rmsFactor_mhl {ε : ℝ} (hε : 0 < ε) (f : ι → Matrix T d ℝ) (t : T) :
+theorem bdd_rmsFactor_mhl {ε : ℝ} (hε : 0 < ε) (f : ι → Matrix T d ℝ) (t : T) :
     BddFam fun u => rmsFactor ε (f u) t := by
   refine ⟨(Real.sqrt ε)⁻¹, fun u => ?_⟩
   have h1 : ε ≤ (f u t ⬝ᵥ f u t) / (Fintype.card d : ℝ) + ε :=
@@ -1560,7 +1560,7 @@ private theorem bdd_rmsFactor_mhl {ε : ℝ} (hε : 0 < ε) (f : ι → Matrix T
 
 omit [Fintype T] in
 /-- The entries of `N(u)` are bounded. -/
-private theorem bdd_rmsNorm_mhl {ε : ℝ} (hε : 0 < ε) (f : ι → Matrix T d ℝ) (t : T) (j : d) :
+theorem bdd_rmsNorm_mhl {ε : ℝ} (hε : 0 < ε) (f : ι → Matrix T d ℝ) (t : T) (j : d) :
     BddFam fun u => Skips.rmsNorm ε (f u) t j := by
   refine ⟨Real.sqrt (Fintype.card d), fun u => Real.abs_le_sqrt ?_⟩
   have hc : (0 : ℝ) < Fintype.card d := Nat.cast_pos.2 (Fintype.card_pos_iff.2 ⟨j⟩)
@@ -1580,7 +1580,7 @@ private theorem bdd_rmsNorm_mhl {ε : ℝ} (hε : 0 < ε) (f : ι → Matrix T d
 
 /-- **The derivative of RMSNorm at `ā u` along `α u + z` is bounded** if `α / ā` and `z` are: along
 `h` itself it is `(1 - ‖v‖² / d) v` for `v = N(h)`. -/
-private theorem bdd_fderiv_rmsNorm_mhl [DecidableEq d] {ε : ℝ} (hε : 0 < ε)
+theorem bdd_fderiv_rmsNorm_mhl [DecidableEq d] {ε : ℝ} (hε : 0 < ε)
     {f z : ι → Matrix T d ℝ} {c : ι → T → ℝ} (hc : ∀ t, BddFam fun u => c u t)
     (hz : ∀ t j, BddFam fun u => z u t j) (t : T) (j : d) :
     BddFam fun u => fderiv ℝ (Skips.rmsNorm ε) (f u)
@@ -1623,12 +1623,12 @@ variable {V F G : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCo
   [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 /-- A continuously differentiable map of two variables, in the second one. -/
-private theorem contDiff_snd_mhl {Φ : V → F → G}
+theorem contDiff_snd_mhl {Φ : V → F → G}
     (h : ContDiff ℝ 1 fun p : V × F => Φ p.1 p.2) (a : V) : ContDiff ℝ 1 (Φ a) :=
   h.comp (contDiff_const.prodMk contDiff_id)
 
 /-- The derivative in the first variable is continuous in the second one. -/
-private theorem continuous_fderiv_fst_mhl {Φ : V → F → G}
+theorem continuous_fderiv_fst_mhl {Φ : V → F → G}
     (h : ContDiff ℝ 1 fun p : V × F => Φ p.1 p.2) (a η : V) :
     Continuous fun b => fderiv ℝ (fun q => Φ q b) a η := by
   simp only [fun b => fderiv_fst_mhl ((h.differentiable one_ne_zero) (a, b)) η]
@@ -1643,13 +1643,13 @@ section BoundedData
 
 omit [Fintype T] in
 /-- The numbers `û φ̄` are bounded. -/
-private theorem bdd_rmsNorm_mul_mhl {εg : ℝ} (hεg : 0 < εg) {c : Type} (φ : Matrix d c ℝ) (t : T)
+theorem bdd_rmsNorm_mul_mhl {εg : ℝ} (hεg : 0 < εg) {c : Type} (φ : Matrix d c ℝ) (t : T)
     (e : c) : BddFam fun u : Matrix T d ℝ => (Skips.rmsNorm εg u * φ) t e := by
   simp only [Matrix.mul_apply]
   exact BddFam.sum _ fun j => (bdd_rmsNorm_mhl hεg id t j).mul (BddFam.const _)
 
 /-- The input `v = N(ā u)` of a layer is bounded. -/
-private theorem bdd_layerInput_mhl {ε : ℝ} (hε : 0 < ε) (a : Matrix T d ℝ → T → Fin n → ℝ) :
+theorem bdd_layerInput_mhl {ε : ℝ} (hε : 0 < ε) (a : Matrix T d ℝ → T → Fin n → ℝ) :
     ∃ C, ∀ u, ‖layerInput (.rms ε) (a u) u‖ ≤ C :=
   exists_norm_le_mhl fun t j =>
     bdd_rmsNorm_mhl hε (fun u => scaleRows (fun t => ∑ i, a u t i) u) t j
@@ -1661,7 +1661,7 @@ variable {κ : Fin L → LayerSpec T d}
 
 omit [Fintype T] in
 /-- The read gates are bounded. -/
-private theorem bdd_a_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) (i : Fin n) :
+theorem bdd_a_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) (i : Fin n) :
     BddFam fun u => (trueData κ χ εg w g u).a k t i :=
   ⟨1, fun u => by
     have h : (trueData κ χ εg w g u).a k t i
@@ -1672,7 +1672,7 @@ private theorem bdd_a_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) (i : Fin n) :
 
 omit [Fintype T] in
 /-- The write gates are bounded. -/
-private theorem bdd_b_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) (i : Fin n) :
+theorem bdd_b_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) (i : Fin n) :
     BddFam fun u => (trueData κ χ εg w g u).b k t i :=
   ⟨2, fun u => by
     have h : (trueData κ χ εg w g u).b k t i
@@ -1683,7 +1683,7 @@ private theorem bdd_b_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) (i : Fin n) :
 
 omit [Fintype T] in
 /-- The sums `ā_k` of the read gates are positive. -/
-private theorem sum_a_pos_mhl (hn : 1 ≤ n) (χ : HiddenNorm L) (k : Fin L) (t : T)
+theorem sum_a_pos_mhl (hn : 1 ≤ n) (χ : HiddenNorm L) (k : Fin L) (t : T)
     (u : Matrix T d ℝ) : 0 < ∑ i, (trueData κ χ εg w g u).a k t i :=
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   Finset.sum_pos (fun _ _ => Real.sigmoid_pos _) Finset.univ_nonempty
@@ -1691,7 +1691,7 @@ private theorem sum_a_pos_mhl (hn : 1 ≤ n) (χ : HiddenNorm L) (k : Fin L) (t 
 omit [Fintype T] in
 include hεg in
 /-- `1 / ā_k` is bounded: it is a continuous function of the bounded numbers `û φ̄`. -/
-private theorem bdd_inv_sum_a_mhl (hn : 1 ≤ n) (χ : HiddenNorm L) (k : Fin L) (t : T) :
+theorem bdd_inv_sum_a_mhl (hn : 1 ≤ n) (χ : HiddenNorm L) (k : Fin L) (t : T) :
     BddFam fun u => (∑ i, (trueData κ χ εg w g u).a k t i)⁻¹ := by
   have hG : Continuous fun z : Matrix Unit (Fin n) ℝ => (∑ i, Real.sigmoid (z () i))⁻¹ := by
     have h1 : Continuous fun z : Matrix Unit (Fin n) ℝ => ∑ i, Real.sigmoid (z () i) :=
@@ -1706,34 +1706,34 @@ private theorem bdd_inv_sum_a_mhl (hn : 1 ≤ n) (χ : HiddenNorm L) (k : Fin L)
 
 include hκ in
 /-- A layer is continuously differentiable in its weights and its input together. -/
-private theorem contDiff_out_mhl (k : Fin L) :
+theorem contDiff_out_mhl (k : Fin L) :
     ContDiff ℝ 1 (fun p : (κ k).Wt × Matrix T d ℝ => (κ k).out p.1 p.2) :=
   contDiff_iff_contDiffAt.2 fun p => (hκ k p (Set.mem_univ _)).contDiffAt
 
 omit [Fintype T] [Fintype d] in
 /-- A continuous map of matrices has bounded entries on bounded points. -/
-private theorem bdd_entry_mhl {ι V : Type*} [NormedAddCommGroup V] [ProperSpace V]
+theorem bdd_entry_mhl {ι V : Type*} [NormedAddCommGroup V] [ProperSpace V]
     {G : V → Matrix T d ℝ} (hG : Continuous G) {f : ι → V} (hf : ∃ C, ∀ u, ‖f u‖ ≤ C) (t : T)
     (j : d) : BddFam fun u => G (f u) t j :=
   BddFam.comp_continuous ((continuous_apply j).comp ((continuous_apply t).comp hG)) hf
 
 include hκ hε in
 /-- The outputs `o_k` of the layers are bounded. -/
-private theorem bdd_o_mhl (k : Fin L) (t : T) (j : d) :
+theorem bdd_o_mhl (k : Fin L) (t : T) (j : d) :
     BddFam fun u => (trueData κ (.rms ε) εg w g u).o k t j :=
   bdd_entry_mhl (contDiff_snd_mhl (contDiff_out_mhl hκ k) (w k)).continuous
     (bdd_layerInput_mhl (hε k.castSucc) fun u => readGate (εg k) (g k) u) t j
 
 include hκ hε in
 /-- The derivatives of the layers in their weights are bounded. -/
-private theorem bdd_P_mhl (k : Fin L) (q : (κ k).Wt) (t : T) (j : d) :
+theorem bdd_P_mhl (k : Fin L) (q : (κ k).Wt) (t : T) (j : d) :
     BddFam fun u => (trueData κ (.rms ε) εg w g u).P k q t j :=
   bdd_entry_mhl (continuous_fderiv_fst_mhl (contDiff_out_mhl hκ k) (w k) q)
     (bdd_layerInput_mhl (hε k.castSucc) fun u => readGate (εg k) (g k) u) t j
 
 include hκ hε in
 /-- The derivatives of the layers in their inputs are bounded along bounded directions. -/
-private theorem bdd_V_mhl (k : Fin L) {z : Matrix T d ℝ → Matrix T d ℝ}
+theorem bdd_V_mhl (k : Fin L) {z : Matrix T d ℝ → Matrix T d ℝ}
     (hz : ∀ t j, BddFam fun u => z u t j) (t : T) (j : d) :
     BddFam fun u => (trueData κ (.rms ε) εg w g u).V k (z u) t j := by
   obtain ⟨B, hB⟩ := bdd_layerInput_mhl (T := T) (d := d) (hε k.castSucc)
@@ -1747,14 +1747,14 @@ private theorem bdd_V_mhl (k : Fin L) {z : Matrix T d ℝ → Matrix T d ℝ}
 omit [Fintype T] in
 include hεg in
 /-- The logits `Ω_k` are bounded. -/
-private theorem bdd_logits_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) :
+theorem bdd_logits_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) :
     ∃ C, ∀ u, ‖(trueData κ χ εg w g u).Ω k t‖ ≤ C :=
   exists_norm_le_mhl fun r m => bdd_rmsNorm_mul_mhl (hεg k) (g k).2.2 t (r, m)
 
 omit [Fintype T] in
 include hεg in
 /-- The mixing matrices are bounded. -/
-private theorem bdd_sinkhorn_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) (i m : Fin n) :
+theorem bdd_sinkhorn_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) (i m : Fin n) :
     BddFam fun u => sinkhorn ((trueData κ χ εg w g u).Ω k t) i m := by
   have hG : Continuous fun Ω : Matrix (Fin n) (Fin n) ℝ => sinkhorn Ω i m :=
     continuousOn_univ.1 (analytic_entry_mhl analyticOnNhd_sinkhorn i m).continuousOn
@@ -1763,7 +1763,7 @@ private theorem bdd_sinkhorn_mhl (χ : HiddenNorm L) (k : Fin L) (t : T) (i m : 
 omit [Fintype T] in
 include hεg in
 /-- The derivatives of the mixing matrices are bounded along bounded directions. -/
-private theorem bdd_fderiv_sinkhorn_mhl (χ : HiddenNorm L) (k : Fin L) (t : T)
+theorem bdd_fderiv_sinkhorn_mhl (χ : HiddenNorm L) (k : Fin L) (t : T)
     {X : Matrix T d ℝ → Matrix (Fin n) (Fin n) ℝ} (hX : ∀ r m, BddFam fun u => X u r m)
     (i m : Fin n) :
     BddFam fun u => fderiv ℝ sinkhorn ((trueData κ χ εg w g u).Ω k t) (X u) i m := by
@@ -1790,7 +1790,7 @@ variable {κ : Fin L → LayerSpec T d}
 
 include hκ hε hεg in
 /-- The changes `Δ_ℓ` are bounded. -/
-private theorem bdd_delta_mhl (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
+theorem bdd_delta_mhl (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
     BddFam fun u => (trueData κ (.rms ε) εg w g u).delta ℓ i t j := by
   induction ℓ using Fin.induction generalizing i t j with
   | zero => exact BddFam.const 0
@@ -1808,7 +1808,7 @@ private theorem bdd_delta_mhl (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
 
 include hκ hε hεg in
 /-- The changes of the numbers of a gate are bounded. -/
-private theorem bdd_gateDir_mhl {c : Type} (φd : Matrix (Fin n × d) c ℝ) (βd : c → ℝ) (k : Fin L)
+theorem bdd_gateDir_mhl {c : Type} (φd : Matrix (Fin n × d) c ℝ) (βd : c → ℝ) (k : Fin L)
     (t : T) (e : c) : BddFam fun u =>
       FirstOrder.gateDir (εg k) u ((trueData κ (.rms ε) εg w g u).delta k.castSucc) φd βd t e := by
   have h1 : BddFam fun u => (stackRows ((trueData κ (.rms ε) εg w g u).delta k.castSucc)
@@ -1821,7 +1821,7 @@ private theorem bdd_gateDir_mhl {c : Type} (φd : Matrix (Fin n × d) c ℝ) (β
 
 include hκ hε hεg in
 /-- The changes `Γ_ℓ` are bounded. -/
-private theorem bdd_gamma_mhl (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
+theorem bdd_gamma_mhl (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
     BddFam fun u => (trueData κ (.rms ε) εg w g u).gamma εg u ζ ℓ i t j := by
   induction ℓ using Fin.induction generalizing i t j with
   | zero => exact BddFam.const 0
@@ -1834,14 +1834,14 @@ private theorem bdd_gamma_mhl (ℓ : Fin (L + 1)) (i : Fin n) (t : T) (j : d) :
 
 include hκ hε hεg in
 /-- The changes `ȧ_k` of the read gates are bounded. -/
-private theorem bdd_readDir_mhl (k : Fin L) (t : T) (i : Fin n) :
+theorem bdd_readDir_mhl (k : Fin L) (t : T) (i : Fin n) :
     BddFam fun u => (trueData κ (.rms ε) εg w g u).readDir εg u ζ k t i :=
   ((bdd_a_mhl w g _ k t i).mul ((BddFam.const 1).sub (bdd_a_mhl w g _ k t i))).mul
     (bdd_gateDir_mhl hκ hε hεg w g _ _ k t i)
 
 include hκ hε hεg in
 /-- The changes `ḃ_k` of the write gates are bounded. -/
-private theorem bdd_writeDir_mhl (k : Fin L) (t : T) (i : Fin n) :
+theorem bdd_writeDir_mhl (k : Fin L) (t : T) (i : Fin n) :
     BddFam fun u => (trueData κ (.rms ε) εg w g u).writeDir εg u ζ k t i := by
   have h1 : BddFam fun u => (trueData κ (.rms ε) εg w g u).b k t i / 2 := by
     simp only [div_eq_mul_inv]
@@ -1852,7 +1852,7 @@ private theorem bdd_writeDir_mhl (k : Fin L) (t : T) (i : Fin n) :
 include hκ hε hεg in
 /-- The changes `DN(ā_k u)[ǡ_k u + a_k Γ_{k-1}]` of the inputs of the layers are bounded, since
 `1 / ā_k` is. -/
-private theorem bdd_fderiv_inputDir_mhl (hn : 1 ≤ n) (k : Fin L) (t : T) (j : d) :
+theorem bdd_fderiv_inputDir_mhl (hn : 1 ≤ n) (k : Fin L) (t : T) (j : d) :
     BddFam fun u => fderiv ℝ (Skips.rmsNorm (ε k.castSucc))
       (scaleRows (fun t => ∑ i, (trueData κ (.rms ε) εg w g u).a k t i) u)
       ((trueData κ (.rms ε) εg w g u).inputDir εg u ζ k) t j := by
@@ -1887,7 +1887,7 @@ private theorem bdd_fderiv_inputDir_mhl (hn : 1 ≤ n) (k : Fin L) (t : T) (j : 
 
 include hκ hε hεg in
 /-- The terms `Ψ_k` are bounded. -/
-private theorem bdd_psiLayer_mhl (hn : 1 ≤ n) (wd : LayerWts κ) (k : Fin L) (t : T) (j : d) :
+theorem bdd_psiLayer_mhl (hn : 1 ≤ n) (wd : LayerWts κ) (k : Fin L) (t : T) (j : d) :
     BddFam fun u =>
       (trueData κ (.rms ε) εg w g u).psiLayer (.rms ε) εg u k (wd, ζ) t j := by
   have hz : ∀ t j, BddFam fun u => fderiv ℝ (Normalization.rms (ε k.castSucc)).map

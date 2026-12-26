@@ -96,20 +96,20 @@ theorem sum_layerRedundant (n d : ℕ) (hL : 1 ≤ L) :
 /-! ### The redundant directions of the connection parameters -/
 
 /-- A product of two spaces has the sum of their dimensions. -/
-private theorem finrank_submodule_prod_fd {V W : Type*} [AddCommGroup V] [Module ℝ V]
+theorem finrank_submodule_prod_fd {V W : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] [AddCommGroup W] [Module ℝ W] [FiniteDimensional ℝ W]
     (p : Submodule ℝ V) (q : Submodule ℝ W) :
     Module.finrank ℝ (p.prod q) = Module.finrank ℝ p + Module.finrank ℝ q := by
   rw [(Submodule.prodEquiv p q).finrank_eq, Module.finrank_prod]
 
 /-- The dimension of a space that depends on a condition. -/
-private theorem finrank_ite_fd {V : Type*} [AddCommGroup V] [Module ℝ V] (c : Prop) [Decidable c]
+theorem finrank_ite_fd {V : Type*} [AddCommGroup V] [Module ℝ V] (c : Prop) [Decidable c]
     (p q : Submodule ℝ V) : Module.finrank ℝ (if c then p else q : Submodule ℝ V)
       = if c then Module.finrank ℝ p else Module.finrank ℝ q :=
   apply_ite (fun S : Submodule ℝ V => Module.finrank ℝ S) _ _ _
 
 /-- The matrices `φ` all of whose rows, arranged in a matrix, lie in the space `S`. -/
-private def rowsIn_fd (p : Type) (S : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)) :
+def rowsIn_fd (p : Type) (S : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)) :
     Submodule ℝ (Matrix p (Fin n × Fin n) ℝ) where
   carrier := {φ | ∀ j, logitRow φ j ∈ S}
   zero_mem' := fun _ => S.zero_mem
@@ -117,7 +117,7 @@ private def rowsIn_fd (p : Type) (S : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)
   smul_mem' := fun c _ h j => S.smul_mem c (h j)
 
 /-- Such a matrix is one element of `S` for every row. -/
-private theorem finrank_rowsIn_fd (p : Type) [Fintype p]
+theorem finrank_rowsIn_fd (p : Type) [Fintype p]
     (S : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)) :
     Module.finrank ℝ (rowsIn_fd p S) = Fintype.card p * Module.finrank ℝ S := by
   let e : rowsIn_fd p S ≃ₗ[ℝ] (p → S) :=
@@ -128,7 +128,7 @@ private theorem finrank_rowsIn_fd (p : Type) [Fintype p]
   rw [e.finrank_eq, Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ, smul_eq_mul]
 
 /-- The sum of the blocks as a linear map. -/
-private def blockSumLin_fd (n : ℕ) (d c : Type) :
+def blockSumLin_fd (n : ℕ) (d c : Type) :
     Matrix (Fin n × d) c ℝ →ₗ[ℝ] Matrix d c ℝ where
   toFun := blockSum
   map_add' φ φ' := by
@@ -141,7 +141,7 @@ private def blockSumLin_fd (n : ℕ) (d c : Type) :
 
 omit [Fintype d] in
 /-- `n` equal blocks `φ̄ / n` add up to `φ̄`. -/
-private theorem blockSum_blockConst_fd {c : Type} (hn : 1 ≤ n) (φ : Matrix d c ℝ) :
+theorem blockSum_blockConst_fd {c : Type} (hn : 1 ≤ n) (φ : Matrix d c ℝ) :
     blockSum (blockConst n φ) = φ := by
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
   ext j e
@@ -150,7 +150,7 @@ private theorem blockSum_blockConst_fd {c : Type} (hn : 1 ≤ n) (φ : Matrix d 
   exact mul_div_cancel₀ _ hn0
 
 /-- The matrices whose blocks add up to zero have the dimension `n (n - 1) d` for `n` columns. -/
-private theorem finrank_ker_blockSum_fd (hn : 1 ≤ n) :
+theorem finrank_ker_blockSum_fd (hn : 1 ≤ n) :
     Module.finrank ℝ (LinearMap.ker (blockSumLin_fd n d (Fin n)))
       = n * (n - 1) * Fintype.card d := by
   have h1 := LinearMap.finrank_range_add_finrank_ker (blockSumLin_fd n d (Fin n))
@@ -164,20 +164,20 @@ private theorem finrank_ker_blockSum_fd (hn : 1 ≤ n) :
 
 /-- The redundant directions at the parameters `(φ, β, α)` of a read or write gate: the scale
 (R1), and in the first layer the matrices `φ̇` whose blocks add up to zero (R3). -/
-private noncomputable def gateRed_fd (n : ℕ) (d : Type) (first : Prop) [Decidable first] :
+noncomputable def gateRed_fd (n : ℕ) (d : Type) (first : Prop) [Decidable first] :
     Submodule ℝ (Matrix (Fin n × d) (Fin n) ℝ × (Fin n → ℝ) × ℝ) :=
   (if first then LinearMap.ker (blockSumLin_fd n d (Fin n)) else ⊥).prod
     ((⊥ : Submodule ℝ (Fin n → ℝ)).prod ⊤)
 
 /-- The redundant logits: all of them in the first and in the last layer (R3), (R4), and the trivial
 ones in the other layers (R2). -/
-private def logitRed_fd (n : ℕ) (ends : Prop) [Decidable ends] :
+def logitRed_fd (n : ℕ) (ends : Prop) [Decidable ends] :
     Submodule ℝ (Matrix (Fin n) (Fin n) ℝ) :=
   if ends then ⊤ else trivialLogits n
 
 /-- **The redundant directions of the connection parameters** of the layer `ℓ`, up to the change
 of `φ` that goes with a scale. -/
-private noncomputable def layerRed_fd (n : ℕ) (d : Type) (ℓ : Fin L) :
+noncomputable def layerRed_fd (n : ℕ) (d : Type) (ℓ : Fin L) :
     Submodule ℝ (GateIn n d) :=
   (gateRed_fd n d ((ℓ : ℕ) = 0)).prod ((gateRed_fd n d ((ℓ : ℕ) = 0)).prod
     ((rowsIn_fd (Fin n × d) (logitRed_fd n ((ℓ : ℕ) = 0 ∨ (ℓ : ℕ) + 1 = L))).prod
@@ -185,7 +185,7 @@ private noncomputable def layerRed_fd (n : ℕ) (d : Type) (ℓ : Fin L) :
 
 /-- The space of the redundant directions of a gate has the dimension `1`, and `n (n - 1) d` more in
 the first layer. -/
-private theorem finrank_gateRed_fd (hn : 1 ≤ n) (first : Prop) [Decidable first] :
+theorem finrank_gateRed_fd (hn : 1 ≤ n) (first : Prop) [Decidable first] :
     Module.finrank ℝ (gateRed_fd n d first)
       = (if first then n * (n - 1) * Fintype.card d else 0) + 1 := by
   rw [gateRed_fd, finrank_submodule_prod_fd, finrank_submodule_prod_fd, finrank_ite_fd,
@@ -193,13 +193,13 @@ private theorem finrank_gateRed_fd (hn : 1 ≤ n) (first : Prop) [Decidable firs
     zero_add]
 
 /-- The redundant logits form a space of dimension `n²` or `2n - 1`. -/
-private theorem finrank_logitRed_fd (n : ℕ) (ends : Prop) [Decidable ends] :
+theorem finrank_logitRed_fd (n : ℕ) (ends : Prop) [Decidable ends] :
     Module.finrank ℝ (logitRed_fd n ends) = if ends then n ^ 2 else 2 * n - 1 := by
   rw [logitRed_fd, finrank_ite_fd, finrank_trivialLogits, finrank_top, Module.finrank_matrix,
     Module.finrank_self, Fintype.card_fin, mul_one, pow_two]
 
 /-- **The redundant directions of the layer `ℓ` form a space of dimension `layerRedundant`.** -/
-private theorem finrank_layerRed_fd (hn : 1 ≤ n) (ℓ : Fin L) :
+theorem finrank_layerRed_fd (hn : 1 ≤ n) (ℓ : Fin L) :
     Module.finrank ℝ (layerRed_fd n d ℓ) = layerRedundant n (Fintype.card d) L ℓ := by
   rw [layerRed_fd, finrank_submodule_prod_fd, finrank_submodule_prod_fd, finrank_submodule_prod_fd,
     finrank_submodule_prod_fd, finrank_rowsIn_fd, finrank_gateRed_fd hn, finrank_logitRed_fd,
@@ -208,7 +208,7 @@ private theorem finrank_layerRed_fd (hn : 1 ≤ n) (ℓ : Fin L) :
 
 omit [Fintype d] in
 /-- A matrix whose blocks add up to zero and are equal is zero. -/
-private theorem eq_zero_of_block_fd {c : Type} {φ : Matrix (Fin n × d) c ℝ} (h : blockSum φ = 0)
+theorem eq_zero_of_block_fd {c : Type} {φ : Matrix (Fin n × d) c ℝ} (h : blockSum φ = 0)
     (h' : blockDiff φ = 0) : φ = 0 := by
   have h1 : φ - blockConst n (blockSum φ) = 0 := h'
   rw [h, sub_eq_zero] at h1
@@ -219,7 +219,7 @@ private theorem eq_zero_of_block_fd {c : Type} {φ : Matrix (Fin n × d) c ℝ} 
 omit [Fintype d] in
 /-- The redundant directions of a gate: no bias moves, and `φ̇` has blocks with the sum zero in the
 first layer and is zero in the other layers. -/
-private theorem mem_gateRed_fd {first : Prop} [Decidable first]
+theorem mem_gateRed_fd {first : Prop} [Decidable first]
     {ζ : Matrix (Fin n × d) (Fin n) ℝ × (Fin n → ℝ) × ℝ} : ζ ∈ gateRed_fd n d first
       ↔ (first → blockSum ζ.1 = 0) ∧ (¬ first → ζ.1 = 0) ∧ ζ.2.1 = 0 := by
   rw [gateRed_fd, Submodule.mem_prod, Submodule.mem_prod, Submodule.mem_bot]
@@ -232,7 +232,7 @@ private theorem mem_gateRed_fd {first : Prop} [Decidable first]
       fun h' => ⟨h'.2.1 h, h'.2.2, trivial⟩⟩
 
 /-- The redundant logits: any matrix at the ends, the trivial ones in the other layers. -/
-private theorem mem_logitRed_fd {ends : Prop} [Decidable ends] {X : Matrix (Fin n) (Fin n) ℝ} :
+theorem mem_logitRed_fd {ends : Prop} [Decidable ends] {X : Matrix (Fin n) (Fin n) ℝ} :
     X ∈ logitRed_fd n ends ↔ (¬ ends → X ∈ trivialLogits n) := by
   rw [logitRed_fd]
   by_cases h : ends
@@ -244,7 +244,7 @@ private theorem mem_logitRed_fd {ends : Prop} [Decidable ends] {X : Matrix (Fin 
 omit [Fintype d] in
 /-- Every direction of a gate is one that is left plus a redundant one: the scale is redundant,
 and in the first layer `φ = φ̄ / n + ψ` with the block differences `ψ`. -/
-private theorem exists_split_gate_fd (hn : 1 ≤ n) (first : Prop) [Decidable first]
+theorem exists_split_gate_fd (hn : 1 ≤ n) (first : Prop) [Decidable first]
     (ζ : Matrix (Fin n × d) (Fin n) ℝ × (Fin n → ℝ) × ℝ) :
     ∃ y, ∃ z ∈ gateRed_fd n d first, y + z = ζ ∧ y.2.2 = 0 ∧ (first → blockDiff y.1 = 0) := by
   obtain ⟨φ, β, α⟩ := ζ
@@ -261,7 +261,7 @@ private theorem exists_split_gate_fd (hn : 1 ≤ n) (first : Prop) [Decidable fi
       Prod.ext (add_zero _) (Prod.ext (add_zero _) (zero_add _)), rfl, fun h' => absurd h' h⟩
 
 /-- Every matrix of logits is `Π X Π` plus a trivial one. -/
-private theorem exists_split_logit_fd (ends : Prop) [Decidable ends]
+theorem exists_split_logit_fd (ends : Prop) [Decidable ends]
     (X : Matrix (Fin n) (Fin n) ℝ) : ∃ Y, ∃ Z ∈ logitRed_fd n ends, Y + Z = X
       ∧ (ends → Y = 0) ∧ centerLogits n Y = Y := by
   by_cases h : ends
@@ -271,7 +271,7 @@ private theorem exists_split_logit_fd (ends : Prop) [Decidable ends]
     rw [← centerLogits_eq_zero_iff, map_sub, centerLogits_centerLogits, sub_self]
 
 /-- A redundant matrix of logits among those that are left is zero. -/
-private theorem logit_eq_zero_fd {ends : Prop} [Decidable ends] {X : Matrix (Fin n) (Fin n) ℝ}
+theorem logit_eq_zero_fd {ends : Prop} [Decidable ends] {X : Matrix (Fin n) (Fin n) ℝ}
     (h : X ∈ logitRed_fd n ends) (h0 : ends → X = 0) (hc : centerLogits n X = X) : X = 0 := by
   by_cases h' : ends
   · exact h0 h'
@@ -280,7 +280,7 @@ private theorem logit_eq_zero_fd {ends : Prop} [Decidable ends] {X : Matrix (Fin
 
 omit [Fintype d] in
 /-- A redundant direction of a gate among those that are left is zero. -/
-private theorem gate_eq_zero_fd {first : Prop} [Decidable first]
+theorem gate_eq_zero_fd {first : Prop} [Decidable first]
     {ζ : Matrix (Fin n × d) (Fin n) ℝ × (Fin n → ℝ) × ℝ} (h : ζ ∈ gateRed_fd n d first)
     (hα : ζ.2.2 = 0) (h0 : first → blockDiff ζ.1 = 0) : ζ = 0 := by
   obtain ⟨h1, h2, h3⟩ := mem_gateRed_fd.1 h
@@ -290,7 +290,7 @@ private theorem gate_eq_zero_fd {first : Prop} [Decidable first]
   · exact h2 h'
 
 /-- **The redundant directions and those that are left are complements.** -/
-private theorem isCompl_layerRed_fd (hn : 1 ≤ n) (ℓ : Fin L) :
+theorem isCompl_layerRed_fd (hn : 1 ≤ n) (ℓ : Fin L) :
     IsCompl (layerGateDirs n d ℓ) (layerRed_fd n d ℓ) := by
   constructor
   · -- a direction in both spaces is zero, one component after the other
@@ -332,7 +332,7 @@ theorem finrank_layerGateDirs_add (hn : 1 ≤ n) (ℓ : Fin L) :
 
 /-- The chain rule for a map of two arguments along a curve: the sum of the two partial
 derivatives. -/
-private theorem hasDerivAt_comp_prod_fd {A B C : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
+theorem hasDerivAt_comp_prod_fd {A B C : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
     [NormedAddCommGroup B] [NormedSpace ℝ B] [NormedAddCommGroup C] [NormedSpace ℝ C]
     {F : A × B → C} {a : ℝ → A} {b : ℝ → B} {a' : A} {b' : B} {r : ℝ}
     (hF : DifferentiableAt ℝ F (a r, b r)) (ha : HasDerivAt a a' r) (hb : HasDerivAt b b' r) :
@@ -351,26 +351,26 @@ private theorem hasDerivAt_comp_prod_fd {A B C : Type*} [NormedAddCommGroup A] [
     add_zero, zero_add]
 
 /-- The line through `p` along `v` has the derivative `v`. -/
-private theorem hasDerivAt_line_fd {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+theorem hasDerivAt_line_fd {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     (p v : P) : HasDerivAt (fun s : ℝ => p + s • v) v 0 := by
   have h := ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add p
   rw [one_smul] at h
   exact h
 
 /-- A matrix along a curve has the derivative given by its entries. -/
-private theorem hasDerivAt_entries_fd {m p : Type*} [Fintype m] [Fintype p]
+theorem hasDerivAt_entries_fd {m p : Type*} [Fintype m] [Fintype p]
     {f : ℝ → Matrix m p ℝ} {f' : Matrix m p ℝ} {r : ℝ}
     (h : ∀ i j, HasDerivAt (fun s => f s i j) (f' i j) r) : HasDerivAt f f' r :=
   hasDerivAt_pi.2 fun i => hasDerivAt_pi.2 (h i)
 
 /-- The entries of a matrix along a curve. -/
-private theorem hasDerivAt_entry_fd {m p : Type*} [Fintype m] [Fintype p]
+theorem hasDerivAt_entry_fd {m p : Type*} [Fintype m] [Fintype p]
     {f : ℝ → Matrix m p ℝ} {f' : Matrix m p ℝ} {r : ℝ} (h : HasDerivAt f f' r) (i : m) (j : p) :
     HasDerivAt (fun s => f s i j) (f' i j) r :=
   hasDerivAt_pi.1 (hasDerivAt_pi.1 h i) j
 
 /-- The product rule for matrices along a curve. -/
-private theorem hasDerivAt_matrix_mul_fd {m n p : Type*} [Fintype m] [Fintype n] [Fintype p]
+theorem hasDerivAt_matrix_mul_fd {m n p : Type*} [Fintype m] [Fintype n] [Fintype p]
     {f : ℝ → Matrix m n ℝ} {g : ℝ → Matrix n p ℝ} {f' : Matrix m n ℝ} {g' : Matrix n p ℝ} {r : ℝ}
     (hf : HasDerivAt f f' r) (hg : HasDerivAt g g' r) :
     HasDerivAt (fun s => f s * g s) (f' * g r + f r * g') r := by
@@ -381,7 +381,7 @@ private theorem hasDerivAt_matrix_mul_fd {m n p : Type*} [Fintype m] [Fintype n]
 
 /-- **`DN(h)[h Y] = N(h) Y` for antisymmetric `Y`,** along a curve through `h`: every row of `h Y`
 is orthogonal to that of `h`. -/
-private theorem hasDerivAt_rmsNorm_fd {ε : ℝ} (hε : 0 < ε) {Y : Matrix d d ℝ} (hY : Yᵀ = -Y)
+theorem hasDerivAt_rmsNorm_fd {ε : ℝ} (hε : 0 < ε) {Y : Matrix d d ℝ} (hY : Yᵀ = -Y)
     {h : ℝ → Matrix T d ℝ} (hh : HasDerivAt h (h 0 * Y) 0) :
     HasDerivAt (fun s => Skips.rmsNorm ε (h s)) (Skips.rmsNorm ε (h 0) * Y) 0 := by
   classical
@@ -405,7 +405,7 @@ private theorem hasDerivAt_rmsNorm_fd {ε : ℝ} (hε : 0 < ε) {Y : Matrix d d 
 
 /-- The matrix with `n` blocks `Y` on the diagonal: the change of basis `Y` of every stream, for the
 rows of the streams written one after the other. -/
-private def blockRot_fd (n : ℕ) : Matrix d d ℝ →ₗ[ℝ] Matrix (Fin n × d) (Fin n × d) ℝ where
+def blockRot_fd (n : ℕ) : Matrix d d ℝ →ₗ[ℝ] Matrix (Fin n × d) (Fin n × d) ℝ where
   toFun Y := Matrix.of fun p q => if p.1 = q.1 then Y p.2 q.2 else 0
   map_add' Y Y' := by
     ext p q
@@ -419,7 +419,7 @@ private def blockRot_fd (n : ℕ) : Matrix d d ℝ →ₗ[ℝ] Matrix (Fin n × 
 
 omit [Fintype d] in
 /-- The blocks of an antisymmetric matrix form an antisymmetric matrix. -/
-private theorem blockRot_transpose_fd {Y : Matrix d d ℝ} (hY : Yᵀ = -Y) :
+theorem blockRot_transpose_fd {Y : Matrix d d ℝ} (hY : Yᵀ = -Y) :
     (blockRot_fd n Y)ᵀ = -blockRot_fd n Y := by
   ext p q
   have h : Y q.2 p.2 = -Y p.2 q.2 := congrFun (congrFun hY p.2) q.2
@@ -430,7 +430,7 @@ private theorem blockRot_transpose_fd {Y : Matrix d d ℝ} (hY : Yᵀ = -Y) :
 
 omit [Fintype T] in
 /-- Changing the basis of every stream changes the basis of the stacked rows. -/
-private theorem stackRows_mul_fd (h : Fin n → Matrix T d ℝ) (Y : Matrix d d ℝ) :
+theorem stackRows_mul_fd (h : Fin n → Matrix T d ℝ) (Y : Matrix d d ℝ) :
     stackRows (fun i => h i * Y) = stackRows h * blockRot_fd n Y := by
   ext t p
   show ∑ c, h p.1 t c * Y c p.2
@@ -441,7 +441,7 @@ private theorem stackRows_mul_fd (h : Fin n → Matrix T d ℝ) (Y : Matrix d d 
 
 /-- If the streams move along `h_i Y` with antisymmetric `Y`, the state `ĥ` of the gates moves along
 `ĥ (I ⊗ Y)`. -/
-private theorem hasDerivAt_gateState_fd {ε : ℝ} (hε : 0 < ε) {Y : Matrix d d ℝ} (hY : Yᵀ = -Y)
+theorem hasDerivAt_gateState_fd {ε : ℝ} (hε : 0 < ε) {Y : Matrix d d ℝ} (hY : Yᵀ = -Y)
     {h : ℝ → Fin n → Matrix T d ℝ} (hh : ∀ i, HasDerivAt (fun s => h s i) (h 0 i * Y) 0) :
     HasDerivAt (fun s => gateState ε (h s)) (gateState ε (h 0) * blockRot_fd n Y) 0 := by
   refine hasDerivAt_rmsNorm_fd hε (blockRot_transpose_fd hY) ?_
@@ -450,7 +450,7 @@ private theorem hasDerivAt_gateState_fd {ε : ℝ} (hε : 0 < ε) {Y : Matrix d 
 
 /-- **The direction of a gate `(φ, β, α)`** for the change of basis `Y` and a direction `(ψ, β̇,
 α̇)`: `φ̇_(i) = -Y φ_(i) - (α̇ / α) φ_(i) + ψ_(i)`. -/
-private noncomputable def gatePart_fd {c B : Type} [AddCommGroup B] [Module ℝ B]
+noncomputable def gatePart_fd {c B : Type} [AddCommGroup B] [Module ℝ B]
     (φ : Matrix (Fin n × d) c ℝ) (α : ℝ) :
     (Matrix d d ℝ × (Matrix (Fin n × d) c ℝ × B × ℝ)) →ₗ[ℝ] (Matrix (Fin n × d) c ℝ × B × ℝ) where
   toFun p := (-(blockRot_fd n p.1 * φ) - (p.2.2.2 / α) • φ + p.2.1, p.2.2.1, p.2.2.2)
@@ -470,7 +470,7 @@ private noncomputable def gatePart_fd {c B : Type} [AddCommGroup B] [Module ℝ 
 
 /-- **The numbers `α ĥ φ` of a gate along such a direction:** the change of basis and the scale
 cancel, and `α ĥ ψ` is left. -/
-private theorem hasDerivAt_gateNum_fd {c : Type} [Fintype c] {H : ℝ → Matrix T (Fin n × d) ℝ}
+theorem hasDerivAt_gateNum_fd {c : Type} [Fintype c] {H : ℝ → Matrix T (Fin n × d) ℝ}
     {φ : ℝ → Matrix (Fin n × d) c ℝ} {α : ℝ → ℝ} {Y : Matrix d d ℝ} {ψ : Matrix (Fin n × d) c ℝ}
     {α' : ℝ} (hα0 : α 0 ≠ 0) (hH : HasDerivAt H (H 0 * blockRot_fd n Y) 0)
     (hφ : HasDerivAt φ (-(blockRot_fd n Y * φ 0) - (α' / α 0) • φ 0 + ψ) 0)
@@ -485,7 +485,7 @@ private theorem hasDerivAt_gateNum_fd {c : Type} [Fintype c] {H : ℝ → Matrix
 
 /-- **The direction of the connection parameters** `g` of a layer for the change of basis `Y` and a
 direction `ζ`. -/
-private noncomputable def gateMove_fd (g : GateIn n d) :
+noncomputable def gateMove_fd (g : GateIn n d) :
     (Matrix d d ℝ × GateIn n d) →ₗ[ℝ] GateIn n d where
   toFun p := (gatePart_fd g.1.1 g.1.2.2 (p.1, p.2.1), gatePart_fd g.2.1.1 g.2.1.2.2 (p.1, p.2.2.1),
     gatePart_fd g.2.2.1 g.2.2.2.2 (p.1, p.2.2.2))
@@ -499,13 +499,13 @@ private noncomputable def gateMove_fd (g : GateIn n d) :
 /-! ### One layer -/
 
 /-- The matrix `Ω` of the logits of a token. -/
-private noncomputable def logits_fd (εg : ℝ) (g : GateIn n d) (h : Fin n → Matrix T d ℝ) (t : T) :
+noncomputable def logits_fd (εg : ℝ) (g : GateIn n d) (h : Fin n → Matrix T d ℝ) (t : T) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun r m => g.2.2.2.2 * (gateState εg h * g.2.2.1) t (r, m) + g.2.2.2.1 r m
 
 /-- The change `Ȧ` of the mixing matrix of a token along the direction `ζ`, at the hidden state
 `h`. -/
-private noncomputable def mixMove_fd (εg : ℝ) (g ζ : GateIn n d) (h : Fin n → Matrix T d ℝ)
+noncomputable def mixMove_fd (εg : ℝ) (g ζ : GateIn n d) (h : Fin n → Matrix T d ℝ)
     (t : T) : Matrix (Fin n) (Fin n) ℝ :=
   fderiv ℝ sinkhorn (logits_fd εg g h t)
     (Matrix.of fun r m => g.2.2.2.2 * (gateState εg h * ζ.2.2.1) t (r, m) + ζ.2.2.2.1 r m)
@@ -513,7 +513,7 @@ private noncomputable def mixMove_fd (εg : ℝ) (g ζ : GateIn n d) (h : Fin n 
 /-- **A layer along a flat direction.** If the streams move along `h_i Y`, the weights of the
 layer undo the change of basis `Y` of its input, and the read and write gates do not see the
 direction `ζ` of the connection parameters, the new streams move along `h'_i Y + (Ȧ h)_i`. -/
-private theorem hasDerivAt_step_fd (κ : LayerSpec T d)
+theorem hasDerivAt_step_fd (κ : LayerSpec T d)
     (hκ : AnalyticOnNhd ℝ (fun p : κ.Wt × Matrix T d ℝ => κ.out p.1 p.2) Set.univ)
     {ε εg : ℝ} (hε : 0 < ε) (hεg : 0 < εg) {Y : Matrix d d ℝ} (hY : Yᵀ = -Y)
     {h : ℝ → Fin n → Matrix T d ℝ} (hh : ∀ i, HasDerivAt (fun s => h s i) (h 0 i * Y) 0)
@@ -600,7 +600,7 @@ private theorem hasDerivAt_step_fd (κ : LayerSpec T d)
 omit [Fintype T] in
 /-- (R3) for the gates: "`ĥ_0 φ = N(xE) φ̄`, so the block differences of `φ^pre` and `φ^post` do not
 act". If all streams are equal, a matrix whose blocks add up to zero gives zero. -/
-private theorem gateState_mul_eq_zero_fd {εg : ℝ} {h : Fin n → Matrix T d ℝ} {u : Matrix T d ℝ}
+theorem gateState_mul_eq_zero_fd {εg : ℝ} {h : Fin n → Matrix T d ℝ} {u : Matrix T d ℝ}
     (hh : ∀ i, h i = u) {c : Type} {φ : Matrix (Fin n × d) c ℝ} (hφ : blockSum φ = 0) :
     gateState εg h * φ = 0 := by
   ext t e
@@ -612,7 +612,7 @@ private theorem gateState_mul_eq_zero_fd {εg : ℝ} {h : Fin n → Matrix T d �
 
 omit [Fintype T] in
 /-- The gates `a` and `b` do not see the redundant directions. -/
-private theorem gateRed_flat_fd {first : Prop} [Decidable first] {εg : ℝ}
+theorem gateRed_flat_fd {first : Prop} [Decidable first] {εg : ℝ}
     {h : Fin n → Matrix T d ℝ} {u : Matrix T d ℝ} (hh : first → ∀ i, h i = u)
     {ζ : Matrix (Fin n × d) (Fin n) ℝ × (Fin n → ℝ) × ℝ} (hζ : ζ ∈ gateRed_fd n d first) :
     gateState εg h * ζ.1 = 0 ∧ ζ.2.1 = 0 := by
@@ -625,7 +625,7 @@ private theorem gateRed_flat_fd {first : Prop} [Decidable first] {εg : ℝ}
 omit [Fintype T] in
 /-- (R2): "a direction in which every row of `φ̇^res`, arranged in a matrix by `mat`, and `β̇^res`
 lie in `𝒦` does not move `A_ℓ`". -/
-private theorem mixMove_eq_zero_fd (εg : ℝ) (g : GateIn n d) {ζ : GateIn n d}
+theorem mixMove_eq_zero_fd (εg : ℝ) (g : GateIn n d) {ζ : GateIn n d}
     (h : Fin n → Matrix T d ℝ) (t : T) (hφ : ∀ p, logitRow ζ.2.2.1 p ∈ trivialLogits n)
     (hβ : ζ.2.2.2.1 ∈ trivialLogits n) : mixMove_fd εg g ζ h t = 0 := by
   have e : (Matrix.of fun r m => g.2.2.2.2 * (gateState εg h * ζ.2.2.1) t (r, m) + ζ.2.2.2.1 r m)
@@ -643,14 +643,14 @@ private theorem mixMove_eq_zero_fd (εg : ℝ) (g : GateIn n d) {ζ : GateIn n d
 /-! ### The network along a flat direction -/
 
 /-- The hidden states of an mHC network with the input `u`. -/
-private noncomputable def hidden_fd (κ : Fin L → LayerSpec T d) (ε : Fin (L + 1) → ℝ)
+noncomputable def hidden_fd (κ : Fin L → LayerSpec T d) (ε : Fin (L + 1) → ℝ)
     (εg : Fin L → ℝ) (w : LayerWts κ)
     (g : Fin L → GateIn n d) (u : Matrix T d ℝ) : Fin (L + 1) → Fin n → Matrix T d ℝ :=
   streamHidden (lyr κ w) (HiddenNorm.rms ε).map (fun ℓ h => mhcConn (εg ℓ) (g ℓ) h) u
 
 omit [Fintype T] in
 /-- In the first layer all streams are equal to the input. -/
-private theorem hidden_first_fd (κ : Fin L → LayerSpec T d) (ε : Fin (L + 1) → ℝ)
+theorem hidden_first_fd (κ : Fin L → LayerSpec T d) (ε : Fin (L + 1) → ℝ)
     (εg : Fin L → ℝ) (w : LayerWts κ)
     (g : Fin L → GateIn n d) (u : Matrix T d ℝ) {ℓ : Fin L} (hℓ : (ℓ : ℕ) = 0) (i : Fin n) :
     hidden_fd κ ε εg w g u ℓ.castSucc i = u := by
@@ -660,7 +660,7 @@ private theorem hidden_first_fd (κ : Fin L → LayerSpec T d) (ε : Fin (L + 1)
 
 /-- **The layer `ℓ` of the network along a flat direction:** the new streams move along
 `h_ℓ Y + Ȧ_ℓ h_{ℓ-1}`, if the old ones move along `h_{ℓ-1} Y`. -/
-private theorem hasDerivAt_hidden_succ_fd (κ : Fin L → LayerSpec T d)
+theorem hasDerivAt_hidden_succ_fd (κ : Fin L → LayerSpec T d)
     (hκ : ∀ ℓ, AnalyticOnNhd ℝ (fun p : (κ ℓ).Wt × Matrix T d ℝ => (κ ℓ).out p.1 p.2) Set.univ)
     {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ} (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ)
     {Y : Matrix d d ℝ} (hY : Yᵀ = -Y)
@@ -694,7 +694,7 @@ private theorem hasDerivAt_hidden_succ_fd (κ : Fin L → LayerSpec T d)
 
 /-- **The hidden states move with the change of basis:** along a flat direction, `h_ℓ` moves along
 `h_ℓ Y` before the last layer. -/
-private theorem hasDerivAt_hidden_fd (κ : Fin L → LayerSpec T d)
+theorem hasDerivAt_hidden_fd (κ : Fin L → LayerSpec T d)
     (hκ : ∀ ℓ, AnalyticOnNhd ℝ (fun p : (κ ℓ).Wt × Matrix T d ℝ => (κ ℓ).out p.1 p.2) Set.univ)
     {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ} (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ)
     {Y : Matrix d d ℝ} (hY : Yᵀ = -Y)
@@ -730,7 +730,7 @@ private theorem hasDerivAt_hidden_fd (κ : Fin L → LayerSpec T d)
 
 /-- **The sum of the streams at the end moves with the change of basis.** (R4): "In the last layer
 `𝟏^⊤ A_L = 𝟏^⊤`, and only `𝟏^⊤ h_L` is read". -/
-private theorem hasDerivAt_sum_hidden_fd (κ : Fin L → LayerSpec T d)
+theorem hasDerivAt_sum_hidden_fd (κ : Fin L → LayerSpec T d)
     (hκ : ∀ ℓ, AnalyticOnNhd ℝ (fun p : (κ ℓ).Wt × Matrix T d ℝ => (κ ℓ).out p.1 p.2) Set.univ)
     {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ} (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hL : 1 ≤ L)
     {Y : Matrix d d ℝ} (hY : Yᵀ = -Y)
@@ -762,7 +762,7 @@ private theorem hasDerivAt_sum_hidden_fd (κ : Fin L → LayerSpec T d)
 /-- **The directions of the upper bound are flat:** `Ė = E Y`, `Ḋ = -Y D` for an antisymmetric `Y`,
 weights of the layers that undo `Y` to first order, and connection parameters that move along
 `φ̇_(i) = -Y φ_(i)` and a redundant direction. -/
-private theorem fderiv_mhcFam_eq_zero_fd (κ : Fin L → LayerSpec T d)
+theorem fderiv_mhcFam_eq_zero_fd (κ : Fin L → LayerSpec T d)
     (hκ : ∀ ℓ, AnalyticOnNhd ℝ (fun p : (κ ℓ).Wt × Matrix T d ℝ => (κ ℓ).out p.1 p.2) Set.univ)
     {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ} (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hL : 1 ≤ L)
     (θ η : NetParams d dIn dOut (LayerWts κ × (Fin L → GateIn n d))) {Y : Matrix d d ℝ}
@@ -804,7 +804,7 @@ private theorem fderiv_mhcFam_eq_zero_fd (κ : Fin L → LayerSpec T d)
 /-! ### The upper bound -/
 
 /-- **Generic matrices with at least as many rows as columns have independent columns.** -/
-private theorem generically_rank_fd {m : Type} [Fintype m]
+theorem generically_rank_fd {m : Type} [Fintype m]
     (hm : Fintype.card d ≤ Fintype.card m) :
     Generically fun M : Matrix m d ℝ => M.rank = Fintype.card d := by
   classical
@@ -839,28 +839,28 @@ private theorem generically_rank_fd {m : Type} [Fintype m]
 
 /-- A property of a coordinate `l θ` holds at generic points `θ`, if it is generic and `l` is a
 linear map onto the space of the coordinate. -/
-private theorem generically_coord_fd {P F : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+theorem generically_coord_fd {P F : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     [FiniteDimensional ℝ P] [NormedAddCommGroup F] [NormedSpace ℝ F] {Q : F → Prop}
     (h : Generically Q) (l : P →ₗ[ℝ] F) (hl : Function.Surjective l) :
     Generically fun p => Q (l p) :=
   h.comp_linearMap (LinearMap.toContinuousLinearMap l) hl
 
 /-- The first component of an analytic map is analytic. -/
-private theorem analytic_fst_fd {P A B : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+theorem analytic_fst_fd {P A B : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup B] [NormedSpace ℝ B]
     {f : P → A × B} (hf : AnalyticOnNhd ℝ f Set.univ) :
     AnalyticOnNhd ℝ (fun x => (f x).1) Set.univ :=
   analyticOnNhd_fst.comp hf (Set.mapsTo_univ _ _)
 
 /-- The second component of an analytic map is analytic. -/
-private theorem analytic_snd_fd {P A B : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+theorem analytic_snd_fd {P A B : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup B] [NormedSpace ℝ B]
     {f : P → A × B} (hf : AnalyticOnNhd ℝ f Set.univ) :
     AnalyticOnNhd ℝ (fun x => (f x).2) Set.univ :=
   analyticOnNhd_snd.comp hf (Set.mapsTo_univ _ _)
 
 /-- Generic scales do not vanish. -/
-private theorem generically_scales_fd : Generically fun g : GateIn n d =>
+theorem generically_scales_fd : Generically fun g : GateIn n d =>
     g.1.2.2 ≠ 0 ∧ g.2.1.2.2 ≠ 0 ∧ g.2.2.2.2 ≠ 0 := by
   -- the product of the three scales
   have h0 : AnalyticOnNhd ℝ (fun g : GateIn n d => g) Set.univ := analyticOnNhd_id
@@ -875,7 +875,7 @@ private theorem generically_scales_fd : Generically fun g : GateIn n d =>
   norm_num
 
 /-- The embedding, as a linear map of the parameters. -/
-private def netE_fd (Mid : Type) [NormedAddCommGroup Mid] [NormedSpace ℝ Mid] :
+def netE_fd (Mid : Type) [NormedAddCommGroup Mid] [NormedSpace ℝ Mid] :
     NetParams d dIn dOut Mid →ₗ[ℝ] Matrix dIn d ℝ where
   toFun θ := θ.1
   map_add' _ _ := rfl
@@ -883,14 +883,14 @@ private def netE_fd (Mid : Type) [NormedAddCommGroup Mid] [NormedSpace ℝ Mid] 
 
 /-- The weights and the connection parameters of the layer `ℓ`, as a linear map of the parameters.
 -/
-private def netLayer_fd (κ : Fin L → LayerSpec T d) (n : ℕ) (ℓ : Fin L) :
+def netLayer_fd (κ : Fin L → LayerSpec T d) (n : ℕ) (ℓ : Fin L) :
     NetParams d dIn dOut (LayerWts κ × (Fin L → GateIn n d)) →ₗ[ℝ] ((κ ℓ).Wt × GateIn n d) where
   toFun θ := (θ.2.1.1 ℓ, θ.2.1.2 ℓ)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 omit [Fintype T] in
-private theorem netLayer_surjective_fd (κ : Fin L → LayerSpec T d) (n : ℕ) (ℓ : Fin L) :
+theorem netLayer_surjective_fd (κ : Fin L → LayerSpec T d) (n : ℕ) (ℓ : Fin L) :
     Function.Surjective (netLayer_fd (dIn := dIn) (dOut := dOut) κ n ℓ) := by
   classical
   intro q
@@ -899,7 +899,7 @@ private theorem netLayer_surjective_fd (κ : Fin L → LayerSpec T d) (n : ℕ) 
 
 /-- **Generic weights:** `E` has rank `d`, every layer has its space of flat directions, and no
 scale vanishes. -/
-private theorem generically_good_fd (κ : Fin L → LayerSpec T d) (sym : Fin L → ℕ)
+theorem generically_good_fd (κ : Fin L → LayerSpec T d) (sym : Fin L → ℕ)
     (hIn : Fintype.card d ≤ Fintype.card dIn) (hsym : ∀ ℓ, (κ ℓ).HasSymmetries (sym ℓ)) :
     Generically fun θ : NetParams d dIn dOut (LayerWts κ × (Fin L → GateIn n d)) =>
       θ.1.rank = Fintype.card d ∧ ∀ ℓ, (∃ V : Submodule ℝ (κ ℓ).Wt, sym ℓ ≤ Module.finrank ℝ V
@@ -920,7 +920,7 @@ private theorem generically_good_fd (κ : Fin L → LayerSpec T d) (sym : Fin L 
 
 /-- Without a change of basis, the direction of a gate determines `(ψ, β̇, α̇)`: the scale `α`
 determines the part of (R1). -/
-private theorem gatePart_zero_fd {c B : Type} [AddCommGroup B] [Module ℝ B]
+theorem gatePart_zero_fd {c B : Type} [AddCommGroup B] [Module ℝ B]
     (φ : Matrix (Fin n × d) c ℝ) (α : ℝ) {k : Matrix (Fin n × d) c ℝ × B × ℝ}
     (h : gatePart_fd φ α (0, k) = 0) : k = 0 := by
   have h1 : -(blockRot_fd n (0 : Matrix d d ℝ) * φ) - (k.2.2 / α) • φ + k.1 = 0 :=
@@ -1020,18 +1020,18 @@ theorem ae_funDimOf_mhcFam_le (κ : Fin L → LayerSpec T d) (sym : Fin L → �
 
 /-- The directions of all parameters whose components at the connection parameters are those that
 are left, the space `𝓟` of the paper. -/
-private abbrev LeftDirs_fd (κ : Fin L → LayerSpec T d) (n : ℕ) (dIn dOut : Type) : Type :=
+abbrev LeftDirs_fd (κ : Fin L → LayerSpec T d) (n : ℕ) (dIn dOut : Type) : Type :=
   Matrix dIn d ℝ × (LayerWts κ × ∀ ℓ : Fin L, layerGateDirs n d ℓ) × Matrix d dOut ℝ
 
 /-- **The rescaled directions of `𝓟`,** as directions of the parameters. -/
-private noncomputable def leftDir_fd (κ : Fin L → LayerSpec T d) (n : ℕ) (τ : ℝ) :
+noncomputable def leftDir_fd (κ : Fin L → LayerSpec T d) (n : ℕ) (τ : ℝ) :
     LeftDirs_fd κ n dIn dOut →ₗ[ℝ] NetParams d dIn dOut (LayerWts κ × (Fin L → GateIn n d)) :=
   smallMhcDir κ n τ ∘ₗ LinearMap.prodMap LinearMap.id
     (LinearMap.prodMap (gateIncl κ n) LinearMap.id)
 
 omit [Fintype T] in
 /-- The rescaling is injective on `𝓟`, for `τ ≠ 0`. -/
-private theorem leftDir_injective_fd (κ : Fin L → LayerSpec T d) (n : ℕ) {τ : ℝ} (hτ : τ ≠ 0) :
+theorem leftDir_injective_fd (κ : Fin L → LayerSpec T d) (n : ℕ) {τ : ℝ} (hτ : τ ≠ 0) :
     Function.Injective (leftDir_fd (dIn := dIn) (dOut := dOut) κ n τ) := by
   have h1 : Function.Injective (gateIncl κ n) := fun η η' h => by
     have h2 : η.1 = η'.1 :=
@@ -1044,7 +1044,7 @@ private theorem leftDir_injective_fd (κ : Fin L → LayerSpec T d) (n : ℕ) {�
 
 omit [Fintype T] in
 /-- **The space `𝓟` has the codimension `R`.** -/
-private theorem finrank_leftDirs_fd (κ : Fin L → LayerSpec T d) (hn : 1 ≤ n) (hL : 1 ≤ L) :
+theorem finrank_leftDirs_fd (κ : Fin L → LayerSpec T d) (hn : 1 ≤ n) (hL : 1 ≤ L) :
     Module.finrank ℝ (LeftDirs_fd κ n dIn dOut) + mhcRedundant n (Fintype.card d) L
       = Module.finrank ℝ (NetParams d dIn dOut (LayerWts κ × (Fin L → GateIn n d))) := by
   have h1 : Module.finrank ℝ (∀ ℓ : Fin L, layerGateDirs n d ℓ)
@@ -1061,7 +1061,7 @@ private theorem finrank_leftDirs_fd (κ : Fin L → LayerSpec T d) (hn : 1 ≤ n
 
 /-- **The limit of the rescaled derivatives,** the expression of Lemma 7 with `m = n` and
 `Ψ = ∑_k Ψ_k`, as a linear map of the directions of `𝓟`. -/
-private noncomputable def limitMap_fd (κ : Fin L → LayerSpec T d) (χ : HiddenNorm L)
+noncomputable def limitMap_fd (κ : Fin L → LayerSpec T d) (χ : HiddenNorm L)
     (εg : Fin L → ℝ)
     (E : Matrix dIn d ℝ) (w : LayerWts κ) (g : Fin L → GateBar n d) (D : Matrix d dOut ℝ)
     (x : Matrix T dIn ℝ) : LeftDirs_fd κ n dIn dOut →ₗ[ℝ] Matrix T dOut ℝ where
@@ -1086,7 +1086,7 @@ private noncomputable def limitMap_fd (κ : Fin L → LayerSpec T d) (χ : Hidde
 
 /-- A subspace is at most as large as its preimage under an injective map plus the codimension of
 the range of the map. -/
-private theorem finrank_le_comap_fd {P Q : Type*} [AddCommGroup P] [Module ℝ P]
+theorem finrank_le_comap_fd {P Q : Type*} [AddCommGroup P] [Module ℝ P]
     [FiniteDimensional ℝ P] [AddCommGroup Q] [Module ℝ Q] [FiniteDimensional ℝ Q]
     (F : Submodule ℝ P) (S : Q →ₗ[ℝ] P) (hS : Function.Injective S) {R : ℕ}
     (hR : Module.finrank ℝ Q + R = Module.finrank ℝ P) :
@@ -1102,7 +1102,7 @@ private theorem finrank_le_comap_fd {P Q : Type*} [AddCommGroup P] [Module ℝ P
 
 /-- **Weights with few flat directions:** "it suffices to find weights at which the flat
 directions in `𝓟` form a space of dimension at most `d (d - 1)/2 + layer symmetries`". -/
-private theorem exists_finrank_flatOf_mhcFam_le_fd [DecidableEq T] (κ : Fin L → LayerSpec T d)
+theorem exists_finrank_flatOf_mhcFam_le_fd [DecidableEq T] (κ : Fin L → LayerSpec T d)
     (sym : Fin L → ℕ) {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ} (hε : ∀ ℓ, 0 < ε ℓ)
     (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n) (hL : 1 ≤ L)
     (hd : 1 ≤ Fintype.card d) (hIn : Fintype.card d ≤ Fintype.card dIn)

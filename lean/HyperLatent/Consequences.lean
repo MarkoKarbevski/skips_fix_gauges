@@ -4,7 +4,7 @@ import HyperLatent.General.Lossless
 /-!
 # No lossless reduction goes further
 
-Paper, Section 5: "By Karbevski and Mijoski (2026, Proposition 7), whose proof uses only that the
+Paper, Section 5: "By Karbevski (2026, Proposition 7), whose proof uses only that the
 outputs are analytic in the weights, no reduction that keeps the function can fix more entries. Nor
 can any other model with fewer parameters than the functional dimension compute the same functions,
 if its outputs are locally Lipschitz in its parameters."

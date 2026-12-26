@@ -78,7 +78,7 @@ omit [Fintype T] [DecidableEq T] [DecidableEq d] in
 /-- **Gates with the same parameters up to the named changes have the same logits:** `α' ĥ φ' + β'`
 is `α ĥ φ + β`; in the first layer the blocks of `ĥ` are equal, so only the sum of the blocks of
 `α φ` acts. -/
-private theorem SameGate.apply_idm {first : Prop}
+theorem SameGate.apply_idm {first : Prop}
     {γ γ' : Matrix (Fin n × d) (Fin n) ℝ × (Fin n → ℝ) × ℝ} (h : SameGate first γ γ')
     (H : Matrix T (Fin n × d) ℝ) (hH : first → ∀ t i j c, H t (i, c) = H t (j, c)) (t : T)
     (e : Fin n) :
@@ -292,7 +292,7 @@ variable {A B C E F : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedA
   [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- The map `f` has an injective strict derivative at `a`. -/
-private def Immersed_idm (f : A → B) (a : A) : Prop :=
+def Immersed_idm (f : A → B) (a : A) : Prop :=
   ∃ f' : A →L[ℝ] B, HasStrictFDerivAt f f' a ∧ Function.Injective f'
 
 /-- A map with a strict derivative and with a left inverse that is differentiable has an injective
@@ -310,7 +310,7 @@ private theorem Immersed_idm.of_leftInverse {f : A → B} {a : A} {f' : A →L[�
     fun x => DFunLike.congr_fun (h1.unique h2) x
 
 /-- Two such maps side by side. -/
-private theorem Immersed_idm.prodMap {f : A → B} {g : E → F} {a : A} {e : E}
+theorem Immersed_idm.prodMap {f : A → B} {g : E → F} {a : A} {e : E}
     (hf : Immersed_idm f a) (hg : Immersed_idm g e) :
     Immersed_idm (fun p : A × E => (f p.1, g p.2)) (a, e) := by
   obtain ⟨f', hf, hf'⟩ := hf
@@ -318,7 +318,7 @@ private theorem Immersed_idm.prodMap {f : A → B} {g : E → F} {a : A} {e : E}
   exact ⟨f'.prodMap g', hf.prodMap (p := (a, e)) hg, hf'.prodMap hg'⟩
 
 /-- Finitely many such maps side by side. -/
-private theorem Immersed_idm.piMap {ι : Type*} [Fintype ι] {A B : ι → Type*}
+theorem Immersed_idm.piMap {ι : Type*} [Fintype ι] {A B : ι → Type*}
     [∀ i, NormedAddCommGroup (A i)] [∀ i, NormedSpace ℝ (A i)] [∀ i, NormedAddCommGroup (B i)]
     [∀ i, NormedSpace ℝ (B i)] {f : ∀ i, A i → B i} {a : ∀ i, A i}
     (h : ∀ i, Immersed_idm (f i) (a i)) :
@@ -330,7 +330,7 @@ private theorem Immersed_idm.piMap {ι : Type*} [Fintype ι] {A B : ι → Type*
     (ContinuousLinearMap.proj (R := ℝ) (φ := A) i).hasStrictFDerivAt
 
 /-- Such a map after an injective linear map. -/
-private theorem Immersed_idm.comp_linear {f : A → B} (l : C →L[ℝ] A) (hl : Function.Injective l)
+theorem Immersed_idm.comp_linear {f : A → B} (l : C →L[ℝ] A) (hl : Function.Injective l)
     (h : Immersed_idm f 0) : Immersed_idm (fun x => f (l x)) 0 := by
   obtain ⟨f', hf, hf'⟩ := h
   rw [← map_zero l] at hf
@@ -339,7 +339,7 @@ private theorem Immersed_idm.comp_linear {f : A → B} (l : C →L[ℝ] A) (hl :
 /-- **The group acts first on one coordinate:** let `f` be such a map with `f 0 = b`, and let `C`
 have a strict derivative at `(0, b)`, with `C (0, ·)` injective to first order and `Y = 0` for all
 directions `(Y, η)` that do not move the point. Then `(Y, x) ↦ C (Y, f x)` is such a map. -/
-private theorem Immersed_idm.act {f : A → B} {b : B} (h : Immersed_idm f 0) (hb : f 0 = b)
+theorem Immersed_idm.act {f : A → B} {b : B} (h : Immersed_idm f 0) (hb : f 0 = b)
     {C : E × B → F} {C' : E × B →L[ℝ] F} (hC : HasStrictFDerivAt C C' (0, b))
     (h1 : ∀ Y η, C' (Y, η) = 0 → Y = 0) (h2 : ∀ η, C' (0, η) = 0 → η = 0) :
     Immersed_idm (fun p : E × A => C (p.1, f p.2)) 0 := by
@@ -370,25 +370,25 @@ variable {V B : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddComm
 
 /-- **The change of the parameters `(φ, β, α)` of a gate** with the scale `α + a`, the bias `β + b`,
 and the matrix for which `(α + a) φ' = α φ + k`. -/
-private noncomputable def moveGate_idm (γ ζ : V × B × ℝ) : V × B × ℝ :=
+noncomputable def moveGate_idm (γ ζ : V × B × ℝ) : V × B × ℝ :=
   ((γ.2.2 + ζ.2.2)⁻¹ • (γ.2.2 • γ.1 + ζ.1), γ.2.1 + ζ.2.1, γ.2.2 + ζ.2.2)
 
 omit [NormedSpace ℝ B] in
 /-- `(α + a) φ' = α φ + k`. -/
-private theorem smul_moveGate_idm (γ : V × B × ℝ) {ζ : V × B × ℝ} (h : γ.2.2 + ζ.2.2 ≠ 0) :
+theorem smul_moveGate_idm (γ : V × B × ℝ) {ζ : V × B × ℝ} (h : γ.2.2 + ζ.2.2 ≠ 0) :
     (moveGate_idm γ ζ).2.2 • (moveGate_idm γ ζ).1 = γ.2.2 • γ.1 + ζ.1 :=
   smul_inv_smul₀ h _
 
 omit [NormedSpace ℝ B] in
 /-- The change with zero numbers is the identity, if the scale does not vanish. -/
-private theorem moveGate_zero_idm {γ : V × B × ℝ} (h : γ.2.2 ≠ 0) : moveGate_idm γ 0 = γ := by
+theorem moveGate_zero_idm {γ : V × B × ℝ} (h : γ.2.2 ≠ 0) : moveGate_idm γ 0 = γ := by
   refine Prod.ext ?_ (Prod.ext (add_zero _) (add_zero _))
   show (γ.2.2 + 0)⁻¹ • (γ.2.2 • γ.1 + 0) = γ.1
   rw [add_zero, add_zero, inv_smul_smul₀ h]
 
 /-- **These changes have an injective derivative at `0`:** `k`, `b` and `a` can be read off from the
 new parameters, `k = (α + a) φ' - α φ`. -/
-private theorem immersed_moveGate_idm {γ : V × B × ℝ} (h : γ.2.2 ≠ 0) :
+theorem immersed_moveGate_idm {γ : V × B × ℝ} (h : γ.2.2 ≠ 0) :
     Immersed_idm (moveGate_idm γ) 0 := by
   -- the three components of `ζ` and of the new parameters
   have h1 : AnalyticAt ℝ (fun ζ : V × B × ℝ => ζ.1) 0 := analyticAt_fst
@@ -419,23 +419,23 @@ private theorem immersed_moveGate_idm {γ : V × B × ℝ} (h : γ.2.2 ≠ 0) :
 end Move
 
 /-- **The changes of the connection parameters of a layer.** -/
-private noncomputable def moveGates_idm (g ζ : GateIn n d) : GateIn n d :=
+noncomputable def moveGates_idm (g ζ : GateIn n d) : GateIn n d :=
   (moveGate_idm g.1 ζ.1, moveGate_idm g.2.1 ζ.2.1, moveGate_idm g.2.2 ζ.2.2)
 
 /-- The three scales of a layer do not vanish. -/
-private def ScalesNe_idm (g : GateIn n d) : Prop :=
+def ScalesNe_idm (g : GateIn n d) : Prop :=
   g.1.2.2 ≠ 0 ∧ g.2.1.2.2 ≠ 0 ∧ g.2.2.2.2 ≠ 0
 
 omit [DecidableEq d] in
 /-- The changes of a layer have an injective derivative at `0`. -/
-private theorem immersed_moveGates_idm {g : GateIn n d} (h : ScalesNe_idm g) :
+theorem immersed_moveGates_idm {g : GateIn n d} (h : ScalesNe_idm g) :
     Immersed_idm (moveGates_idm g) 0 :=
   (immersed_moveGate_idm h.1).prodMap
     ((immersed_moveGate_idm h.2.1).prodMap (immersed_moveGate_idm h.2.2))
 
 omit [DecidableEq d] in
 /-- At `0` they are the identity. -/
-private theorem moveGates_zero_idm {g : GateIn n d} (h : ScalesNe_idm g) :
+theorem moveGates_zero_idm {g : GateIn n d} (h : ScalesNe_idm g) :
     moveGates_idm g 0 = g :=
   Prod.ext (moveGate_zero_idm h.1)
     (Prod.ext (moveGate_zero_idm h.2.1) (moveGate_zero_idm h.2.2))
@@ -443,20 +443,20 @@ private theorem moveGates_zero_idm {g : GateIn n d} (h : ScalesNe_idm g) :
 /-! ### The redundant directions of a layer -/
 
 /-- A product of two spaces has the sum of their dimensions. -/
-private theorem finrank_submodule_prod_idm {V W : Type*} [AddCommGroup V] [Module ℝ V]
+theorem finrank_submodule_prod_idm {V W : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] [AddCommGroup W] [Module ℝ W] [FiniteDimensional ℝ W]
     (p : Submodule ℝ V) (q : Submodule ℝ W) :
     Module.finrank ℝ (p.prod q) = Module.finrank ℝ p + Module.finrank ℝ q := by
   rw [(Submodule.prodEquiv p q).finrank_eq, Module.finrank_prod]
 
 /-- The dimension of a space that depends on a condition. -/
-private theorem finrank_ite_idm {V : Type*} [AddCommGroup V] [Module ℝ V] (c : Prop) [Decidable c]
+theorem finrank_ite_idm {V : Type*} [AddCommGroup V] [Module ℝ V] (c : Prop) [Decidable c]
     (p q : Submodule ℝ V) : Module.finrank ℝ (if c then p else q : Submodule ℝ V)
       = if c then Module.finrank ℝ p else Module.finrank ℝ q :=
   apply_ite (fun S : Submodule ℝ V => Module.finrank ℝ S) _ _ _
 
 /-- The matrices `φ` all of whose rows, arranged in a matrix, lie in the space `S`. -/
-private def rowsIn_idm (p : Type) (S : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)) :
+def rowsIn_idm (p : Type) (S : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)) :
     Submodule ℝ (Matrix p (Fin n × Fin n) ℝ) where
   carrier := {φ | ∀ j, logitRow φ j ∈ S}
   zero_mem' := fun _ => S.zero_mem
@@ -464,7 +464,7 @@ private def rowsIn_idm (p : Type) (S : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ
   smul_mem' := fun c _ h j => S.smul_mem c (h j)
 
 /-- Such a matrix is one element of `S` for every row. -/
-private theorem finrank_rowsIn_idm (p : Type) [Fintype p]
+theorem finrank_rowsIn_idm (p : Type) [Fintype p]
     (S : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)) :
     Module.finrank ℝ (rowsIn_idm p S) = Fintype.card p * Module.finrank ℝ S := by
   let e : rowsIn_idm p S ≃ₗ[ℝ] (p → S) :=
@@ -509,7 +509,7 @@ private theorem finrank_ker_blockSum_idm (hn : 1 ≤ n) :
 
 /-- The redundant directions `(k, b, a)` of a read or write gate: no bias, any scale `a`, and in
 the first layer the matrices `k` whose blocks add up to zero, in the others `k = 0`. -/
-private noncomputable def gateRed_idm (n : ℕ) (d : Type) (first : Prop) [Decidable first] :
+noncomputable def gateRed_idm (n : ℕ) (d : Type) (first : Prop) [Decidable first] :
     Submodule ℝ (Matrix (Fin n × d) (Fin n) ℝ × (Fin n → ℝ) × ℝ) :=
   (if first then LinearMap.ker (blockSumLin_idm n d (Fin n)) else ⊥).prod
     ((⊥ : Submodule ℝ (Fin n → ℝ)).prod ⊤)
@@ -529,7 +529,7 @@ private noncomputable def layerRed_idm (n : ℕ) (d : Type) (ℓ : Fin L) :
 omit [DecidableEq d] in
 /-- The redundant directions of a gate have the dimension `1`, and `n (n - 1) d` more in the first
 layer. -/
-private theorem finrank_gateRed_idm (hn : 1 ≤ n) (first : Prop) [Decidable first] :
+theorem finrank_gateRed_idm (hn : 1 ≤ n) (first : Prop) [Decidable first] :
     Module.finrank ℝ (gateRed_idm n d first)
       = (if first then n * (n - 1) * Fintype.card d else 0) + 1 := by
   rw [gateRed_idm, finrank_submodule_prod_idm, finrank_submodule_prod_idm, finrank_ite_idm,
@@ -554,7 +554,7 @@ private theorem finrank_layerRed_idm (hn : 1 ≤ n) (ℓ : Fin L) :
 
 omit [DecidableEq d] in
 /-- **The redundant directions of a read or write gate give the same gates.** -/
-private theorem sameGate_moveGate_idm {first : Prop} [Decidable first]
+theorem sameGate_moveGate_idm {first : Prop} [Decidable first]
     {γ ζ : Matrix (Fin n × d) (Fin n) ℝ × (Fin n → ℝ) × ℝ} (hζ : ζ ∈ gateRed_idm n d first)
     (hα : γ.2.2 + ζ.2.2 ≠ 0) : SameGate first γ (moveGate_idm γ ζ) := by
   obtain ⟨h1, h2, -⟩ := hζ
@@ -627,13 +627,13 @@ section Analytic
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 /-- The first component of an analytic map is analytic. -/
-private theorem analytic_fst_idm {A B : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
+theorem analytic_fst_idm {A B : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
     [NormedAddCommGroup B] [NormedSpace ℝ B] {f : P → A × B} (hf : AnalyticOnNhd ℝ f Set.univ) :
     AnalyticOnNhd ℝ (fun x => (f x).1) Set.univ :=
   analyticOnNhd_fst.comp hf (Set.mapsTo_univ _ _)
 
 /-- The second component of an analytic map is analytic. -/
-private theorem analytic_snd_idm {A B : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
+theorem analytic_snd_idm {A B : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A]
     [NormedAddCommGroup B] [NormedSpace ℝ B] {f : P → A × B} (hf : AnalyticOnNhd ℝ f Set.univ) :
     AnalyticOnNhd ℝ (fun x => (f x).2) Set.univ :=
   analyticOnNhd_snd.comp hf (Set.mapsTo_univ _ _)
@@ -710,7 +710,7 @@ private theorem analytic_cobWt_idm (κ : LayerKind T) {Q R : P → Matrix d d �
 
 omit [DecidableEq d] in
 /-- The matrix `I_n ⊗ G^⊤` is analytic in `G`. -/
-private theorem analytic_kron_idm {Q : P → Matrix d d ℝ} (hQ : AnalyticOnNhd ℝ Q Set.univ) :
+theorem analytic_kron_idm {Q : P → Matrix d d ℝ} (hQ : AnalyticOnNhd ℝ Q Set.univ) :
     AnalyticOnNhd ℝ (fun x => (1 : Matrix (Fin n) (Fin n) ℝ) ⊗ₖ (Q x)ᵀ) Set.univ := by
   -- it is linear in `G`
   let l : Matrix d d ℝ →ₗ[ℝ] Matrix (Fin n × d) (Fin n × d) ℝ :=
@@ -737,11 +737,11 @@ end Analytic
 
 /-- The middle part of the parameters of an mHC network: the weights of the layers and their
 connection parameters. -/
-private abbrev Mid_idm (κ : Fin L → LayerKind T) (d : Type) [Fintype d] (n : ℕ) : Type :=
+abbrev Mid_idm (κ : Fin L → LayerKind T) (d : Type) [Fintype d] (n : ℕ) : Type :=
   (LayerWts fun ℓ => (κ ℓ).spec d) × (Fin L → GateIn n d)
 
 /-- **The change of basis of the network with the matrix `exp Y`,** for the middle part `m`. -/
-private noncomputable def cobNet_idm (κ : Fin L → LayerKind T) (E : Matrix dIn d ℝ)
+noncomputable def cobNet_idm (κ : Fin L → LayerKind T) (E : Matrix dIn d ℝ)
     (D : Matrix d dOut ℝ) (p : Matrix d d ℝ × Mid_idm κ d n) :
     NetParams d dIn dOut (Mid_idm κ d n) :=
   (E * NormedSpace.exp p.1, (fun ℓ => (κ ℓ).changeBasis (NormedSpace.exp p.1) (p.2.1 ℓ),
@@ -803,7 +803,7 @@ private theorem gates_changeBasis_one_idm (g : GateIn n d) : g.changeBasis 1 = g
 
 omit [DecidableEq T] [Fintype dIn] [Fintype dOut] in
 /-- At `Y = 0` the network stays. -/
-private theorem cobNet_zero_idm (κ : Fin L → LayerKind T) (E : Matrix dIn d ℝ)
+theorem cobNet_zero_idm (κ : Fin L → LayerKind T) (E : Matrix dIn d ℝ)
     (D : Matrix d dOut ℝ) (m : Mid_idm κ d n) :
     cobNet_idm κ E D (0, m) = ((E, m, D) : NetParams d dIn dOut (Mid_idm κ d n)) := by
   simp only [cobNet_idm, NormedSpace.exp_zero, inv_one, changeBasis_one_idm,
@@ -813,7 +813,7 @@ private theorem cobNet_zero_idm (κ : Fin L → LayerKind T) (E : Matrix dIn d �
 omit [DecidableEq T] in
 /-- **The change of basis `exp Y` has a strict derivative at `Y = 0`:** in the direction `(Y, η)`
 the embedding moves along `E Y`, and for `Y = 0` the middle part moves along `η`. -/
-private theorem hasStrictFDerivAt_cobNet_idm (κ : Fin L → LayerKind T) (E : Matrix dIn d ℝ)
+theorem hasStrictFDerivAt_cobNet_idm (κ : Fin L → LayerKind T) (E : Matrix dIn d ℝ)
     (D : Matrix d dOut ℝ) (m : Mid_idm κ d n) :
     ∃ C' : (Matrix d d ℝ × Mid_idm κ d n) →L[ℝ] NetParams d dIn dOut (Mid_idm κ d n),
       HasStrictFDerivAt (cobNet_idm κ E D) C' (0, m) ∧ (∀ Y η, (C' (Y, η)).1 = E * Y)
@@ -902,7 +902,7 @@ private theorem generically_columns_idm {m : Type} [Fintype m]
 
 /-- A property of a coordinate `l θ` holds at generic points `θ`, if it is generic and `l` is a
 linear map onto the space of the coordinate. -/
-private theorem generically_coord_idm {P F : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+theorem generically_coord_idm {P F : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     [FiniteDimensional ℝ P] [NormedAddCommGroup F] [NormedSpace ℝ F] {Q : F → Prop}
     (h : Generically Q) (l : P →ₗ[ℝ] F) (hl : Function.Surjective l) :
     Generically fun p => Q (l p) :=
@@ -950,14 +950,14 @@ private theorem netLayer_surjective_idm (κ : Fin L → LayerSpec T d) (n : ℕ)
 /-- **The weights at which the named changes near the identity have independent parameters:** the
 columns of `E` are independent, the symmetries inside every layer form a family with an injective
 derivative, and no scale vanishes. -/
-private def Good_idm (κ : Fin L → LayerKind T) (θ : NetParams d dIn dOut (Mid_idm κ d n)) : Prop :=
+def Good_idm (κ : Fin L → LayerKind T) (θ : NetParams d dIn dOut (Mid_idm κ d n)) : Prop :=
   (∀ Y : Matrix d d ℝ, θ.1 * Y = 0 → Y = 0) ∧ ∀ ℓ,
     (∃ Φ : (Fin (κ ℓ).sym → ℝ) → ((κ ℓ).spec d).Wt, Immersed_idm Φ 0 ∧ Φ 0 = θ.2.1.1 ℓ
       ∧ ∀ m, (κ ℓ).Inside (θ.2.1.1 ℓ) (Φ m)) ∧ ScalesNe_idm (θ.2.1.2 ℓ)
 
 omit [DecidableEq T] in
 /-- Generic weights are good. -/
-private theorem generically_good_idm (κ : Fin L → LayerKind T) (hd : 2 ≤ Fintype.card d)
+theorem generically_good_idm (κ : Fin L → LayerKind T) (hd : 2 ≤ Fintype.card d)
     (hIn : Fintype.card d ≤ Fintype.card dIn) (t : T) (hκ : ∀ ℓ, (κ ℓ).Scope d t) :
     Generically (Good_idm (n := n) (dIn := dIn) (dOut := dOut) (d := d) κ) := by
   have h1 := generically_coord_idm (generically_columns_idm (d := d) hIn)

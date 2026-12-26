@@ -9,7 +9,7 @@ the Jacobian of the map from its `Params` parameters to its outputs, on a large 
 (Grigsby et al., 2025)." "The functional dimension is the number of parameters minus the dimension
 of the space of *flat* directions, those along which the output does not change to first order at
 any input. As the outputs are analytic in the weights, it has the same value at almost all weights,
-and this is its largest value (Karbevski and Mijoski, 2026, Appendix F)."
+and this is its largest value (Karbevski, 2026, Appendix F)."
 
 `Skips.funDimOf F p` (`SkipsLean/Dimension/FunDimFamily.lean`) is the functional dimension of any
 family `F` of functions with parameters `p` in a normed space. Here, for any family:

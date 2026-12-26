@@ -16,6 +16,7 @@ import HyperLatent.Latent.DirectDefs
 import HyperLatent.Latent.Direct
 import HyperLatent.Latent.DirectSymmetries
 import HyperLatent.Latent.Gains
+import HyperLatent.Latent.HiddenState
 import HyperLatent.Layers.Spec
 import HyperLatent.Layers.FreeForm
 import HyperLatent.Layers.FreeSoftmax
@@ -39,6 +40,8 @@ import HyperLatent.Static.NormalForm
 import HyperLatent.Sinkhorn.Defs
 import HyperLatent.Sinkhorn.Derivative
 import HyperLatent.Sinkhorn.TrivialLogits
+import HyperLatent.Sinkhorn.Iterate
+import HyperLatent.Sinkhorn.Convergence
 import HyperLatent.Networks.Families
 import HyperLatent.Networks.ChangeOfBasis
 import HyperLatent.Networks.DenseLimit
@@ -57,6 +60,18 @@ import HyperLatent.Manifold.Scales
 import HyperLatent.Manifold.FunDim
 import HyperLatent.Manifold.Reduction
 import HyperLatent.Manifold.Identifiable
+import HyperLatent.Deployed.MixMap
+import HyperLatent.Deployed.Defs
+import HyperLatent.Deployed.FirstOrder
+import HyperLatent.Deployed.Limit
+import HyperLatent.Deployed.Bounded
+import HyperLatent.Deployed.Ends
+import HyperLatent.Deployed.Kernel
+import HyperLatent.Deployed.Scales
+import HyperLatent.Deployed.DetectExact
+import HyperLatent.Deployed.DetectSteps
+import HyperLatent.Deployed.Upper
+import HyperLatent.Deployed.FunDim
 import HyperLatent.Main
 import HyperLatent.GainNetworks
 import HyperLatent.Consequences
@@ -65,6 +80,15 @@ import HyperLatent.GainForms
 import HyperLatent.Reductions
 import HyperLatent.Comparison
 import HyperLatent.Numbers
+import HyperLatent.Deployed.PaperForms
+import HyperLatent.Deployed.Named
+import HyperLatent.Deployed.Reduction
+import HyperLatent.Deployed.Consequences
+import HyperLatent.Deployed.Identifiable
+import HyperLatent.SoftmaxOutput
+import HyperLatent.EpsZero
+import HyperLatent.Deployed.EpsZero
+import HyperLatent.Dynamic
 
 /-!
 # Hyper-connections and latent attention

@@ -69,6 +69,16 @@ run_cmd do
 -- Theorem 5
 #print axioms HyperLatent.functionalDimension_mhc
 #print axioms HyperLatent.funDim_mhc
+-- Theorem 14, Lemmas 15 and 16, the convergence of the Sinkhorn iteration
+#print axioms HyperLatent.functionalDimension_mhc_steps
+#print axioms HyperLatent.functionalDimension_mhc_end
+#print axioms HyperLatent.functionalDimension_mhc_deployed
+#print axioms HyperLatent.funDim_mhc_steps
+#print axioms HyperLatent.funDim_mhc_end
+#print axioms HyperLatent.funDim_mhc_deployed
+#print axioms HyperLatent.gateEnds
+#print axioms HyperLatent.mem_columnLogits_of_sum_col
+#print axioms HyperLatent.tendsto_sinkhornIter
 -- Lemma 6, as in the paper and in the form that the theorems use
 #print axioms HyperLatent.LayerKind.ae_free_variables
 #print axioms HyperLatent.ae_free_sigmoids
@@ -98,6 +108,7 @@ run_cmd do
 #print axioms HyperLatent.no_further_reduction_mhc
 #print axioms HyperLatent.funDim_standard_mla
 #print axioms HyperLatent.funDim_mla_lt_standard
+#print axioms HyperLatent.funDim_mla_lt_standard_heads
 #print axioms HyperLatent.funDim_standard_static
 #print axioms HyperLatent.funDim_standard_mhc
 #print axioms HyperLatent.ae_exists_static_normalForm
@@ -117,3 +128,34 @@ run_cmd do
 #print axioms HyperLatent.ae_identifiable_residual
 #print axioms HyperLatent.ae_identifiable_static
 #print axioms HyperLatent.ae_identifiable_mhc
+-- the same for the networks of Theorem 14
+#print axioms HyperLatent.no_smaller_model_mhc_steps
+#print axioms HyperLatent.no_further_reduction_mhc_steps
+#print axioms HyperLatent.no_smaller_model_mhcEnd
+#print axioms HyperLatent.no_further_reduction_mhcEnd
+#print axioms HyperLatent.ae_exists_reduced_mhc_steps
+#print axioms HyperLatent.ae_exists_reduced_mhcEnd
+#print axioms HyperLatent.card_reduced_mhc_steps
+#print axioms HyperLatent.card_reduced_mhcEnd
+#print axioms HyperLatent.StepsNamed.mhcFamWith_eq
+#print axioms HyperLatent.EndNamed.mhcEndFam_eq
+#print axioms HyperLatent.ae_identifiable_mhc_steps
+#print axioms HyperLatent.ae_identifiable_mhcEnd
+-- Appendix F
+#print axioms HyperLatent.ae_funDimOf_softmaxFam
+#print axioms HyperLatent.funDim_softmax_residual
+#print axioms HyperLatent.funDim_softmax_static
+#print axioms HyperLatent.funDim_softmax_doublyStochastic
+#print axioms HyperLatent.funDim_softmax_mhc
+#print axioms HyperLatent.funDim_softmax_mhc_steps
+#print axioms HyperLatent.funDim_softmax_mhc_end
+#print axioms HyperLatent.funDim_softmax_mhc_deployed
+#print axioms HyperLatent.funDimOf_add_le_of_product
+#print axioms HyperLatent.funDimOf_readStateFam_add_le
+#print axioms HyperLatent.ae_funDimOf_residual_zero_le
+#print axioms HyperLatent.ae_funDimOf_static_zero_le
+#print axioms HyperLatent.ae_funDimOf_mhc_zero_le
+#print axioms HyperLatent.ae_funDimOf_mhc_one_stream_zero_le
+#print axioms HyperLatent.ae_funDimOf_mhc_steps_zero_le
+#print axioms HyperLatent.ae_funDimOf_mhcEnd_zero_le
+#print axioms HyperLatent.funDim_dynamic_le

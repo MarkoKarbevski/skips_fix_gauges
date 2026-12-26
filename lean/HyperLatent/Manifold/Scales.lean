@@ -42,7 +42,7 @@ variable {T d : Type} [Fintype T] [Fintype d] {n L : ℕ}
 values `π(x')` at states `x'` of the open set `N'`, let the numbers `w_λ(x')` be free at the states
 in `N'`, and let `w_λ(π(x')) = e(w_λ(x'))` with a linear map `e` that is onto. Then the numbers
 `w_λ(x)` are free at the states in `N`. -/
-private theorem FreeOn.map_sca {X X' Y Y' : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+theorem FreeOn.map_sca {X X' Y Y' : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup X'] [NormedSpace ℝ X'] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     [NormedAddCommGroup Y'] [NormedSpace ℝ Y'] {N' : Set X'} {wf' : ℝ → X' → Y'}
     (h : FreeOn N' wf') (hN' : IsOpen N') {N : Set X} {wf : ℝ → X → Y} (π : X' →L[ℝ] X)
@@ -77,7 +77,7 @@ private theorem FreeOn.map_sca {X X' Y Y' : Type*} [NormedAddCommGroup X] [Norme
     exact hlam
 
 /-- Helper: positive real numbers that are linearly independent over `ℚ`. -/
-private theorem exists_pos_independent_sca (hid : Type) [Fintype hid] :
+theorem exists_pos_independent_sca (hid : Type) [Fintype hid] :
     ∃ r : hid → ℝ, (∀ j, 0 < r j) ∧ LinearIndependent ℚ r := by
   have hop : IsOpen {c : Unit → hid → ℝ | ∀ j, 0 < c () j} := by
     simp only [Set.ofPred_forall]
@@ -93,7 +93,7 @@ private theorem exists_pos_independent_sca (hid : Type) [Fintype hid] :
 omit [Fintype d] in
 /-- Helper: the states whose rows have a scalar product above `δ` with a fixed row, for some of the
 coordinates, form an open set. -/
-private theorem isOpen_reads_sca {ι : Type} [Fintype ι] [Fintype d] (k : ι → d) (e : ι → ℝ)
+theorem isOpen_reads_sca {ι : Type} [Fintype ι] [Fintype d] (k : ι → d) (e : ι → ℝ)
     (δ : ℝ) : IsOpen {x : Matrix T d ℝ | ∀ t, δ < (fun i => x t (k i)) ⬝ᵥ e} := by
   simp only [Set.ofPred_forall]
   refine isOpen_iInter_of_finite fun t => isOpen_lt continuous_const ?_
@@ -104,7 +104,7 @@ private theorem isOpen_reads_sca {ι : Type} [Fintype ι] [Fintype d] (k : ι �
 /-- Helper: the sigmoids `σ(λ r_j x_t e₀^⊤)`, for all tokens `t`, are free numbers at the states `x`
 with `x_t e₀^⊤ > δ` for all `t`, if the positive numbers `r_j` are linearly independent over `ℚ`.
 The authors' library has this for at least two coordinates and one token: add one of each. -/
-private theorem freeOn_sigmoid_sca {hid : Type} [Fintype hid] [Nonempty hid] {r : hid → ℝ}
+theorem freeOn_sigmoid_sca {hid : Type} [Fintype hid] [Nonempty hid] {r : hid → ℝ}
     (hr : ∀ j, 0 < r j) (hli : LinearIndependent ℚ r) {e₀ : d → ℝ} (he₀ : e₀ ≠ 0) {δ : ℝ}
     (hδ : 0 < δ) : FreeOn {x : Matrix T d ℝ | ∀ t, δ < x t ⬝ᵥ e₀}
       fun lam x => (fun t j => Real.sigmoid (lam * (r j * (x t ⬝ᵥ e₀))) : T → hid → ℝ) := by
@@ -241,7 +241,7 @@ variable {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
 /-- Helper: linear maps `A(z)` that are analytic at every vector, applied to an analytic vector
 `r(z)`. -/
-private theorem analyticAt_apply_sca {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem analyticAt_apply_sca {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ E] {A : Z → E →ₗ[ℝ] F} {z₀ : Z}
     (hA : ∀ e, AnalyticAt ℝ (fun z => A z e) z₀) {r : Z → E} (hr : AnalyticAt ℝ r z₀) :
     AnalyticAt ℝ (fun z => A z (r z)) z₀ := by
@@ -258,7 +258,7 @@ private theorem analyticAt_apply_sca {E F : Type*} [NormedAddCommGroup E] [Norme
   exact h2.fun_smul (hA (b i))
 
 /-- Helper: the derivative of an analytic map is analytic, at an analytic point and direction. -/
-private theorem analyticAt_fderiv_sca {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem analyticAt_fderiv_sca {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ E] [CompleteSpace F] {f : E → F}
     (hf : AnalyticOnNhd ℝ f Set.univ) {r s : Z → E} {z₀ : Z} (hr : AnalyticAt ℝ r z₀)
     (hs : AnalyticAt ℝ s z₀) : AnalyticAt ℝ (fun z => fderiv ℝ f (r z) (s z)) z₀ :=
@@ -267,17 +267,17 @@ private theorem analyticAt_fderiv_sca {E F : Type*} [NormedAddCommGroup E] [Norm
       ((hf.fderiv _ (Set.mem_univ _)).comp_of_eq hr rfl) rfl) hs
 
 /-- Helper: a matrix is analytic if its entries are. -/
-private theorem analyticAt_matrix_sca {p q : Type*} [Fintype p] [Fintype q] {f : Z → Matrix p q ℝ}
+theorem analyticAt_matrix_sca {p q : Type*} [Fintype p] [Fintype q] {f : Z → Matrix p q ℝ}
     {z₀ : Z} (h : ∀ i j, AnalyticAt ℝ (fun z => f z i j) z₀) : AnalyticAt ℝ f z₀ :=
   AnalyticAt.pi fun i => AnalyticAt.pi fun j => h i j
 
 /-- Helper: the entries of an analytic matrix are analytic. -/
-private theorem analyticAt_entry_sca {p q : Type*} [Fintype p] [Fintype q] {f : Z → Matrix p q ℝ}
+theorem analyticAt_entry_sca {p q : Type*} [Fintype p] [Fintype q] {f : Z → Matrix p q ℝ}
     {z₀ : Z} (h : AnalyticAt ℝ f z₀) (i : p) (j : q) : AnalyticAt ℝ (fun z => f z i j) z₀ :=
   analyticAt_pi_iff.1 (analyticAt_pi_iff.1 h i) j
 
 /-- Helper: `√` is analytic at a positive number. -/
-private theorem analyticAt_sqrt_sca {x : ℝ} (hx : 0 < x) : AnalyticAt ℝ Real.sqrt x := by
+theorem analyticAt_sqrt_sca {x : ℝ} (hx : 0 < x) : AnalyticAt ℝ Real.sqrt x := by
   have h : AnalyticAt ℝ (Real.exp ∘ fun y => Real.log y * (1 / 2)) x :=
     ((analyticAt_log hx).mul analyticAt_const).rexp
   refine h.congr ?_
@@ -287,7 +287,7 @@ private theorem analyticAt_sqrt_sca {x : ℝ} (hx : 0 < x) : AnalyticAt ℝ Real
 
 omit [Fintype T] in
 /-- Helper: the factor `ς(u_t)^{-1/2}` is analytic. -/
-private theorem analyticAt_rmsFactor_sca {ε : ℝ} (hε : 0 < ε) {u : Z → Matrix T d ℝ} {z₀ : Z}
+theorem analyticAt_rmsFactor_sca {ε : ℝ} (hε : 0 < ε) {u : Z → Matrix T d ℝ} {z₀ : Z}
     (hu : ∀ t j, AnalyticAt ℝ (fun z => u z t j) z₀) (t : T) :
     AnalyticAt ℝ (fun z => rmsFactor ε (u z) t) z₀ := by
   have h0 : 0 < (u z₀ t ⬝ᵥ u z₀ t) / (Fintype.card d : ℝ) + ε :=
@@ -300,7 +300,7 @@ private theorem analyticAt_rmsFactor_sca {ε : ℝ} (hε : 0 < ε) {u : Z → Ma
   exact h2.fun_inv (Real.sqrt_pos.2 h0).ne'
 
 /-- Helper: the entries of a product of matrices are analytic. -/
-private theorem analyticAt_mul_sca {p q r : Type*} [Fintype q] {f : Z → Matrix p q ℝ}
+theorem analyticAt_mul_sca {p q r : Type*} [Fintype q] {f : Z → Matrix p q ℝ}
     {g : Z → Matrix q r ℝ} {z₀ : Z} (hf : ∀ i j, AnalyticAt ℝ (fun z => f z i j) z₀)
     (hg : ∀ i j, AnalyticAt ℝ (fun z => g z i j) z₀) (i : p) (j : r) :
     AnalyticAt ℝ (fun z => (f z * g z) i j) z₀ := by
@@ -308,14 +308,14 @@ private theorem analyticAt_mul_sca {p q r : Type*} [Fintype q] {f : Z → Matrix
   exact Finset.analyticAt_fun_sum _ fun k _ => (hf i k).fun_mul (hg k j)
 
 /-- Helper: the entries of `N(u)` are analytic. -/
-private theorem analyticAt_rmsNorm_sca {ε : ℝ} (hε : 0 < ε) {u : Z → Matrix T d ℝ} {z₀ : Z}
+theorem analyticAt_rmsNorm_sca {ε : ℝ} (hε : 0 < ε) {u : Z → Matrix T d ℝ} {z₀ : Z}
     (hu : ∀ t j, AnalyticAt ℝ (fun z => u z t j) z₀) (t : T) (j : d) :
     AnalyticAt ℝ (fun z => Skips.rmsNorm ε (u z) t j) z₀ :=
   analyticAt_entry_sca ((Skips.analyticOnNhd_rmsNorm hε _ (Set.mem_univ _)).comp_of_eq
     (analyticAt_matrix_sca hu) rfl) t j
 
 /-- Helper: the change of the numbers of a gate is analytic. -/
-private theorem analyticAt_gateDir_sca {c : Type} {ε : ℝ} (hε : 0 < ε) {u : Z → Matrix T d ℝ}
+theorem analyticAt_gateDir_sca {c : Type} {ε : ℝ} (hε : 0 < ε) {u : Z → Matrix T d ℝ}
     {Δ : Z → Fin n → Matrix T d ℝ} {z₀ : Z} (hu : ∀ t j, AnalyticAt ℝ (fun z => u z t j) z₀)
     (hΔ : ∀ i t j, AnalyticAt ℝ (fun z => Δ z i t j) z₀) (φd : Matrix (Fin n × d) c ℝ)
     (βd : c → ℝ) (t : T) (e : c) :
@@ -331,7 +331,7 @@ variable {κ : Fin L → LayerSpec T d}
 /-- **First-order quantities `D(z)` and states `u(z)` that depend analytically on a parameter `z`,**
 near `z₀`: the entries of the state, of the gates, the logits and the outputs are analytic, and so
 are the derivatives of the layers at every fixed direction. -/
-private structure AnalyticData_sca (D : Z → FirstOrder κ n) (u : Z → Matrix T d ℝ) (z₀ : Z) :
+structure AnalyticData_sca (D : Z → FirstOrder κ n) (u : Z → Matrix T d ℝ) (z₀ : Z) :
     Prop where
   u : ∀ t j, AnalyticAt ℝ (fun z => u z t j) z₀
   a : ∀ k t i, AnalyticAt ℝ (fun z => (D z).a k t i) z₀
@@ -347,13 +347,13 @@ variable {D : Z → FirstOrder κ n} {u : Z → Matrix T d ℝ} {z₀ : Z} (h : 
 include h
 
 /-- Helper: the mixing matrices `𝒮(Ω_k)` are analytic. -/
-private theorem mix (k : Fin L) (t : T) (i m : Fin n) :
+theorem mix (k : Fin L) (t : T) (i m : Fin n) :
     AnalyticAt ℝ (fun z => sinkhorn ((D z).Ω k t) i m) z₀ :=
   analyticAt_entry_sca ((analyticOnNhd_sinkhorn _ (Set.mem_univ _)).comp_of_eq
     (analyticAt_matrix_sca (h.Ω k t)) rfl) i m
 
 /-- Helper: `Δ_ℓ` is analytic. -/
-private theorem delta (ℓ : Fin (L + 1)) :
+theorem delta (ℓ : Fin (L + 1)) :
     ∀ i t j, AnalyticAt ℝ (fun z => (D z).delta ℓ i t j) z₀ := by
   induction ℓ using Fin.induction with
   | zero => exact fun i t j => analyticAt_const
@@ -369,7 +369,7 @@ variable {εg : Fin L → ℝ} (hεg : ∀ ℓ, 0 < εg ℓ) (ζ : Fin L → Gat
 include hεg
 
 /-- Helper: `Ȧ_k` is analytic. -/
-private theorem mixDir (k : Fin L) (t : T) (i m : Fin n) :
+theorem mixDir (k : Fin L) (t : T) (i m : Fin n) :
     AnalyticAt ℝ (fun z => (D z).mixDir εg (u z) ζ k t i m) z₀ := by
   have h1 : ∀ r m, AnalyticAt ℝ (fun z => (Matrix.of fun r m => FirstOrder.gateDir (εg k) (u z)
       ((D z).delta k.castSucc) (ζ k).2.2.1 (fun e => (ζ k).2.2.2.1 e.1 e.2) t (r, m) :
@@ -380,7 +380,7 @@ private theorem mixDir (k : Fin L) (t : T) (i m : Fin n) :
     (analyticAt_matrix_sca (h.Ω k t)) (analyticAt_matrix_sca h1)) i m
 
 /-- Helper: `Γ_ℓ` is analytic. -/
-private theorem gamma (ℓ : Fin (L + 1)) :
+theorem gamma (ℓ : Fin (L + 1)) :
     ∀ i t j, AnalyticAt ℝ (fun z => (D z).gamma εg (u z) ζ ℓ i t j) z₀ := by
   induction ℓ using Fin.induction with
   | zero => exact fun i t j => analyticAt_const
@@ -395,19 +395,19 @@ private theorem gamma (ℓ : Fin (L + 1)) :
     exact h1
 
 /-- Helper: the change `ȧ_k` is analytic. -/
-private theorem readDir (k : Fin L) (t : T) (i : Fin n) :
+theorem readDir (k : Fin L) (t : T) (i : Fin n) :
     AnalyticAt ℝ (fun z => (D z).readDir εg (u z) ζ k t i) z₀ :=
   ((h.a k t i).fun_mul (analyticAt_const.fun_sub (h.a k t i))).fun_mul
     (analyticAt_gateDir_sca (hεg k) h.u (h.delta _) _ _ t i)
 
 /-- Helper: the change `ḃ_k` is analytic. -/
-private theorem writeDir (k : Fin L) (t : T) (i : Fin n) :
+theorem writeDir (k : Fin L) (t : T) (i : Fin n) :
     AnalyticAt ℝ (fun z => (D z).writeDir εg (u z) ζ k t i) z₀ :=
   ((h.b k t i).fun_mul (analyticAt_const.fun_sub (h.b k t i).div_const)).fun_mul
     (analyticAt_gateDir_sca (hεg k) h.u (h.delta _) _ _ t i)
 
 /-- Helper: the change of what the layer `k` reads is analytic. -/
-private theorem inputDir (k : Fin L) (t : T) (j : d) :
+theorem inputDir (k : Fin L) (t : T) (j : d) :
     AnalyticAt ℝ (fun z => (D z).inputDir εg (u z) ζ k t j) z₀ := by
   have h1 : AnalyticAt ℝ (fun z => (∑ i, (D z).readDir εg (u z) ζ k t i) * u z t j) z₀ :=
     (Finset.analyticAt_fun_sum _ fun i _ => h.readDir hεg ζ k t i).fun_mul (h.u t j)
@@ -418,7 +418,7 @@ private theorem inputDir (k : Fin L) (t : T) (j : d) :
 
 omit hεg in
 /-- Helper: the combination `ā_k u` that the layer `k` reads is analytic. -/
-private theorem scaled (k : Fin L) :
+theorem scaled (k : Fin L) :
     AnalyticAt ℝ (fun z => scaleRows (fun t => ∑ i, (D z).a k t i) (u z)) z₀ := by
   refine analyticAt_matrix_sca fun t j => ?_
   have h1 : AnalyticAt ℝ (fun z => (∑ i, (D z).a k t i) * u z t j) z₀ :=
@@ -426,7 +426,7 @@ private theorem scaled (k : Fin L) :
   exact h1
 
 /-- **`Ψ` is analytic in the parameter,** at every direction. -/
-private theorem psi {ε : Fin (L + 1) → ℝ} (hε : ∀ ℓ, 0 < ε ℓ)
+theorem psi {ε : Fin (L + 1) → ℝ} (hε : ∀ ℓ, 0 < ε ℓ)
     (η : LayerWts κ × (Fin L → GateIn n d)) :
     AnalyticAt ℝ (fun z => (D z).psi (.rms ε) εg (u z) η) z₀ := by
   have key : ∀ k t j, AnalyticAt ℝ (fun z => (D z).psiLayer (.rms ε) εg (u z) k η t j) z₀ := by
@@ -453,7 +453,7 @@ end Analytic
 /-! ### `Ψ` at free numbers -/
 
 /-- Helper: an analytic function on a normed space that vanishes on a nonempty open set vanishes. -/
-private theorem eq_zero_of_open_sca {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem eq_zero_of_open_sca {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} (hf : AnalyticOnNhd ℝ f Set.univ)
     {O : Set E} (hO : IsOpen O) {x₀ : E} (hx₀ : x₀ ∈ O) (h : ∀ x ∈ O, f x = 0) (x : E) : f x = 0 :=
   hf.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (Set.mem_univ x₀)
@@ -466,7 +466,7 @@ variable [DecidableEq T] {κ : Fin L → LayerSpec T d} {q : LayerWts κ} {t : T
 
 omit [DecidableEq T] in
 /-- Helper: the input `N(ā u)` of a layer is analytic in the gates and the state. -/
-private theorem analyticAt_layerInput_sca {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+theorem analyticAt_layerInput_sca {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     {ε : ℝ} (hε : 0 < ε) {a : Z → T → Fin n → ℝ} {u : Z → Matrix T d ℝ} {z₀ : Z}
     (ha : ∀ t i, AnalyticAt ℝ (fun z => a z t i) z₀)
     (hu : ∀ t j, AnalyticAt ℝ (fun z => u z t j) z₀) :
@@ -479,7 +479,7 @@ private theorem analyticAt_layerInput_sca {Z : Type*} [NormedAddCommGroup Z] [No
   exact (Skips.analyticOnNhd_rmsNorm hε _ (Set.mem_univ _)).comp_of_eq h1 rfl
 
 /-- Helper: the first-order quantities at free numbers are analytic in the state and the numbers. -/
-private theorem analyticData_free_sca {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+theorem analyticData_free_sca {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ} (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ)
     (φ : Fin L → Matrix d (Fin n × Fin n) ℝ) (lam : Fin L → ℝ)
     {u : Z → Matrix T d ℝ} {y : Z → FreeNums F n} {z₀ : Z}
@@ -507,14 +507,14 @@ private theorem analyticData_free_sca {Z : Type*} [NormedAddCommGroup Z] [Normed
     exact h0.fun_add (h1.fun_const_smul (c := lam k))
 
 /-- The map `Ψ(u)` at free numbers and at the scales `lam`, on the directions that are left. -/
-private noncomputable def psiFree_sca (ε : Fin (L + 1) → ℝ) (εg : Fin L → ℝ)
+noncomputable def psiFree_sca (ε : Fin (L + 1) → ℝ) (εg : Fin L → ℝ)
     (φ : Fin L → Matrix d (Fin n × Fin n) ℝ) (lam : Fin L → ℝ) (u : Matrix T d ℝ)
     (y : FreeNums F n) :
     (LayerWts κ × ∀ ℓ : Fin L, layerGateDirs n d ℓ) →ₗ[ℝ] Matrix T d ℝ :=
   (freeData F (.rms ε) εg φ lam u y).psi (.rms ε) εg u ∘ₗ gateIncl κ n
 
 /-- Helper: `Ψ` at free numbers is analytic in the state and the numbers. -/
-private theorem analyticAt_psiFree_sca {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+theorem analyticAt_psiFree_sca {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ} (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ)
     (φ : Fin L → Matrix d (Fin n × Fin n) ℝ) (lam : Fin L → ℝ)
     {u : Z → Matrix T d ℝ} {y : Z → FreeNums F n} {z₀ : Z}
@@ -525,7 +525,7 @@ private theorem analyticAt_psiFree_sca {Z : Type*} [NormedAddCommGroup Z] [Norme
 
 /-- Helper: **`Ψ` is affine in the scales:** the term `Ψ_k` contains the scale `λ_k` in the factor
 `P₀ + λ_k P₁` and `V₀ + λ_k V₁`, and `Δ` and `Γ` contain no scales. -/
-private theorem psiFree_eq_sca (ε : Fin (L + 1) → ℝ) (εg : Fin L → ℝ)
+theorem psiFree_eq_sca (ε : Fin (L + 1) → ℝ) (εg : Fin L → ℝ)
     (φ : Fin L → Matrix d (Fin n × Fin n) ℝ) (lam : Fin L → ℝ) (u : Matrix T d ℝ)
     (y : FreeNums F n) :
     psiFree_sca F ε εg φ lam u y = psiFree_sca F ε εg φ 0 u y
@@ -568,7 +568,7 @@ private theorem psiFree_eq_sca (ε : Fin (L + 1) → ℝ) (εg : Fin L → ℝ)
 /-- **The common kernel of `Ψ` at free numbers,** over any nonempty open set of states and numbers:
 its dimension is at most the sum of the layer symmetries. By analyticity `Ψ` vanishes everywhere,
 so no connection parameter moves, and every layer moves along its symmetries only. -/
-private theorem finrank_ker_psiFree_sca (hn : 1 ≤ n) {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ}
+theorem finrank_ker_psiFree_sca (hn : 1 ≤ n) {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ}
     (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ)
     {f : d → ℝ} (hf : f ≠ 0) {η η' : Fin n → ℝ} (hη : ∑ r, η r = 0) (hη' : ∑ m, η' m = 0)
     (h3 : 3 ≤ n → (∀ r, η r ≠ 0) ∧ ∑ r, (η r)⁻¹ ≠ 0 ∧ Function.Injective η')
@@ -618,7 +618,7 @@ end FreeNumbers
 
 /-- Helper: **a local inverse of `N`:** near a value `N(h)` there is an analytic map `M` with
 `M(N(h)) = h` and `N(M(v)) = v`, by the inverse function theorem. -/
-private theorem exists_inverse_rms_sca {ε : ℝ} (hε : 0 < ε) (h : Matrix T d ℝ) :
+theorem exists_inverse_rms_sca {ε : ℝ} (hε : 0 < ε) (h : Matrix T d ℝ) :
     ∃ M : Matrix T d ℝ → Matrix T d ℝ, AnalyticAt ℝ M (Skips.rmsNorm ε h) ∧
       M (Skips.rmsNorm ε h) = h ∧ ∀ᶠ v in 𝓝 (Skips.rmsNorm ε h), Skips.rmsNorm ε (M v) = v := by
   classical
@@ -641,7 +641,7 @@ private theorem exists_inverse_rms_sca {ε : ℝ} (hε : 0 < ε) (h : Matrix T d
 /-- Helper: **the states `N(α(z) u)` that the layers read,** with positive factors `α(z)_t` of the
 rows that depend on further variables `z`: numbers that are free at the states in `N₀` are free in
 `(u, z)`. -/
-private theorem FreeOn.comp_rms_sca {Z Y : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+theorem FreeOn.comp_rms_sca {Z Y : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] {ε : ℝ} (hε : 0 < ε) {N₀ : Set (Matrix T d ℝ)}
     {wf : ℝ → Matrix T d ℝ → Y} (h : FreeOn N₀ wf) (α : Z → T → ℝ) :
     FreeOn {p : Matrix T d ℝ × Z | (∀ t, 0 < α p.2 t) ∧
@@ -671,7 +671,7 @@ private theorem FreeOn.comp_rms_sca {Z Y : Type*} [NormedAddCommGroup Z] [Normed
 
 omit [Fintype T] in
 /-- Helper: the rows of `N(c e₀)`, with `c > 0`, are a positive multiple of `e₀`. -/
-private theorem exists_rms_const_sca {ε : ℝ} (hε : 0 < ε) (e₀ : d → ℝ) {c : ℝ} (hc : 0 < c) :
+theorem exists_rms_const_sca {ε : ℝ} (hε : 0 < ε) (e₀ : d → ℝ) {c : ℝ} (hc : 0 < c) :
     ∃ c' : ℝ, 0 < c' ∧ Skips.rmsNorm ε (Matrix.of fun _ => c • e₀ : Matrix T d ℝ)
       = Matrix.of fun _ => c' • e₀ := by
   have h0 : 0 < ((c • e₀) ⬝ᵥ (c • e₀)) / (Fintype.card d : ℝ) + ε :=
@@ -682,7 +682,7 @@ private theorem exists_rms_const_sca {ε : ℝ} (hε : 0 < ε) (e₀ : d → ℝ
 
 /-- Helper: **the gates of a layer are free numbers of the state** near the state with all rows
 `e₀`, for some matrices `p`, `q`; `εg` is the constant of the layer. -/
-private theorem exists_open_gates_sca {εg : ℝ} (hεg : 0 < εg) {e₀ : d → ℝ} (he₀ : e₀ ≠ 0) (n : ℕ) :
+theorem exists_open_gates_sca {εg : ℝ} (hεg : 0 < εg) {e₀ : d → ℝ} (he₀ : e₀ ≠ 0) (n : ℕ) :
     ∃ p q : Matrix d (Fin n) ℝ, ∃ B : Set (Matrix T d ℝ), IsOpen B ∧
       (Matrix.of fun _ => e₀ : Matrix T d ℝ) ∈ B ∧
       FreeOn B fun lam u => gateNums p q lam (Skips.rmsNorm εg u) := by
@@ -723,17 +723,17 @@ variable [DecidableEq T] {κ : Fin L → LayerSpec T d} {q : LayerWts κ} {t : T
   {sym : Fin L → ℕ} (F : ∀ k, FreeForm (κ k) (q k) t e₀ (sym k))
 
 /-- The gates of all layers. -/
-private abbrev Gates_sca (T : Type) (n L : ℕ) : Type :=
+abbrev Gates_sca (T : Type) (n L : ℕ) : Type :=
   Fin L → (T → Fin n → ℝ) × (T → Fin n → ℝ)
 
 /-- The free numbers with the gates `ab` and with the numbers that the layers have at the scales
 `lam`, when all streams are `u`. -/
-private noncomputable def layerNums_sca (ε : Fin (L + 1) → ℝ) (lam : Fin L → ℝ) (u : Matrix T d ℝ)
+noncomputable def layerNums_sca (ε : Fin (L + 1) → ℝ) (lam : Fin L → ℝ) (u : Matrix T d ℝ)
     (ab : Gates_sca T n L) : FreeNums F n :=
   fun k => (ab k, (F k).num (lam k) (layerInput (.rms (ε k.castSucc)) (ab k).1 u))
 
 /-- Helper: the numbers of a layer at a scale are analytic in the state and the gates. -/
-private theorem analyticAt_num_sca {ε : Fin (L + 1) → ℝ} (hε : ∀ ℓ, 0 < ε ℓ) (k : Fin L) {lam : ℝ}
+theorem analyticAt_num_sca {ε : Fin (L + 1) → ℝ} (hε : ∀ ℓ, 0 < ε ℓ) (k : Fin L) {lam : ℝ}
     (hlam : 0 < lam) (p : Matrix T d ℝ × Gates_sca T n L) :
     AnalyticAt ℝ (fun p : Matrix T d ℝ × Gates_sca T n L =>
       (F k).num lam (layerInput (.rms (ε k.castSucc)) (p.2 k).1 p.1)) p := by
@@ -746,7 +746,7 @@ private theorem analyticAt_num_sca {ε : Fin (L + 1) → ℝ} (hε : ∀ ℓ, 0 
 
 /-- **The scales of the layers,** with the gates as further variables. The numbers of the layer `k`
 are free near the state with all rows `e₀` and the gates `1`, as `ā_k > 0` there. -/
-private theorem exists_scales_layers_sca (hn : 1 ≤ n) {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ}
+theorem exists_scales_layers_sca (hn : 1 ≤ n) {ε : Fin (L + 1) → ℝ} {εg : Fin L → ℝ}
     (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ)
     {f : d → ℝ} (hf : f ≠ 0) {η η' : Fin n → ℝ} (hη : ∑ r, η r = 0) (hη' : ∑ m, η' m = 0)
     (h3 : 3 ≤ n → (∀ r, η r ≠ 0) ∧ ∑ r, (η r)⁻¹ ≠ 0 ∧ Function.Injective η')
@@ -836,7 +836,7 @@ private theorem exists_scales_layers_sca (hn : 1 ≤ n) {ε : Fin (L + 1) → �
 end Scales
 
 /-- Helper: the gates at a scale are analytic in the state. -/
-private theorem analyticAt_gateNums_sca {εg : ℝ} (hεg : 0 < εg) (p q : Matrix d (Fin n) ℝ)
+theorem analyticAt_gateNums_sca {εg : ℝ} (hεg : 0 < εg) (p q : Matrix d (Fin n) ℝ)
     (lam : ℝ) (u : Matrix T d ℝ) :
     AnalyticAt ℝ (fun u : Matrix T d ℝ => gateNums p q lam (Skips.rmsNorm εg u)) u := by
   have h1 : ∀ (r : Matrix d (Fin n) ℝ) t i, AnalyticAt ℝ (fun u : Matrix T d ℝ =>
@@ -851,7 +851,7 @@ private theorem analyticAt_gateNums_sca {εg : ℝ} (hεg : 0 < εg) (p q : Matr
 matrices `p k`, `q k`, are free numbers of the states in the open set `B`, there are scales at which
 linear maps that are analytic in the state and in the gates have a common kernel of at most the
 dimension that they have for independent gates. -/
-private theorem exists_scales_gates_sca {V E : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+theorem exists_scales_gates_sca {V E : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {εg : Fin L → ℝ} (hεg : ∀ ℓ, 0 < εg ℓ) {p q : Fin L → Matrix d (Fin n) ℝ}
     {B : Set (Matrix T d ℝ)} (hB : IsOpen B)
@@ -878,7 +878,7 @@ private theorem exists_scales_gates_sca {V E : Type*} [NormedAddCommGroup V] [No
 omit [Fintype T] in
 /-- Helper: `Ψ` depends on the first-order quantities only through the values of `P_k` at the
 components of the direction. -/
-private theorem psi_congr_sca {κ : Fin L → LayerSpec T d} {D D' : FirstOrder κ n}
+theorem psi_congr_sca {κ : Fin L → LayerSpec T d} {D D' : FirstOrder κ n}
     (ha : D.a = D'.a) (hb : D.b = D'.b) (hΩ : D.Ω = D'.Ω) (ho : D.o = D'.o) (hV : D.V = D'.V)
     {w w' : LayerWts κ} (hP : ∀ k, D.P k (w k) = D'.P k (w' k)) (χ : HiddenNorm L)
     (εg : Fin L → ℝ) (u : Matrix T d ℝ) (ζ : Fin L → GateIn n d) :
@@ -899,7 +899,7 @@ private theorem psi_congr_sca {κ : Fin L → LayerSpec T d} {D D' : FirstOrder 
 /-- **`Ψ(u)` at the weights with the scales** `lam` of the layers and `mu` of the gates, along a
 direction with the same scales, is `Ψ` at free numbers, taken at the numbers of the layers and the
 gates. -/
-private theorem psi_trueData_sca [DecidableEq T] {κ : Fin L → LayerSpec T d} {q : LayerWts κ}
+theorem psi_trueData_sca [DecidableEq T] {κ : Fin L → LayerSpec T d} {q : LayerWts κ}
     {t : T} {e₀ : d → ℝ} {sym : Fin L → ℕ} (F : ∀ k, FreeForm (κ k) (q k) t e₀ (sym k))
     (ε : Fin (L + 1) → ℝ) (εg : Fin L → ℝ) (φ : Fin L → Matrix d (Fin n × Fin n) ℝ)
     (p p' : Fin L → Matrix d (Fin n) ℝ)

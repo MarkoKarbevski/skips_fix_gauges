@@ -5,15 +5,15 @@ import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 # The doubly stochastic matrix of a matrix of logits
 
 Paper, Section 4.2: "The map `𝒮` rescales the rows and columns of the entrywise exponential `e^Ω` to
-a doubly stochastic matrix `Λ e^Ω Λ'`, with positive diagonal matrices `Λ` and `Λ'`. The iteration
+a doubly stochastic matrix `Λ e^Ω Λ'`, with positive diagonal `Λ` and `Λ'`. The iteration
 of Sinkhorn and Knopp (1967) converges to it […]." And: "adding `μ 𝟏^⊤ + 𝟏 μ'^⊤` to the logits `Ω`,
 for any columns `μ, μ' ∈ ℝ^{n × 1}`, only changes `Λ` and `Λ'`, so `2n - 1` of the `n²` logits are
 redundant". Appendix D: "Let `𝒦` be the space of the `n × n` matrices `μ 𝟏^⊤ + 𝟏 μ'^⊤` […]. Its
 dimension is `2n - 1`, and it is the kernel of the derivative `D𝒮(Ω)` at every `Ω` (Li et al., 2026,
 Section 4). By the implicit function theorem `𝒮` is analytic."
 
-The paper cites these facts; here they are proved, all but the convergence of the iteration, which
-nothing here uses.
+The paper cites these facts; here they are proved, the convergence of the iteration in
+`HyperLatent/Sinkhorn/Convergence.lean`.
 
 * `IsScaling Ω P`: `P` is doubly stochastic and `P = Λ e^Ω Λ'` with positive diagonal `Λ`, `Λ'`.
 * `existsUnique_isScaling`: there is exactly one such matrix (Sinkhorn's theorem for matrices with

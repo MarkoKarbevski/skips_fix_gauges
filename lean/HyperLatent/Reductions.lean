@@ -10,8 +10,8 @@ Paper, Section 5: "The maps above can be applied together. They fix exactly as m
 theorems call redundant, all but the triangular blocks to zeros and ones (Appendix E)." Appendix E:
 
 * "First turn `d` columns of `D` into the identity by (2), or into a triangular matrix under
-  pre-RMSNorm. Then apply Proposition 1 in every MLA layer and the reductions of Karbevski and
-  Mijoski (2026, Appendix B) inside the other layers. These do not move `D`."
+  pre-RMSNorm. Then apply Proposition 1 in every MLA layer and the reductions of Karbevski (2026,
+  Appendix B) inside the other layers. These do not move `D`."
 * "Static hyper-connections. Before the steps above, apply Theorem 3, which fixes `A_ℓ = I`", and
   the normal form of the read and write weights (`HyperLatent/Static/NormalForm.lean`).
 * "mHC. First make `D` triangular with an orthogonal `G`, which also acts on the matrices `φ`", then

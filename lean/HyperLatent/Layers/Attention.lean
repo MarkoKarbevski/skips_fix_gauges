@@ -8,7 +8,7 @@ import SkipsLean.Symmetry.InsideBlocksAttentionPos
 Paper, Appendix A ("Layers"): for an attention head, `val_i(b) = b W_V,i W_O,i` and
 `sc_i(a, b, δ) = a W_Q,i 𝓡^δ W_K,i^⊤ b^⊤ / √d_h`. In the step "Heads" of the proof of Theorem 2,
 equation (10) says that these maps do not move. "For attention heads this leaves only their
-symmetries (Karbevski and Mijoski, 2026, Appendix C.3)": `W_Q,i ↦ W_Q,i K`, `W_K,i ↦ W_K,i K^{-⊤}`
+symmetries (Karbevski, 2026, Appendix C.3)": `W_Q,i ↦ W_Q,i K`, `W_K,i ↦ W_K,i K^{-⊤}`
 with `K` commuting with `𝓡`, and `W_V,i ↦ W_V,i K'`, `W_O,i ↦ K'⁻¹ W_O,i`.
 
 * `exists_headForm_attention`: the head form of an attention layer; the scale `λ` multiplies

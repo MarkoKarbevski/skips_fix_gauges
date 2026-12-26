@@ -41,30 +41,30 @@ variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCo
 
 /-- Helper: a vector-valued analytic function that vanishes where a continuous function `g`, which
 is not zero everywhere, does not vanish is zero. -/
-private theorem eq_zero_of_ne_zero_mk {f : E → F} (hf : AnalyticOnNhd ℝ f Set.univ) {g : E → ℝ}
+theorem eq_zero_of_ne_zero_mk {f : E → F} (hf : AnalyticOnNhd ℝ f Set.univ) {g : E → ℝ}
     (hg : Continuous g) {x₀ : E} (hx₀ : g x₀ ≠ 0) (h : ∀ x, g x ≠ 0 → f x = 0) (x : E) : f x = 0 :=
   hf.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (Set.mem_univ x₀)
     (Filter.eventually_of_mem ((isOpen_ne_fun hg continuous_const).mem_nhds hx₀) h) (Set.mem_univ x)
 
 /-- Helper: **a product of two functions that vanishes everywhere:** if the continuous factor `c` is
 not zero everywhere, the analytic factor `f` vanishes everywhere. -/
-private theorem eq_zero_of_smul_mk {f : E → F} (hf : AnalyticOnNhd ℝ f Set.univ) {c : E → ℝ}
+theorem eq_zero_of_smul_mk {f : E → F} (hf : AnalyticOnNhd ℝ f Set.univ) {c : E → ℝ}
     (hc : Continuous c) (h : ∀ x, c x • f x = 0) {x₀ : E} (hx₀ : c x₀ ≠ 0) (x : E) : f x = 0 :=
   eq_zero_of_ne_zero_mk hf hc hx₀ (fun x hx => (smul_eq_zero.1 (h x)).resolve_left hx) x
 
 /-- Helper: an analytic function on the whole space is continuous. -/
-private theorem continuous_mk {f : E → F} (hf : AnalyticOnNhd ℝ f Set.univ) : Continuous f :=
+theorem continuous_mk {f : E → F} (hf : AnalyticOnNhd ℝ f Set.univ) : Continuous f :=
   continuousOn_univ.1 hf.continuousOn
 
 /-- Helper: the derivative of an analytic map along a fixed vector is analytic. -/
-private theorem analyticOnNhd_fderiv_apply_mk [CompleteSpace F] {f : E → F}
+theorem analyticOnNhd_fderiv_apply_mk [CompleteSpace F] {f : E → F}
     (hf : AnalyticOnNhd ℝ f Set.univ) (p : E) :
     AnalyticOnNhd ℝ (fun u => fderiv ℝ f u p) Set.univ := fun u _ =>
   ((ContinuousLinearMap.apply ℝ F p).analyticAt _).comp_of_eq (hf.fderiv u (Set.mem_univ u)) rfl
 
 /-- Helper: linear maps `A(z)` that are analytic at every vector, applied to an analytic vector
 `r(z)`. -/
-private theorem analyticOnNhd_apply_mk [FiniteDimensional ℝ E] {A : G → E →ₗ[ℝ] F}
+theorem analyticOnNhd_apply_mk [FiniteDimensional ℝ E] {A : G → E →ₗ[ℝ] F}
     (hA : ∀ e, AnalyticOnNhd ℝ (fun z => A z e) Set.univ) {r : G → E}
     (hr : AnalyticOnNhd ℝ r Set.univ) : AnalyticOnNhd ℝ (fun z => A z (r z)) Set.univ := by
   let b := Module.finBasis ℝ E
@@ -80,7 +80,7 @@ private theorem analyticOnNhd_apply_mk [FiniteDimensional ℝ E] {A : G → E �
   exact fun z hz => (h2 z hz).fun_smul (hA (b i) z hz)
 
 /-- Helper: a linear map after an analytic function. -/
-private theorem analyticOnNhd_linear_mk [FiniteDimensional ℝ E] (l : E →ₗ[ℝ] F) {r : G → E}
+theorem analyticOnNhd_linear_mk [FiniteDimensional ℝ E] (l : E →ₗ[ℝ] F) {r : G → E}
     (hr : AnalyticOnNhd ℝ r Set.univ) : AnalyticOnNhd ℝ (fun z => l (r z)) Set.univ := fun z hz =>
   ((LinearMap.toContinuousLinearMap l).analyticAt _).comp_of_eq (hr z hz) rfl
 
@@ -93,11 +93,11 @@ section Norm
 variable {T d : Type} [Fintype T] [Fintype d] {ε : ℝ}
 
 /-- The derivative `DN(u)` of RMSNorm as a linear map. -/
-private noncomputable def dN_mk (ε : ℝ) (u : Matrix T d ℝ) : Matrix T d ℝ →ₗ[ℝ] Matrix T d ℝ :=
+noncomputable def dN_mk (ε : ℝ) (u : Matrix T d ℝ) : Matrix T d ℝ →ₗ[ℝ] Matrix T d ℝ :=
   (fderiv ℝ ((Normalization.rms ε).map : Matrix T d ℝ → Matrix T d ℝ) u).toLinearMap
 
 /-- Helper: row `t` of `DN(u)[p]`. -/
-private theorem dN_apply_mk (hε : 0 < ε) (u p : Matrix T d ℝ) (t : T) :
+theorem dN_apply_mk (hε : 0 < ε) (u p : Matrix T d ℝ) (t : T) :
     dN_mk ε u p t = (Real.sqrt ((u t ⬝ᵥ u t) / (Fintype.card d : ℝ) + ε))⁻¹ • p t
       - ((u t ⬝ᵥ p t) / (Fintype.card d : ℝ)
           * (Real.sqrt ((u t ⬝ᵥ u t) / (Fintype.card d : ℝ) + ε))⁻¹ ^ 3) • u t := by
@@ -105,34 +105,34 @@ private theorem dN_apply_mk (hε : 0 < ε) (u p : Matrix T d ℝ) (t : T) :
   exact congrFun (Skips.fderiv_rmsNorm_apply hε u p) t
 
 /-- Helper: RMSNorm is analytic. -/
-private theorem analytic_N_mk (hε : 0 < ε) :
+theorem analytic_N_mk (hε : 0 < ε) :
     AnalyticOnNhd ℝ ((Normalization.rms ε).map : Matrix T d ℝ → Matrix T d ℝ) Set.univ :=
   Skips.analyticOnNhd_rmsNorm hε
 
 /-- Helper: `u ↦ DN(u)[p]` is analytic. -/
-private theorem analytic_dN_mk (hε : 0 < ε) (p : Matrix T d ℝ) :
+theorem analytic_dN_mk (hε : 0 < ε) (p : Matrix T d ℝ) :
     AnalyticOnNhd ℝ (fun u : Matrix T d ℝ => dN_mk ε u p) Set.univ :=
   analyticOnNhd_fderiv_apply_mk (analytic_N_mk hε) p
 
 /-- Helper: `DN(u)` is injective. -/
-private theorem dN_injective_mk (hε : 0 < ε) (u : Matrix T d ℝ) :
+theorem dN_injective_mk (hε : 0 < ε) (u : Matrix T d ℝ) :
     Function.Injective (dN_mk ε u) := by
   classical
   exact Skips.injective_fderiv_rmsNorm hε u
 
 /-- Helper: row `t` of `DN(u)[p]` depends on the rows `u_t` and `p_t` only. -/
-private theorem dN_row_mk (hε : 0 < ε) {u u' p p' : Matrix T d ℝ} {t : T}
+theorem dN_row_mk (hε : 0 < ε) {u u' p p' : Matrix T d ℝ} {t : T}
     (hu : u t = u' t) (hp : p t = p' t) : dN_mk ε u p t = dN_mk ε u' p' t := by
   rw [dN_apply_mk hε, dN_apply_mk hε, hu, hp]
 
 /-- Helper: a row of `DN(u)[p]` vanishes where the row of `p` does. -/
-private theorem dN_row_zero_mk (hε : 0 < ε) {u p : Matrix T d ℝ} {t : T} (hp : p t = 0) :
+theorem dN_row_zero_mk (hε : 0 < ε) {u p : Matrix T d ℝ} {t : T} (hp : p t = 0) :
     dN_mk ε u p t = 0 := by
   rw [dN_row_mk hε (u' := u) (p' := 0) rfl hp, map_zero]
   rfl
 
 /-- Helper: `(DN(u)[c u'])_t` is a positive multiple of `c u'_t` when `u_t` is `2 u'_t`. -/
-private theorem exists_dN_two_mk (hε : 0 < ε) {u u' p : Matrix T d ℝ} {t : T} {c : ℝ}
+theorem exists_dN_two_mk (hε : 0 < ε) {u u' p : Matrix T d ℝ} {t : T} {c : ℝ}
     (hu : u t = (2 : ℝ) • u' t) (hp : p t = c • u' t) :
     ∃ r : ℝ, r ≠ 0 ∧ dN_mk ε u p t = (r * c) • u' t := by
   have h0 : 0 ≤ (u t ⬝ᵥ u t) / (Fintype.card d : ℝ) :=
@@ -159,24 +159,24 @@ private theorem exists_dN_two_mk (hε : 0 < ε) {u u' p : Matrix T d ℝ} {t : T
 
 omit [Fintype T] in
 /-- Helper: row `t` of `N(u)` depends on the row `u_t` only. -/
-private theorem N_row_mk (ε : ℝ) {u u' : Matrix T d ℝ} {t : T} (hu : u t = u' t) :
+theorem N_row_mk (ε : ℝ) {u u' : Matrix T d ℝ} {t : T} (hu : u t = u' t) :
     (Normalization.rms ε).map u t = (Normalization.rms ε).map u' t :=
   congrArg (Skips.rmsRow ε) hu
 
 omit [Fintype T] in
 /-- Helper: a row of `N(u)` is a positive multiple of the row of `u`. -/
-private theorem N_apply_mk (ε : ℝ) (u : Matrix T d ℝ) (t : T) :
+theorem N_apply_mk (ε : ℝ) (u : Matrix T d ℝ) (t : T) :
     Skips.rmsNorm ε u t = (Real.sqrt ((u t ⬝ᵥ u t) / (Fintype.card d : ℝ) + ε))⁻¹ • u t := rfl
 
 /-- Helper: `0 < 1 / √(‖v‖² / d + ε)`. -/
-private theorem inv_sqrt_pos_mk (hε : 0 < ε) (v : d → ℝ) :
+theorem inv_sqrt_pos_mk (hε : 0 < ε) (v : d → ℝ) :
     0 < (Real.sqrt ((v ⬝ᵥ v) / (Fintype.card d : ℝ) + ε))⁻¹ := by
   have h0 : 0 ≤ (v ⬝ᵥ v) / (Fintype.card d : ℝ) :=
     div_nonneg (Finset.sum_nonneg fun j _ => mul_self_nonneg (v j)) (Nat.cast_nonneg _)
   exact inv_pos.2 (Real.sqrt_pos.2 (by linarith))
 
 /-- Helper: the values of `N` are the points of an open set around `0`. -/
-private theorem range_N_mk (hε : 0 < ε) :
+theorem range_N_mk (hε : 0 < ε) :
     Set.range ((Normalization.rms ε).map : Matrix T d ℝ → Matrix T d ℝ) ∈ 𝓝 0 := by
   classical
   have h1 : IsOpen (Set.range (Skips.rmsNorm ε : Matrix T d ℝ → Matrix T d ℝ)) :=
@@ -184,7 +184,7 @@ private theorem range_N_mk (hε : 0 < ε) :
   exact h1.mem_nhds ⟨0, funext fun t => (N_apply_mk ε (0 : Matrix T d ℝ) t).trans (smul_zero _)⟩
 
 /-- Helper: **an identity at the values `N(u)` holds for all `v`,** if it is analytic. -/
-private theorem eq_zero_of_N_mk {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+theorem eq_zero_of_N_mk {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (hε : 0 < ε) {f : Matrix T d ℝ → F} (hf : AnalyticOnNhd ℝ f Set.univ)
     (h : ∀ u, f ((Normalization.rms ε).map u) = 0) (v : Matrix T d ℝ) : f v = 0 := by
   refine hf.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
@@ -194,7 +194,7 @@ private theorem eq_zero_of_N_mk {F : Type*} [NormedAddCommGroup F] [NormedSpace 
 
 /-- Helper: a function that is not zero everywhere is not zero at some `N(α u)`, for numbers
 `α_t ≠ 0`, if it is analytic. -/
-private theorem exists_N_ne_zero_mk (hε : 0 < ε) {f : Matrix T d ℝ → ℝ}
+theorem exists_N_ne_zero_mk (hε : 0 < ε) {f : Matrix T d ℝ → ℝ}
     (hf : AnalyticOnNhd ℝ f Set.univ) (hne : ∃ v, f v ≠ 0) {α : T → ℝ} (hα : ∀ t, α t ≠ 0) :
     ∃ u, f ((Normalization.rms ε).map (scaleRows α u)) ≠ 0 := by
   by_contra hcon
@@ -216,32 +216,32 @@ section Layers
 variable {T d : Type} [Fintype T] [DecidableEq T] [Fintype d] {t : T} {e₀ : d → ℝ} {ε : ℝ}
 
 /-- The matrix with the row `r` at the token `t` and zero rows elsewhere. -/
-private def rowEmb_mk (t : T) : (d → ℝ) →ₗ[ℝ] Matrix T d ℝ :=
+def rowEmb_mk (t : T) : (d → ℝ) →ₗ[ℝ] Matrix T d ℝ :=
   LinearMap.single ℝ (fun _ : T => d → ℝ) t
 
 omit [Fintype T] [Fintype d] in
 /-- Helper: the row `t` of `rowEmb_mk t r` is `r`. -/
-private theorem rowEmb_self_mk (t : T) (r : d → ℝ) : (rowEmb_mk t r : Matrix T d ℝ) t = r :=
+theorem rowEmb_self_mk (t : T) (r : d → ℝ) : (rowEmb_mk t r : Matrix T d ℝ) t = r :=
   Pi.single_eq_same (M := fun _ : T => d → ℝ) t r
 
 omit [Fintype T] [Fintype d] in
 /-- Helper: the other rows of `rowEmb_mk t r` vanish. -/
-private theorem rowEmb_ne_mk {t t' : T} (h : t' ≠ t) (r : d → ℝ) :
+theorem rowEmb_ne_mk {t t' : T} (h : t' ≠ t) (r : d → ℝ) :
     (rowEmb_mk t r : Matrix T d ℝ) t' = 0 :=
   Pi.single_eq_of_ne (M := fun _ : T => d → ℝ) h r
 
 /-- The map `M ↦ M_t` as a linear map. -/
-private def rowOf_mk (t : T) : Matrix T d ℝ →ₗ[ℝ] (d → ℝ) :=
+def rowOf_mk (t : T) : Matrix T d ℝ →ₗ[ℝ] (d → ℝ) :=
   LinearMap.proj (φ := fun _ : T => d → ℝ) t
 
 /-- The map `r ↦ r B`. -/
-private def mulB_mk {c : Type} (B : Matrix d c ℝ) : (d → ℝ) →ₗ[ℝ] (c → ℝ) where
+def mulB_mk {c : Type} (B : Matrix d c ℝ) : (d → ℝ) →ₗ[ℝ] (c → ℝ) where
   toFun r := r ᵥ* B
   map_add' _ _ := Matrix.add_vecMul _ _ _
   map_smul' c r := Matrix.smul_vecMul c r B
 
 /-- Helper: the direction `(DN(u)[p])_t`, where `p` has only the row `p_t = r`, takes all values. -/
-private theorem exists_dN_row_mk (hε : 0 < ε) (u : Matrix T d ℝ) (t : T) (r : d → ℝ) :
+theorem exists_dN_row_mk (hε : 0 < ε) (u : Matrix T d ℝ) (t : T) (r : d → ℝ) :
     ∃ r', dN_mk ε u (rowEmb_mk t r') t = r := by
   let l : (d → ℝ) →ₗ[ℝ] (d → ℝ) := rowOf_mk t ∘ₗ dN_mk ε u ∘ₗ rowEmb_mk t
   have hl : Function.Injective l := by
@@ -258,7 +258,7 @@ private theorem exists_dN_row_mk (hε : 0 < ε) (u : Matrix T d ℝ) (t : T) (r 
   exact LinearMap.injective_iff_surjective.1 hl r
 
 /-- Helper: a matrix `B` with `r B = 0` for all rows `r` is zero. -/
-private theorem absurd_mk {c : Type} [Fintype c] {B : Matrix d c ℝ} (hB : B ≠ 0)
+theorem absurd_mk {c : Type} [Fintype c] {B : Matrix d c ℝ} (hB : B ≠ 0)
     (h : ∀ r : d → ℝ, r ᵥ* B = 0) : False := by
   classical
   exact hB (funext fun j => (Matrix.single_one_vecMul j B).symm.trans (h _))
@@ -266,7 +266,7 @@ private theorem absurd_mk {c : Type} [Fintype c] {B : Matrix d c ℝ} (hB : B �
 variable {s : LayerSpec T d} {q : s.Wt} {sym : ℕ} (G : FreeForm s q t e₀ sym)
 
 /-- Helper: the output of a layer at the input `N(u)` is analytic in the state and the numbers. -/
-private theorem analytic_out_mk (hε : 0 < ε) :
+theorem analytic_out_mk (hε : 0 < ε) :
     AnalyticOnNhd ℝ (fun x : Matrix T d ℝ × (∀ t', G.Y t') =>
       G.o ((Normalization.rms ε).map x.1, x.2) t) Set.univ := by
   refine analyticOnNhd_linear_mk (rowOf_mk t) (r := fun x : Matrix T d ℝ × (∀ t', G.Y t') =>
@@ -276,7 +276,7 @@ private theorem analytic_out_mk (hε : 0 < ε) :
     rfl
 
 /-- Helper: the output of a layer at the input `N(u)` is analytic in the state. -/
-private theorem analytic_out_state_mk (hε : 0 < ε) (w : ∀ t', G.Y t') :
+theorem analytic_out_state_mk (hε : 0 < ε) (w : ∀ t', G.Y t') :
     AnalyticOnNhd ℝ (fun u : Matrix T d ℝ => G.o ((Normalization.rms ε).map u, w) t) Set.univ :=
   analyticOnNhd_linear_mk (rowOf_mk t) (r := fun u : Matrix T d ℝ =>
     G.o ((Normalization.rms ε).map u, w)) fun u _ =>
@@ -285,19 +285,19 @@ private theorem analytic_out_state_mk (hε : 0 < ε) (w : ∀ t', G.Y t') :
 
 omit [DecidableEq T] in
 /-- Helper: `v ↦ (v, y)` is analytic. -/
-private theorem analytic_pair_mk {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] (y : Y) :
+theorem analytic_pair_mk {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y] (y : Y) :
     AnalyticOnNhd ℝ (fun v : Matrix T d ℝ => (v, y)) Set.univ :=
   fun _ _ => analyticAt_id.prod analyticAt_const
 
 /-- Helper: the derivative of a layer in its weights is analytic in the input. -/
-private theorem analytic_weights_mk (η : s.Wt) (y : ∀ t', G.Y t') :
+theorem analytic_weights_mk (η : s.Wt) (y : ∀ t', G.Y t') :
     AnalyticOnNhd ℝ (fun v : Matrix T d ℝ => (G.P₀ (v, y) + G.P₁ (v, y)) η) Set.univ := fun v hv =>
   ((G.analytic_P₀ η _ (Set.mem_univ _)).comp_of_eq (analytic_pair_mk y v hv) rfl).fun_add
     ((G.analytic_P₁ η _ (Set.mem_univ _)).comp_of_eq (analytic_pair_mk y v hv) rfl)
 
 /-- **Lemma 11 at a fixed row:** a linear map that vanishes at the row `t` of all outputs of a layer
 at the inputs `N(u)` with `u_t = u₀_t` and at all numbers is zero. -/
-private theorem reach_ker_mk (hε : 0 < ε) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem reach_ker_mk (hε : 0 < ε) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (l : (d → ℝ) →ₗ[ℝ] E) {u₀ : Matrix T d ℝ} (hu₀ : G.g ((Normalization.rms ε).map u₀) ≠ 0)
     (h : ∀ u : Matrix T d ℝ, u t = u₀ t → ∀ w,
       l (G.o ((Normalization.rms ε).map u, w) t) = 0) (r : d → ℝ) : l r = 0 := by
@@ -349,17 +349,17 @@ private theorem reach_ker_mk (hε : 0 < ε) {E : Type*} [NormedAddCommGroup E] [
   exact LinearMap.mem_ker.1 (h3 ▸ Submodule.mem_top)
 
 /-- Helper: the exceptional inputs of a layer are not all inputs `N(α u)`. -/
-private theorem exists_g_ne_zero_mk (hε : 0 < ε) {α : T → ℝ} (hα : ∀ t, α t ≠ 0) :
+theorem exists_g_ne_zero_mk (hε : 0 < ε) {α : T → ℝ} (hα : ∀ t, α t ≠ 0) :
     ∃ u, G.g ((Normalization.rms ε).map (scaleRows α u)) ≠ 0 :=
   exists_N_ne_zero_mk hε G.analytic_g G.g_ne_zero hα
 
 /-- Helper: the exceptional inputs of a layer are not all inputs `N(u)`. -/
-private theorem exists_g_mk (hε : 0 < ε) : ∃ u, G.g ((Normalization.rms ε).map u) ≠ 0 := by
+theorem exists_g_mk (hε : 0 < ε) : ∃ u, G.g ((Normalization.rms ε).map u) ≠ 0 := by
   obtain ⟨u, hu⟩ := exists_g_ne_zero_mk G hε (α := fun _ => 1) fun _ => one_ne_zero
   exact ⟨_, hu⟩
 
 /-- Helper: a linear map that vanishes at the row `t` of all outputs of a layer is zero. -/
-private theorem reach_ker_all_mk (hε : 0 < ε) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem reach_ker_all_mk (hε : 0 < ε) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (l : (d → ℝ) →ₗ[ℝ] E) (h : ∀ u w, l (G.o ((Normalization.rms ε).map u, w) t) = 0)
     (r : d → ℝ) : l r = 0 := by
   obtain ⟨u₀, hu₀⟩ := exists_g_mk G hε
@@ -367,7 +367,7 @@ private theorem reach_ker_all_mk (hε : 0 < ε) {E : Type*} [NormedAddCommGroup 
 
 /-- **The write gates of a layer:** if `c(u) o(N(u); w)_t = 0` for all states and numbers, the
 continuous function `c` is zero. -/
-private theorem gate_zero_mk [Nonempty d] (hε : 0 < ε) {c : Matrix T d ℝ → ℝ} (hc : Continuous c)
+theorem gate_zero_mk [Nonempty d] (hε : 0 < ε) {c : Matrix T d ℝ → ℝ} (hc : Continuous c)
     (h : ∀ u w, c u • G.o ((Normalization.rms ε).map u, w) t = 0) (u : Matrix T d ℝ) :
     c u = 0 := by
   by_contra hu
@@ -380,7 +380,7 @@ private theorem gate_zero_mk [Nonempty d] (hε : 0 < ε) {c : Matrix T d ℝ →
 
 /-- **The read gates of a layer:** if `c(u) u_t B = 0` at all states `u` for which `N(α u)` is not
 an exceptional input, the analytic function `c` is zero. -/
-private theorem read_zero_mk (hε : 0 < ε) {α : T → ℝ} (hα : ∀ t, α t ≠ 0) {c : Matrix T d ℝ → ℝ}
+theorem read_zero_mk (hε : 0 < ε) {α : T → ℝ} (hα : ∀ t, α t ≠ 0) {c : Matrix T d ℝ → ℝ}
     (hc : AnalyticOnNhd ℝ c Set.univ)
     (h : ∀ u, G.g ((Normalization.rms ε).map (scaleRows α u)) ≠ 0 → c u • (u t ᵥ* G.B) = 0)
     (u : Matrix T d ℝ) : c u = 0 := by
@@ -404,7 +404,7 @@ private theorem read_zero_mk (hε : 0 < ε) {α : T → ℝ} (hα : ∀ t, α t 
 if `c(u, w) (DN'(u)[p])_t B' = 0`, where `p` has only the row `p_t = o(N(u); w)_t`, at all states
 `u` for which `N'(u)` is not an exceptional input of the second layer and at all numbers `w` of the
 first layer, the analytic function `c` is zero. -/
-private theorem mix_zero_mk (hε : 0 < ε) {ε' : ℝ} (hε' : 0 < ε')
+theorem mix_zero_mk (hε : 0 < ε) {ε' : ℝ} (hε' : 0 < ε')
     {s' : LayerSpec T d} {q' : s'.Wt} {sym' : ℕ} (G' : FreeForm s' q' t e₀ sym')
     {c : Matrix T d ℝ × (∀ t', G.Y t') → ℝ}
     (hc : AnalyticOnNhd ℝ c Set.univ)
@@ -476,7 +476,7 @@ variable {T d c : Type} [Fintype T] [Fintype d] {n : ℕ} {εg : ℝ}
 
 omit [Fintype T] in
 /-- Helper: `(û φ)_te = (u_t φ_e) / √(‖u_t‖² / d + ε)`. -/
-private theorem N_mul_mk (φ : Matrix d c ℝ) (u : Matrix T d ℝ) (t : T) (e : c) :
+theorem N_mul_mk (φ : Matrix d c ℝ) (u : Matrix T d ℝ) (t : T) (e : c) :
     (Skips.rmsNorm εg u * φ) t e
       = (Real.sqrt ((u t ⬝ᵥ u t) / (Fintype.card d : ℝ) + εg))⁻¹ * ∑ j, u t j * φ j e := by
   rw [Matrix.mul_apply, Finset.mul_sum]
@@ -485,7 +485,7 @@ private theorem N_mul_mk (φ : Matrix d c ℝ) (u : Matrix T d ℝ) (t : T) (e :
 omit [Fintype T] in
 /-- Helper: **the parameters `φ̄` and `β` of a gate:** if `û φ + β` vanishes for all states, `φ` and
 `β` vanish (here for one column). -/
-private theorem coeff_zero_mk (hεg : 0 < εg) (φ : Matrix d c ℝ) (β : ℝ) (t : T) (e : c)
+theorem coeff_zero_mk (hεg : 0 < εg) (φ : Matrix d c ℝ) (β : ℝ) (t : T) (e : c)
     (h : ∀ u : Matrix T d ℝ, (Skips.rmsNorm εg u * φ) t e + β = 0) : (∀ j, φ j e = 0) ∧ β = 0 := by
   classical
   -- the state `u = 0`
@@ -504,7 +504,7 @@ private theorem coeff_zero_mk (hεg : 0 < εg) (φ : Matrix d c ℝ) (β : ℝ) 
 
 omit [Fintype T] in
 /-- Helper: `vec(Δ) ψ` at a token where the rows of `Δ` are `β_m r`. -/
-private theorem stack_mul_mk (ψ : Matrix (Fin n × d) c ℝ) {Δ : Fin n → Matrix T d ℝ} {t : T}
+theorem stack_mul_mk (ψ : Matrix (Fin n × d) c ℝ) {Δ : Fin n → Matrix T d ℝ} {t : T}
     {β : Fin n → ℝ} {r : d → ℝ} (hΔ : ∀ m, Δ m t = β m • r) (e : c) :
     (stackRows Δ * ψ) t e = ∑ m, β m * ∑ j, r j * ψ (m, j) e := by
   rw [Matrix.mul_apply, Fintype.sum_prod_type]
@@ -516,14 +516,14 @@ private theorem stack_mul_mk (ψ : Matrix (Fin n × d) c ℝ) {Δ : Fin n → Ma
 
 omit [Fintype T] in
 /-- Helper: `vec(Δ) ψ` at a token where the rows of `Δ` vanish. -/
-private theorem stack_mul_zero_mk (ψ : Matrix (Fin n × d) c ℝ) {Δ : Fin n → Matrix T d ℝ} {t : T}
+theorem stack_mul_zero_mk (ψ : Matrix (Fin n × d) c ℝ) {Δ : Fin n → Matrix T d ℝ} {t : T}
     (hΔ : ∀ m, Δ m t = 0) (e : c) : (stackRows Δ * ψ) t e = 0 := by
   rw [stack_mul_mk ψ (β := 0) (r := 0) (fun m => by rw [hΔ, smul_zero])]
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero]
 
 omit [Fintype T] [Fintype d] in
 /-- Helper: a matrix `φ` with `φ̄ = 0` and `ψ = 0` vanishes. -/
-private theorem eq_zero_of_blocks_mk {φ : Matrix (Fin n × d) c ℝ} (h1 : blockSum φ = 0)
+theorem eq_zero_of_blocks_mk {φ : Matrix (Fin n × d) c ℝ} (h1 : blockSum φ = 0)
     (h2 : blockDiff φ = 0) : φ = 0 := by
   have h3 : φ = blockDiff φ + blockConst n (blockSum φ) := (sub_add_cancel _ _).symm
   rw [h3, h2, h1, zero_add]
@@ -533,11 +533,11 @@ private theorem eq_zero_of_blocks_mk {φ : Matrix (Fin n × d) c ℝ} (h1 : bloc
 /-! ### The logits of the mixing matrices -/
 
 /-- The matrices `X` with `Π X Π = X`. -/
-private noncomputable def centered_mk (n : ℕ) : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ) :=
+noncomputable def centered_mk (n : ℕ) : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ) :=
   LinearMap.eqLocus (centerLogits n) LinearMap.id
 
 /-- Helper: `𝒦` and `𝒦'` have the intersection `0`. -/
-private theorem eq_zero_of_centered_mk {X : Matrix (Fin n) (Fin n) ℝ} (h : X ∈ centered_mk n)
+theorem eq_zero_of_centered_mk {X : Matrix (Fin n) (Fin n) ℝ} (h : X ∈ centered_mk n)
     (h' : X ∈ trivialLogits n) : X = 0 := by
   have h1 : centerLogits n X = X := h
   rw [← h1]
@@ -545,7 +545,7 @@ private theorem eq_zero_of_centered_mk {X : Matrix (Fin n) (Fin n) ℝ} (h : X �
 
 omit [Fintype T] [Fintype d] in
 /-- Helper: the rows of `φ̄^res` are centered if those of `φ^res` are. -/
-private theorem centered_blockSum_mk {φ : Matrix (Fin n × d) (Fin n × Fin n) ℝ}
+theorem centered_blockSum_mk {φ : Matrix (Fin n × d) (Fin n × Fin n) ℝ}
     (h : ∀ p, logitRow φ p ∈ centered_mk n) (j : d) :
     logitRow (blockSum φ) j ∈ centered_mk n := by
   have h1 : logitRow (blockSum φ) j = ∑ i, logitRow φ (i, j) := by
@@ -557,7 +557,7 @@ private theorem centered_blockSum_mk {φ : Matrix (Fin n × d) (Fin n × Fin n) 
 
 omit [Fintype T] [Fintype d] in
 /-- Helper: the rows of `ψ^res` are centered if those of `φ^res` are. -/
-private theorem centered_blockDiff_mk {φ : Matrix (Fin n × d) (Fin n × Fin n) ℝ}
+theorem centered_blockDiff_mk {φ : Matrix (Fin n × d) (Fin n × Fin n) ℝ}
     (h : ∀ p, logitRow φ p ∈ centered_mk n) (p : Fin n × d) :
     logitRow (blockDiff φ) p ∈ centered_mk n := by
   have h1 : logitRow (blockDiff φ) p
@@ -569,7 +569,7 @@ private theorem centered_blockDiff_mk {φ : Matrix (Fin n × d) (Fin n × Fin n)
   exact Submodule.sub_mem _ (h p) (Submodule.smul_mem _ _ (centered_blockSum_mk h p.2))
 
 /-- The logits `mat(r φ)` of a row `r`. -/
-private def rowLogits_mk (φ : Matrix d (Fin n × Fin n) ℝ) :
+def rowLogits_mk (φ : Matrix d (Fin n × Fin n) ℝ) :
     (d → ℝ) →ₗ[ℝ] Matrix (Fin n) (Fin n) ℝ where
   toFun r := ∑ j, r j • logitRow φ j
   map_add' r r' := by simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
@@ -577,7 +577,7 @@ private def rowLogits_mk (φ : Matrix d (Fin n × Fin n) ℝ) :
 
 omit [Fintype T] in
 /-- Helper: the entries of `mat(r φ)`. -/
-private theorem rowLogits_apply_mk (φ : Matrix d (Fin n × Fin n) ℝ) (r : d → ℝ) (i m : Fin n) :
+theorem rowLogits_apply_mk (φ : Matrix d (Fin n × Fin n) ℝ) (r : d → ℝ) (i m : Fin n) :
     rowLogits_mk φ r i m = ∑ j, r j * φ j (i, m) := by
   show (∑ j, r j • logitRow φ j) i m = _
   rw [Matrix.sum_apply]
@@ -585,13 +585,13 @@ private theorem rowLogits_apply_mk (φ : Matrix d (Fin n × Fin n) ℝ) (r : d �
 
 omit [Fintype T] in
 /-- Helper: `mat(r φ)` is centered if the rows of `φ` are. -/
-private theorem centered_rowLogits_mk {φ : Matrix d (Fin n × Fin n) ℝ}
+theorem centered_rowLogits_mk {φ : Matrix d (Fin n × Fin n) ℝ}
     (h : ∀ j, logitRow φ j ∈ centered_mk n) (r : d → ℝ) : rowLogits_mk φ r ∈ centered_mk n :=
   Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (h j)
 
 omit [Fintype T] in
 /-- Helper: a matrix `φ` with `mat(r φ) = 0` for all rows `r` vanishes. -/
-private theorem eq_zero_of_rowLogits_mk {φ : Matrix d (Fin n × Fin n) ℝ}
+theorem eq_zero_of_rowLogits_mk {φ : Matrix d (Fin n × Fin n) ℝ}
     (h : ∀ r, rowLogits_mk φ r = 0) : φ = 0 := by
   classical
   ext j e
@@ -602,14 +602,14 @@ private theorem eq_zero_of_rowLogits_mk {φ : Matrix d (Fin n × Fin n) ℝ}
   exact h1
 
 /-- The block `i` of a matrix `ψ`. -/
-private def block_mk (ψ : Matrix (Fin n × d) c ℝ) (i : Fin n) : Matrix d c ℝ :=
+def block_mk (ψ : Matrix (Fin n × d) c ℝ) (i : Fin n) : Matrix d c ℝ :=
   Matrix.of fun j e => ψ (i, j) e
 
 variable {f : d → ℝ} {η η' : Fin n → ℝ}
 
 omit [Fintype T] in
 /-- Helper: the logits are `Ω = (û_t f) Φ`. -/
-private theorem mixLogits_resPoint_mk (u : Matrix T d ℝ) (t : T) :
+theorem mixLogits_resPoint_mk (u : Matrix T d ℝ) (t : T) :
     mixLogits εg (resPoint f η η') u t = (Skips.rmsNorm εg u t ⬝ᵥ f) • Matrix.vecMulVec η η' := by
   ext r m
   show (Skips.rmsNorm εg u * resPoint f η η') t (r, m) = (∑ j, _ * f j) * (η r * η' m)
@@ -617,7 +617,7 @@ private theorem mixLogits_resPoint_mk (u : Matrix T d ℝ) (t : T) :
   exact Finset.sum_congr rfl fun j _ => (mul_assoc _ _ _).symm
 
 /-- Helper: the logits are analytic in the state. -/
-private theorem analytic_mixLogits_mk (hεg : 0 < εg) (t : T) :
+theorem analytic_mixLogits_mk (hεg : 0 < εg) (t : T) :
     AnalyticOnNhd ℝ (fun u : Matrix T d ℝ => mixLogits εg (resPoint f η η') u t) Set.univ := by
   let l : (d → ℝ) →ₗ[ℝ] Matrix (Fin n) (Fin n) ℝ :=
     { toFun := fun r => (r ⬝ᵥ f) • Matrix.vecMulVec η η'
@@ -630,7 +630,7 @@ private theorem analytic_mixLogits_mk (hεg : 0 < εg) (t : T) :
   exact analyticOnNhd_linear_mk _ (analytic_N_mk hεg)
 
 /-- The change `D𝒮(Ω)[X]` of the mixing matrix, applied to a column `b`, as a linear map of `X`. -/
-private noncomputable def dS_mk (Ω : Matrix (Fin n) (Fin n) ℝ) (b : Fin n → ℝ) :
+noncomputable def dS_mk (Ω : Matrix (Fin n) (Fin n) ℝ) (b : Fin n → ℝ) :
     Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] (Fin n → ℝ) where
   toFun X := fderiv ℝ sinkhorn Ω X *ᵥ b
   map_add' X Y := by rw [map_add, Matrix.add_mulVec]
@@ -638,7 +638,7 @@ private noncomputable def dS_mk (Ω : Matrix (Fin n) (Fin n) ℝ) (b : Fin n →
 
 /-- Helper: the change of the mixing matrix is analytic in the state and in the change of the
 logits. -/
-private theorem analytic_dS_mk (hεg : 0 < εg) (t : T) {E : Type*} [NormedAddCommGroup E]
+theorem analytic_dS_mk (hεg : 0 < εg) (t : T) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {z : E → Matrix T d ℝ} (hz : AnalyticOnNhd ℝ z Set.univ)
     {X : E → Matrix (Fin n) (Fin n) ℝ} (hX : AnalyticOnNhd ℝ X Set.univ) (b : Fin n → ℝ) :
     AnalyticOnNhd ℝ (fun x => dS_mk (mixLogits εg (resPoint f η η') (z x) t) b (X x)) Set.univ := by
@@ -653,7 +653,7 @@ private theorem analytic_dS_mk (hεg : 0 < εg) (t : T) {E : Type*} [NormedAddCo
   exact analyticOnNhd_linear_mk l fun x hx => (h1 _ (Set.mem_univ _)).comp_of_eq (h2 x hx) rfl
 
 /-- Helper: the numbers `û_t f` take all values near `0`. -/
-private theorem exists_state_mk [DecidableEq T] (hεg : 0 < εg) (hf : f ≠ 0) (t : T) :
+theorem exists_state_mk [DecidableEq T] (hεg : 0 < εg) (hf : f ≠ 0) (t : T) :
     ∀ᶠ z in 𝓝 (0 : ℝ), ∃ u : Matrix T d ℝ, Skips.rmsNorm εg u t ⬝ᵥ f = z := by
   have hff : f ⬝ᵥ f ≠ 0 := fun h => hf (dotProduct_self_eq_zero.1 h)
   -- the rows `z f / ‖f‖²`
@@ -678,7 +678,7 @@ private theorem exists_state_mk [DecidableEq T] (hεg : 0 < εg) (hf : f ≠ 0) 
 /-- **The block differences of `φ^res`:** if `D𝒮(Ω)[∑_i b_i X_i(o)] b = 0` for all columns `b` and
 all outputs `o` of a layer, where `X_i(o) = mat(o ψ_(i))`, and the rows of `ψ` are centered, then
 `ψ = 0`. -/
-private theorem resDiff_zero_mk [DecidableEq T] {t : T} {e₀ : d → ℝ} {s : LayerSpec T d} {q : s.Wt}
+theorem resDiff_zero_mk [DecidableEq T] {t : T} {e₀ : d → ℝ} {s : LayerSpec T d} {q : s.Wt}
     {sym : ℕ} (G : FreeForm s q t e₀ sym) {ε : ℝ} (hε : 0 < ε) (hεg : 0 < εg) (hf : f ≠ 0)
     (hη : ∑ r, η r = 0) (hη' : ∑ m, η' m = 0)
     (h3 : 3 ≤ n → (∀ r, η r ≠ 0) ∧ ∑ r, (η r)⁻¹ ≠ 0 ∧ Function.Injective η')
@@ -722,7 +722,7 @@ private theorem resDiff_zero_mk [DecidableEq T] {t : T} {e₀ : d → ℝ} {s : 
 omit [Fintype T] in
 /-- **The block sum of `φ^res` and the bias:** if `D𝒮(Ω)[mat(û φ̄) + β] b = 0` for all columns `b`
 and all states, and the rows of `φ̄` and `β` are centered, then `φ̄ = 0` and `β = 0`. -/
-private theorem resSum_zero_mk (hεg : 0 < εg) (t : T) {φ : Matrix d (Fin n × Fin n) ℝ}
+theorem resSum_zero_mk (hεg : 0 < εg) (t : T) {φ : Matrix d (Fin n × Fin n) ℝ}
     {β : Matrix (Fin n) (Fin n) ℝ} (hφ : ∀ j, logitRow φ j ∈ centered_mk n) (hβ : β ∈ centered_mk n)
     (h : ∀ (b : Fin n → ℝ) (u : Matrix T d ℝ), dS_mk (mixLogits εg (resPoint f η η') u t) b
       (rowLogits_mk φ (Skips.rmsNorm εg u t) + β) = 0) : φ = 0 ∧ β = 0 := by
@@ -755,7 +755,7 @@ variable {T d : Type} [Fintype T] [Fintype d] {n L : ℕ} {κ : Fin L → LayerS
 
 omit [Fintype T] [Fintype d] in
 /-- Helper: the rows of `Δ_k = A_k Δ_{k-1} + b_k o_k`. -/
-private theorem delta_succ_mk (k : Fin L) (i : Fin n) (t : T) :
+theorem delta_succ_mk (k : Fin L) (i : Fin n) (t : T) :
     D.delta k.succ i t
       = ∑ m, sinkhorn (D.Ω k t) i m • D.delta k.castSucc m t + D.b k t i • D.o k t := by
   have h : D.delta k.succ = (D.conn k).step (D.delta k.castSucc) (D.o k) := by
@@ -766,7 +766,7 @@ private theorem delta_succ_mk (k : Fin L) (i : Fin n) (t : T) :
 
 omit [Fintype T] in
 /-- Helper: the rows of `Γ_k = A_k Γ_{k-1} + Ȧ_k Δ_{k-1}`. -/
-private theorem gamma_succ_mk (k : Fin L) (i : Fin n) (t : T) :
+theorem gamma_succ_mk (k : Fin L) (i : Fin n) (t : T) :
     D.gamma εg u Z k.succ i t = ∑ m, sinkhorn (D.Ω k t) i m • D.gamma εg u Z k.castSucc m t
       + ∑ m, D.mixDir εg u Z k t i m • D.delta k.castSucc m t := by
   have h : D.gamma εg u Z k.succ = fun i => Matrix.of fun t j =>
@@ -779,7 +779,7 @@ private theorem gamma_succ_mk (k : Fin L) (i : Fin n) (t : T) :
 
 omit [Fintype T] [Fintype d] in
 /-- Helper: `Δ` vanishes at a token at which no earlier layer writes. -/
-private theorem delta_row_zero_mk {t : T} (p : Fin (L + 1))
+theorem delta_row_zero_mk {t : T} (p : Fin (L + 1))
     (h : ∀ j : Fin L, (j : ℕ) < p → D.b j t = 0) (i : Fin n) : D.delta p i t = 0 := by
   induction p using Fin.induction generalizing i with
   | zero => rfl
@@ -790,7 +790,7 @@ private theorem delta_row_zero_mk {t : T} (p : Fin (L + 1))
 
 omit [Fintype T] in
 /-- Helper: `Γ` vanishes at a token at which no layer writes but the last one before it. -/
-private theorem gamma_row_zero_mk {t : T} (p : Fin (L + 1))
+theorem gamma_row_zero_mk {t : T} (p : Fin (L + 1))
     (h : ∀ j : Fin L, (j : ℕ) + 1 < p → D.b j t = 0) (i : Fin n) :
     D.gamma εg u Z p i t = 0 := by
   induction p using Fin.induction generalizing i with
@@ -805,7 +805,7 @@ private theorem gamma_row_zero_mk {t : T} (p : Fin (L + 1))
 
 omit [Fintype T] [Fintype d] in
 /-- Helper: `Δ` before the layer `k`, at a token at which only the layer `m = k - 1` writes. -/
-private theorem delta_row_single_mk {t : T} {k m : Fin L} (hmk : (m : ℕ) + 1 = k)
+theorem delta_row_single_mk {t : T} {k m : Fin L} (hmk : (m : ℕ) + 1 = k)
     (h : ∀ j : Fin L, (j : ℕ) < m → D.b j t = 0) (i : Fin n) :
     D.delta k.castSucc i t = D.b m t i • D.o m t := by
   have h1 : k.castSucc = m.succ := Fin.ext (by rw [Fin.val_castSucc, Fin.val_succ]; exact hmk.symm)
@@ -816,7 +816,7 @@ private theorem delta_row_single_mk {t : T} {k m : Fin L} (hmk : (m : ℕ) + 1 =
 omit [Fintype T] in
 /-- Helper: `Γ` before the layer `k`, at a token at which of the layers before `ℓ = k - 1` only the
 layer `m = k - 2` writes: `Γ = Ȧ_ℓ b_m o_m`. -/
-private theorem gamma_row_single_mk {t : T} {k ℓ m : Fin L} (hℓk : (ℓ : ℕ) + 1 = k)
+theorem gamma_row_single_mk {t : T} {k ℓ m : Fin L} (hℓk : (ℓ : ℕ) + 1 = k)
     (hmℓ : (m : ℕ) + 1 = ℓ) (h : ∀ j : Fin L, (j : ℕ) < m → D.b j t = 0) (i : Fin n) :
     D.gamma εg u Z k.castSucc i t = (D.mixDir εg u Z ℓ t *ᵥ D.b m t) i • D.o m t := by
   have h1 : k.castSucc = ℓ.succ := Fin.ext (by rw [Fin.val_castSucc, Fin.val_succ]; exact hℓk.symm)
@@ -829,7 +829,7 @@ private theorem gamma_row_single_mk {t : T} {k ℓ m : Fin L} (hℓk : (ℓ : �
 
 omit [Fintype T] [Fintype d] in
 /-- Helper: `Δ` before a layer depends on the earlier layers only. -/
-private theorem delta_congr_mk (p : Fin (L + 1)) (h : ∀ j : Fin L, (j : ℕ) < p →
+theorem delta_congr_mk (p : Fin (L + 1)) (h : ∀ j : Fin L, (j : ℕ) < p →
     D.b j = D'.b j ∧ D.Ω j = D'.Ω j ∧ D.o j = D'.o j) : D.delta p = D'.delta p := by
   induction p using Fin.induction with
   | zero => rfl
@@ -841,7 +841,7 @@ private theorem delta_congr_mk (p : Fin (L + 1)) (h : ∀ j : Fin L, (j : ℕ) <
 
 omit [Fintype T] in
 /-- Helper: `Γ` before a layer depends on the earlier layers only. -/
-private theorem gamma_congr_mk (p : Fin (L + 1)) (h : ∀ j : Fin L, (j : ℕ) < p →
+theorem gamma_congr_mk (p : Fin (L + 1)) (h : ∀ j : Fin L, (j : ℕ) < p →
     D.b j = D'.b j ∧ D.Ω j = D'.Ω j ∧ D.o j = D'.o j) :
     D.gamma εg u Z p = D'.gamma εg u Z p := by
   induction p using Fin.induction with
@@ -858,7 +858,7 @@ private theorem gamma_congr_mk (p : Fin (L + 1)) (h : ∀ j : Fin L, (j : ℕ) <
 
 omit [Fintype T] in
 /-- Helper: what a layer reads depends on its read gates and on the earlier layers only. -/
-private theorem inputDir_congr_mk (k : Fin L) (ha : D.a k = D'.a k) (h : ∀ j : Fin L, (j : ℕ) < k →
+theorem inputDir_congr_mk (k : Fin L) (ha : D.a k = D'.a k) (h : ∀ j : Fin L, (j : ℕ) < k →
     D.b j = D'.b j ∧ D.Ω j = D'.Ω j ∧ D.o j = D'.o j) :
     D.inputDir εg u Z k = D'.inputDir εg u Z k := by
   have h1 : D.readDir εg u Z k = D'.readDir εg u Z k := funext fun t => funext fun i => by
@@ -867,7 +867,7 @@ private theorem inputDir_congr_mk (k : Fin L) (ha : D.a k = D'.a k) (h : ∀ j :
 
 omit [Fintype T] in
 /-- Helper: the rows of what a layer reads. -/
-private theorem inputDir_row_mk (k : Fin L) (t : T) :
+theorem inputDir_row_mk (k : Fin L) (t : T) :
     D.inputDir εg u Z k t = (∑ i, D.readDir εg u Z k t i) • u t
       + ∑ i, D.a k t i • D.gamma εg u Z k.castSucc i t := by
   funext j
@@ -876,7 +876,7 @@ private theorem inputDir_row_mk (k : Fin L) (t : T) :
 
 omit [Fintype T] in
 /-- Helper: the rows of what a layer reads through one stream, with the gate `s`. -/
-private theorem inputDir_row_single_mk (k : Fin L) (t : T) {i : Fin n} {s : ℝ}
+theorem inputDir_row_single_mk (k : Fin L) (t : T) {i : Fin n} {s : ℝ}
     (ha : D.a k t = Pi.single i s) :
     D.inputDir εg u Z k t = (s * (1 - s) * FirstOrder.gateDir (εg k) u (D.delta k.castSucc)
       (Z k).1.1 (Z k).1.2.1 t i) • u t + s • D.gamma εg u Z k.castSucc i t := by
@@ -899,20 +899,20 @@ variable {T d : Type} [Fintype T] [Fintype d] {n L : ℕ} {κ : Fin L → LayerS
   {wd : LayerWts κ} {Z : Fin L → GateIn n d}
 
 /-- The outer bracket `𝓛̇_k(v_k) + D𝓛_k(v_k)[DN(ā_k u)[ǡ_k u + a_k Γ_{k-1}]]` of `Ψ_k`. -/
-private noncomputable def layerTerm_mk (ε : Fin (L + 1) → ℝ) (εg : Fin L → ℝ) (u : Matrix T d ℝ)
+noncomputable def layerTerm_mk (ε : Fin (L + 1) → ℝ) (εg : Fin L → ℝ) (u : Matrix T d ℝ)
     (wd : LayerWts κ) (Z : Fin L → GateIn n d) (k : Fin L) : Matrix T d ℝ :=
   D.P k (wd k) + D.V k (dN_mk (ε k.castSucc) (scaleRows (fun t => ∑ i, D.a k t i) u)
     (D.inputDir εg u Z k))
 
 omit [Fintype T] in
 /-- Helper: the rows of `Ψ_k`. -/
-private theorem psiLayer_row_mk (k : Fin L) (t : T) :
+theorem psiLayer_row_mk (k : Fin L) (t : T) :
     D.psiLayer (.rms ε) εg u k (wd, Z) t = (∑ i, D.b k t i) • layerTerm_mk D ε εg u wd Z k t
       + (∑ i, D.writeDir εg u Z k t i) • D.o k t := rfl
 
 omit [Fintype T] in
 /-- Helper: the rows of `Ψ_k` where the layer writes to one stream, with the gate `s`. -/
-private theorem psiLayer_row_single_mk (k : Fin L) (t : T) {i : Fin n} {s : ℝ}
+theorem psiLayer_row_single_mk (k : Fin L) (t : T) {i : Fin n} {s : ℝ}
     (hb : D.b k t = Pi.single i s) :
     D.psiLayer (.rms ε) εg u k (wd, Z) t = s • layerTerm_mk D ε εg u wd Z k t
       + (s * (1 - s / 2) * FirstOrder.gateDir (εg k) u (D.delta k.castSucc) (Z k).2.1.1
@@ -927,7 +927,7 @@ private theorem psiLayer_row_single_mk (k : Fin L) (t : T) {i : Fin n} {s : ℝ}
 
 omit [Fintype T] in
 /-- Helper: `Ψ_k = 0` where the layer `k` does not write. -/
-private theorem psiLayer_zero_mk (k : Fin L) (hb : D.b k = 0) :
+theorem psiLayer_zero_mk (k : Fin L) (hb : D.b k = 0) :
     D.psiLayer (.rms ε) εg u k (wd, Z) = 0 := by
   refine funext fun t => ?_
   rw [psiLayer_row_mk]
@@ -943,19 +943,19 @@ variable (F : ∀ k, FreeForm (κ k) (q k) t e₀ (sym k)) (ε : Fin (L + 1) →
   (f : d → ℝ) (η η' : Fin n → ℝ)
 
 /-- The first-order quantities at the state `u`, the gates `a` and `b` and the numbers `w`. -/
-private noncomputable def dat_mk (u : Matrix T d ℝ) (a b : Fin L → T → Fin n → ℝ)
+noncomputable def dat_mk (u : Matrix T d ℝ) (a b : Fin L → T → Fin n → ℝ)
     (w : ∀ k t', (F k).Y t') : FirstOrder κ n :=
   freeData F (.rms ε) εg (fun _ => resPoint f η η') 1 u fun k => ((a k, b k), w k)
 
 /-- **`Ψ = 0` at all states and all free numbers.** -/
-private def PsiZero_mk (wd : LayerWts κ) (Z : Fin L → GateIn n d) : Prop :=
+def PsiZero_mk (wd : LayerWts κ) (Z : Fin L → GateIn n d) : Prop :=
   ∀ u a b w, ∑ k, (dat_mk F ε εg f η η' u a b w).psiLayer (.rms ε) εg u k (wd, Z) = 0
 
 variable {F ε εg f η η'} {wd : LayerWts κ} {Z : Fin L → GateIn n d}
 
 /-- **Every `Ψ_k` vanishes by itself:** it depends on the numbers of the layers up to `k`, and
 `Ψ_j = 0` where `b_j = 0`. -/
-private theorem psiLayer_eq_zero_mk (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L) :
+theorem psiLayer_eq_zero_mk (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L) :
     ∀ u a b w, (dat_mk F ε εg f η η' u a b w).psiLayer (.rms ε) εg u k (wd, Z) = 0 := by
   induction k using WellFoundedLT.induction with
   | ind k ih =>
@@ -990,7 +990,7 @@ private theorem psiLayer_eq_zero_mk (h : PsiZero_mk F ε εg f η η' wd Z) (k :
       · exact psiLayer_zero_mk _ j (ite_eq_right (not_le.2 hj))
 
 /-- Helper: the outer bracket of `Ψ_k` does not depend on the write gates of the layer `k`. -/
-private theorem layerTerm_update_mk (k : Fin L) (u : Matrix T d ℝ) (a b : Fin L → T → Fin n → ℝ)
+theorem layerTerm_update_mk (k : Fin L) (u : Matrix T d ℝ) (a b : Fin L → T → Fin n → ℝ)
     (w : ∀ k t', (F k).Y t') (b' : T → Fin n → ℝ) :
     layerTerm_mk (dat_mk F ε εg f η η' u a (Function.update b k b') w) ε εg u wd Z k
       = layerTerm_mk (dat_mk F ε εg f η η' u a b w) ε εg u wd Z k := by
@@ -1002,7 +1002,7 @@ private theorem layerTerm_update_mk (k : Fin L) (u : Matrix T d ℝ) (a b : Fin 
   rfl
 
 /-- **The outer bracket of every `Ψ_k` vanishes:** take `b_k = 2 e_i` at every token. -/
-private theorem layerTerm_eq_zero_mk (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L)
+theorem layerTerm_eq_zero_mk (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L)
     (u : Matrix T d ℝ) (a b : Fin L → T → Fin n → ℝ) (w : ∀ k t', (F k).Y t') :
     layerTerm_mk (dat_mk F ε εg f η η' u a b w) ε εg u wd Z k = 0 := by
   let b' : T → Fin n → ℝ := fun _ => Pi.single ⟨0, hn⟩ 2
@@ -1015,7 +1015,7 @@ private theorem layerTerm_eq_zero_mk (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f �
   exact (smul_eq_zero.1 h1).resolve_left two_ne_zero
 
 /-- **The part of `Ψ_k` with the output:** take `b_k = e_i`. -/
-private theorem write_factor_mk (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L)
+theorem write_factor_mk (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L)
     (u : Matrix T d ℝ) (a b : Fin L → T → Fin n → ℝ) (w : ∀ k t', (F k).Y t') (t' : T)
     (i : Fin n) : FirstOrder.gateDir (εg k) u ((dat_mk F ε εg f η η' u a b w).delta k.castSucc)
       (Z k).2.1.1 (Z k).2.1.2.1 t' i • (dat_mk F ε εg f η η' u a b w).o k t' = 0 := by
@@ -1035,20 +1035,20 @@ private theorem write_factor_mk (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η'
 
 omit [Fintype T] [DecidableEq T] [Fintype d] in
 /-- Helper: the input of a layer whose read gates add up to one at every token is `N(u)`. -/
-private theorem scaleRows_one_mk {α : T → ℝ} (hα : ∀ t', α t' = 1) (u : Matrix T d ℝ) :
+theorem scaleRows_one_mk {α : T → ℝ} (hα : ∀ t', α t' = 1) (u : Matrix T d ℝ) :
     scaleRows α u = u := by
   refine funext fun t' => ?_
   show α t' • u t' = u t'
   rw [hα, one_smul]
 
 /-- Helper: the sum of the entries of a multiple of a unit vector. -/
-private theorem sum_single_mk (i : Fin n) (s : ℝ) : ∑ m, (Pi.single i s : Fin n → ℝ) m = s := by
+theorem sum_single_mk (i : Fin n) (s : ℝ) : ∑ m, (Pi.single i s : Fin n → ℝ) m = s := by
   rw [Finset.sum_eq_single i (fun m _ hm => by rw [Pi.single_eq_of_ne hm])
     (fun hi => absurd (Finset.mem_univ i) hi), Pi.single_eq_same]
 
 /-- **The weights do not move the layers:** take `a_k = e_1` at every token and `b_j = 0`; then
 `𝓛̇_k(N(u); w) = 0`, and the values `N(u)` form an open set. -/
-private theorem weights_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n)
+theorem weights_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n)
     (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L) (v : Matrix T d ℝ) (y : ∀ t', (F k).Y t') :
     ((F k).P₀ (v, y) + (F k).P₁ (v, y)) (wd k) = 0 := by
   refine eq_zero_of_N_mk (hε k.castSucc) (analytic_weights_mk (F k) (wd k) y) (fun u => ?_) v
@@ -1071,7 +1071,7 @@ private theorem weights_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n)
 
 /-- **What the layer `k` sees:** where only the row `t` of what the layer reads moves, and the input
 is not exceptional, `p_t B_k = 0` for `p = DN(ā_k u)[ǡ_k u + a_k Γ_{k-1}]`. -/
-private theorem sees_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n)
+theorem sees_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n)
     (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L) (u : Matrix T d ℝ)
     (a b : Fin L → T → Fin n → ℝ) (w : ∀ k t', (F k).Y t')
     (hg : (F k).g ((Normalization.rms (ε k.castSucc)).map
@@ -1109,7 +1109,7 @@ private theorem sees_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n)
 
 omit [Fintype T] [DecidableEq T] in
 /-- Helper: the change of a gate at a token where the rows of `Δ` vanish. -/
-private theorem gateDir_zero_mk {c : Type} {εg : ℝ} {u : Matrix T d ℝ}
+theorem gateDir_zero_mk {c : Type} {εg : ℝ} {u : Matrix T d ℝ}
     {Δ : Fin n → Matrix T d ℝ} {t' : T} (hΔ : ∀ m, Δ m t' = 0)
     (φ : Matrix (Fin n × d) c ℝ) (β : c → ℝ) (e : c) :
     FirstOrder.gateDir εg u Δ φ β t' e = (Skips.rmsNorm εg u * blockSum φ) t' e + β e := by
@@ -1119,7 +1119,7 @@ private theorem gateDir_zero_mk {c : Type} {εg : ℝ} {u : Matrix T d ℝ}
 
 omit [Fintype T] [DecidableEq T] in
 /-- Helper: the change of a gate at a token where the rows of `Δ` are `b_m r`. -/
-private theorem gateDir_single_mk {c : Type} {εg : ℝ} {u : Matrix T d ℝ}
+theorem gateDir_single_mk {c : Type} {εg : ℝ} {u : Matrix T d ℝ}
     {Δ : Fin n → Matrix T d ℝ} {t' : T} {b : Fin n → ℝ} {r : d → ℝ}
     (hΔ : ∀ m, Δ m t' = b m • r) (φ : Matrix (Fin n × d) c ℝ) (β : c → ℝ) (e : c) :
     FirstOrder.gateDir εg u Δ φ β t' e = (Skips.rmsNorm εg u * blockSum φ) t' e + β e
@@ -1130,7 +1130,7 @@ private theorem gateDir_single_mk {c : Type} {εg : ℝ} {u : Matrix T d ℝ}
 omit [Fintype T] [DecidableEq T] in
 /-- Helper: the change of a gate at a token where only the row `Δ_i = r` does not vanish, if `φ̄`
 and `β` vanish. -/
-private theorem gateDir_stream_mk {c : Type} {εg : ℝ} {u : Matrix T d ℝ}
+theorem gateDir_stream_mk {c : Type} {εg : ℝ} {u : Matrix T d ℝ}
     {Δ : Fin n → Matrix T d ℝ} {t' : T} {i : Fin n} {r : d → ℝ}
     (hΔ : ∀ m, Δ m t' = (Pi.single i 1 : Fin n → ℝ) m • r)
     {φ : Matrix (Fin n × d) c ℝ} {β : c → ℝ} {e : c} (hφ : ∀ j, blockSum φ j e = 0) (hβ : β e = 0) :
@@ -1141,7 +1141,7 @@ private theorem gateDir_stream_mk {c : Type} {εg : ℝ} {u : Matrix T d ℝ}
     Pi.single_eq_same, one_mul]
 
 /-- The function `r ↦ r ψ_(i),e` for a column `e` of the block `i` of `ψ`. -/
-private def colMap_mk {c : Type} (ψ : Matrix (Fin n × d) c ℝ) (i : Fin n) (e : c) :
+def colMap_mk {c : Type} (ψ : Matrix (Fin n × d) c ℝ) (i : Fin n) (e : c) :
     (d → ℝ) →ₗ[ℝ] ℝ where
   toFun r := ∑ j, r j * ψ (i, j) e
   map_add' r r' := by simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
@@ -1150,7 +1150,7 @@ private def colMap_mk {c : Type} (ψ : Matrix (Fin n × d) c ℝ) (i : Fin n) (e
 
 omit [Fintype T] [DecidableEq T] in
 /-- Helper: `ψ_(i),je = 0` if `r ψ_(i),e = 0` for all rows `r`. -/
-private theorem colMap_zero_mk {c : Type} {ψ : Matrix (Fin n × d) c ℝ} {i : Fin n} {e : c}
+theorem colMap_zero_mk {c : Type} {ψ : Matrix (Fin n × d) c ℝ} {i : Fin n} {e : c}
     (h : ∀ r, colMap_mk ψ i e r = 0) (j : d) : ψ (i, j) e = 0 := by
   classical
   have h1 : ∑ k, (Pi.single j 1 : d → ℝ) k * ψ (i, k) e = 0 := h (Pi.single j 1)
@@ -1159,7 +1159,7 @@ private theorem colMap_zero_mk {c : Type} {ψ : Matrix (Fin n × d) c ℝ} {i : 
 
 omit [DecidableEq T] in
 /-- Helper: `u ↦ (û φ)_te + β` is analytic. -/
-private theorem analytic_gate_mk {c : Type} {εg : ℝ} (hεg : 0 < εg) (φ : Matrix d c ℝ) (β : ℝ)
+theorem analytic_gate_mk {c : Type} {εg : ℝ} (hεg : 0 < εg) (φ : Matrix d c ℝ) (β : ℝ)
     (t' : T) (e : c) : AnalyticOnNhd ℝ (fun u : Matrix T d ℝ => (Skips.rmsNorm εg u * φ) t' e + β)
       Set.univ := by
   let l : (d → ℝ) →ₗ[ℝ] ℝ :=
@@ -1172,7 +1172,7 @@ private theorem analytic_gate_mk {c : Type} {εg : ℝ} (hεg : 0 < εg) (φ : M
 
 /-- **The write gates, the block sum and the bias:** at `b_j = 0` for `j < k`,
 `(û φ̄̇^post + β̇^post)_i o_k = 0`. -/
-private theorem writeSum_mk [Nonempty d] (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
+theorem writeSum_mk [Nonempty d] (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
     (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L) (i : Fin n) :
     (∀ j, blockSum (Z k).2.1.1 j i = 0) ∧ (Z k).2.1.2.1 i = 0 := by
   refine coeff_zero_mk (hεg k) _ _ t i ?_
@@ -1193,7 +1193,7 @@ private theorem writeSum_mk [Nonempty d] (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀
 
 /-- **The write gates, the block differences:** let only the layer `m = k - 1` write, to the stream
 `i'`; then `(o_m ψ̇^post_(i'))_i o_k = 0`, and the outputs `o_m` span `ℝ^d`. -/
-private theorem writeDiff_mk [Nonempty d] (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
+theorem writeDiff_mk [Nonempty d] (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
     (h : PsiZero_mk F ε εg f η η' wd Z) {k m : Fin L} (hmk : (m : ℕ) + 1 = k) :
     blockDiff (Z k).2.1.1 = 0 := by
   have hne : m ≠ k := fun e => by rw [e] at hmk; omega
@@ -1240,12 +1240,12 @@ private theorem writeDiff_mk [Nonempty d] (hε : ∀ ℓ, 0 < ε ℓ) (hεg : �
 /-! ### The read gates -/
 
 /-- The read gates `s e_i` at the token `t` and `e_1` at the other tokens. -/
-private def readAt_mk (t : T) (i₀ i : Fin n) (s : ℝ) : T → Fin n → ℝ := fun t' =>
+def readAt_mk (t : T) (i₀ i : Fin n) (s : ℝ) : T → Fin n → ℝ := fun t' =>
   if t' = t then Pi.single i s else Pi.single i₀ 1
 
 omit [Fintype T] in
 /-- Helper: the sums of the gates `readAt_mk`. -/
-private theorem sum_readAt_mk (t : T) (i₀ i : Fin n) (s : ℝ) (t' : T) :
+theorem sum_readAt_mk (t : T) (i₀ i : Fin n) (s : ℝ) (t' : T) :
     ∑ m, readAt_mk t i₀ i s t' m = if t' = t then s else 1 := by
   unfold readAt_mk
   by_cases h : t' = t
@@ -1255,7 +1255,7 @@ private theorem sum_readAt_mk (t : T) (i₀ i : Fin n) (s : ℝ) (t' : T) :
 /-- Helper: **what the layer `k` sees through one stream:** let it read `s e_i` at the token `t` and
 `e_1` at the others, and let the earlier layers write at the token `t` only. Then only the row
 `r = s (1 - s) θ_i u_t + s Γ_i` moves, and `(DN(ā_k u)[r])_t B_k = 0`. -/
-private theorem sees_row_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z)
+theorem sees_row_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z)
     (k : Fin L) (u : Matrix T d ℝ) {a b : Fin L → T → Fin n → ℝ} (w : ∀ k t', (F k).Y t')
     {i : Fin n} {s : ℝ} (ha : a k = readAt_mk t ⟨0, hn⟩ i s)
     (hb : ∀ j : Fin L, (j : ℕ) < k → ∀ t', t' ≠ t → b j t' = 0)
@@ -1287,7 +1287,7 @@ private theorem sees_row_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n) (h : PsiZ
 
 /-- **The read gates of the layer `k`:** at `a_k = 2 e_i` at the token `t`, the row that moves is
 `-2 θ_i u_t`, and `DN(2 u_t)[u_t]` is a multiple of `u_t` that is not zero. So `θ_i u_t B_k = 0`. -/
-private theorem read_gate_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z)
+theorem read_gate_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z)
     (k : Fin L) (u : Matrix T d ℝ) {a b : Fin L → T → Fin n → ℝ} (w : ∀ k t', (F k).Y t')
     {i : Fin n} (ha : a k = readAt_mk t ⟨0, hn⟩ i 2)
     (hb : ∀ j : Fin L, (j : ℕ) < k → ∀ t', t' ≠ t → b j t' = 0)
@@ -1308,7 +1308,7 @@ private theorem read_gate_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n) (h : Psi
   exact (smul_eq_zero.1 h4).resolve_left (by norm_num)
 
 /-- **The read gates, the block sum and the bias:** at `b_j = 0` for `j < k`. -/
-private theorem readSum_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
+theorem readSum_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
     (h : PsiZero_mk F ε εg f η η' wd Z) (k : Fin L) (i : Fin n) :
     (∀ j, blockSum (Z k).1.1 j i = 0) ∧ (Z k).1.2.1 i = 0 := by
   refine coeff_zero_mk (hεg k) _ _ t i ?_
@@ -1323,7 +1323,7 @@ private theorem readSum_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg 
 
 /-- **The read gates, the block differences:** let only the layer `m = k - 1` write, at the token
 `t` to the stream `i'`. -/
-private theorem readDiff_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
+theorem readDiff_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
     (h : PsiZero_mk F ε εg f η η' wd Z) {k m : Fin L} (hmk : (m : ℕ) + 1 = k) :
     blockDiff (Z k).1.1 = 0 := by
   have hne : m ≠ k := fun e => by rw [e] at hmk; omega
@@ -1377,7 +1377,7 @@ private theorem readDiff_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg
 
 omit [Fintype T] [DecidableEq T] in
 /-- Helper: the change `Ȧ_ℓ b'` of the mixing at a token where the rows of `Δ` are `b_m r`. -/
-private theorem mixDir_mulVec_mk {D : FirstOrder κ n} {u : Matrix T d ℝ} {ℓ : Fin L} {t' : T}
+theorem mixDir_mulVec_mk {D : FirstOrder κ n} {u : Matrix T d ℝ} {ℓ : Fin L} {t' : T}
     {b : Fin n → ℝ} {r : d → ℝ} (hΔ : ∀ m, D.delta ℓ.castSucc m t' = b m • r) (b' : Fin n → ℝ) :
     D.mixDir εg u Z ℓ t' *ᵥ b' = dS_mk (D.Ω ℓ t') b'
       (rowLogits_mk (blockSum (Z ℓ).2.2.1) (Skips.rmsNorm (εg ℓ) u t') + (Z ℓ).2.2.2.1
@@ -1393,7 +1393,7 @@ private theorem mixDir_mulVec_mk {D : FirstOrder κ n} {u : Matrix T d ℝ} {ℓ
 /-- Helper: **what the layer `k` sees of the mixing in the layer `ℓ = k - 1`** when only the layer
 `m = ℓ - 1` writes, at the token `t`, and the layer `k` reads the stream `i` there:
 `(Ȧ_ℓ b)_i (DN(u)[o_m])_t B_k = 0`. -/
-private theorem mix_eq_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z)
+theorem mix_eq_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n) (h : PsiZero_mk F ε εg f η η' wd Z)
     {k ℓ m : Fin L} (hℓk : (ℓ : ℕ) + 1 = k) (hmℓ : (m : ℕ) + 1 = ℓ) (β : Fin n → ℝ) (i : Fin n)
     (u : Matrix T d ℝ) (y : ∀ t', (F m).Y t')
     (hg : (F k).g ((Normalization.rms (ε k.castSucc)).map u) ≠ 0) :
@@ -1441,13 +1441,13 @@ private theorem mix_eq_mk (hε : ∀ ℓ, 0 < ε ℓ) (hn : 1 ≤ n) (h : PsiZer
     · exact congrFun (hb j e) t'
 
 /-- Helper: the change of the mixing matrix is linear in the column `b`. -/
-private theorem dS_smul_mk (Ω : Matrix (Fin n) (Fin n) ℝ) (c : ℝ) (b : Fin n → ℝ)
+theorem dS_smul_mk (Ω : Matrix (Fin n) (Fin n) ℝ) (c : ℝ) (b : Fin n → ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : dS_mk Ω (c • b) X = c • dS_mk Ω b X :=
   Matrix.mulVec_smul (fderiv ℝ sinkhorn Ω X) c b
 
 /-- Helper: **the powers of the size of `b`:** the parts of `mix_eq_mk` that are linear and
 quadratic in the write gates `b` vanish. -/
-private theorem mix_parts_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
+theorem mix_parts_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n)
     (h : PsiZero_mk F ε εg f η η' wd Z) {k ℓ m : Fin L} (hℓk : (ℓ : ℕ) + 1 = k)
     (hmℓ : (m : ℕ) + 1 = ℓ) (β : Fin n → ℝ) (i : Fin n)
     (u : Matrix T d ℝ) (y : ∀ t', (F m).Y t')
@@ -1492,7 +1492,7 @@ private theorem mix_parts_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < ε
     linear_combination (1 / 2) * e2 - e1
 
 /-- **The mixing in the layer `ℓ`** with `1 ≤ ℓ` and `ℓ + 1 < L`: `φ̇^res = 0` and `β̇^res = 0`. -/
-private theorem mixing_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n) (hf : f ≠ 0)
+theorem mixing_mk (hε : ∀ ℓ, 0 < ε ℓ) (hεg : ∀ ℓ, 0 < εg ℓ) (hn : 1 ≤ n) (hf : f ≠ 0)
     (hη : ∑ r, η r = 0) (hη' : ∑ m, η' m = 0)
     (h3 : 3 ≤ n → (∀ r, η r ≠ 0) ∧ ∑ r, (η r)⁻¹ ≠ 0 ∧ Function.Injective η')
     (h : PsiZero_mk F ε εg f η η' wd Z) {k ℓ m : Fin L} (hℓk : (ℓ : ℕ) + 1 = k)
