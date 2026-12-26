@@ -1,0 +1,53 @@
+skips     Gated DeltaNet, two value heads per key head   none  fixed entries   26, predicted   26, largest change of an output 2.5e-15
+skips     Gated DeltaNet, two value heads per key head   RMS   fixed entries   16, predicted   16, largest change of an output 2.4e-15
+skips     Gated DeltaNet, sigmoid gate                   none  fixed entries   30, predicted   30, largest change of an output 1.3e-15
+skips     Gated DeltaNet, sigmoid gate                   RMS   fixed entries   20, predicted   20, largest change of an output 2.1e-15
+skips     Kimi Delta Attention                           none  fixed entries   38, predicted   38, largest change of an output 4.3e-16
+skips     Kimi Delta Attention                           RMS   fixed entries   28, predicted   28, largest change of an output 5.8e-16
+skips     Kimi Delta Attention of K3                     none  fixed entries   36, predicted   36, largest change of an output 7.9e-16
+skips     Kimi Delta Attention of K3                     RMS   fixed entries   26, predicted   26, largest change of an output 2.1e-15
+skips     Mamba-2                                        none  fixed entries   28, predicted   28, largest change of an output 1.3e-15
+skips     Mamba-2                                        RMS   fixed entries   18, predicted   18, largest change of an output 2.2e-15
+skips     Mamba-2, two groups                            none  fixed entries   32, predicted   32, largest change of an output 2.6e-15
+skips     Mamba-2, two groups                            RMS   fixed entries   22, predicted   22, largest change of an output 2.1e-15
+skips     Mamba-3                                        none  fixed entries   32, predicted   32, largest change of an output 1.7e-14
+skips     Mamba-3                                        RMS   fixed entries   17, predicted   17, largest change of an output 2.1e-15
+skips     Mamba-3, output norm                           none  fixed entries   32, predicted   32, largest change of an output 1.0e-14
+skips     Mamba-3, output norm                           RMS   fixed entries   17, predicted   17, largest change of an output 2.9e-15
+skips     gated attention, grouped                       none  fixed entries   21, predicted   21, largest change of an output 6.7e-16
+skips     gated attention, grouped                       RMS   fixed entries   11, predicted   11, largest change of an output 1.2e-15
+skips     gated attention, partly rotary                 none  fixed entries   24, predicted   24, largest change of an output 7.9e-16
+skips     gated attention, partly rotary                 RMS   fixed entries   14, predicted   14, largest change of an output 7.8e-16
+skips     GDN, SwiGLU, gated attention, SwiGLU           none  fixed entries   41, predicted   41, largest change of an output 1.3e-15
+skips     GDN, SwiGLU, gated attention, SwiGLU           RMS   fixed entries   31, predicted   31, largest change of an output 2.1e-15
+skips     KDA, SwiGLU, attention, SwiGLU                 none  fixed entries   64, predicted   64, largest change of an output 2.9e-15
+skips     KDA, SwiGLU, attention, SwiGLU                 RMS   fixed entries   54, predicted   54, largest change of an output 3.0e-15
+skips     KDA of K3, GELU, rotary attention, GELU        none  fixed entries   48, predicted   48, largest change of an output 9.3e-16
+skips     KDA of K3, GELU, rotary attention, GELU        RMS   fixed entries   38, predicted   38, largest change of an output 1.1e-15
+skips     Mamba-2, GeGLU, attention, GeGLU               none  fixed entries   54, predicted   54, largest change of an output 3.1e-15
+skips     Mamba-2, GeGLU, attention, GeGLU               RMS   fixed entries   44, predicted   44, largest change of an output 2.2e-15
+skips     Mamba-3, SwiGLU, attention, SwiGLU             none  fixed entries   58, predicted   58, largest change of an output 1.2e-15
+skips     Mamba-3, SwiGLU, attention, SwiGLU             RMS   fixed entries   43, predicted   43, largest change of an output 2.4e-15
+skips     GDN, KDA, tanh                                 none  fixed entries   52, predicted   52, largest change of an output 3.5e-14
+skips     GDN, KDA, tanh                                 RMS   fixed entries   42, predicted   42, largest change of an output 2.1e-14
+skips     Mamba-2, Mamba-3, GDN                          none  fixed entries   54, predicted   54, largest change of an output 8.1e-13
+skips     Mamba-2, Mamba-3, GDN                          RMS   fixed entries   39, predicted   39, largest change of an output 4.9e-15
+no skips  Gated DeltaNet, twice                          none  fixed entries   76, predicted   76, largest change of an output 2.0e-15
+no skips  Gated DeltaNet, twice                          RMS   fixed entries   46, predicted   46, largest change of an output 2.6e-15
+no skips  Gated DeltaNet, SwiGLU                         none  fixed entries   67, predicted   67, largest change of an output 1.2e-14
+no skips  Gated DeltaNet, SwiGLU                         RMS   fixed entries   37, predicted   37, largest change of an output 3.2e-15
+no skips  Kimi Delta Attention, twice                    none  fixed entries   92, predicted   92, largest change of an output 3.2e-15
+no skips  Kimi Delta Attention, twice                    RMS   fixed entries   62, predicted   62, largest change of an output 5.6e-15
+no skips  KDA of K3, attention                           none  fixed entries   84, predicted   84, largest change of an output 3.1e-14
+no skips  KDA of K3, attention                           RMS   fixed entries   54, predicted   54, largest change of an output 6.3e-15
+no skips  Mamba-2, twice                                 none  fixed entries   72, predicted   72, largest change of an output 6.0e-15
+no skips  Mamba-2, twice                                 RMS   fixed entries   42, predicted   42, largest change of an output 1.3e-14
+no skips  Mamba-2, attention, GELU                       none  fixed entries   92, predicted   92, largest change of an output 4.1e-14
+no skips  Mamba-2, attention, GELU                       RMS   fixed entries   52, predicted   52, largest change of an output 4.6e-15
+no skips  Mamba-3, twice                                 none  fixed entries   60, predicted   60, largest change of an output 8.3e-13
+no skips  Mamba-3, twice                                 RMS   fixed entries   30, predicted   30, largest change of an output 1.6e-14
+no skips  GDN, gated attention                           none  fixed entries   67, predicted   67, largest change of an output 1.6e-15
+no skips  GDN, gated attention                           RMS   fixed entries   37, predicted   37, largest change of an output 3.0e-15
+no skips  KDA, Mamba-3, SwiGLU                           none  fixed entries   97, predicted   97, largest change of an output 2.9e-15
+no skips  KDA, Mamba-3, SwiGLU                           RMS   fixed entries   57, predicted   57, largest change of an output 5.8e-15
+52 of 52 networks: as many fixed entries as redundant parameters, same outputs; largest relative change 8.3e-13

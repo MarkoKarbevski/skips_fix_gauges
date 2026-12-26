@@ -1,0 +1,13 @@
+model                layer                    d_model   parameters redundant  percent  softmax attention, percent
+Qwen3-Next-80B       Gated DeltaNet              2048   33,718,464     8,320   0.0247  1.57
+Qwen3.5-397B         Gated DeltaNet              4096  118,014,208    12,416   0.0105  0.79
+Qwen3.8-Flash-Next   Gated DeltaNet              2560   57,958,624    10,368   0.0179  1.26
+Kimi Linear 48B      KDA                         2304   39,514,272    45,184   0.1143  1.40
+Kimi K3              KDA                         7168  443,740,384    53,472   0.0121  0.45
+Nemotron 3 Nano      Mamba-2                     2688   38,742,208    10,240   0.0264  1.20
+Mamba-3 1.5B         Mamba-3                     2048   26,165,632     4,193   0.0160  1.57
+Qwen3-Next-80B       gated softmax attention     2048   27,263,488       736   0.0027  1.57
+
+Qwen3-Next: rotary softmax heads of width 128 with as many parameters as a Gated DeltaNet layer have 530,967 redundant parameters, 522,647 more; d(d-1)/2 = 2,096,128, ratio 0.249
+Kimi Linear: 32 softmax heads of width 128 have 1,048,576 redundant parameters without rotary embeddings, 528,384 with them; W_Q, W_K, W_V, W_O have 37,748,736
+one softmax head of width 128: 32,768; without softmax 32,769; delta rule 24,513; output gate 8,257; normalized q, k 8,256; gate per channel 128; SiLU 0; convolution 384; gain 512

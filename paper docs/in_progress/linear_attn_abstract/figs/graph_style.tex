@@ -1,0 +1,26 @@
+% Shared style of the computation graphs.  Unit: mm.  Colors as in the bar chart of the paper.
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\definecolor{qk}{HTML}{4C6FB1}      % the space of the queries and keys
+\definecolor{val}{HTML}{D08A3E}     % the space of the values
+\definecolor{sc}{HTML}{3E8E6E}      % single scales
+\newcommand{\SiLU}{\mathrm{SiLU}}
+\newcommand{\softplus}{\mathrm{softplus}}
+\newcommand{\Diag}{\operatorname{Diag}}
+\newcommand{\Rot}{\mathcal R}
+\tikzset{x=1mm,y=1mm,font=\footnotesize,
+  bx/.style={draw=black!65,line width=.5pt,rounded corners=.6mm,inner sep=0pt,minimum height=4.3mm,anchor=west},
+  tr/.style={bx,fill=black!13},                     % trained matrices
+  fn/.style={bx,fill=white},                        % fixed functions
+  sca/.style={bx,fill=sc!24,draw=sc!80!black},      % trained scales
+  op/.style={circle,draw=black!65,line width=.5pt,fill=white,inner sep=0pt,minimum size=3mm},
+  w/.style={line width=.75pt,-{Stealth[length=1.7mm,width=1.45mm]}},
+  wl/.style={line width=.75pt},
+  hid/.style={black!80}, q/.style={qk}, v/.style={val}, g/.style={black!55},
+  lab/.style={inner sep=.4mm,font=\footnotesize}, pan/.style={font=\bfseries\small,inner sep=0pt,anchor=north west},
+  sm/.style={font=\scriptsize,inner sep=.3mm,text=black!70}}
+% \memwire{from}{to}: the memory, a matrix with one side in each space
+\newcommand{\memwire}[2]{\draw[wl,qk] ($#1+(0,.33)$)--($#2+(0,.33)$); \draw[wl,val] ($#1+(0,-.33)$)--($#2+(0,-.33)$);}

@@ -1,0 +1,73 @@
+\documentclass[10pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,-41.4) rectangle (139.7,11.4);
+% ------------------------------------------------------------------ (a) the network
+\node[pan] at (0,11.2) {a\hspace{2mm}{\mdseries\footnotesize A hybrid network}};
+\node[lab] (x) at (1.1,0) {$x$};
+\node[tr,minimum width=5.2mm] (E) at (4.4,0) {$E$}; \draw[w,hid] (x)--(E);
+\newcommand{\layer}[5]{% name, start, width of the box, text, style
+  \node[fn,minimum width=3.6mm] (n#1) at (#2+3.0,0) {\scriptsize$N$};
+  \node[bx,fill=black!4,minimum width=#3mm,#5] (b#1) at (#2+7.9,0) {#4};
+  \node[op] (p#1) at (#2+7.9+#3+2.9,0) {}; \draw[line width=.55pt,black!80] ($(p#1)+(-.85,0)$)--++(1.7,0) ($(p#1)+(0,-.85)$)--++(0,1.7);
+  \draw[wl,hid] (#2,0)--(n#1); \draw[wl,hid] (n#1)--(b#1); \draw[wl,hid] (b#1)--(p#1);
+  \fill[hid] (#2+1.4,0) circle (.42mm);
+  \draw[w,hid,rounded corners=1.2mm] (#2+1.4,0)--(#2+1.4,4.5)-|(p#1);}
+\layer{1}{9.6}{20.2}{linear attention}{line width=.9pt,draw=black}
+\layer{2}{42.1}{8.4}{MLP}{}
+\layer{3}{62.8}{22.2}{softmax attention}{}
+\layer{4}{97.3}{8.4}{MLP}{}
+\draw[wl,hid] (p1)--(42.2,0); \draw[wl,hid] (p2)--(62.9,0); \draw[wl,hid] (p3)--(97.4,0);
+\node[lab] (dots) at (120.6,0) {$\cdots$}; \draw[wl,hid] (p4)--(dots);
+\node[fn,minimum width=3.6mm] (nD) at (123.3,0) {\scriptsize$N$}; \draw[wl,hid] (dots)--(nD);
+\node[tr,minimum width=5.2mm] (D) at (128.2,0) {$D$}; \draw[wl,hid] (nD)--(D);
+\node[lab] (y) at (138.4,0) {$y$}; \draw[w,hid] (D)--(y);
+\draw[black!55,line width=.5pt,decorate,decoration={brace,amplitude=1mm}] (10.8,5.9)--(62,5.9) node[midway,above=1mm,sm] {three times};
+\draw[black!55,line width=.5pt,decorate,decoration={brace,amplitude=1mm}] (64,5.9)--(117.6,5.9) node[midway,above=1mm,sm] {once};
+% ------------------------------------------------------------------ (b) a head of Kimi Delta Attention
+\def\yb{-12.6}
+\draw[black!35,line width=.5pt,rounded corners=1.2mm] (.1,-41.2) rectangle (139.6,-5);
+\draw[black!35,line width=.5pt] (b1.south west)--(4,-5) (b1.south east)--(80,-5);
+\node[pan] at (1.6,-6.4) {b\hspace{2mm}{\mdseries\footnotesize A head of Kimi Delta Attention}};
+\begin{scope}[shift={(0,\yb)}]
+\def\ya{0} \def\yB{-5.1} \def\yk{-10.2} \def\yu{-15.3} \def\yq{-20.8} \def\yg{-26}
+\node[lab] (vt) at (2.6,-12.9) {$v_t$};
+\draw[wl,hid] (vt)--(5.4,-12.9) (5.4,\ya)--(5.4,\yg);
+\foreach \n/\y/\s in {a/\ya/{$W_\downarrow W_\uparrow$},B/\yB/{$w^\beta$},k/\yk/{$W_{\mathrm K}$},u/\yu/{$W_{\mathrm V}$},q/\yq/{$W_{\mathrm Q}$},g/\yg/{$W_\downarrow' W_\uparrow'$}}
+  {\node[tr,minimum width=10.2mm] (W\n) at (7.8,\y) {\s}; \draw[w,hid] (5.4,\y)--(W\n);}
+\foreach \n/\y/\c/\s in {k/\yk/q/K,q/\yq/q/Q,u/\yu/v/V}
+  {\node[sca,minimum width=8.6mm] (c\n) at (20,\y) {$\ast\,\kappa^{\mathrm \s}$}; \node[fn,minimum width=8.8mm] (s\n) at (30.6,\y) {$\SiLU$};
+   \draw[wl,\c] (W\n)--(c\n) (c\n)--(s\n);}
+\foreach \n/\y in {k/\yk,q/\yq} {\node[fn,minimum width=4.6mm] (n\n) at (41.4,\y) {$\nu$}; \draw[wl,q] (s\n)--(n\n);}
+\node[fn,minimum width=26mm] (sa) at (20,\ya) {$e^{-a\,\softplus(\,\cdot\, + b)}$}; \draw[wl,q] (Wa)--(sa);
+\foreach \n/\y/\c in {B/\yB/g,g/\yg/v} {\node[fn,minimum width=4.6mm] (n\n) at (41.4,\y) {$\sigma$}; \draw[wl,\c] (W\n)--(n\n);}
+% the memory
+\node[fn,minimum width=29mm] (F) at (54,\ya) {$S' = \Diag(\alpha_t)\,S_{t-1}$};
+\node[fn,minimum width=29mm,minimum height=14.5mm,align=center] (M) at (54,\yk) {$S_t = S' + {}$\\[.6mm]$\beta_t\,k_t^\top(u_t - k_tS')$};
+\draw[w,q] (sa)--node[above,lab,text=black]{$\alpha_t$}(F);
+\draw[w,g] (nB)--node[above,lab,text=black]{$\beta_t$}(nB-|M.west);
+\draw[w,q] (nk)--node[above,lab,text=black]{$k_t$}(nk-|M.west);
+\draw[w,v] (su)--node[pos=.7,above,lab,text=black]{$u_t$}(su-|M.west);
+% two-colored wires of the memory: one side in each space
+\draw[wl,qk] ($(F.south)+(-.3,0)$)--($(M.north)+(-.3,0)$); \draw[wl,val] ($(F.south)+(.3,0)$)--($(M.north)+(.3,0)$);
+\node[fn,minimum width=9.4mm] (R) at (90.6,\yk) {$q_tS_t$};
+\draw[wl,qk] ($(M.east)+(0,.3)$)--($(R.west)+(0,.3)$); \draw[wl,val] ($(M.east)+(0,-.3)$)--($(R.west)+(0,-.3)$);
+\node[lab,below=.5mm] at (86.8,\yk) {$S_t$};
+\draw[w,qk,rounded corners=1mm] (86.2,\yk+.3)--(86.2,4.6)--(68.2,4.6)--(68.2,2.15);
+\draw[w,val,rounded corners=1mm] (86.8,\yk-.3)--(86.8,5.2)--(68.8,5.2)--(68.8,2.15);
+\node[sm,anchor=west] at (87.4,1.2) {next token};
+% the output
+\draw[w,q,rounded corners=1mm] (nq)--node[pos=.11,above,lab,text=black]{$q_t$}(95.3,\yq)--(R);
+\node[fn,minimum width=4.6mm] (No) at (106.4,\yk) {$N$}; \draw[w,v] (R)--node[above,lab,text=black]{$o_t$}(No);
+\node[sca,minimum width=7mm] (G) at (112.8,\yk) {$\odot\,\gamma$}; \draw[wl,v] (No)--(G);
+\node[op] (H) at (123.4,\yk) {}; \fill[black!80] (H) circle (.42mm); \draw[wl,v] (G)--(H);
+\draw[w,v,rounded corners=1mm] (ng)--node[pos=.075,above,lab,text=black]{$g_t$}(123.4,\yg)--(H);
+\node[tr,minimum width=8mm] (O) at (126.8,\yk) {$W_{\mathrm O}$}; \draw[wl,v] (H)--(O);
+\draw[w,hid] (O)--(139.4,\yk);
+% key
+\draw[wl,qk] (100,-18.6)--(104.4,-18.6) node[right,sm,text=black!75]{queries, keys};
+\draw[wl,val] (100,-22.2)--(104.4,-22.2) node[right,sm,text=black!75]{values};
+\end{scope}
+\end{tikzpicture}
+\end{document}

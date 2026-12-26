@@ -1,0 +1,607 @@
+\documentclass[10pt]{article}
+% Layout of the companion extended abstract: single column, 10pt Times, 5.5in x 9in text block.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements: Proposition 1, Theorem 2, ...
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Wread}{W_{\mathrm{read}}}
+\newcommand{\Wwrite}{W_{\mathrm{write}}}
+\newcommand{\dm}{d_{\mathrm{model}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\newcommand{\Par}{\mathrm{Params}}
+\newcommand{\Lsym}{\textnormal{layer symmetries}}
+\newcommand{\Der}{\mathrm{D}}
+\newcommand{\Diag}{\operatorname{Diag}}
+\newcommand{\SiLU}{\mathrm{SiLU}}
+\newcommand{\softplus}{\mathrm{softplus}}
+\newcommand{\Rot}{\mathcal R}
+% Matrices of an attention layer
+\newcommand{\Wq}{W_{\mathrm Q}}
+\newcommand{\Wk}{W_{\mathrm K}}
+\newcommand{\Wv}{W_{\mathrm V}}
+\newcommand{\Wo}{W_{\mathrm O}}
+\newcommand{\Wg}{W_{\mathrm G}}
+\newcommand{\Wd}{W_{\downarrow}}
+\newcommand{\Wu}{W_{\uparrow}}
+\newcommand{\gQ}{\gamma^{\mathrm Q}}
+\newcommand{\gK}{\gamma^{\mathrm K}}
+\newcommand{\bQ}{b^{\mathrm Q}}
+\newcommand{\bK}{b^{\mathrm K}}
+\newcommand{\kq}{\kappa^{\mathrm Q}}
+\newcommand{\kk}{\kappa^{\mathrm K}}
+\newcommand{\kv}{\kappa^{\mathrm V}}
+
+% At the end of a statement: a link to its proof.
+\newcommand{\prf}[2]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil{\normalfont\small[\hyperref[#1]{Proof: App.~\ref*{#2}}]}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newcommand{\prfanchor}[1]{\phantomsection\label{#1}}
+
+\title{\Large\bfseries Linear Attention in Hybrid Language Models\\ Has Almost No Redundant Parameters\\[2pt]{\normalsize\mdseries Draft of 26 December 2026}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}
+\and Antonij Mijoski\\
+Independent researcher\\
+{\small\texttt{antonijmijo@gmail.com}}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+Recent language models replace most softmax attention by linear attention: Gated DeltaNet in Qwen, Kimi Delta Attention in Kimi, Mamba-2 in Nemotron. Its heads carry a memory from token to token. In a residual transformer, one change of basis for the whole network and the symmetries inside the layers account for all redundant parameters. We ask which parameters of the hybrids are redundant. Here we find all of them at generic weights. The one change of basis stays. Inside a head, the update of the memory decides which changes of its basis remain, and activations and output gates then leave only rescalings and the freedom in low-rank factors. In Kimi Linear, $0.11$ percent of a linear attention layer is redundant, against $1.4$ percent for rotary softmax attention with heads of the same width. We remove these parameters without changing the function, and no lossless reduction goes further.
+\end{abstract}
+\vspace{-0.6\baselineskip}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/spectra_linear_attention.pdf}
+\caption{\textbf{Functional dimension at the same number of parameters.} Singular values $s_i$ of the Jacobian of the parameter-to-output map of small networks (\cref{app:numerics}), median and range of $20$ draws. Vertical lines: the functional dimension of \cref{thm:residual} or, for standard transformers, of \citet{karbevski2026skips}. Arrows: the difference.}
+\label{fig:spectra}
+\end{figure}
+\vspace{-1.0\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+In a residual transformer, few parameters are redundant: one change of basis for the whole network and the symmetries inside the layers account for all of them at generic weights. Once these are used up, no further parameter can be removed without changing the function \citep{karbevski2026skips}. Most of these symmetries belong to the attention heads, and recent language models replace most of the heads.
+
+In Qwen3-Next and Qwen3.5 \citep{qwen2025next,qwen2026qwen35}, three of four attention layers are Gated DeltaNet layers \citep{yang2025gdn}. Kimi Linear and Kimi K3 use Kimi Delta Attention in about the same proportion \citep{kimi2025linear,kimi2026k3}, and Nemotron 3 Nano uses Mamba-2 \citep{nvidia2025nemotron,dao2024mamba2}. These layers are forms of \emph{linear attention} \citep{katharopoulos2020transformers}: without the softmax, a head can carry a matrix from token to token, its \emph{memory}, which every token updates and reads. The other attention layers keep the softmax, and we call such networks \emph{hybrids}.
+
+Which parameters of a hybrid are redundant, and can they be removed? We answer this at any depth and generic weights, for these layers and for Mamba-3 \citep{lahoti2026mamba3}. \Cref{tab:compare} compares the designs, and \cref{fig:spectra} small hybrids and standard transformers with the same number of parameters.
+
+\begin{itemize}
+\item \textbf{Along the depth, everything carries over.} Without skips, every hidden state has its own change of basis, and identity skips leave one for the whole network (\cref{sec:depth}).
+\item \textbf{Along the tokens, a head has one change of basis for its memory,} and the update of the memory decides which matrices are left: all in Mamba-2, the orthogonal ones in Gated DeltaNet, and none in Kimi Delta Attention (\cref{prop:memory}).
+\item \textbf{The other components of these layers leave almost nothing.} Without low-rank factors, the symmetries of a head of width $128$ fall from dimension $32{,}768$ to $512$ (\cref{fig:head,prop:layers}).
+\item \textbf{Nothing else is redundant,} with skips and without (\cref{thm:residual,thm:skipless}).
+\item \textbf{The reductions are explicit and optimal.} They fix ones and zeros, and no reduction that keeps the function goes further (\cref{sec:consequences}).
+\end{itemize}
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.80in}>{\raggedright\arraybackslash}p{0.80in}>{\raggedright\arraybackslash}p{0.88in}>{\raggedright\arraybackslash}p{0.92in}>{\raggedright\arraybackslash}p{0.72in}>{\raggedright\arraybackslash}p{0.88in}@{}}
+\toprule
+ & \textbf{Softmax attention} & \textbf{Gated DeltaNet} & \textbf{Kimi Delta Attention} & \textbf{Mamba-2} & \textbf{Mamba-3} \\
+\midrule
+Used in & standard transformers & Qwen3-Next, Qwen3.5 & Kimi Linear, Kimi K3 & Nemotron 3 Nano & its own models \\
+\addlinespace[2pt]
+Update of the memory & no memory & delta rule, forget gate per head & delta rule, forget gate per channel & forget gate per head & rotation, forget gate per head \\
+\addlinespace[2pt]
+Changes of basis that it allows & all & orthogonal & none & all & those that commute with rotations \\
+\addlinespace[2pt]
+Redundant parameters of a layer & $2Hd_h^2$, or $H(d_h^2 + d_h)$ with rotary embeddings & $n_c + d_v$ & $n_c + d_h + 2r^2$, or $n_c + d_h + r^2 + H$ (Kimi K3) & $n_c + Hd_v$ & $Hd_v + d_k + 1 - d_R/2$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The designs} (\cref{sec:memory,sec:layers}). A layer has $H$ heads with queries and keys of width $d_k$ and values of width $d_v$, both $d_h$ in softmax and Kimi Delta Attention. $n_c$: columns of $\Wq$, $\Wk$ and $\Wv$ together. $r$: rank of factorized matrices. $d_R$: rotated channels.}
+\label{tab:compare}
+\end{table}
+
+\section{Along the depth, everything carries over}\label{sec:depth}
+
+A layer of a network reads a matrix $v$ with one row for every token through a matrix $\Wread$, applies a nonlinear map $f$, and writes through a matrix $\Wwrite$: it is the map $\mathcal L(v) = f(v\Wread)\,\Wwrite$. We count attention layers and MLP layers separately. A residual network of $L$ layers (\cref{fig:graph}a) maps $x$ to $y$ by
+\begin{equation}\label{eq:res}
+h_0 = xE, \qquad h_\ell = h_{\ell-1} + \mathcal L_\ell\big(\chi(h_{\ell-1})\big), \qquad y = \chi(h_L)\,D,
+\end{equation}
+with a linear embedding $E$ and a linear readout $D$. Here $\chi$ is the identity in a network without normalization. In a \emph{pre-RMSNorm} network it is $N$, which divides every row by its root mean square (\cref{app:setup}). A \emph{skipless} network has $h_\ell = \mathcal L_\ell(\chi(h_{\ell-1}))$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/model_graph.pdf}
+\caption{\textbf{Computation graph of a hybrid network and of one of its heads.} (a) The pattern of Qwen3-Next and Kimi Linear. (b) Gray: trained matrices. Green: trained scales. Of all components on the blue and orange wires, a standard softmax head has only the matrices $\Wq$, $\Wk$, $\Wv$ and $\Wo$.}
+\label{fig:graph}
+\end{figure}
+
+A linear attention layer has this form as well. Its map $f$ passes a memory from token to token, but it meets the hidden states $h_\ell$ only through $\Wread$ and $\Wwrite$. The next two facts are proved for any $f$ by \citet{karbevski2026skips}, so they hold for hybrids as they stand.
+
+\para{(F1) Without skips, every hidden state has its own change of basis} \citep{godfrey2022symmetries,zhao2023symmetries}. For every invertible $G$, the product $\Wwrite\Wread$ equals $(\Wwrite G)(G^{-1}\Wread)$. If the normalization $N$ stands in between, this holds for orthogonal $G$, since $N(hG) = N(h)\,G$. A suitable $G$ turns $\dm$ columns of $\Wread$ into the identity, or into a triangular matrix behind a normalization, and so removes $\dm^2$, or $\dm(\dm-1)/2$, parameters per hidden state.
+
+\para{(F2) Skips leave one change of basis} \citep{ashkboos2024slicegpt,vannierop2024gauge,theus2025glmc}. With learned skips $h_{\ell-1}A_\ell$ in the place of $h_{\ell-1}$, changes of basis turn $A_\ell$ into $G_{\ell-1}^{-1}A_\ell G_\ell$. Invertible skips thus reduce to identity skips, and under pre-RMSNorm to triangular ones. Identity skips keep one change of basis for the whole network,
+\begin{equation}\label{eq:frame}
+E \mapsto EG, \qquad \Wread^{\ell} \mapsto G^{-1}\Wread^{\ell}, \qquad \Wwrite^{\ell} \mapsto \Wwrite^{\ell}G, \qquad D \mapsto G^{-1}D,
+\end{equation}
+with the same $G$ for all layers, which is orthogonal under pre-RMSNorm.
+
+\smallskip
+What depends on $f$ is the rest. The \emph{\Lsym} change the weights of one layer and leave its map unchanged \citep{wang2025gauge,theus2025glmc}, and we use the same words for their total dimension. The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its $\Par$ parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}. The number of \emph{redundant} parameters is $\Par$ minus this dimension: a reduction that keeps the function can fix at most so many \citep[Proposition~7]{karbevski2026skips}.
+
+\para{(F3) In standard transformers, nothing else is redundant} \citep[Theorem~4]{karbevski2026skips}. For softmax attention and MLP layers of one kind, $\tanh$, GELU, SwiGLU or GeGLU, in any number and order (\cref{app:setup}), and for almost all weights, the functional dimension of a residual network is $\Par - \dm^2 - \Lsym$ without normalization and $\Par - \dm(\dm-1)/2 - \Lsym$ under pre-RMSNorm. The \Lsym{} are $2\,d_h^2$ for a softmax head of width $d_h$, or $d_h^2 + d_h$ with rotary embeddings on all channels \citep{wang2025gauge}, and $1$ for a hidden unit of a SwiGLU or GeGLU layer.
+
+\smallskip
+So hybrids can differ from standard transformers only in their \Lsym{} (\cref{sec:memory,sec:layers}), or if something else is redundant (\cref{sec:nothing}).
+
+\section{Along the tokens, a memory has one change of basis}\label{sec:memory}
+
+\para{The memory.} From the row $v_t$ of token $t$, a head computes a query $q_t$ and a key $k_t$ in $\R^{1\times d_k}$ and a value $u_t$ in $\R^{1\times d_v}$, with trained matrices $\Wq$, $\Wk$ and $\Wv$. We call their entries \emph{channels}. Softmax attention averages the values of the tokens $s \le t$ with weights that need all their keys. In its simplest form, linear attention gives $u_s$ the weight $q_tk_s^\top$, so the products $k_s^\top u_s$ can be added up once for all later tokens, in the memory $S_t \in \R^{d_k\times d_v}$:
+\begin{equation}\label{eq:mem}
+S_t = A_t\,S_{t-1} + \beta_t\,k_t^\top u_t, \qquad o_t = q_t\,S_t, \qquad S_0 = 0,
+\end{equation}
+with $A_t = I$ and $\beta_t = 1$. Later designs compute the write gate $\beta_t > 0$ and the \emph{transition} $A_t \in \R^{d_k\times d_k}$ from the token. With a \emph{forget gate} $\alpha_t \in (0,1)$ and $A_t = \alpha_tI$ the memory decays. With $\alpha_t \in (0,1)^{1\times d_k}$ and $A_t = \Diag(\alpha_t)$ every channel has a gate of its own \citep{yang2024gla}. The \emph{delta rule} $A_t = I - \beta_tk_t^\top k_t$ takes out a part of what the memory holds at the key $k_t$ before the new value is written there \citep{schlag2021linear,yang2024deltanet}. Mamba-3 multiplies the memory by a rotation $\Rot_t$, which turns $d_R/2$ pairs of channels by angles computed from the token.
+
+\para{Its changes of basis.} In a softmax head the map $q_t \mapsto q_tK$, $k_t \mapsto k_tK^{-\top}$ keeps every product $q_tk_s^\top$, for each invertible $d_k\times d_k$ matrix $K$. In \eqref{eq:mem} it is a change of basis of the memory, $S_t \mapsto K^{-1}S_t$, and the transitions have to follow.
+
+\begin{proposition}[Changes of basis of the memory]\label{prop:memory}
+In \eqref{eq:mem} replace $q_t$ by $q_tK$, $k_t$ by $k_tK^{-\top}$ and $A_t$ by $A'_t$. The outputs $o_t$ stay the same for all queries, keys and values if and only if
+\begin{equation}\label{eq:follow}
+K\,A'_t\,K^{-1} = A_t \qquad\text{for all } t \ge 2 .
+\end{equation}
+Let $A'_t$ be the transition with the new key and the old gates. The matrices $K$ that satisfy \eqref{eq:follow} for all keys and all values of the gates are the following. \prf{prf:memory}{app:prf-memory}
+\makeatletter\@beginparpenalty=10000\makeatother
+\begin{center}\upshape\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Transition $A_t$ & Used in & Matrices $K$ & Dimension \\
+\midrule
+$\alpha_tI$ & Mamba-2 & all invertible ones & $d_k^2$ \\
+$\alpha_t\Rot_t$ & Mamba-3 & those that commute with all $\Rot_t$ & $(d_k - d_R)^2 + d_R$ \\
+$\Diag(\alpha_t)$ & gated linear attention & diagonal & $d_k$ \\
+$\alpha_t(I - \beta_tk_t^\top k_t)$ & Gated DeltaNet & orthogonal & $d_k(d_k-1)/2$ \\
+$(I - \beta_tk_t^\top k_t)\Diag(\alpha_t)$ & Kimi Delta Attention & diagonal with entries $\pm1$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+\Citet{nazari2026state} state the orthogonal case, for DeltaNet and Gated DeltaNet, and note that a convolution does not commute with a rotation. So they prune single channels, the same ones for queries and keys.
+
+\para{Depth and time.} The transition is for the memory what a learned skip is for the hidden states, but the two behave differently. Along the depth, every layer has its own weights. So every hidden state has its own change of basis, a learned skip becomes $G_{\ell-1}^{-1}A_\ell G_\ell$, and without normalization it can be made the identity: it adds no degree of freedom. Along the tokens the weights are shared, so the memory has one change of basis $K$ for all tokens. A trained transition $A$ that is equal for all tokens becomes $K^{-1}AK$. It becomes the identity only if it was the identity before, and it keeps its $d_k$ eigenvalues. Its $d_k^2$ entries bring no new symmetry, and in our measurements they all add to the functional dimension (\cref{app:further}). A transition computed from the token stays as well, and \cref{prop:memory} says which $K$ it still allows.
+
+For a fixed transition this is the similarity transformation of linear systems \citep[Lemma~3.1]{gu2022s4}. \citet[Remark~4]{dao2024mamba2} note that almost all dense real transitions are equivalent to complex diagonal ones, and \citet{sun2023retentive} absorb the eigenvectors of $A$ into $\Wq$ and $\Wk$. \Citet{rochau2026diagonal} characterizes the families of transitions that one basis makes diagonal for all tokens, and shows that those of the delta rule are in general not among them.
+
+\para{The values} have a change of basis as in softmax attention, $u_t \mapsto u_tK'$ and $\Wo \mapsto K'^{-1}\Wo$ for the matrix $\Wo$ that writes $o_t$. Without the softmax, queries and values can also be rescaled against each other, $q_t \mapsto \lambda q_t$ and $u_t \mapsto u_t/\lambda$, a symmetry that \citet{henry2025lightning} describe.
+
+\section{The layers of recent models leave almost nothing}\label{sec:layers}
+
+\para{The components.} The linear attention layers of recent models have more components than \eqref{eq:mem} (\cref{fig:graph}b). The \emph{short convolution} mixes every channel with its values at the last $c$ tokens, $(\kappa * z)_t = \kappa_0\odot z_t + \dots + \kappa_{c-1}\odot z_{t-c+1}$, where $\odot$ multiplies entries. We call the trained rows $\kappa_0, \dots, \kappa_{c-1}$ its \emph{taps}. After it come a SiLU and, for queries and keys, the map $\nu$, which divides a row by its norm. The output $o_t$ is normalized, multiplied by trained \emph{gains} $\gamma \in \R^{1\times d_v}$, which the heads share, and by the output gate $g_t$, a sigmoid or a SiLU of a linear map of $v_t$. Gated DeltaNet has one forget gate per head. Kimi Delta Attention has one per channel and computes them with a product $\Wd\Wu$ of rank $r$, in Kimi Linear also the output gates. Mamba-2, whose $C_t$, $B_t$ and $x_t$ are our $q_t$, $k_t$ and $u_t$, does not normalize queries and keys. Mamba-3 has no convolution, and an RMSNorm with gains and biases in the place of the SiLU. \Cref{app:setup} has all formulas.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/one_head.pdf}
+\caption{\textbf{From softmax attention to Kimi Delta Attention,} one component at a time. Dimension of the symmetries of one head of width $d_h = 128$, without low-rank factors. In small networks the measured number of redundant parameters agrees with every row (\cref{app:numerics}).}
+\label{fig:head}
+\end{figure}
+
+\para{One component at a time.} \Cref{fig:head} turns a softmax head into a head of Kimi Delta Attention. The delta rule leaves the orthogonal $K$. The output gate acts on every channel of the values, which leaves the diagonal $K'$. The forget gates per channel remove what is left of $K$, and the SiLU removes the diagonal matrices as well, since $\SiLU(\lambda z)$ is no multiple of $\SiLU(z)$ for $\lambda \neq 1$. Now no change of basis is left in the head. The taps and the gains then bring one scale per channel, and nothing that mixes channels.
+
+\begin{proposition}[Symmetries and exact reduction of the layers]\label{prop:layers}
+The following maps leave a layer unchanged, for all numbers $\lambda \neq 0$ and all invertible matrices $Y$ and $M$.
+\begin{itemize}
+\item[\textup{(i)}] For every channel of a short convolution, with its column $w$ of $\Wq$, $\Wk$ or $\Wv$ and its taps $\kappa$: \ $w \mapsto \lambda w$, \ $\kappa \mapsto \kappa/\lambda$.
+\item[\textup{(ii)}] For every output gain $\gamma_j$, with the rows $\omega$ of $\Wo$ that it multiplies: \ $\gamma_j \mapsto \lambda\gamma_j$, \ $\omega \mapsto \omega/\lambda$. In Mamba-3 without output normalization, the same with a column of $\Wv$ in the place of $\gamma_j$.
+\item[\textup{(iii)}] For every product $\Wd\Wu$ of rank $r$: \ $\Wd \mapsto \Wd Y$, \ $\Wu \mapsto Y^{-1}\Wu$.
+\item[\textup{(iv)}] In Mamba-3, with $o_t = q_tS_t + \delta u_t$ and the gains $\gQ, \gK$ and biases $\bQ, \bK$ of the queries and keys:
+\[
+(\gK, \bK) \mapsto (\gK M, \bK M), \quad (\gQ, \bQ) \mapsto \lambda\,(\gQ M^{-1}, \bQ M^{-1}), \quad \delta \mapsto \lambda\delta, \quad \Wv \mapsto \Wv/\lambda,
+\]
+where $M$ is diagonal, with equal entries at the two channels of a rotated pair.
+\end{itemize}
+For almost all weights, \textup{(i)} can make the first tap of every channel equal to $1$, \textup{(ii)} every $\gamma_j$ or the first entry of every column of $\Wv$, \textup{(iii)} the first $r$ rows of every $\Wd$ the identity, and \textup{(iv)} the number $\delta$ of one head and one gain $\gK$ for every rotated pair and every other channel equal to $1$. Together they fix as many entries as the last row of \cref{tab:compare} says, the \Lsym. \prf{prf:layers}{app:prf-layers}
+\end{proposition}
+
+\section{Nothing else is redundant}\label{sec:nothing}
+
+\begin{theorem}[Functional dimension of hybrids]\label{thm:residual}
+Let the layers of a residual network be Gated DeltaNet, Kimi Delta Attention, Mamba-2, Mamba-3, softmax attention with or without an output gate, or MLP layers of one kind, $\tanh$, GELU, SwiGLU or GeGLU, in any number and order (\cref{app:setup}). For almost all weights, its functional dimension is $\Par - \dm^2 - \Lsym$ without normalization and $\Par - \dm(\dm-1)/2 - \Lsym$ under pre-RMSNorm. \prf{prf:residual}{app:prf-residual}
+\end{theorem}
+
+For the proof, let all writes tend to zero. To first order the network is then the sum of its layers, read at $xE$. Then let the weights inside the gates and activations grow. All their sigmoids tend to $0$ or $1$, at rates that tell them apart, so they can be treated as independent variables. The output of a linear attention layer is an explicit function of them, and comparing its terms isolates one weight after the other: those of the output gate, of the values, of the queries and keys, and last those of the forget gates, which are seen only through an earlier token.
+
+\begin{theorem}[Hybrids without skips]\label{thm:skipless}
+Let the values in every linear attention layer, and in every softmax attention layer with an output gate, have at least $\dm$ channels, all heads together. For almost all weights, the functional dimension of a skipless network with the layers of \cref{thm:residual} is $\Par - (L+1)\,\dm^2 - \Lsym$ without normalization and $\Par - (L+1)\,\dm(\dm-1)/2 - \Lsym$ under pre-RMSNorm. \prf{prf:skipless}{app:prf-skipless}
+\end{theorem}
+
+\begin{corollary}[What the skips add]\label{cor:gain}
+For these networks, identity skips raise the functional dimension by exactly $L\,\dm^2$ without normalization and by exactly $L\,\dm(\dm-1)/2$ under pre-RMSNorm, as in standard transformers.
+\end{corollary}
+
+\section{Consequences}\label{sec:consequences}
+
+\para{No lossless reduction goes further.} The maps \eqref{eq:frame} and those of \cref{prop:layers} can be applied together, and they fix exactly as many entries as the theorems call redundant (\cref{app:reach}). By \citet[Proposition~7]{karbevski2026skips}, whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the function can fix more entries. For almost all weights, no other model with fewer parameters than the functional dimension computes the same function either, if its outputs are locally Lipschitz in its parameters. The networks are also locally identifiable at almost all weights: nearby weights with the same function differ only by the changes that we have named (\cref{app:reach}). For residual decoders with rotary softmax attention and SwiGLU layers, \citet{konda2026llama} proves this globally, up to permutations.
+
+\para{Trained models.} \Cref{tab:models} evaluates the \Lsym{} at the sizes of published models. They are between $0.01$ and $0.11$ percent of the parameters of a linear attention layer, where standard softmax attention has between $0.45$ and $1.6$ percent. The largest share is that of Kimi Linear, and $2r^2 = 32{,}768$ of its $45{,}184$ redundant parameters come from the two low-rank products. The softmax layers of Qwen3-Next have an output gate and normalized queries and keys as well, and even fewer symmetries. So these components matter more for the count than whether a layer has a softmax.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Layer} & $\dm$ & \textbf{Parameters} & \textbf{Redundant} & \textbf{Percent} & \textbf{Standard} \\
+\midrule
+Qwen3-Next-80B \citep{qwen2025next} & Gated DeltaNet & $2048$ & $33{,}718{,}464$ & $8{,}320$ & $0.025$ & $1.57$ \\
+ & gated softmax & $2048$ & $27{,}263{,}488$ & $736$ & $0.003$ & $1.57$ \\
+Qwen3.5-397B \citep{qwen2026qwen35} & Gated DeltaNet & $4096$ & $118{,}014{,}208$ & $12{,}416$ & $0.011$ & $0.79$ \\
+Kimi Linear 48B \citep{kimi2025linear} & Kimi Delta Att. & $2304$ & $39{,}514{,}272$ & $45{,}184$ & $0.114$ & $1.40$ \\
+Kimi K3 \citep{kimi2026k3} & Kimi Delta Att. & $7168$ & $443{,}740{,}384$ & $53{,}472$ & $0.012$ & $0.45$ \\
+Nemotron 3 Nano \citep{nvidia2025nemotron} & Mamba-2 & $2688$ & $38{,}742{,}208$ & $10{,}240$ & $0.026$ & $1.20$ \\
+Mamba-3 SISO 1.5B \citep{lahoti2026mamba3} & Mamba-3 & $2048$ & $26{,}165{,}632$ & $4{,}193$ & $0.016$ & $1.57$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Redundant parameters of one attention layer,} its \Lsym, at the sizes of the published configurations. \emph{Standard}: the percentage for softmax attention without output gate, with rotary embeddings and heads of width $128$, at the same $\dm$ and for any number of heads.}
+\label{tab:models}
+\end{table}
+
+\para{At the same number of parameters,} two networks with the same $\dm$ lose the same change of basis, and all parameters of a wider GELU layer count. So their functional dimensions differ by the \Lsym, and at the sizes of \cref{tab:models} that of a hybrid is larger. For one Gated DeltaNet layer of Qwen3-Next, in the place of standard softmax attention with as many parameters, the difference is $0.52$M. This is a quarter of the $\dm(\dm-1)/2 = 2.1$M that an identity skip adds.
+
+\section{Discussion}\label{sec:discussion}
+
+A change of basis is free where two trained linear maps meet and nothing else sees the space between them. In a softmax head this happens twice, between queries and keys and between values and outputs. Linear attention, as such, keeps both. What removes them are the components that were added since. The delta rule and forget gates per channel act on the memory, and activations and output gates act on every channel by itself. Together they choose a basis, up to scales.
+
+\para{What the count does not say.} The functional dimension counts parameters that move the function. It does not measure quality. In the experiments of \citet{qiu2025gated}, an output gate with one number per head already lowers the perplexity, although it leaves every change of basis $K'$ of the values. So a gate can help without removing any redundancy.
+
+\para{Approximate reductions} go much further than exact ones. \Citet{nazari2026state} often remove half of the key channels of linear attention layers with a small increase in perplexity. By \cref{thm:residual} no such removal is exact at generic weights, because fewer parameters are left than the functional dimension.
+
+\para{Scope.} Our networks have linear attention, softmax attention and MLP layers around one stream of hidden states. The models of \cref{tab:models} also have mixture-of-experts layers. \Cref{prop:memory,prop:layers} hold next to them, but we do not prove the functional dimension of such networks. The softmax layers of Kimi Linear are latent attention, which has more redundant parameters than standard attention \citep{karbevski2026latent}, and in Kimi K3 every layer reads a combination of earlier hidden states. The published code of Mamba-3 uses another function in the place of one softplus (\cref{app:further}).
+
+\para{Future work.}
+\begin{itemize}
+\item Hybrids and standard transformers are usually compared at the same number of parameters. With our counts they can be compared at the same functional dimension.
+\item The two low-rank products of Kimi Delta Attention can be trained with an identity block in $\Wd$. The optimizer then follows another path to the same functions, and the two can be compared.
+\item We do not prove the counts for one-hot inputs and a softmax output, as \citet{karbevski2026skips} do for language models with standard attention.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{Setup and scope}\label{app:setup}
+
+In the appendix we write $d$ for $\dm$. A dot marks the component of a direction at a weight, such as $\dot E$ at $E$, and the derivative of a quantity along the direction.
+
+\para{Functions.} The functions $\sigma(z) = 1/(1 + e^{-z})$, $\SiLU(z) = z\,\sigma(z)$ and $\softplus(z) = \log(1 + e^z)$ act on every entry. RMSNorm $N$ maps a row $x$ of width $m$ to $x/\sqrt{\norm{x}^2/m + \varepsilon}$, and $\nu$ maps it to $x/\sqrt{\norm{x}^2 + \varepsilon}$. Every normalization has a fixed constant $\varepsilon > 0$ of its own. So $N(xG) = N(x)\,G$ for every orthogonal $G$. In a convolution, $z_t = 0$ for $t < 1$.
+
+\para{Linear attention layers.} We give the formulas of one head at token $t$ (\cref{fig:graph}b and \cref{fig:heads}). The rows $f_t$ of all heads, side by side, are multiplied by $\Wo$. The matrices $W$, the columns $w$ with $d$ entries, the taps $\kappa$, the gains $\gamma$, the biases $b$, and the numbers $a > 0$ and $\delta$ are trained. Every head has its own $a$, $b$ and $\delta$, unless we say otherwise.
+
+\emph{Gated DeltaNet} has $\Wq, \Wk \in \R^{d\times d_k}$, $\Wv, \Wg \in \R^{d\times d_v}$ and
+\begin{gather*}
+q_t = \nu\big(\SiLU(\kq * v\Wq)_t\big), \qquad k_t = \nu\big(\SiLU(\kk * v\Wk)_t\big), \qquad u_t = \SiLU(\kv * v\Wv)_t,\\
+S_t = \alpha_t\,(I - \beta_tk_t^\top k_t)\,S_{t-1} + \beta_tk_t^\top u_t, \qquad o_t = q_tS_t, \qquad f_t = g_t\odot\gamma\odot N(o_t),\\
+\beta_t = \sigma(v_tw^\beta), \qquad \alpha_t = \exp\big({-a}\,\softplus(v_tw^\alpha + b)\big), \qquad g_t = \SiLU(v_t\Wg) \ \text{ or }\ \sigma(v_t\Wg) .
+\end{gather*}
+Several heads may share their queries and keys, as in the Qwen models, and all heads share the gains $\gamma$. The published code also divides $q_t$ by $\sqrt{d_k}$, which only changes the constant $\varepsilon$ in $N(o_t)$.
+
+\emph{Kimi Delta Attention} has $d_k = d_v = d_h$, the same $q_t$, $k_t$, $u_t$ and $f_t$, and
+\begin{gather*}
+S_t = (I - \beta_tk_t^\top k_t)\Diag(\alpha_t)\,S_{t-1} + \beta_tk_t^\top u_t, \qquad o_t = q_tS_t,\\
+\beta_t = \sigma(v_tw^\beta), \qquad \alpha_t = \exp\big({-a}\,\softplus(v_t\Wd\Wu + b)\big), \qquad g_t = \sigma(v_t\Wd'\Wu') .
+\end{gather*}
+Here $b \in \R^{1\times d_h}$. All heads share $\Wd$ and $\Wd'$, which have $r$ columns. In Kimi K3, $\alpha_t = \exp\big({-5}\,\sigma(a\,(v_t\Wd\Wu + b))\big)$ and $g_t = \sigma(v_t\Wg)$.
+
+\emph{Mamba-2} computes $q_t = \SiLU\big((\kq * v\Wq)_t + \bQ\big)$, in the same way $k_t$ and $u_t$, and
+\begin{gather*}
+S_t = \alpha_tS_{t-1} + \Delta_tk_t^\top u_t, \qquad o_t = q_tS_t + \delta u_t, \qquad f_t = \gamma\odot N(g_t\odot o_t),\\
+\Delta_t = \softplus(v_tw^\Delta + b), \qquad \alpha_t = e^{-a\Delta_t}, \qquad g_t = \SiLU(v_t\Wg) .
+\end{gather*}
+The heads form groups. A group shares its queries and keys, and $N$ normalizes all channels of a group together. Every channel has its own gain.
+
+\emph{Mamba-3} computes $q_t = \gQ\odot N(v_t\Wq) + \bQ$, $k_t = \gK\odot N(v_t\Wk) + \bK$ and $u_t = v_t\Wv$, where all heads share $\Wq$, $\Wk$, $\gQ$ and $\gK$, and
+\begin{gather*}
+S_t = \alpha_t\Rot_t\big(S_{t-1} + (1 - \eta_t)\Delta_tk_{t-1}^\top u_{t-1}\big) + \eta_t\Delta_tk_t^\top u_t, \qquad o_t = q_tS_t + \delta u_t,\\
+\Delta_t = \softplus(v_tw^\Delta + b), \qquad \alpha_t = \exp\big({-\softplus}(v_tw^a)\,\Delta_t\big), \qquad \eta_t = \sigma(v_tw^\eta) .
+\end{gather*}
+The rotation $\Rot_t$ turns pair $m$ of the first $d_R$ channels by the angle $\Delta_t\,v_tw^\theta_m$, with columns $w^\theta_m$ that all heads share. The head writes $f_t = g_t\odot o_t$ or, with output normalization, $f_t = g_t\odot\gamma\odot N(o_t)$, with $g_t = \SiLU(v_t\Wg)$ and one gain for every channel of every head. This is the form with a single input and output (SISO). We do not treat the one with several (MIMO).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/other_heads.pdf}
+\caption{\textbf{Computation graphs of the other heads.} Gray: trained matrices and columns. Green: trained taps, gains and biases. A head of Gated DeltaNet is that of \cref{fig:graph}b with one number $\alpha_t$, computed from a column $w^\alpha$, and with $\Wg$ and a SiLU for the output gate. Mamba-3 is drawn without output normalization.}
+\label{fig:heads}
+\end{figure}
+
+\para{Softmax attention with an output gate,} as in Qwen3-Next, normalizes queries and keys, $q_t = \gQ\odot N(v_t\Wq)$ and $k_t = \gK\odot N(v_t\Wk)$, with gains of width $d_h$ that all heads share. Token $t$ gives token $s \le t$ the score $q_t\,\Rot^{\,t-s}\,k_s^\top/\sqrt{d_h}$, with a fixed rotation $\Rot$ of the first $d_R$ channels \citep{su2021roformer}, and $f_t = \sigma(v_t\Wg)\odot\sum_s\pi_{ts}\,v_s\Wv$ with the softmax $\pi_{ts}$ of its scores. A group of heads shares its keys and values.
+
+\para{Layer symmetries.} For the layers of \cref{prop:layers} these are the numbers in \cref{tab:compare}. The other layers of \cref{thm:residual} have the following symmetries.
+\begin{itemize}
+\item Kimi Delta Attention as in Kimi K3 has the maps (i) and (ii), one map (iii), and for every head and $\lambda > 0$ the map $a \mapsto \lambda a$ that divides $b$ and the columns of $\Wu$ of this head by $\lambda$. Their dimension is $n_c + d_h + r^2 + H$.
+\item Softmax attention with an output gate can rescale every column of $\Wv$ against the rows of $\Wo$ that belong to it, and $(\gK, \gQ) \mapsto (\gK M, \gQ M^{-1})$ with a diagonal $M$ as in (iv). With $G$ groups of heads, the dimension is $Gd_h + d_h - d_R/2$.
+\item Softmax attention without an output gate has those of (F3), and $(d_h - d_R)^2 + d_R + d_h^2$ per head if $d_R$ of the $d_h$ channels are rotated. SwiGLU and GeGLU layers have those of (F3), and layers with $\tanh$ and GELU none.
+\end{itemize}
+
+\para{Networks.} We write (id) for networks without normalization, $\chi(h) = h$, and (N) for pre-RMSNorm, $\chi = N$. Let $\mathfrak g$ be the space of all $d\times d$ matrices in the case (id) and of the antisymmetric ones in the case (N). Its dimension is $d^2$ and $d(d-1)/2$. A \emph{flat} direction is one along which the output does not change to first order at any input. The functional dimension is $\Par$ minus the dimension of the space of flat directions. As the outputs are analytic in the weights, it has the same value at almost all weights, which is its largest value \citep[Appendix~F]{karbevski2026skips}.
+
+\para{Scope.} The inputs range over all of $\R^{T\times d_{\mathrm{in}}}$, and $d_{\mathrm{in}}, d_{\mathrm{out}} \ge d \ge 2$. Layers have no biases except those above. The softmax is causal: token $t$ attends to all tokens $s \le t$. The sequences have $T \ge \max(c, 2)$ tokens, because a tap acts on an earlier token and a forget gate on what earlier tokens have written, and $T \ge 3$ if softmax attention has rotary embeddings. Every fixed rotation $\Rot$ turns its pairs by distinct angles in $(0, \pi)$. The widths satisfy
+\begin{itemize}
+\item $r \le d$ and $r \le Hd_h$ for products of rank $r$;
+\item $d_v \le d$ and $d_k + d_R/2 \le d$ in Mamba-3, and $d_h \le d$ in softmax attention;
+\item for the MLP layers and the softmax attention layers without an output gate, the conditions of \citet[Appendix~A]{karbevski2026skips}: all MLP layers are of one kind and have at least $d$ hidden units, and in \cref{thm:skipless} softmax heads have the total width $Hd_h = d$. The proof there for residual networks needs only $d_h \le d$.
+\end{itemize}
+The layers of \cref{tab:models} meet these conditions. Gains of the normalizations $\chi$ can be moved into $\Wread$, and we do not count them.
+
+\section{Proofs}\label{app:proofs}
+
+\subsection{Changes of basis of the memory (Proposition~\ref*{prop:memory})}\label{app:prf-memory}
+
+\begin{proof}[Proof of \cref{prop:memory}]\prfanchor{prf:memory}
+Let $K A'_tK^{-1} = A_t$ for $t \ge 2$. By induction, the new memory is $K^{-1}S_t$, since $K^{-1}S_t = (K^{-1}A_tK)\,K^{-1}S_{t-1} + \beta_t(k_tK^{-\top})^\top u_t$, and $(q_tK)(K^{-1}S_t) = o_t$. Conversely, let $u_{t-1}$ be the only value that is not zero. Then $o_t = \beta_{t-1}\,q_tA_tk_{t-1}^\top u_{t-1}$, and after the change $KA'_tK^{-1}$ stands in the place of $A_t$ in this formula. The two agree for all $q_t$, $k_{t-1}$ and $u_{t-1}$ only if \eqref{eq:follow} holds.
+
+If $A_t$ does not depend on the key, \eqref{eq:follow} says that $K$ commutes with $A_t$. This holds for every $K$ if $A_t = \alpha_tI$, and only for diagonal $K$ if $A_t$ takes all diagonal values. If $A_t = \alpha_t\Rot_t$ and the angles take all values, $K$ commutes with the matrix $J_m$ that turns pair $m$ by a right angle and is zero on the other channels, for every $m$. So $K$ keeps every pair, acts on it as a multiple of a rotation, and is any invertible matrix on the $d_k - d_R$ other channels.
+
+For $A_t = \alpha_t(I - \beta_tk_t^\top k_t)$ we have $KA'_tK^{-1} = \alpha_t\big(I - \beta_tk_t^\top k_t\,(KK^\top)^{-1}\big)$. This is $A_t$ for all $k_t$ if and only if $KK^\top = I$. For $A_t = (I - \beta_tk_t^\top k_t)\Diag(\alpha_t)$, the case $k_t = 0$ shows that $K$ is diagonal. Then $\Diag(\alpha_t)$ commutes with $K$ and cancels, so $K$ is also orthogonal, and its entries are $\pm1$.
+\end{proof}
+
+\subsection{Symmetries of the layers (Proposition~\ref*{prop:layers})}\label{app:prf-layers}
+
+\begin{proof}[Proof of \cref{prop:layers}]\prfanchor{prf:layers}
+In (i) the convolution depends on $w$ and $\kappa$ only through the products of $w$ with a tap. In (ii) and (iii) the products of $\gamma_j$, or of a column of $\Wv$, with the rows of $\Wo$ and the product $\Wd\Wu$ stay the same. In (iv), $M$ commutes with the rotations, so all products of a query, a rotation and a key are multiplied by $\lambda$. So is $\delta$, and the values are divided by $\lambda$.
+
+For almost all weights no tap, gain or number $\delta$ is zero, and the first $r$ rows of $\Wd$ form an invertible matrix. So $\lambda$ can be the first tap of a channel, $1/\gamma_j$, or the inverse of the first entry of a column of $\Wv$, and $Y$ the inverse of that matrix. In (iv), $\lambda = 1/\delta$ for the first head, and $M$ makes the gains $\gK$ of the channels without rotation and of the first channel of every pair equal to $1$. The number of fixed entries is one for every channel of a convolution and every output gain or column of $\Wv$, $r^2$ for every product, and $d_k - d_R/2 + 1$ in (iv).
+\end{proof}
+
+\subsection{Free numbers}\label{app:free}
+
+When the weights in the argument of a sigmoid grow, the sigmoid approaches $0$ or $1$ exponentially fast, and different arguments give different rates. So an identity that holds for all inputs holds with independent numbers in the place of the sigmoids. \citet[Appendix~C.3]{karbevski2026skips} use this for attention weights and hidden units. Here we need it for the linear attention layers and the softmax attention layers with an output gate. We call them the \emph{new layers}.
+
+\para{The numbers.} With $\varsigma = \sigma(z)$ we have
+\begin{equation}\label{eq:moves}
+\SiLU(z) = z\varsigma, \qquad \softplus(z) = -\log(1 - \varsigma), \qquad \dot\varsigma = \varsigma(1 - \varsigma)\,\dot z .
+\end{equation}
+So $\SiLU(z)$ moves by $\varsigma\,(1 + z - z\varsigma)\,\dot z$ and $\softplus(z)$ by $\varsigma\dot z$. Through these formulas, the output of a new layer and its motion along a direction are functions of the input $v$, of its motion $\dot v$, and of the \emph{numbers} of the layer: one $\varsigma$ for every token and every sigmoid, SiLU or softplus function, and the attention weights of a softmax. We write $\mathcal L(v; \varsigma)$ for the output at numbers $\varsigma$ that need not belong to $v$.
+
+\para{Growing weights.} Let $\lambda \ge 1$ and $\mu = 1/\lambda$. Multiply by $\lambda$ the matrices and columns that act on $v$ in the arguments of these functions, and the gains $\gQ$ of a softmax attention layer. If the output gate is a SiLU, multiply $\Wo$ by $\mu$ in Gated DeltaNet and Mamba-3, and in Mamba-2 multiply $\delta$ by $\lambda^2$, so that $q_tS_t$ and $\delta u_t$ grow alike. The argument of a function is then $\lambda z + b$ with a bias $b$ that may be zero, and $\SiLU(\lambda z + b) = \lambda\,(z + \mu b)\,\varsigma$. As $\nu(\lambda x) = x/\sqrt{\norm{x}^2 + \mu^2\varepsilon}$, and in the same way for $N$, the output is a function $\mathcal L(v; \varsigma, \mu)$ that is analytic also at $\mu = 0$, as long as no row that a normalization divides by its norm vanishes there. Its motion along a direction becomes analytic at $\mu = 0$ after multiplication by a power of $\mu$. This factor does not change which directions have the motion zero. For $\mu = 1$ we are back at $\mathcal L(v; \varsigma)$.
+
+\begin{lemma}[Free numbers]\label{lem:free}
+Let $\mathcal X \subseteq \R^n$ be open and connected, and let $\rho_1, \dots, \rho_m$ be positive analytic functions on $\mathcal X$ such that no combination $\sum_jk_j\rho_j$ with integers $k_j$, not all zero, is constant. Let $\varsigma_\lambda(x) = \mathcal S\big(e^{-\lambda\rho_1(x)}, \dots, e^{-\lambda\rho_m(x)}\big)$, where $\mathcal S$ is analytic near $0$ with an analytic inverse. Let $I$ be an open interval that contains $[0, 1]$, and $\mathcal V$ a connected open set that contains $\mathcal S(0)$.\\
+\textup{(a)} Let $F(\mu, x, \varsigma)$ be analytic on $I\times\mathcal X\times\mathcal V$ and not identically zero. For almost all $x \in \mathcal X$ we have $F(1/\lambda, x, \varsigma_\lambda(x)) \neq 0$ for all large $\lambda$.\\
+\textup{(b)} Let $\mathcal T_\mu(x, \varsigma)$ be linear maps on a space of finite dimension that are analytic in $(\mu, x, \varsigma) \in I\times\mathcal X\times\mathcal V$. For all large $\lambda$, the common kernel of the maps $\mathcal T_{1/\lambda}(x, \varsigma_\lambda(x))$ has at most the dimension of the common kernel of the maps $\mathcal T_1(x, \varsigma)$, where $x$ and $\varsigma$ are independent.
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} For almost all $x$ the numbers $\rho_j(x)$ are linearly independent over the rational numbers, because each of the countably many combinations $\sum_jk_j\rho_j$ is analytic and not zero everywhere. Expand $F(\mu, x, \mathcal S(\zeta)) = \sum_\iota F_\iota(\mu, x)\,\zeta^\iota$ in powers of $\zeta \in \R^m$ near $0$, with exponents $\iota \in \mathbb N^m$. Some $F_\iota$ is not identically zero, so for almost all $x$ some $F_\iota(\cdot, x)$ is not identically zero near $\mu = 0$. Fix an $x$ with both properties. At $\zeta_j = e^{-\lambda\rho_j(x)}$ we have $\zeta^\iota = e^{-\lambda\rho_\iota}$ with $\rho_\iota = \sum_j\iota_j\rho_j(x)$. Different $\iota$ have different $\rho_\iota$, and finitely many $\rho_\iota$ lie below any bound. Among the $\iota$ for which $F_\iota(\cdot, x)$ is not identically zero, let $\iota$ be the one with the smallest $\rho_\iota$. As $\lambda \to \infty$, $F_\iota(1/\lambda, x)$ behaves like a nonzero multiple of a power of $1/\lambda$. By Cauchy's estimates for the coefficients, the sum of all other terms is $O(e^{-\lambda\rho'})$ with some $\rho' > \rho_\iota$. So $F$ does not vanish for large $\lambda$.
+
+\emph{(b)} Let $U$ be a complement of the common kernel at $\mu = 1$. Finitely many points $(x^l, \varsigma^l)$ suffice to see that no nonzero element of $U$ lies in all kernels at $\mu = 1$, so the Gram determinant on $U$ of the maps $\mathcal T_\mu(x^l, \varsigma^l)$ together is an analytic function of $\mu$ and these points that is not identically zero. The functions $\rho_j(x^l)$, for all $j$ and $l$, satisfy the assumption of the lemma on $\mathcal X^M$, if there are $M$ points: a combination that is constant is constant in every $x^l$. By (a), for almost all $(x^l)$ the determinant does not vanish at $\mu = 1/\lambda$ and $\varsigma^l = \varsigma_\lambda(x^l)$, for all large $\lambda$. Then the common kernel at $\lambda$ meets $U$ only in $0$.
+\end{proof}
+
+\para{The rates.} The lemma applies to the new layers as follows. Let $v^\circ \neq 0$ be a row, with $\norm{v^\circ}^2 < d$ in the case (N). Choose positive taps, and choose the columns $w$ that act on $v$ in an argument, among them the columns of $\Wd\Wu$, such that $v^\circ w < 0$ if the function is a softplus and $v^\circ w > 0$ otherwise. Let $\mathcal X$ be a small ball around the state whose rows all equal $v^\circ$ or, with softmax attention, around a state near it at which any two scores of a token in a head are different. On $\mathcal X$ every $z$ keeps its sign, and $\varsigma = \sigma(\lambda z + b)$ is an analytic function of $e^{-\lambda\lvert z\rvert}$ with the value $1$ or $0$ at $0$. The attention weights of a token are analytic functions of the numbers $e^{-\lambda\rho}$, where $\rho$ runs over the differences of its largest score and its other scores. So the rates $\rho_j$ are the numbers $\lvert z\rvert$ and these differences. The attention weights of a token add up to $1$, and $\mathcal V$ is an open set in the space of such numbers.
+
+Let a combination of the rates with integers be constant on $\mathcal X$, and hence, by analyticity, for all $v$. Consider the scores in it. In every head, the coefficients of the scores of one token add up to zero. The arguments $z$ are linear in $v$. So the part of the combination that is odd in $v_t$ and in $v_s$, for $s < t$, is the sum of the scores of $s$ for $t$ in all softmax heads with their integer coefficients. For almost all weights it vanishes only if all these coefficients are zero, because it does not vanish if all matrices $\Wq$ but one are zero. Then the coefficients of the scores of a token for itself are zero as well, and only the arguments $z$ are left. Let $t$ be the last token in the combination. The coefficient of $v_t$ is a sum of columns $w$, multiplied by first taps where there is a convolution and by integers that are not all zero. It does not vanish for almost all weights. As there are countably many combinations, almost all weights satisfy the assumption of the lemma, also for several new layers together. In the case (N), the input $v = N(h)$ of a layer is an analytic function of $h$ with an analytic inverse, so $h$ can take the place of $v$.
+
+At $\mu = 0$ and $\varsigma = \mathcal S(0)$ all SiLU functions are at $\varsigma = 1$ and all softplus functions at $\varsigma = 0$. The rows that are divided by their norms are then the arguments $z$ of the queries and keys, the row $o_t$ in Gated DeltaNet and Kimi Delta Attention, and $\delta\,g_t\odot u_t$ in Mamba-2, since there all $\Delta_s$ vanish. We choose weights for which none of these rows vanishes, for example with small taps after the first: at equal rows $v_t$ the memory of Gated DeltaNet and Kimi Delta Attention is then close to $k_t^\top u_t$.
+
+At $\mu = 1$ all functions are analytic for all $v$ and for all real $\varsigma$, as long as the numbers of the softplus functions stay below $1$. So an identity between them that holds on $\mathcal X\times\mathcal V$ holds for all these values. We then say that the numbers are \emph{free}.
+
+\subsection{One layer with free numbers}\label{app:layer}
+
+Let a direction move the weights of a new layer, and let it move the input $v$ by
+\begin{equation}\label{eq:vdot}
+\dot v_t = v_tZ - \varphi(v_t)\,v_t, \qquad \varphi(x) = xZx^\top/d \ \text{ in the case (N)}, \quad \varphi = 0 \ \text{ in the case (id)},
+\end{equation}
+with a $d\times d$ matrix $Z$. This is the motion of $v = \chi(h)$ when $h$ moves by $hZ$.
+
+\begin{lemma}[One layer]\label{lem:layer}
+For almost all weights of a new layer the following holds for free numbers. Suppose that the output $y = \mathcal L(v; \varsigma)$ determines its motion: for almost all $v$ and $\varsigma$, $\dot y$ is a function of $y$. Then $Z \in \mathfrak g$, and up to a direction of the \Lsym, every matrix or column $W$ that acts on $v$ moves by $-ZW$, $\Wo$ moves by $\Wo Z'$ with a $d\times d$ matrix $Z'$, and no other parameter moves. In particular $\dot y = yZ'$.
+\end{lemma}
+
+\begin{proof}
+\emph{The output gates.} Fix a token $t$, and let $f_j$ be the entries of the rows $f_t$ of all heads and $\omega_j$ the rows of $\Wo$, so that $y_t = \sum_jf_j\omega_j$. Except in Mamba-2 we have $f_j = g_jp_j$, where the gate $g_j$ has an argument $z_j$, linear in $v_t$, and $p_j$ is an entry of $o_t$ or of $\gamma\odot N(o_t)$. By \eqref{eq:moves},
+\begin{equation}\label{eq:fdot}
+\dot f_j = \xi_jf_j - \psi_jf_j^2, \qquad (\xi_j, \psi_j) = \begin{cases}\big(\dot p_j/p_j + \dot z_j + \dot z_j/z_j,\ \dot z_j/(z_jp_j)\big) & \text{for a SiLU},\\ \big(\dot p_j/p_j + \dot z_j,\ \dot z_j/p_j\big) & \text{for a sigmoid},\end{cases}
+\end{equation}
+and $\dot y_t = \sum_j\big((\xi_jf_j - \psi_jf_j^2)\,\omega_j + f_j\dot\omega_j\big)$. Through the numbers of the gates the $f_j$ take all real values, whatever $v$ and the numbers of the memory are, and $\xi_j$ and $\psi_j$ depend only on the latter. Almost all pairs of choices of these with the same $f$ at all tokens have the same $y$, hence the same $\dot y$. We compare the coefficients of $f_j$ and $f_j^2$, and as no $\omega_j$ is zero, $\xi_j$ and $\psi_j$ are constants. At fixed $v$ the number $p_j$ takes many values, in softmax attention for $t \ge 2$, and $z_j$ and $\dot z_j$ do not depend on the numbers of the memory. So $\psi_j = 0$ and $\dot z_j = 0$, for every row $v_t$. As $\dot z_j$ is the same function of $v_t$ for all tokens, this holds for all of them, and
+\begin{equation}\label{eq:rho}
+\dot p_j = \vartheta_jp_j \qquad\text{with constants } \vartheta_j, \text{ which may depend on } t .
+\end{equation}
+In Mamba-2 let $f_j = \gamma_jf'_j/\sqrt n$ with $f'_j = g_jo_j$ and $n = \sum_j{f'_j}^2/m + \varepsilon$, for the $m$ channels of one group. Now \eqref{eq:fdot} holds for $f'_j$ with $p_j = o_j$. In the expansion of $\dot y_t$ at $f' = 0$, the terms of degree one and two are $\varepsilon^{-1/2}\sum_jf'_j\big(\xi_j\gamma_j\omega_j + (\gamma_j\omega_j)^{\textstyle\cdot}\big)$ and $-\varepsilon^{-1/2}\sum_j\psi_j{f'_j}^2\gamma_j\omega_j$, because the motion of $n$ has no terms of degree one. So $\xi_j$ and $\psi_j$ are constants again, and \eqref{eq:rho} holds with $p_j = o_j$.
+
+\emph{The change of basis.} Let $w$ be a column of $\Wg$, or of the product in its place. Then $\dot z_j = 0$ says $v_t(Zw + \dot w) = \varphi(v_t)\,v_tw$ for all $v_t$. In the case (N) the left side has degree one in $v_t$ and the right side degree three, so $\varphi = 0$ and $Z$ is antisymmetric. In both cases $Z \in \mathfrak g$ and $\dot w = -Zw$. Subtract the direction with the same $Z$ along which every matrix and column $W$ that acts on $v$ moves by $-ZW$. It moves no product $vW$, so $\dot y$ and the $\vartheta_j$ stay as they are. From now on $Z = 0$, so $v$ is fixed, and the gates do not move.
+
+\emph{The memory.} We show below for each kind of layer that by \eqref{eq:rho} the direction agrees with one of the \Lsym{} at all parameters but $\Wo$. Subtract the latter. Then only $\Wo$ moves, and $\dot y_t = \sum_jf_j\dot\omega_j$. If $\sum_jk_j\omega_j = 0$, then $f$ and $f + k$ give the same $y$, so $\sum_jk_j\dot\omega_j = 0$. Hence there is a matrix $Z'$ with $\dot\omega_j = \omega_jZ'$ for all $j$.
+\end{proof}
+
+It is left to treat the memory: $v$ is fixed, and \eqref{eq:rho} holds. We write $o_t = \sum_{s\le t}\pi_{ts}u_s$, where the numbers $\pi_{ts}$ depend on the queries, the keys and the gates.
+
+\para{Gated DeltaNet and Kimi Delta Attention.} Consider one head. Here $p_j = \gamma_jo_j/\sqrt n$ with $n = \norm{o_t}^2/d_v + \varepsilon$. With $\vartheta'_j = \vartheta_j - \dot\gamma_j/\gamma_j$, \eqref{eq:rho} says $\dot o_j = (\vartheta'_j + \dot n/2n)\,o_j$. Multiply by $2o_j/d_v$ and sum over $j$: this gives $\dot n = 2\sum_l\vartheta'_lo_l^2/d_v + (n - \varepsilon)\,\dot n/n$, so
+\begin{equation}\label{eq:odot}
+\dot o_j = \Big(\vartheta'_j + \frac{1}{d_v\varepsilon}\sum_l\vartheta'_lo_l^2\Big)\,o_j .
+\end{equation}
+At fixed $v$, the entries $u_{sj} = z\varsigma$ of the values are independent variables, and by \eqref{eq:moves} they move by $u_{sj}\,(1 + z - u_{sj})\,\dot z/z$. So the left side of \eqref{eq:odot} has degree at most two in them. As $\pi_{tt} = \beta_tq_tk_t^\top \neq 0$, the $o_l$ are independent, and the terms of degree three on the right give $\vartheta'_l = 0$ for all $l$. So $\dot\gamma_j = \vartheta_j\gamma_j$, which is a direction of (ii), and $\dot o_t = 0$. The terms of degree two and one in $u_{sj}$ now give $\dot z = 0$ for the arguments of the values and $\dot\pi_{ts} = 0$.
+
+In $\dot\pi_{tt} = 0$ the terms of degree two in $\beta_t$ give $\dot z = 0$ for its argument. So $\dot q_tk_t^\top + q_t\dot k_t^\top = 0$. Here $q_t$ and $k_t$ take independent values in open sets, so $\dot q_t = -q_tM^\top$ and $\dot k_t = k_tM$ with a matrix $M$ that depends only on $v$. Let $x$ be the row that $\nu$ normalizes to $q_t$. Its entries $x_l = z_l\varsigma_l$ are independent variables that move by $x_l\,(1 + z_l - x_l)\,\dot z_l/z_l$, and
+\[
+(\norm{x}^2 + \varepsilon)\,\dot x - (x\dot x^\top)\,x = -(\norm{x}^2 + \varepsilon)\,xM^\top .
+\]
+The right side has degree three. On the left, entry $j$ contains the monomials $x_l^3x_j$, $l \neq j$, with the coefficients $\dot z_l/z_l$. If $d_k \ge 2$, all $\dot z_l = 0$. If $d_k = 1$, the left side is $\varepsilon\dot x$, of degree at most two, so $M = 0$ and $\dot z_l = 0$ again. So the queries do not move, and in the same way the keys do not move.
+
+Next, $\pi_{t,t-1} = \beta_{t-1}\,q_t(I - \beta_tk_t^\top k_t)\Diag(\alpha_t)\,k_{t-1}^\top$, where $\alpha_t$ has equal entries in Gated DeltaNet. The row $k_{t-1}$ takes independent values in an open set, and for almost all numbers no entry of $q_t(I - \beta_tk_t^\top k_t)$ is zero. So $\dot\alpha_t = 0$. An entry of $\alpha_t$ is $(1 - \varsigma)^a$, with $\dot\alpha/\alpha = \dot a\log(1 - \varsigma) - a\varsigma\dot z$, so $\dot a = 0$ and $\dot z = 0$. In Kimi K3 it is $e^{-5\varsigma}$, and $\dot z = 0$.
+
+So no argument $z$ of the layer moves, for any $v$, and hence no bias in these arguments. In a convolution, $z$ is the sum of $v_{t-i}w\kappa_i$ over $i < c$, with the taps $\kappa_i$ of one channel. As $T \ge c$, no product $w\kappa_i$ moves, which leaves the direction of (i). If $\Wd\Wu$ does not move, then $\Wd$ and $\Wu$ move along (iii), because both have rank $r$. In Kimi K3 the products $a\Wd\Wu$ and $ab$ do not move, which leaves the maps of \cref{app:setup}.
+
+\para{Mamba-2.} Here $p_j = o_j$, and $\pi_{tt} = \Delta_tq_tk_t^\top + \delta$. As before, the $u_{sj}$ are independent variables. The terms of degree two in $\dot o_j = \vartheta_jo_j$ give $\dot z = 0$ for the arguments of the values, and those of degree one $\dot\pi_{ts} = \vartheta_j\pi_{ts}$. So $\vartheta_j = \vartheta$ does not depend on $j$ in a head. The entries of $q_t$ and $k_t$ are independent variables $x_l = z_l\varsigma_l$ and $x'_l = z'_l\varsigma'_l$. In $\dot\pi_{tt} = \vartheta\pi_{tt}$, the monomials $x_l^2x'_l$ and $x_l{x'_l}^2$ give $\dot z_l = \dot z'_l = 0$. What is left is $\dot\Delta_t = \vartheta\Delta_t$ and $\dot\delta = \vartheta\delta$. With $\Delta_t = -\log(1 - \varsigma)$ and $\dot\Delta_t = \varsigma\dot z$ this gives $\vartheta = 0$ and $\dot z = 0$, so $\dot\delta = 0$. Finally $\pi_{t,t-1} = \alpha_t\Delta_{t-1}q_tk_{t-1}^\top$ does not move, so neither does $\alpha_t = e^{-a\Delta_t}$, and $\dot a = 0$. No argument moves, and as above this leaves the directions of (i). The gains may still move, and we subtract the direction of (ii) that moves them in the same way.
+
+\para{Mamba-3.} Let $w_j$ be the columns of $\Wv$ of one head, let $q(x) = \gQ\odot N(x\Wq) + \bQ$ and $k(x) = \gK\odot N(x\Wk) + \bK$ for rows $x \in \R^{1\times d}$, and let $\Theta(x) = \sum_m(xw^\theta_m)\,J_m$, where $J_m$ turns pair $m$ by a right angle and is zero on the other channels. Then $\Rot_t = \exp\big(\Delta_t\Theta(v_t)\big)$, and with $u_0 = 0$
+\begin{equation}\label{eq:pi3}
+\pi_{tt} = \eta_t\Delta_t\,q(v_t)\,k(v_t)^\top + \delta, \qquad \pi_{21} = \alpha_2\big(\eta_1\Delta_1 + (1 - \eta_2)\Delta_2\big)\,q(v_2)\,\Rot_2\,k(v_1)^\top .
+\end{equation}
+
+\emph{The outputs of the memory.} We first show that $\dot o_t = 0$ up to a direction of (ii). With output normalization, \eqref{eq:odot} holds as above. Let $v_s = 0$ for all $s \neq t$, so that $o_j = \pi_{tt}\,v_tw_j$. The free number $\eta_t$ moves by $\eta_t(1 - \eta_t)\,\dot z$. So the left side of \eqref{eq:odot} has degree at most two in $\eta_t$, and the terms of degree three on the right give $\sum_l\vartheta'_l(v_tw_l)^2 = 0$ for all $v_t$. As the $w_l$ are independent, all $\vartheta'_l$ vanish, so $\dot\gamma_j = \vartheta_j\gamma_j$ and $\dot o_t = 0$. Without output normalization, $\dot o_j = \vartheta_jo_j$, and for the same $v$
+\begin{equation}\label{eq:values3}
+\dot\pi_{tt}\,v_tw_j + \pi_{tt}\,v_t\dot w_j = \vartheta_j\,\pi_{tt}\,v_tw_j .
+\end{equation}
+If $v_tw_j = 0$, then $v_t\dot w_j = 0$. So $\dot w_j = \tau_jw_j$ with a number $\tau_j$, and $\dot\pi_{tt} = (\vartheta_j - \tau_j)\,\pi_{tt}$. As $\pi_{tt}$ is the same function of $v_t$ and its numbers at every token, $\vartheta_j$ does not depend on $t$. We subtract the direction of (ii) that moves $w_j$ by $\vartheta_jw_j$, and then $\dot o_t = 0$ for all $v$.
+
+\emph{The numbers $\pi$.} Now \eqref{eq:values3} holds with $\vartheta_j = 0$. As before, $\dot w_j = -\tau w_j$ and $\dot\pi_{tt} = \tau\pi_{tt}$ with one number $\tau$ for the head, and then $\dot o_2 = 0$ gives $\dot\pi_{21} = \tau\pi_{21}$. In $\dot\pi_{tt} = \tau\pi_{tt}$, the terms of degree two, one and zero in $\eta_t$ show that the argument of $\eta_t$ does not move, that $\Delta_t\,q(v_t)k(v_t)^\top$ moves by $\tau$ times itself, and that $\dot\delta = \tau\delta$. As $\Delta_t = -\log(1 - \varsigma)$ moves by $\varsigma\dot z$, its argument does not move, and $q(v_t)\,k(v_t)^\top$ moves by $\tau$ times itself. In $\pi_{21}$ only the factor $\alpha_2 = \exp\big(\Delta_2\log(1 - \varsigma)\big)$ depends on the number $\varsigma$ of $\softplus(v_2w^a)$, and $\dot\alpha_2 = -\alpha_2\Delta_2\varsigma\dot z$, so $\dot w^a = 0$. What is left is
+\[
+\big(q(x)\,e^{\Delta\Theta(x)}k(x')^\top\big)^{\textstyle\cdot} = \tau\,q(x)\,e^{\Delta\Theta(x)}k(x')^\top \qquad\text{for all rows } x, x' \text{ and all } \Delta .
+\]
+
+\emph{The rotations.} The rows $q(x)$ span $\R^{1\times d_k}$, and so do the rows $k(x')$. So the case $\Delta = 0$ gives a matrix $M$ with $\dot k(x') = k(x')M$ and $\dot q(x) = q(x)(\tau I - M^\top)$ for all $x$ and $x'$. The terms of degree one in $\Delta$ then say
+\[
+q(x)\,P(x) = 0 \quad\text{for all } x, \qquad P(x) = \Theta(x)M^\top - M^\top\Theta(x) + \sum_m(x\dot w^\theta_m)\,J_m .
+\]
+Let $x'\Wq = 0$. Then $q(x + x') = q(x)$, and as $P$ is linear, $q(x)P(x') = 0$ for all $x$, so $P(x') = 0$. The $J_m$ commute with each other and $J_m^\top = -J_m$, so the trace of $J_m^\top P(x')$ is $2x'\dot w^\theta_m$. Hence $x'\dot w^\theta_m = 0$, and $\Theta(x')$ commutes with $M^\top$. As $d_k + d_R/2 \le d$, the numbers $x'w^\theta_m$ take all values on these $x'$. So $M$ commutes with every $J_m$. Now $q(x)P(x) = 0$ for all $x$ is $\sum_m(x\dot w^\theta_m)\,q(x)J_m = 0$, and as the rows $q(x)J_m$ are not zero for almost all $x$ and have their entries at different channels, $\dot w^\theta_m = 0$.
+
+\emph{The queries and keys.} As $N(x\Wk)$ is odd in $x$, $\dot k(x) = k(x)M$ splits into $\dot b^{\mathrm K} = \bK M$ and the same equation for $\gK\odot N(x\Wk)$, and likewise for the queries. By \cref{lem:gains} below, $\Wq$ and $\Wk$ do not move, $M$ is diagonal, $\dot\gamma^{\mathrm K} = \gK M$ and $\dot\gamma^{\mathrm Q} = \gQ(\tau I - M)$. As all heads share the gains, $M$ and $\tau$ are the same for all heads, and as $M$ commutes with the $J_m$, its entries at a rotated pair are equal. This is the direction of (iv).
+
+\para{Softmax attention with an output gate.} Here $\dot o_j = \vartheta_jo_j$ and $o_j = \sum_s\pi_{ts}v_sw_j$, with the columns $w_j$ of $\Wv$. Let token $t \ge 2$ give the weight $\pi$ to a token $s < t$ and $1 - \pi$ to itself. If the score of $s$ moves by $\dot e_{ts}$, then $\pi$ moves by $\pi(1 - \pi)(\dot e_{ts} - \dot e_{tt})$, so
+\[
+\big(v_t + \pi\,(v_s - v_t)\big)\dot w_j + \pi(1 - \pi)(\dot e_{ts} - \dot e_{tt})\,(v_s - v_t)w_j = \vartheta_j\,\big(v_t + \pi\,(v_s - v_t)\big)w_j .
+\]
+The terms of degree two in $\pi$ give $\dot e_{ts} = \dot e_{tt}$, and those of degree zero $\dot w_j = \vartheta_jw_j$, a rescaling of $w_j$ against rows of $\Wo$. As $\dot e_{ts}$ is odd in $v_s$ and $\dot e_{tt}$ does not depend on $v_s$, both vanish. With $q(x) = \gQ\odot N(x\Wq)$ and $k(x) = \gK\odot N(x\Wk)$, this says that $q(x)\,\Rot^{\,i}k(x')^\top$ does not move, for all $x$ and $x'$ and for $i = 1$, and with rotary embeddings for $i = 2$ as well. The rows $q(x)$ and $k(x')$ span $\R^{1\times d_h}$, so there is a matrix $B$ with $\dot q(x) = q(x)B$ and $\dot k(x')^\top = -\Rot^{-i}B\,\Rot^{\,i}k(x')^\top$ for these $i$. So $B$ commutes with $\Rot$, and with $M = -B^\top$ we have $\dot k = kM$ and $\dot q = -qM^\top$. By \cref{lem:gains} with $\tau = 0$, the matrices $\Wq$ and $\Wk$ do not move, and $\dot\gamma^{\mathrm K} = \gK M$, $\dot\gamma^{\mathrm Q} = -\gQ M$ with a diagonal $M$ that commutes with $\Rot$. This is a rescaling of the gains as in \cref{app:setup}.
+
+\begin{lemma}[Gains]\label{lem:gains}
+Let $q(x) = \gQ\odot N(x\Wq)$ and $k(x) = \gK\odot N(x\Wk)$ for rows $x \in \R^{1\times d}$, where $\Wq$ and $\Wk$ have independent columns. For almost all gains the following holds. If a direction moves $k(x)$ by $k(x)M$ and $q(x)$ by $q(x)(\tau I - M^\top)$ for all $x$, with a matrix $M$ and a number $\tau$, then $\dot W_{\mathrm Q} = 0$, $\dot W_{\mathrm K} = 0$, $M$ is diagonal, $\dot\gamma^{\mathrm K} = \gK M$ and $\dot\gamma^{\mathrm Q} = \gQ(\tau I - M)$.
+\end{lemma}
+
+\begin{proof}
+Let $\Gamma = \Diag(\gK)$. Then $N(x\Wk)$ moves by $N(x\Wk)X$ with $X = \Gamma M\Gamma^{-1} - \dot\Gamma\Gamma^{-1}$. Let $e = x\Wk$, a row of width $m$, and $n = \norm{e}^2/m + \varepsilon$. We have $n\dot e - (e\dot e^\top/m)\,e = n\,eX$ with $\dot e = x\dot W_{\mathrm K}$. Where $e = 0$ this gives $\dot e = 0$. So $\dot W_{\mathrm K} = \Wk B$ with a matrix $B$, and
+\[
+n\,e(B - X) = (eBe^\top/m)\,e \qquad\text{for all } e \in \R^{1\times m} .
+\]
+The polynomial $n$ has degree two and no real zero, so it is irreducible, and it does not divide the entries of $e$. So it divides $eBe^\top$. The quotient is a number, and it is zero because $n = \varepsilon$ at $e = 0$. Hence $B$ is antisymmetric and $X = B$. In the same way $\dot W_{\mathrm Q} = \Wq B'$, where $B' = \Gamma'(\tau I - M^\top)\Gamma'^{-1} - \dot\Gamma'\Gamma'^{-1}$ with $\Gamma' = \Diag(\gQ)$ is antisymmetric.
+
+For $l \neq j$ the entries of these equations are $M_{lj} = B_{lj}\,\gK_j/\gK_l$ and $M_{jl} = -B'_{lj}\,\gQ_j/\gQ_l$. With $\varpi = \gK\odot\gQ$ they give $B'_{jl} = -B_{lj}\,\varpi_j/\varpi_l = B_{jl}\,\varpi_j/\varpi_l$ for all $l \neq j$, as $B$ is antisymmetric. So is $B'$, and hence $B_{jl}\,(\varpi_j/\varpi_l - \varpi_l/\varpi_j) = 0$. For almost all gains this means $B_{jl} = 0$. So $B = B' = 0$. The equations for $X$ and $B'$ then give the claim.
+\end{proof}
+
+\subsection{Residual networks (Theorem~\ref*{thm:residual})}\label{app:prf-residual}
+
+\begin{proof}[Proof of \cref{thm:residual}]\prfanchor{prf:residual}
+\emph{Upper bound.} The changes of basis \eqref{eq:frame} and the maps inside the layers preserve the function, so their directions are flat. For almost all weights these directions are independent. Indeed, if a combination of them moves no weight, then the change of basis is trivial because $E$ has rank $d$. The other maps are trivial because no column $w$, gain or number $\delta$ vanishes and $\Wd$ has rank $r$, and for the layers that are not new by \citet[Appendix~C.2]{karbevski2026skips}. So the functional dimension is at most $\Par - \dim\mathfrak g - \Lsym$.
+
+\emph{Small writes.} As the outputs are analytic in the weights, it is enough to find weights at which the flat directions have dimension at most $\dim\mathfrak g + \Lsym$. The steps ``Small writes'' and ``The ends'' in the proof of Theorem~4 of \citet[Appendix~C.4]{karbevski2026skips} multiply every write by a small number $\tau$ and let $\tau \to 0$. They use only that the layers are analytic and linear in the write, where the reads are now all parameters of a layer but $\Wo$. They show that it is enough to find weights of the layers at which the solutions of
+\begin{equation}\label{eq:wide}
+\sum_\ell\dot{\mathcal L}_\ell(v) = v\,\Xi \quad\text{for all } v \in \R^{T\times d}, \qquad \Xi = 0 \text{ in the case (N)},
+\end{equation}
+form a space of dimension at most \Lsym. The unknowns are the components of the direction at the layers and the $d\times d$ matrix $\Xi$, and $\dot{\mathcal L}_\ell(v)$ is the motion of the output of layer $\ell$ at fixed $v$.
+
+\emph{Free numbers.} The steps ``Hidden units'' and ``Heads'' of the same proof give weights of the layers that are not new at which \eqref{eq:wide}, written for these layers alone, leaves only their symmetries and $\Xi = 0$. Fix such weights. By \cref{lem:free}(b), used for all new layers together, there are weights of the new layers at which \eqref{eq:wide} has at most as many solutions as with free numbers in the new layers. So let their numbers be free. When all numbers of the output gates of one new layer are zero, its gates and their motions vanish, so its term in \eqref{eq:wide} is zero, and the other terms do not change. Hence $\dot{\mathcal L}_\ell(v; \varsigma) = 0$ for every new layer and for all $v$ and $\varsigma$. So \cref{lem:layer} applies to every new layer, with $Z = 0$ and $\dot y = 0$. Up to a direction of the \Lsym{} only $\Wo$ moves, by $\Wo Z'$, and $f_t\Wo Z' = 0$ for all rows $f_t$. So $\Wo$ does not move either. What is left of \eqref{eq:wide} is the equation for the other layers. So with free numbers the solutions are the directions of the \Lsym.
+\end{proof}
+
+\subsection{Skipless networks (Theorem~\ref*{thm:skipless}, Corollary~\ref*{cor:gain})}\label{app:prf-skipless}
+
+\begin{proof}[Proof of \cref{thm:skipless}]\prfanchor{prf:skipless}
+\emph{Upper bound.} The $L+1$ changes of basis of (F1) and the maps inside the layers preserve the function. For almost all weights their directions are independent: the change of basis at $h_0$ is trivial if it does not move $E$, and if the one at $h_{\ell-1}$ is trivial, then the maps inside layer $\ell$ are trivial as in the last proof, and the change of basis at $h_\ell$ is trivial because the write of layer $\ell$ has rank $d$.
+
+\emph{Good weights.} We follow the induction of \citet[Appendix~C.5]{karbevski2026skips} from the last hidden state to the first. Let $\mathcal B_k(h)$ be the output of the network when its hidden state $h_k$ is set to $h$. Let $\mathcal F_k$ be the space of the pairs of a $d\times d$ matrix $Z$ and a direction $\eta$ of the weights after $h_k$ with
+\begin{equation}\label{eq:pairs}
+\Der\mathcal B_k(h)[hZ] + \dot{\mathcal B}_k(h) = 0 \qquad\text{for all } h \in \R^{T\times d},
+\end{equation}
+where $\dot{\mathcal B}_k(h)$ is the motion of $\mathcal B_k(h)$ along $\eta$ at fixed $h$. The weights after $h_k$ are \emph{good at $k$} if\\
+(G1) the derivative $\Der\mathcal B_k(h)$ is injective for almost all $h$;\\
+(G2) $\dim\mathcal F_k \le (L - k + 1)\dim\mathfrak g$ plus the \Lsym{} of the layers after $h_k$.\\
+That paper states these conditions near a state with equal rows. As the outputs are analytic in $h$, they do not depend on this state. It shows that a readout $D$ of rank $d$ is good at $L$, that weights that are good at $0$ prove that the upper bound is attained, and that weights that are good at $k+1$ can be completed to good weights at $k$ if layer $k+1$ is a softmax attention layer without an output gate or an MLP layer. We show the last statement for a new layer $\mathcal L = \mathcal L_{k+1}$.
+
+\emph{(G2) at $k$.} Let $\mathcal B = \mathcal B_{k+1}$. For a pair $(Z, \eta)$ let $\eta'$ be the part of $\eta$ after layer $k+1$. With $v = \chi(h)$ and $y = \mathcal L(v)$, \eqref{eq:pairs} says
+\begin{equation}\label{eq:chain}
+\Der\mathcal B(y)[\dot y] + \dot{\mathcal B}(y) = 0 \qquad\text{for all } h,
+\end{equation}
+where $\dot y$ is the motion of $y$ along \eqref{eq:vdot} and along $\eta$, and $\dot{\mathcal B}(y)$ is the motion of $\mathcal B(y)$ along $\eta'$. By \cref{lem:free}(b), for all large $\lambda$ this has at most as many solutions as with free numbers in the layer. So let the numbers be free. As $\Wo$ has rank $d$, the outputs $y = \mathcal L(v; \varsigma)$ fill an open set, and for almost all of them $\Der\mathcal B(y)$ is injective by (G1) at $k+1$. So $y$ determines $\dot y$, and \cref{lem:layer} applies. It gives $Z \in \mathfrak g$, a direction of the \Lsym{} and a matrix $Z'$ with $\dot y = yZ'$. By \eqref{eq:chain}, $(Z', \eta') \in \mathcal F_{k+1}$. These data determine the pair $(Z, \eta)$, so $\dim\mathcal F_k \le \dim\mathfrak g + \Lsym + \dim\mathcal F_{k+1}$, with the \Lsym{} of layer $k+1$.
+
+\emph{(G1) at $k$.} The derivative of $\mathcal B_k$ at $h$ is injective if those of $\mathcal B$ at $y$, of $\mathcal L$ at $v$ and of $\chi$ at $h$ are. The last one always is. Let the numbers be free. A motion $\dot v$ of the input moves them by \eqref{eq:moves}, and so it moves the output by a linear map $\dot v \mapsto \dot y$. It is enough that this map is injective for some $v$ and $\varsigma$. Indeed, its determinant times a minor of $\Der\mathcal B$ at $y$ is then an analytic function that is not identically zero, and by \cref{lem:free}(a) it does not vanish at the true numbers, for almost all $h$ and all large $\lambda$. So one large $\lambda$ serves (G1) and (G2). The row $y_t$ depends only on the rows $v_1, \dots, v_t$, so this map is block triangular, and it is enough to find $v$ and $\varsigma$ for each $t$ such that the motion $\dot y_t$ is not zero if only $v_t$ moves and $\dot v_t \neq 0$.
+
+In a linear attention layer choose the numbers such that the gates and, except in Mamba-3, the queries and keys stand still. By \eqref{eq:moves}, a SiLU with the argument $z$ does not move at $\varsigma = 1 + 1/z$, nor a sigmoid at $\varsigma = 1$ or a softplus function at $\varsigma = 0$. For the values take $\varsigma = 0$ at the tokens before $t$, where they and their motions vanish, and $\varsigma = 1$ at $t$, where $u_t = z$ and $\dot u_t = \dot z$. Then $o_t = \pi u_t$ with a number $\pi$ that stands still. It is $\beta_tq_tk_t^\top$ in Gated DeltaNet and Kimi Delta Attention, and $\delta$ in Mamba, where all $\Delta_s$ and their motions vanish. For almost all weights and $v$, $\pi$ and the gates are not zero. The columns of $\Wv$ of all heads span $\R^{d\times1}$, so $\dot v_t \mapsto \dot f_t$ is injective, since normalizations have injective derivatives. Its image has dimension $d$, and almost all $\Wo$ are injective on it.
+
+In softmax attention with an output gate let every token give all its attention to itself, so that the attention weights stand still, and let $\varsigma$ be one large number at all gates. Then $f_j = \varsigma\,v_tw_j$, and with the columns $w'_j$ of $\Wg$, $\dot f_j = \varsigma(1 - \varsigma)(\dot v_tw'_j)(v_tw_j) + \varsigma\,\dot v_tw_j$. So $-\varsigma^{-2}\dot y_t$ tends to $\sum_j(\dot v_tw'_j)(v_tw_j)\,\omega_j$ as $\varsigma \to \infty$. For almost all weights this is not zero for $\dot v_t \neq 0$, because the heads have at least $d$ channels.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:gain}]
+The skipless and the residual network have the same parameters. So the value of \cref{thm:residual} exceeds that of \cref{thm:skipless} by $L\dim\mathfrak g$.
+\end{proof}
+
+\section{Reductions that reach the bound}\label{app:reach}
+
+The maps of this paper can be applied together, and they fix as many entries as the theorems call redundant.
+
+\para{Residual networks.} First turn $d$ columns of $D$ into the identity by \eqref{eq:frame}, or into a triangular matrix under pre-RMSNorm. Then apply the maps inside the layers. They do not move $D$.
+\begin{enumerate}
+\item In Mamba-3, divide $\gQ$, all $\bQ$ and all $\delta$ by the number $\delta$ of the first head, and multiply $\Wv$ by it. Then, there and in softmax attention with an output gate, let $M$ be the gains $\gK$, with the first gain of every rotated pair at both of its channels. Divide $\gK$ and all $\bK$ by $M$ and multiply $\gQ$ and all $\bQ$ by $M$.
+\item For every channel of a convolution, multiply the column $w$ by the first tap $\kappa_0$ and divide the taps by $\kappa_0$.
+\item Multiply the rows of $\Wo$ by their output gains, and set these gains to $1$. In Mamba-3 without output normalization and in softmax attention with an output gate, divide every column of $\Wv$ by its first entry and multiply the rows of $\Wo$ that belong to it by this entry.
+\item For every product $\Wd\Wu$, let $Y$ be the first $r$ rows of $\Wd$, and replace the factors by $\Wd Y^{-1}$ and $Y\Wu$.
+\item In every head of Kimi K3, multiply $b$ and the columns of $\Wu$ of this head by $a$, and set $a = 1$.
+\end{enumerate}
+For the other layers see \citet[Appendix~B]{karbevski2026skips}.
+
+\para{Skipless networks.} Turn the first $d$ rows of $E$ into the identity, or into a triangular matrix. Then, for $\ell = 1, \dots, L$ in this order, apply the steps above in layer $\ell$ and turn the first $d$ rows of its write into the identity, or into a triangular matrix. No step moves an entry that an earlier one has set to a fixed value.
+
+\para{Local identifiability.} By \citet[Appendix~F]{karbevski2026skips}, near almost all weights $\theta$ the weights with the function of $\theta$ form a submanifold whose dimension is $\Par$ minus the functional dimension. The maps of this paper near the identity already give a submanifold of this dimension. So no other weights near $\theta$ have the same function.
+
+\section{Further results}\label{app:further}
+
+The counts of this section are upper bounds from symmetries. Where we say that they are measured, they agree with the rank of the Jacobian of small networks (\cref{app:numerics}). We do not prove that nothing else is redundant.
+
+\para{A trained transition.} Consider linear attention \eqref{eq:mem} without activations, with $\beta_t = 1$ and $A_t = A$ for all tokens. With $A = I$ a head has the symmetries $K$, $K'$ and one scale, of dimension $d_k^2 + d_v^2 + 1$. A trained matrix $A$ adds $d_k^2$ parameters, and the number of symmetries stays the same, because $K$ now also acts on $A$. We measure that nothing else is redundant. So a trained transition adds $d_k^2$ degrees of freedom to a head, where a learned skip without normalization adds none.
+
+\para{Gated DeltaNet-2} \citep{hatamizadeh2026gdn2} uses one erase gate and one write gate per channel, $S_t = \big(I - k_t^\top(\beta_t\odot k_t)\big)\Diag(\alpha_t)\,S_{t-1} + k_t^\top(\beta'_t\odot u_t)$ with $\beta_t \in (0,1)^{1\times d_k}$ and $\beta'_t \in (0,1)^{1\times d_v}$. The other components are those of Gated DeltaNet. In two small networks with one head of width $2$ we measure the same \Lsym, $n_c + d_v$.
+
+\para{The published code of Mamba-3} uses, in the place of $\softplus(z)$ for $z = v_tw^a$, the function $1 + z$ for $z \ge 0$ and $1/(1 - z)$ for $z < 0$, with a small lower bound. The maps of \cref{prop:layers} do not touch this function, so they remain symmetries. Our proof does not cover it, because the function is not analytic at $z = 0$.
+
+\section{Numerical checks}\label{app:numerics}
+
+We measured the functional dimension of small networks and compared it with the formulas (\cref{tab:numerics}).
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llccr@{}}
+\toprule
+\textbf{Networks} & \textbf{Formula} & \textbf{Layers} & \textbf{Parameters} & \textbf{Agree} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Proven counts}}\\
+\quad residual hybrids & \cref{thm:residual} & $1$ to $4$ & $142$ to $453$ & $34$ of $34$ \\
+\quad skipless hybrids & \cref{thm:skipless} & $2$ to $3$ & $226$ to $344$ & $18$ of $18$ \\
+\quad edges of the scope & \cref{thm:residual,thm:skipless} & $1$ to $2$ & $88$ to $268$ & $36$ of $36$ \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{Counts of symmetries}}\\
+\quad one head, from softmax attention to Kimi Delta Attention & \cref{fig:head} & $1$ & $72$ to $267$ & $30$ of $30$ \\
+\quad linear attention, transition $I$ or trained & \cref{app:further} & $1$ & $72$ to $112$ & $12$ of $12$ \\
+\quad Gated DeltaNet-2, alone and in a hybrid & \cref{app:further} & $1$, $4$ & $121$, $305$ & $4$ of $4$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Measured and predicted functional dimension.} Networks for which the two numbers are equal, with and without pre-RMSNorm. The networks with one head are under pre-RMSNorm.}
+\label{tab:numerics}
+\end{table}
+
+\para{Setting.} The networks have $\dm$ between $4$ and $6$, four tokens, and one to four heads of width $2$ or $3$, or one head of width $4$ in the fourth row of the table. The convolutions have two taps. The residual hybrids contain every kind of layer of \cref{thm:residual}: Gated DeltaNet with both output gates and with shared queries and keys, both forms of Kimi Delta Attention, Mamba-2 with one and two groups, Mamba-3 with and without output normalization, and gated softmax attention with rotary embeddings on all channels or some. Seven of the $17$ architectures have several layers, and five of these mix linear attention with softmax attention and MLP layers. The networks in the third row have the shortest sequences and the smallest sizes that the theorems allow: two or three tokens, queries, keys or values of width $1$, products of rank $1$ or $\dm$, $d_k + d_R/2 = \dm$ in Mamba-3, and without skips exactly $\dm$ channels.
+
+The normalizations have $\varepsilon = 0.1$ on hidden states, $0.05$ on queries and keys and $0.07$ after the memory. Weights and inputs are independent normal numbers. The gains, the first taps and the numbers $\delta$ and biases $\bQ, \bK$ of Mamba-3 are centered at $1$, and a trained transition at $I$. We compute the exact Jacobian in double precision on a batch with at least twice as many outputs as the network has parameters, and six times as many in the third row. We divide its columns by their norms, and take as the rank the place of the largest gap between consecutive singular values. The rank on a batch is at most the functional dimension. In all $134$ networks it is the predicted number. There the singular values fall by a factor of at least $10^8$, to at most $3.5\cdot10^{-16}$ of the largest one.
+
+\para{\Cref{fig:spectra}.} All networks are residual, under pre-RMSNorm, and have four layers. A hybrid has two linear attention layers, a softmax attention layer and a GELU layer. The standard transformer has three softmax attention layers with the same heads as that of the hybrid and a wider GELU layer, such that both have the same number of parameters. Left: $\dm = 4$, two heads of width $4$, two taps, and $5$ hidden units against $31$. Middle: $\dm = 6$, one head of width $5$, three taps, products of rank $1$, and $6$ hidden units against $20$. Right: $\dm = 4$, two heads with $d_k = d_R = 2$ and $d_v = 4$, output normalization, softmax heads of width $4$, and $4$ hidden units against $13$. We draw weights and inputs $20$ times and do not rescale the columns of the Jacobian. In all $120$ draws the largest gap is at the predicted number.
+
+\para{Reductions.} We applied the reductions of \cref{app:reach} to $52$ networks with the architectures of the first two rows of \cref{tab:numerics}. In all of them they fix exactly as many entries as the theorems call redundant, and the outputs change by at most $10^{-12}$ of the largest output.
+
+\end{document}

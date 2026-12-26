@@ -1,0 +1,81 @@
+\documentclass[10pt]{standalone}
+\input{graph_style}
+% \rowW{name}{y}{matrix}: a trained matrix that reads v_t;  \bus{y of v_t}{first row}{last row}
+\newcommand{\rowW}[3]{\node[tr,minimum width=9mm] (W#1) at (7.8,#2) {#3}; \draw[w,hid] (5.4,#2)--(W#1);}
+\newcommand{\bus}[3]{\node[lab] (vt) at (2.6,#1) {$v_t$}; \draw[wl,hid] (vt)--(5.4,#1) (5.4,#2)--(5.4,#3);}
+\newcommand{\pantitle}[3]{\node[pan] at (0,#1) {#2\hspace{2mm}{\mdseries\footnotesize #3}};}
+\newcommand{\mult}[3]{\node[op] (#1) at (#2,#3) {}; \fill[black!80] (#1) circle (.42mm);}
+% a two-colored wire between two points at the same height
+\newcommand{\twoh}[3]{\draw[wl,qk] (#1,#3+.3)--(#2,#3+.3); \draw[wl,val] (#1,#3-.3)--(#2,#3-.3);}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,-100.7) rectangle (139.7,7.2);
+% ------------------------------------------------------------------ softmax attention with an output gate
+\pantitle{7}{a}{Softmax attention with an output gate, as in Qwen3-Next}
+\bus{-7.65}{0}{-15.3}
+\rowW{q}{0}{$W_{\mathrm Q}$} \rowW{k}{-5.1}{$W_{\mathrm K}$} \rowW{u}{-10.2}{$W_{\mathrm V}$} \rowW{g}{-15.3}{$W_{\mathrm G}$}
+\foreach \n/\y/\s in {q/0/Q,k/-5.1/K}
+  {\node[fn,minimum width=4.6mm] (n\n) at (20,\y) {$N$}; \node[sca,minimum width=9.4mm] (s\n) at (27,\y) {$\odot\,\gamma^{\mathrm \s}$}; \draw[wl,q] (W\n)--(n\n) (n\n)--(s\n);}
+\node[fn,minimum width=4.6mm] (ng) at (31.8,-15.3) {$\sigma$}; \draw[wl,v] (Wg)--(ng);
+\node[fn,minimum width=43mm,minimum height=14.5mm,align=center] (M) at (46,-5.1) {$o_t = \sum_{s\le t}\pi_{ts}\,u_s$\\[1mm]$\pi_{ts} \propto \exp\big(q_t\,\Rot^{\,t-s}\,k_s^\top/\sqrt{d_h}\,\big)$};
+\draw[w,q] (sq)--node[above,lab,text=black]{$q_t$}(sq-|M.west);
+\draw[w,q] (sk)--node[above,lab,text=black]{$k_t$}(sk-|M.west);
+\draw[w,v] (Wu)--node[pos=.82,above,lab,text=black]{$u_t$}(Wu-|M.west);
+\mult{H}{98}{-5.1} \draw[w,v] (M)--node[above,lab,text=black]{$o_t$}(H);
+\draw[w,v,rounded corners=1mm] (ng)--node[pos=.075,above,lab,text=black]{$g_t$}(98,-15.3)--(H);
+\node[tr,minimum width=6.6mm] (O) at (102,-5.1) {$W_{\mathrm O}$}; \draw[wl,v] (H)--(O); \draw[w,hid] (O)--(113.2,-5.1);
+\draw[wl,qk] (121,-6.4)--(125.4,-6.4) node[right,sm,text=black!75]{queries, keys}; \draw[wl,val] (121,-10)--(125.4,-10) node[right,sm,text=black!75]{values};
+% ------------------------------------------------------------------ Mamba-2
+\begin{scope}[shift={(0,-28.6)}]
+\pantitle{7}{b}{Mamba-2}
+\bus{-10.4}{0}{-20.8}
+\rowW{D}{0}{$w^\Delta$} \rowW{k}{-5.1}{$W_{\mathrm K}$} \rowW{u}{-10.2}{$W_{\mathrm V}$} \rowW{q}{-15.7}{$W_{\mathrm Q}$} \rowW{g}{-20.8}{$W_{\mathrm G}$}
+\foreach \n/\y/\c/\s in {k/-5.1/q/K,u/-10.2/v/V,q/-15.7/q/Q}
+  {\node[sca,minimum width=8.4mm] (c\n) at (18.4,\y) {$\ast\,\kappa^{\mathrm \s}$}; \node[fn,minimum width=18.2mm] (s\n) at (28.4,\y) {$\SiLU(\,\cdot + b^{\mathrm \s})$}; \draw[wl,\c] (W\n)--(c\n) (c\n)--(s\n);}
+\node[fn,minimum width=22mm] (sD) at (24.6,0) {$\softplus(\,\cdot + b)$}; \draw[wl,g] (WD)--(sD);
+\node[fn,minimum width=10mm] (sg) at (36.6,-20.8) {$\SiLU$}; \draw[wl,v] (Wg)--(sg);
+\node[fn,minimum width=27.6mm,minimum height=14.5mm,align=center] (M) at (55.6,-5.1) {$S_t = e^{-a\Delta_t}S_{t-1}$\\[.8mm]${} + \Delta_t\,k_t^\top u_t$};
+\draw[w,g] (sD)--node[pos=.4,above,lab,text=black]{$\Delta_t$}(sD-|M.west);
+\draw[w,q] (sk)--node[pos=.4,above,lab,text=black]{$k_t$}(sk-|M.west);
+\draw[w,v] (su)--node[pos=.4,above,lab,text=black]{$u_t$}(su-|M.west);
+\node[fn,minimum width=16.6mm] (R) at (89,-5.1) {$q_tS_t + \delta u_t$};
+\twoh{83.2}{89}{-5.1} \node[lab,below=.5mm] at (86.1,-5.1) {$S_t$};
+\draw[w,qk,rounded corners=1mm] (85.4,-4.8)--(85.4,4.4)--(69.1,4.4)--(69.1,2.15);
+\draw[w,val,rounded corners=1mm] (86,-5.4)--(86,5)--(69.7,5)--(69.7,2.15);
+\node[sm,anchor=west] at (86.6,1.6) {next token};
+\draw[w,v,rounded corners=1mm] (52.2,-10.2)--(52.2,-13.4)--(93.4,-13.4)--(93.4,-7.25); \fill[val] (52.2,-10.2) circle (.42mm);
+\draw[w,q,rounded corners=1mm] (sq)--node[pos=.06,above,lab,text=black]{$q_t$}(101.2,-15.7)--(101.2,-7.25);
+\mult{H}{113}{-5.1} \draw[w,v] (R)--node[pos=.4,above,lab,text=black]{$o_t$}(H);
+\draw[w,v,rounded corners=1mm] (sg)--node[pos=.055,above,lab,text=black]{$g_t$}(113,-20.8)--(H);
+\node[fn,minimum width=4.4mm] (No) at (115.9,-5.1) {$N$}; \node[sca,minimum width=6.6mm] (G) at (121.6,-5.1) {$\odot\,\gamma$}; \draw[wl,v] (H)--(No) (No)--(G);
+\node[tr,minimum width=6.6mm] (O) at (129.5,-5.1) {$W_{\mathrm O}$}; \draw[wl,v] (G)--(O); \draw[w,hid] (O)--(139.6,-5.1);
+\end{scope}
+% ------------------------------------------------------------------ Mamba-3
+\begin{scope}[shift={(0,-62.7)}]
+\pantitle{7}{c}{Mamba-3}
+\bus{-17.9}{0}{-35.7}
+\rowW{D}{0}{$w^\Delta$} \rowW{a}{-5.1}{$w^a$} \rowW{e}{-10.2}{$w^\eta$} \rowW{t}{-15.3}{$w^\theta_m$} \rowW{k}{-20.4}{$W_{\mathrm K}$} \rowW{u}{-25.5}{$W_{\mathrm V}$} \rowW{q}{-30.6}{$W_{\mathrm Q}$} \rowW{g}{-35.7}{$W_{\mathrm G}$}
+\foreach \n/\y/\s in {k/-20.4/K,q/-30.6/Q}
+  {\node[fn,minimum width=4.4mm] (n\n) at (18.6,\y) {$N$}; \node[sca,minimum width=8.6mm] (c\n) at (24.6,\y) {$\odot\,\gamma^{\mathrm \s}$}; \node[sca,minimum width=8.4mm] (s\n) at (34.8,\y) {${}+ b^{\mathrm \s}$}; \draw[wl,q] (W\n)--(n\n) (n\n)--(c\n) (c\n)--(s\n);}
+\node[fn,minimum width=22mm] (sD) at (21.2,0) {$\softplus(\,\cdot + b)$}; \draw[wl,g] (WD)--(sD);
+\node[fn,minimum width=22mm] (sa) at (21.2,-5.1) {$e^{-\Delta_t\,\softplus(\,\cdot\,)}$}; \draw[wl,g] (Wa)--(sa);
+\node[fn,minimum width=4.6mm] (se) at (38.6,-10.2) {$\sigma$}; \draw[wl,g] (We)--(se);
+\node[fn,minimum width=22mm] (st) at (21.2,-15.3) {turn by $\Delta_t\,(\,\cdot\,)$}; \draw[wl,g] (Wt)--(st);
+\node[fn,minimum width=10mm] (sg) at (33.2,-35.7) {$\SiLU$}; \draw[wl,v] (Wg)--(sg);
+\node[fn,minimum width=36mm,minimum height=29.8mm,align=center] (M) at (53,-12.75) {$S_t = \alpha_t\,\Rot_t\big(S_{t-1}$\\[.8mm]${} + (1 - \eta_t)\Delta_t\,k_{t-1}^\top u_{t-1}\big)$\\[.8mm]${} + \eta_t\Delta_t\,k_t^\top u_t$};
+\foreach \n/\s in {D/\Delta_t,a/\alpha_t,e/\eta_t,t/\Rot_t} \draw[w,g] (s\n)--node[pos=.42,above,lab,text=black]{$\s$}(s\n-|M.west);
+\draw[w,q] (sk)--node[pos=.4,above,lab,text=black]{$k_t$}(sk-|M.west);
+\draw[w,v] (Wu)--node[pos=.85,above,lab,text=black]{$u_t$}(Wu-|M.west);
+\node[fn,minimum width=16.6mm] (R) at (95.4,-12.75) {$q_tS_t + \delta u_t$};
+\twoh{89}{95.4}{-12.75} \node[lab,below=.5mm] at (92.4,-12.75) {$S_t$};
+\draw[w,qk,rounded corners=1mm] (91.7,-12.45)--(91.7,4.4)--(70.7,4.4)--(70.7,2.15);
+\draw[w,val,rounded corners=1mm] (92.3,-13.05)--(92.3,5)--(71.3,5)--(71.3,2.15);
+\node[sm,anchor=west] at (92.9,-3) {next token};
+\draw[w,v,rounded corners=1mm] (50.4,-25.5)--(50.4,-28.7)--(99.8,-28.7)--(99.8,-14.9); \fill[val] (50.4,-25.5) circle (.42mm);
+\draw[w,q,rounded corners=1mm] (sq)--node[pos=.05,above,lab,text=black]{$q_t$}(107.6,-30.6)--(107.6,-14.9);
+\mult{H}{119.6}{-12.75} \draw[w,v] (R)--node[pos=.4,above,lab,text=black]{$o_t$}(H);
+\draw[w,v,rounded corners=1mm] (sg)--node[pos=.05,above,lab,text=black]{$g_t$}(119.6,-35.7)--(H);
+\node[tr,minimum width=6.6mm] (O) at (123.6,-12.75) {$W_{\mathrm O}$}; \draw[wl,v] (H)--(O); \draw[w,hid] (O)--(134.8,-12.75);
+\end{scope}
+\end{tikzpicture}
+\end{document}

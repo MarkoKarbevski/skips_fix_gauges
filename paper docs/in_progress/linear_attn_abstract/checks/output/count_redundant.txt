@@ -1,0 +1,161 @@
+
+Residual networks
+network                                        norm  Params measured fd predicted fd   s_r      s_(r+1)
+Gated DeltaNet, two value heads per key head   none     142         116          116   5.5e-04  1.3e-16
+Gated DeltaNet, two value heads per key head   RMS      142         126          126   2.8e-04  1.6e-16
+Gated DeltaNet, sigmoid gate                   none     166         136          136   4.6e-04  1.7e-16
+Gated DeltaNet, sigmoid gate                   RMS      166         146          146   6.4e-05  1.6e-16
+Kimi Delta Attention                           none     176         138          138   4.9e-04  2.0e-16
+Kimi Delta Attention                           RMS      176         148          148   7.9e-04  2.5e-16
+Kimi Delta Attention of K3                     none     176         140          140   7.9e-03  2.4e-16
+Kimi Delta Attention of K3                     RMS      176         150          150   5.2e-03  2.1e-16
+Mamba-2                                        none     146         118          118   4.0e-03  2.1e-16
+Mamba-2                                        RMS      146         128          128   2.0e-03  1.3e-16
+Mamba-2, two groups                            none     174         142          142   3.0e-03  3.1e-16
+Mamba-2, two groups                            RMS      174         152          152   3.5e-03  1.4e-16
+Mamba-3                                        none     207         175          175   3.4e-04  8.6e-17
+Mamba-3                                        RMS      207         190          190   1.1e-03  1.1e-16
+Mamba-3, output norm                           none     211         179          179   3.3e-04  1.5e-16
+Mamba-3, output norm                           RMS      211         194          194   8.7e-05  8.3e-17
+gated attention, grouped                       none     172         151          151   2.7e-03  9.0e-17
+gated attention, grouped                       RMS      172         161          161   1.1e-03  1.2e-16
+gated attention, partly rotary                 none     166         142          142   3.5e-03  1.3e-16
+gated attention, partly rotary                 RMS      166         152          152   7.2e-04  1.1e-16
+GDN, SwiGLU, gated attention, SwiGLU           none     394         353          353   4.9e-05  1.3e-16
+GDN, SwiGLU, gated attention, SwiGLU           RMS      394         363          363   8.1e-04  1.2e-16
+KDA, SwiGLU, attention, SwiGLU                 none     360         296          296   1.2e-05  1.6e-16
+KDA, SwiGLU, attention, SwiGLU                 RMS      360         306          306   3.3e-04  2.3e-16
+KDA of K3, GELU, rotary attention, GELU        none     320         272          272   8.9e-04  1.6e-16
+KDA of K3, GELU, rotary attention, GELU        RMS      320         282          282   7.6e-04  1.6e-16
+Mamba-2, GeGLU, attention, GeGLU               none     330         276          276   3.7e-04  1.3e-16
+Mamba-2, GeGLU, attention, GeGLU               RMS      330         286          286   6.0e-04  1.5e-16
+Mamba-3, SwiGLU, attention, SwiGLU             none     441         383          383   1.0e-05  1.4e-16
+Mamba-3, SwiGLU, attention, SwiGLU             RMS      441         398          398   3.8e-05  1.3e-16
+GDN, KDA, tanh                                 none     342         290          290   6.8e-05  1.7e-16
+GDN, KDA, tanh                                 RMS      342         300          300   2.2e-04  2.9e-16
+Mamba-2, Mamba-3, GDN                          none     453         399          399   4.3e-05  1.4e-16
+Mamba-2, Mamba-3, GDN                          RMS      453         414          414   3.4e-04  1.3e-16
+34 of 34 agree
+
+Skipless networks
+network                                        norm  Params measured fd predicted fd   s_r      s_(r+1)
+Gated DeltaNet, twice                          none     292         216          216   1.7e-05  2.5e-16
+Gated DeltaNet, twice                          RMS      292         246          246   1.2e-05  2.0e-16
+Gated DeltaNet, SwiGLU                         none     226         159          159   1.6e-04  2.0e-16
+Gated DeltaNet, SwiGLU                         RMS      226         189          189   2.4e-05  1.6e-16
+Kimi Delta Attention, twice                    none     312         220          220   8.1e-05  2.1e-16
+Kimi Delta Attention, twice                    RMS      312         250          250   1.6e-05  1.8e-16
+KDA of K3, attention                           none     240         156          156   2.6e-04  1.5e-16
+KDA of K3, attention                           RMS      240         186          186   1.0e-06  1.8e-16
+Mamba-2, twice                                 none     252         180          180   3.7e-05  1.7e-16
+Mamba-2, twice                                 RMS      252         210          210   6.5e-06  1.7e-16
+Mamba-2, attention, GELU                       none     250         158          158   1.7e-04  1.6e-16
+Mamba-2, attention, GELU                       RMS      250         198          198   2.9e-06  1.2e-16
+Mamba-3, twice                                 none     260         200          200   2.5e-05  1.0e-16
+Mamba-3, twice                                 RMS      260         230          230   3.5e-08  1.6e-16
+GDN, gated attention                           none     298         231          231   1.7e-04  1.8e-16
+GDN, gated attention                           RMS      298         261          261   2.0e-05  1.9e-16
+KDA, Mamba-3, SwiGLU                           none     344         247          247   1.1e-06  1.3e-16
+KDA, Mamba-3, SwiGLU                           RMS      344         287          287   2.0e-08  1.4e-16
+18 of 18 agree
+
+Edges of the scope: the shortest sequences and the smallest widths; the last three without skips
+network                                        norm  Params measured fd predicted fd   s_r      s_(r+1)
+GDN, 2 taps, 2 tokens                          none     142         116          116   5.3e-04  1.2e-16
+GDN, 2 taps, 2 tokens                          RMS      142         126          126   1.1e-03  1.4e-16
+GDN, 3 taps, 3 tokens                          none     110          86           86   1.7e-03  1.0e-16
+GDN, 3 taps, 3 tokens                          RMS      110          96           96   3.6e-03  1.2e-16
+GDN, values of width 1                         none     113          90           90   4.2e-04  1.5e-16
+GDN, values of width 1                         RMS      113         100          100   1.3e-03  1.3e-16
+GDN, keys of width 1                           none     142         116          116   1.0e-03  1.6e-16
+GDN, keys of width 1                           RMS      142         126          126   1.9e-03  1.7e-16
+KDA, width 1                                   none     109          84           84   2.4e-04  1.2e-16
+KDA, width 1                                   RMS      109          94           94   5.3e-03  1.6e-16
+KDA, rank d                                    none     150         107          107   1.1e-03  1.7e-16
+KDA, rank d                                    RMS      150         113          113   9.9e-04  1.9e-16
+KDA, rank 1                                    none     105          79           79   1.5e-03  1.8e-16
+KDA, rank 1                                    RMS      105          89           89   9.6e-04  1.5e-16
+KDA of K3, 2 tokens                            none     168         135          135   1.6e-02  1.9e-16
+KDA of K3, 2 tokens                            RMS      168         145          145   1.1e-02  2.1e-16
+Mamba-2, all widths 1                          none     100          78           78   1.1e-02  1.1e-16
+Mamba-2, all widths 1                          RMS      100          88           88   6.1e-03  1.1e-16
+Mamba-2, one head                              none     107          83           83   9.0e-03  1.5e-16
+Mamba-2, one head                              RMS      107          93           93   3.4e-03  9.9e-17
+Mamba-3, d_k + d_R/2 = d                       none     142         119          119   1.6e-03  1.4e-16
+Mamba-3, d_k + d_R/2 = d                       RMS      142         129          129   2.4e-03  1.2e-16
+Mamba-3, output norm, d_k + d_R/2 = d          none      88          74           74   1.4e-04  1.1e-16
+Mamba-3, output norm, d_k + d_R/2 = d          RMS       88          80           80   3.2e-03  1.0e-16
+Mamba-3, all channels rotated                  none     216         175          175   3.0e-04  8.6e-17
+Mamba-3, all channels rotated                  RMS      216         196          196   7.5e-04  1.2e-16
+gated attention, rotary, 3 tokens              none     108          89           89   8.4e-03  9.7e-17
+gated attention, rotary, 3 tokens              RMS      108          99           99   4.7e-03  1.2e-16
+gated attention, 2 tokens                      none     124         102          102   6.8e-03  1.2e-16
+gated attention, 2 tokens                      RMS      124         112          112   1.4e-03  1.3e-16
+GDN twice, d channels                          none     268         196          196   4.4e-05  3.0e-16
+GDN twice, d channels                          RMS      268         226          226   1.6e-05  2.0e-16
+Mamba-3, Mamba-2, d channels                   none     254         188          188   1.9e-03  3.5e-16
+Mamba-3, Mamba-2, d channels                   RMS      254         218          218   2.1e-06  1.4e-16
+gated attention, KDA, d channels               none     228         161          161   2.9e-05  1.4e-16
+gated attention, KDA, d channels               RMS      228         191          191   2.0e-05  1.4e-16
+36 of 36 agree
+
+One residual layer with one head, built up one component at a time
+network                                        norm  Params measured fd predicted fd   s_r      s_(r+1)
+softmax attention, width 2                     RMS       72          58           58   3.6e-03  8.2e-17
+no softmax, width 2                            RMS       72          57           57   4.8e-03  8.1e-17
+forget gate per head, width 2                  RMS       78          63           63   1.7e-03  5.9e-17
+delta rule, width 2                            RMS       82          70           70   6.2e-04  7.4e-17
+output gate, width 2                           RMS       90          80           80   5.9e-04  6.8e-17
+normalized q and k, width 2                    RMS       90          81           81   8.3e-04  1.1e-16
+forget gate per channel, width 2               RMS       95          87           87   6.1e-04  7.5e-17
+SiLU on q, k, v, width 2                       RMS       95          89           89   2.3e-04  5.6e-17
+convolution, width 2                           RMS      107          95           95   2.1e-04  7.2e-17
+output RMSNorm with gain, width 2              RMS      109          95           95   4.1e-04  9.2e-17
+softmax attention, width 3                     RMS      120          92           92   2.1e-03  1.0e-16
+no softmax, width 3                            RMS      120          91           91   2.3e-03  8.5e-17
+forget gate per head, width 3                  RMS      127          98           98   1.2e-03  7.3e-17
+delta rule, width 3                            RMS      132         109          109   2.1e-04  8.9e-17
+output gate, width 3                           RMS      147         130          130   9.3e-05  9.7e-17
+normalized q and k, width 3                    RMS      147         131          131   4.7e-04  1.2e-16
+forget gate per channel, width 3               RMS      159         146          146   1.3e-04  9.5e-17
+SiLU on q, k, v, width 3                       RMS      159         149          149   2.5e-04  5.0e-17
+convolution, width 3                           RMS      177         158          158   1.1e-03  1.9e-16
+output RMSNorm with gain, width 3              RMS      180         158          158   1.3e-03  1.7e-16
+softmax attention, width 4                     RMS      180         133          133   2.9e-03  1.5e-16
+no softmax, width 4                            RMS      180         132          132   2.0e-03  1.9e-16
+forget gate per head, width 4                  RMS      188         140          140   1.2e-03  2.2e-16
+delta rule, width 4                            RMS      194         156          156   3.9e-04  2.2e-16
+output gate, width 4                           RMS      218         192          192   1.0e-03  1.2e-16
+normalized q and k, width 4                    RMS      218         193          193   2.6e-04  1.3e-16
+forget gate per channel, width 4               RMS      239         220          220   2.1e-04  8.4e-17
+SiLU on q, k, v, width 4                       RMS      239         224          224   7.6e-04  6.6e-17
+convolution, width 4                           RMS      263         236          236   4.3e-04  1.1e-16
+output RMSNorm with gain, width 4              RMS      267         236          236   1.7e-04  1.5e-16
+30 of 30 agree
+
+Gated DeltaNet-2 (not proven)
+network                                        norm  Params measured fd predicted fd   s_r      s_(r+1)
+Gated DeltaNet-2                               none     121          97           97   2.5e-04  6.0e-17
+Gated DeltaNet-2                               RMS      121         107          107   1.4e-04  7.0e-17
+GDN-2, SwiGLU, attention, SwiGLU               none     305         255          255   3.1e-04  1.2e-16
+GDN-2, SwiGLU, attention, SwiGLU               RMS      305         265          265   8.6e-05  2.5e-16
+4 of 4 agree
+
+Linear attention without activations, with the transition I or a trained one that is the same for all tokens (not proven)
+network                                        norm  Params measured fd predicted fd   s_r      s_(r+1)
+transition I, 1 head of width 2                none      72          47           47   3.9e-03  7.7e-17
+transition I, 1 head of width 2                RMS       72          57           57   4.1e-03  7.1e-17
+trained transition, 1 head of width 2          none      76          51           51   6.1e-04  5.1e-17
+trained transition, 1 head of width 2          RMS       76          61           61   3.6e-03  7.3e-17
+transition I, 1 head of width 3                none      88          53           53   8.5e-03  9.8e-17
+transition I, 1 head of width 3                RMS       88          63           63   1.1e-02  8.4e-17
+trained transition, 1 head of width 3          none      97          62           62   2.8e-04  6.4e-17
+trained transition, 1 head of width 3          RMS       97          72           72   9.6e-03  8.8e-17
+transition I, 2 heads of width 2               none     104          70           70   2.5e-04  5.5e-17
+transition I, 2 heads of width 2               RMS      104          80           80   7.6e-03  8.3e-17
+trained transition, 2 heads of width 2         none     112          78           78   5.1e-03  7.5e-17
+trained transition, 2 heads of width 2         RMS      112          88           88   2.3e-03  6.5e-17
+12 of 12 agree
+
+all networks: 134 of 134 agree; Params from 72 to 453; smallest gap s_r/s_(r+1) = 1.4e+08; largest s_(r+1) = 3.5e-16
+136 s
