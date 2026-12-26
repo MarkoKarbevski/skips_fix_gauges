@@ -24,3 +24,8 @@ name = "HyperLatent"
 # `lake build LinearHybrid`.
 [[lean_lib]]
 name = "LinearHybrid"
+
+# The paper on diffusion transformers (`paper docs/in_progress/diffusion_abstract`).
+# It imports `SkipsLean`; nothing in `SkipsLean` imports it. Build it with `lake build Diffusion`.
+[[lean_lib]]
+name = "Diffusion"
