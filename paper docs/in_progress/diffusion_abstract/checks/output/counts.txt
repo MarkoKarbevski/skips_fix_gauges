@@ -1,0 +1,66 @@
+Qwen-Image-2.1: 7,115,124,736 parameters, 17,180,736 redundant (0.24 percent)
+    values of the heads                    16,777,216
+    gains                                       2,048
+    hidden units                              393,216
+    text projection                             8,192
+    image embedding                                64
+    timestep pathway: 101,711,872 weights (1.43 percent), 20,480 numbers per timestep
+
+Qwen-Image-2.1-Turbo: 7,115,124,736 parameters, 17,180,736 redundant (0.24 percent)
+    values of the heads                    16,777,216
+    gains                                       2,048
+    hidden units                              393,216
+    text projection                             8,192
+    image embedding                                64
+    timestep pathway: 101,711,872 weights (1.43 percent), 20,480 numbers per timestep
+
+Qwen-Image: 20,430,401,088 parameters, 167,389,122 redundant (0.82 percent)
+    values of the heads                    23,592,960
+    value biases                              184,320
+    gains                                       3,840
+    constants of shifts                       740,352
+    rescalings                              1,477,632
+    last shift                              9,240,576
+    embeddings                                  7,234
+    unused weights, not yet counted       132,142,208
+    timestep pathway: 6,826,094,592 weights (33.41 percent), 2,217,984 numbers per timestep
+
+Wan2.2-T2V-A14B, first network: 14,288,491,584 parameters, 80,650,345 redundant (0.56 percent)
+    values of the heads                    52,428,800
+    value biases                              409,600
+    gains                                     307,200
+    norm of the cross-attention               409,600
+    means in the cross-attention              409,640
+    constants of shifts                       414,720
+    rescalings                                 20,480
+    bias of the projection                     30,720
+    text state                             26,219,520
+    embedding                                      65
+    timestep pathway: 184,852,480 weights (1.29 percent), 35,840 numbers per timestep
+
+Wan2.2-T2V-A14B, second network: 14,288,491,584 parameters, 80,650,345 redundant (0.56 percent)
+    values of the heads                    52,428,800
+    value biases                              409,600
+    gains                                     307,200
+    norm of the cross-attention               409,600
+    means in the cross-attention              409,640
+    constants of shifts                       414,720
+    rescalings                                 20,480
+    bias of the projection                     30,720
+    text state                             26,219,520
+    embedding                                      65
+    timestep pathway: 184,852,480 weights (1.29 percent), 35,840 numbers per timestep
+
+Wan2.2-TI2V-5B: 4,999,787,712 parameters, 33,942,751 redundant (0.68 percent)
+    values of the heads                    23,592,960
+    value biases                              184,320
+    gains                                     138,240
+    norm of the cross-attention               184,320
+    means in the cross-attention              184,350
+    constants of shifts                       187,392
+    rescalings                                 12,288
+    bias of the projection                     18,432
+    text state                              9,440,256
+    embedding                                     193
+    timestep pathway: 66,871,296 weights (1.34 percent), 21,504 numbers per timestep
+

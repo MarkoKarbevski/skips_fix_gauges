@@ -1,0 +1,4 @@
+parameters 4224 count 4041 {'values': 128, 'queries-keys': 4, 'hidden units': 16, 'ends': 35}
+seed 0: singular values 4041 and 4042, relative: 1.6e-05 1.4e-16; rank 4041; 30 s
+seed 1: singular values 4041 and 4042, relative: 1.9e-05 1.2e-16; rank 4041; 99 s
+seed 2: singular values 4041 and 4042, relative: 1.6e-05 1.4e-16; rank 4041; 138 s

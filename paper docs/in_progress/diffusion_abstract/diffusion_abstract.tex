@@ -1,0 +1,693 @@
+\documentclass[10pt]{article}
+% Layout of the companion extended abstract: single column, 10pt Times, 5.5in x 9in text block.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements: Theorem 1, Theorem 2, ...
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Wread}{W_{\mathrm{read}}}
+\newcommand{\Wwrite}{W_{\mathrm{write}}}
+\newcommand{\dm}{d_{\mathrm{model}}}
+\newcommand{\dhid}{d_{\mathrm{hidden}}}
+\newcommand{\din}{d_{\mathrm{in}}}
+\newcommand{\dout}{d_{\mathrm{out}}}
+\newcommand{\dctx}{d_{\mathrm{text}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\newcommand{\Par}{\mathrm{Params}}
+\newcommand{\Lsym}{\textnormal{layer symmetries}}
+\newcommand{\Der}{\mathrm{D}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dg}[1]{[#1]}
+\newcommand{\silu}{\psi}
+
+% At the end of a statement: a link to its proof.
+\newcommand{\prf}[2]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil{\normalfont\small[\hyperref[#1]{Proof: App.~\ref*{#2}}]}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newcommand{\prfanchor}[1]{\phantomsection\label{#1}}
+
+\title{\Large\bfseries Two Timesteps Fix the Basis of a Diffusion Transformer\\[2pt]{\normalsize\mdseries Draft of 26 December 2026}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}
+\and Antonij Mijoski\\
+Independent researcher\\
+{\small\texttt{antonijmijo@gmail.com}}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+A transformer computes the same function when the matrices that write its hidden states are multiplied by an orthogonal matrix, and the matrices that read them by its inverse. With skip connections one such change of basis serves the whole network, and without them every hidden state has its own, so some parameters are redundant. Diffusion transformers run the same weights at many timesteps, and rescale their hidden states by vectors computed from the timestep. Here we show that two timesteps rule out every change of basis except signed permutations, with and without skip connections. From the second timestep on, skip connections therefore add no degrees of freedom. We compute the functional dimension of these networks. For almost all weights of Qwen-Image-2.1 exactly $0.24$ percent of the parameters are redundant. From Qwen-Image we remove $0.8$ percent, and from the two Wan~2.2 models $0.6$ and $0.7$ percent, without changing the function. On a fixed list of timesteps, a table replaces the weights that process the timestep, which are a third of Qwen-Image.
+\end{abstract}
+\vspace{-0.6\baselineskip}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/spectra_timesteps.pdf}
+\caption{\textbf{Functional dimension at one and at two timesteps.} Singular values $s_i$ of the Jacobian of the parameter-to-output map of small transformers ($20$ draws). The functional dimension, a vertical line, is the number of parameters minus $36$ rescalings, $24$ layer symmetries, and $6$ for every change of basis (\cref{thm:fd}).}
+\label{fig:spectra}
+\end{figure}
+\vspace{-1.0\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+Diffusion transformers \citep{peebles2023scalable} generate images and videos in open models such as Qwen-Image \citep{wu2025qwenimage,yin2026qwenimage21} and Wan \citep{wan2025}. They differ from language models in how they are run. A sampler evaluates the network at many timesteps with the same weights, and the timestep enters by adaptive layer normalization: what a layer reads and what it writes is multiplied, coordinate by coordinate, by vectors computed from the timestep, the \emph{modulation}.
+
+For transformers without this conditioning, \citet{karbevski2026skips} determine which parameters are redundant. A residual transformer has one orthogonal change of basis for all its hidden states, and a transformer without skip connections has one for every hidden state. Together with the symmetries inside the layers, they account for all redundant parameters, so each skip unlocks $\dm(\dm-1)/2$ parameters. What does the timestep do to this count? \Cref{tab:compare} gives the answer, and \cref{fig:spectra} shows it for small networks.
+
+\begin{itemize}
+\item \textbf{Two timesteps fix the basis.} Two timesteps with generic scales leave only signed permutations of the coordinates, with and without skips (\cref{thm:basis}).
+\item \textbf{From the second timestep on, skips unlock nothing.} At one timestep, a diffusion transformer has the redundancy of a language model. At two or more, only the symmetries inside the layers and the rescalings of the modulation are left (\cref{thm:fd,cor:gain}).
+\item \textbf{The weights that process the timestep} are not redundant when the network is run at all timesteps. On a fixed list of timesteps, a table of their outputs replaces them (\cref{thm:pathway}).
+\item \textbf{Image and video models.} We count the redundant parameters of Qwen-Image-2.1 exactly (\cref{thm:qwen}), and remove those that we find in Qwen-Image and in the video models Wan~2.2 (\cref{prop:reduce}). On released weights the outputs stay the same up to rounding errors. In Wan the timestep does not rescale the text, which keeps one change of basis.
+\end{itemize}
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{1.86in}>{\raggedright\arraybackslash}p{1.62in}@{}}
+\toprule
+ & \textbf{One timestep,} or no conditioning & \textbf{Two or more timesteps} \\
+\midrule
+Change of basis, with skips & one orthogonal matrix for the whole network & signed permutations \\
+\addlinespace[2pt]
+Change of basis, without skips & one orthogonal matrix for every hidden state & signed permutations \\
+\addlinespace[2pt]
+Redundant in the changes of basis & $\dm(\dm-1)/2$ with skips, \mbox{$(L+1)\,\dm(\dm-1)/2$} without & $0$ \\
+\addlinespace[2pt]
+What $L$ skips unlock & $L\,\dm(\dm-1)/2$ & $0$ \\
+\addlinespace[2pt]
+Result & \citet[Theorems~4 and~5]{karbevski2026skips}, \cref{thm:fd} & \cref{thm:basis,thm:fd}, \cref{cor:gain} \\
+\bottomrule
+\end{tabular}
+\caption{What the timestep changes, for transformers of $L$ layers under pre-RMSNorm. In both columns the symmetries inside the layers are redundant as well, and so is one rescaling for each entry of the modulation.}
+\label{tab:compare}
+\end{table}
+
+\section{Transformers that are run at many timesteps}\label{sec:setup}
+
+A layer of a transformer, an attention layer or an MLP layer, reads a matrix $v$ with one row for every token through a matrix $\Wread$, applies a nonlinear map $f$, and writes through a matrix $\Wwrite$: it is the map $\mathcal L(v) = f(v\Wread)\,\Wwrite$. We count attention and MLP layers separately. A residual network of $L$ layers maps $x$ to $y$ by
+\begin{equation}\label{eq:plain}
+h_0 = xE, \qquad h_\ell = h_{\ell-1} + \mathcal L_\ell\big(N(h_{\ell-1})\big), \qquad y = N(h_L)\,D,
+\end{equation}
+with a linear embedding $E$ and a linear readout $D$. RMSNorm $N$ divides every row by its root mean square (\cref{app:setup}). In a \emph{skipless} network the term $h_{\ell-1}$ is left out.
+
+In a diffusion transformer, a small network, the \emph{timestep pathway}, computes from the timestep $t$ a \emph{scale} $s_\ell(t)$ and a \emph{gate} $g_\ell(t)$ for every layer, two rows of $\dm$ numbers, and a scale $s_{L+1}(t)$ for the readout \citep{perez2018film,peebles2023scalable}. We write $h\odot s$ for the matrix $h$ with every row multiplied entry by entry by the row $s$. The network is
+\begin{equation}\label{eq:net}
+h_0 = xE, \qquad h_\ell = h_{\ell-1} + \mathcal L_\ell\big(N(h_{\ell-1})\odot s_\ell(t)\big)\odot g_\ell(t), \qquad y = \big(N(h_L)\odot s_{L+1}(t)\big)D,
+\end{equation}
+again without the term $h_{\ell-1}$ in the skipless case. The scales and gates of one timestep are its modulation, and $K$ is the number of its entries. Layers may share them. The released models have LayerNorm in place of RMSNorm and, except for Qwen-Image-2.1, also biases and a vector that is added after the scale. \Cref{app:setup} describes them.
+
+The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its $\Par$ parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}. An input of \eqref{eq:net} is a pair of $x$ and one of the timesteps at which the network is run. The number of \emph{redundant} parameters is $\Par$ minus this dimension: a reduction that keeps the function can fix at most so many \citep[Proposition~7]{karbevski2026skips}. For the network \eqref{eq:plain} we use two results of that paper.
+
+\para{(F1) Changes of basis} (Proposition~1 and Theorem~3 there)\textbf{.} Let $Q$ be an orthogonal $\dm\times\dm$ matrix. As $N(hQ) = N(h)\,Q$, the function does not change when a hidden state $h$ becomes $hQ$: the matrices that write it are multiplied by $Q$ on the right, and those that read it by $Q^\top$ on the left. In a skipless network each of the $L+1$ hidden states has a $Q$ of its own. With skips the same $Q$ has to be used at all of them \citep{ashkboos2024slicegpt,theus2025glmc}.
+
+\para{(F2) Nothing else is redundant across layers} (Theorems~4 and~5 there)\textbf{.} The \emph{\Lsym} change the matrices of one layer and leave its map unchanged \citep{wang2025gauge,theus2025glmc,sweeney2026transport}. We use the same words for their total dimension: $2\,d_h^2$ for an attention head of width $d_h$, or $d_h^2 + d_h$ with rotary embeddings, and $1$ for a hidden unit of a SwiGLU or GeGLU layer. For attention, $\tanh$, GELU, SwiGLU and GeGLU layers (scope in \cref{app:setup}) and almost all weights, the functional dimension of \eqref{eq:plain} is $\Par - \dm(\dm-1)/2 - \Lsym$, and that of the skipless network is $\Par - (L+1)\,\dm(\dm-1)/2 - \Lsym$.
+
+\section{Two timesteps fix the basis}\label{sec:basis}
+
+At a single timestep, \eqref{eq:net} is a network \eqref{eq:plain}: the scale folds into the matrix that reads, $\Wread \mapsto \diag(s)\,\Wread$, and the gate into the matrix that writes, $\Wwrite \mapsto \Wwrite\diag(g)$. So every orthogonal change of basis is available. At two timesteps the same $\Wread$ has to serve two scales. After a change of basis $Q$, the layer reads through $Q^\top\diag(s(t))\,\Wread$, and this must again be a diagonal matrix that may depend on $t$, times a matrix of weights that does not. With skips $Q$ is the same at all timesteps, since it moves the embedding. Without them, $Q$ could depend on the timestep as well.
+
+\begin{theorem}[Two timesteps fix the basis]\label{thm:basis}
+Let $s_1, s_2 \in \R^{1\times\dm}$ be two scales without zero entries for which the squares of the ratios $s_{2,i}/s_{1,i}$, $i = 1, \dots, \dm$, are pairwise different. Let $W$ be a matrix with $\dm$ rows and rank $\dm$, and let $Q_1$ and $Q_2$ be orthogonal. If there are scales $s'_1, s'_2$ without zero entries and a matrix $W'$ with
+\begin{equation}\label{eq:two}
+Q_j^\top\diag(s_j)\,W = \diag(s'_j)\,W' \qquad\text{for } j = 1, 2 ,
+\end{equation}
+then $Q_1$ and $Q_2$ are signed permutation matrices. If $Q_1 = Q_2$, it is enough that the ratios are pairwise different. Every signed permutation matrix occurs as $Q_1 = Q_2$. The same holds for gates $g_1, g_2$, a matrix $W$ with $\dm$ columns and rank $\dm$, and the equations $W\diag(g_j)\,Q_j = W'\diag(g'_j)$.
+\end{theorem}
+
+\begin{proof}
+Insert $W' = \diag(s'_1)^{-1}Q_1^\top\diag(s_1)\,W$ into the second equation and cancel $W$, which has a right inverse. With the entrywise ratios $r = s_2/s_1$ and $\rho = s'_2/s'_1$ this is $Q_2^\top\diag(r) = \diag(\rho)\,Q_1^\top$. Multiply each side by its transpose: $Q_2^\top\diag(r)^2\,Q_2 = \diag(\rho)^2$. So the columns of $Q_2$ are eigenvectors of $\diag(r)^2$, whose diagonal entries are pairwise different, and each of them has only one nonzero entry. Then $Q_1^\top = \diag(\rho)^{-1}Q_2^\top\diag(r)$ has the same zeros. If $Q_1 = Q_2 = Q$, the equation says that $(\rho_k - r_i)\,Q_{ik} = 0$ for all $i$ and $k$, and it is enough that the $r_i$ are pairwise different. Conversely, for a signed permutation matrix $Q$ the matrix $Q^\top\diag(s_j)\,Q$ is diagonal, and $W' = Q^\top W$ solves \eqref{eq:two}. The statement on gates is the transpose.
+\end{proof}
+
+The argument only uses that one matrix meets two different diagonal matrices. A class label that enters through the modulation \citep{peebles2023scalable} has the same effect as a second timestep. In a residual network the scale of the readout $D$ alone fixes the basis of all hidden states. In a skipless network every hidden state loses its own change of basis to the scale and the gate next to it. Signed permutations are finite in number, so they make no parameter redundant. Under LayerNorm, which also subtracts the mean of every row, three timesteps leave only permutations and one common sign (\cref{app:prf-basis}), the group that \citet{sweeney2026transport} finds for language models with fixed gains.
+
+That rotations do not pass through adaptive normalization is known in the quantization of diffusion transformers \citep{li2025svdquant,bouquet2026kroquant,sharify2026dirotq}, where a rotation has to be applied at run time. For language models under RMSNorm, \citet{sweeney2026transport} proves that signed permutations are the only orthogonal matrices that keep the gains of all normalizations diagonal, if no two coordinates have the same gains everywhere. There the gains can be absorbed into the weights, and all rotations return. Gains that change with the timestep cannot be absorbed, which is \cref{thm:basis}.
+
+\section{The functional dimension of diffusion transformers}\label{sec:fd}
+
+\subsection{What the skips add}\label{sec:gain}
+
+First let the modulation at $S$ timesteps be free parameters: $\Par$ then counts the weights and $S\cdot K$ further numbers. Each of the $K$ entries of the modulation has a \emph{rescaling}. For an entry of a scale, multiply it by a number $\lambda \neq 0$ at all timesteps, and divide the row of $\Wread$ behind it by $\lambda$. For an entry of a gate, divide a column of $\Wwrite$.
+
+\begin{theorem}[Functional dimension of modulated transformers]\label{thm:fd}
+Let the layers of \eqref{eq:net} be attention, $\tanh$, GELU, SwiGLU or GeGLU layers, in any number $L$ and in any order (scope in \cref{app:setup}). For almost all parameters the functional dimension at two or more timesteps is
+\[
+\Par - K - \Lsym,
+\]
+with and without skips. At one timestep, $\dm(\dm-1)/2$ further parameters are redundant with skips, and $(L+1)\,\dm(\dm-1)/2$ without. \prf{prf:fd}{app:prf-fd}
+\end{theorem}
+
+For the proof, fix a timestep. The network is then \eqref{eq:plain} with the weights $\diag(s_\ell)\,\Wread^{\ell}$ and $\Wwrite^{\ell}\diag(g_\ell)$, so by (F2) a change of the parameters that keeps the function acts on these weights as changes of basis and layer symmetries. It does so at every timestep, with matrices that may depend on the timestep. Two timesteps are compared as in \cref{thm:basis}, from the first hidden state to the last. No change of basis is left, and the layer symmetries are the same at all timesteps.
+
+\begin{corollary}[What the skips add]\label{cor:gain}
+In the setting of \cref{thm:fd}, skips raise the functional dimension by $L\,\dm(\dm-1)/2$ at one timestep, and leave it unchanged at two or more. The second timestep adds $K + \dm(\dm-1)/2$ with skips and $K + (L+1)\,\dm(\dm-1)/2$ without.
+\end{corollary}
+
+So conditioning on the timestep unlocks the parameters that skips unlock, and also those of the one change of basis that skips leave.
+
+\subsection{The timestep pathway}\label{sec:pathway}
+
+In the released models the modulation is computed from $t$. Let $\tau(t)$ be the row of the cosines and sines of $t$ at different positive frequencies, and $\silu(z) = z/(1 + e^{-z})$ the SiLU activation. With matrices $A$, $B$ and $M$ and rows $a$, $b$ and $m$, the modulation is
+\begin{equation}\label{eq:pathway}
+\varphi(t)\,M + m \in \R^{1\times K}, \qquad \varphi(t) = \silu\big(\silu(\tau(t)A + a)B + b\big) \in \R^{1\times d_c}.
+\end{equation}
+Qwen-Image-2.1 has no biases, the scales $1 + \varphi(t)M$ and the gates $\tanh(\varphi(t)M')$.
+
+\begin{theorem}[Computed modulation]\label{thm:pathway}
+Let the modulation in \cref{thm:fd} be computed by \eqref{eq:pathway} with $2 \le d_c \le K$, and let $\Par$ count the weights of the pathway in its place.\\
+\textup{\textbf{(i)}} At all timesteps of an interval, with and without skips and for almost all weights, the functional dimension is $\Par - K - \Lsym$. In the form of Qwen-Image-2.1, with scales of at least $d_c$ entries in total, it is $\Par - \Lsym$.\\
+\textup{\textbf{(ii)}} At $S$ given timesteps with different $\tau(t)$, $2 \le S \le d_c$, it is that of \cref{thm:fd} for free modulations: of all the weights of the pathway, $(S-1)K$ count. \prf{prf:pathway}{app:prf-pathway}
+\end{theorem}
+
+At all timesteps, then, no weight of the pathway is redundant beyond the rescalings of its output, and the form of Qwen-Image-2.1 excludes these as well. The proof continues $\varphi$ to complex $t$, where its poles separate the weights. At finitely many timesteps the pathway only has to produce $S\cdot K$ numbers. A sampler with a fixed list of timesteps can store them, delete the pathway, and compute the same function. The model card of the video model MiniMax-H3 notes that precomputing the modulation saves about $13$ of its $33$ billion weights \citep{minimax2026h3}, and \citet{lin2026dsflow} argue that a generator of few steps needs only a table. Where the modulation also depends on the text, averages over samples approximate it \citep{chavhan2026nanoflux}. In Qwen-Image, \citet{zhang2026xsp} approximate the map $\varphi(t) \mapsto \varphi(t)M$ on the timesteps by one of low rank.
+
+\section{Qwen-Image and Wan}\label{sec:models}
+
+We apply the counts to Qwen-Image-2.1, the newest image model of the Qwen family with released weights (December 2026), the earlier Qwen-Image, and the video models Wan~2.2. \Cref{fig:graphs} shows their computation graphs, read off the published code \citep{vonplaten2022diffusers,wan22repo}.
+
+\begin{itemize}
+\item \textbf{Qwen-Image-2.1} \citep{yin2026qwenimage21} generates images. Text, condition images and the target image form one sequence. All blocks share one modulation, at $t$ for the target image and at $0$ for the other tokens.
+\item \textbf{Qwen-Image} \citep{wu2025qwenimage} generates images. Text and image have layers of their own and meet in the attention. Every block computes a modulation for each of the two streams.
+\item \textbf{Wan~2.2} \citep{wan2025} generates videos. All blocks share one modulation, to which every block adds constants, as in PixArt-$\alpha$ \citep{chen2024pixartalpha}. The text enters through cross-attention layers, which are not modulated. TI2V-5B is one network, and T2V-A14B has two of the same design, one for the earlier and one for the later timesteps.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/model_graphs.pdf}
+\caption{\textbf{Computation graphs of the three designs.} Circles multiply the coordinates by numbers computed from the timestep $t$, and no rotation passes them (\cref{thm:basis}). The text state of Wan (green) meets none of them. In the last block of Qwen-Image the text queries and the dashed part have no effect.}
+\label{fig:graphs}
+\end{figure}
+
+\begin{theorem}[Qwen-Image-2.1]\label{thm:qwen}
+Let the design of Qwen-Image-2.1 have $L/2$ blocks, $H \ge 2$ heads, $\dm \ge 16$, texts of width $\dctx \ge \dm$, and images of width $\din, \dout \ge 3$ (\cref{app:setup}). For almost all weights its functional dimension, at all timesteps, is
+\[
+\Par - \tfrac L2\,\big(H\,d_h^2 + d_h/2 + \dhid\big) - \big(\dctx + \dm + \din\big).
+\]
+At the released sizes $17{,}180{,}736$ of $7{,}115{,}124{,}736$ are redundant. \prf{prf:qwen}{app:prf-qwen}
+\end{theorem}
+
+\Cref{fig:full} shows where they sit. The first bracket holds the symmetries inside the layers: the values of the heads, one rescaling for each rotation plane of the normalized queries and keys, and one for each hidden unit. The second holds a rescaling in the text projection and the means that LayerNorm removes from what the two embeddings write. Neither a change of basis nor the timestep pathway contributes. The proof lets all writes but the first tend to zero, and studies the one attention layer that is left, in which target tokens read text tokens at another timestep.
+
+\begin{proposition}[Qwen-Image and Wan]\label{prop:reduce}
+The maps of \cref{app:reach} fix $167{,}389{,}122$ parameters of Qwen-Image, $80{,}650{,}345$ in each of the two networks of Wan2.2-T2V-A14B, and $33{,}942{,}751$ of Wan2.2-TI2V-5B, for almost all weights and without changing the function. \prf{prf:reduce}{app:reach}
+\end{proposition}
+
+For these two designs we prove that so many parameters are redundant, and we measure that there are no others: in small networks of the same design the rank of the Jacobian equals the count in all runs (\cref{app:numerics}). \Cref{tab:models} splits the numbers by their origin.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \textbf{Qwen-Image-2.1} & \textbf{Qwen-Image} & \textbf{Wan2.2-T2V-A14B} & \textbf{Wan2.2-TI2V-5B} \\
+ & image & image & video, each network & video \\
+\midrule
+Parameters & $7{,}115$M & $20{,}430$M & $14{,}288$M & $5{,}000$M \\
+\midrule
+Redundant, in total & $17.18$M & $167.39$M & $80.65$M & $33.94$M \\
+\quad percent of the parameters & $0.24$ & $0.82$ & $0.56$ & $0.68$ \\
+\quad heads and hidden units & $17.17$M & $23.78$M & $53.15$M & $23.92$M \\
+\quad basis of the hidden states & $0$ & $0$ & $0$ & $0$ \\
+\quad basis of the text state & $0$ & $0$ & $26.22$M & $9.44$M \\
+\quad norms, modulation and embeddings & $0.01$M & $11.47$M & $1.29$M & $0.59$M \\
+\quad weights without effect & $0$ & $132.14$M & $0$ & $0$ \\
+\midrule
+Weights of the timestep pathway & $101.7$M & $6{,}826.1$M & $184.9$M & $66.9$M \\
+\quad percent of the parameters & $1.4$ & $33.4$ & $1.3$ & $1.3$ \\
+\quad numbers per timestep in its place & $20{,}480$ & $2{,}217{,}984$ & $35{,}840$ & $21{,}504$ \\
+\bottomrule
+\end{tabular}
+\caption{Redundant parameters of released models, in millions (M). For Qwen-Image-2.1 they are exact for almost all weights (\cref{thm:qwen}). For the others they are those that \cref{prop:reduce} removes. The last three rows concern a sampler with a fixed list of timesteps.}
+\label{tab:models}
+\end{table}
+
+\para{In Wan the text keeps its basis.} The text projection of Wan writes a state that only the keys and values of the cross-attention layers read, without a normalization or a scale in between. So any invertible matrix can be multiplied into it on one side and out on the other: $\dm^2$ redundant parameters, about $30$ percent of those of the model. The text of the two image models is modulated together with the image, and has no basis left to choose.
+
+\para{In Qwen-Image the last text layers are not used.} The network returns the output of the image stream only. In its last block the text still gives keys and values to the image, but its queries, its output projection, its MLP layer and two thirds of its modulation, $132.2$M weights, have no effect.
+
+\para{A table replaces the pathway.} The pathway of Qwen-Image is a third of the model \citep{zhang2026xsp}. On a fixed list of timesteps it gives way to $2.2$M numbers per timestep, $111$M for $50$ steps. Qwen-Image-2.1-Turbo samples at $8$ fixed timesteps, and $180{,}224$ numbers replace $101.7$M weights.
+
+\para{Check on the released weights.} We applied the reductions to the weights of Qwen-Image-2.1-Turbo and of Wan2.2-TI2V-5B, and compared the outputs with those of the original networks, in double precision and at several timesteps (\cref{app:numerics}). They fix exactly the numbers of entries above. The outputs differ by less than $3\cdot10^{-14}$ and $5\cdot10^{-14}$ of their largest entry.
+
+\section{Consequences}\label{sec:consequences}
+
+\para{Coordinates have a meaning.} The hidden states of a language model can be rotated without changing the function \citep{elhage2021circuits}. In a diffusion transformer only the order and the signs of the coordinates can change. In pretrained models a few fixed coordinates carry very large values on all image tokens \citep{gan2025unleashing,gan2026massive}. No change of basis that keeps the function removes them.
+
+\para{Rotations cost something.} Methods that quantize a language model rotate its hidden states and absorb the rotation into the weights \citep{ashkboos2024quarot,liu2024spinquant}. By \cref{thm:basis} no weights and no modulation of the same architecture absorb a rotation in a diffusion transformer. It has to be applied at run time. In a quantized FLUX.1 model, \citet{sharify2026dirotq} do this before every linear layer, which takes $17$ to $19$ percent of the latency.
+
+\para{One-step generators get the basis back.} A model that is distilled to a single timestep has the redundancy of a language model. Under RMSNorm $\dm(\dm-1)/2$ parameters for each stream of hidden states can be removed, and rotations pass again. For this all tokens have to be at the same timestep. In Qwen-Image-2.1 text and condition images stay at $t = 0$, so there the basis stays fixed.
+
+\section{Discussion}\label{sec:discussion}
+
+A change of basis is redundant where every matrix that meets a hidden state can absorb it. A skip connection takes part of this freedom away, since it passes the hidden state on unchanged. A second timestep takes all of it, since it meets the same weights through another diagonal matrix. What is left is inside the layers, and where the timestep does not reach, as in the text state of Wan.
+
+The count of \cref{thm:qwen} is proven for the network at all timesteps. For Qwen-Image, for Wan and for tables of few timesteps in the exact designs, the counts are proven as bounds, and equality is measured.
+
+\para{Future work.}
+\begin{itemize}
+\item A skipless diffusion transformer has the functional dimension of a residual one of the same size, and a skipless language model has $L\,\dm(\dm-1)/2$ less. It would be interesting to compare the two gaps in quality.
+\item In small networks a learned skip $h_{\ell-1}A_\ell$ adds $\dm^2$ degrees of freedom at two timesteps, against $\dm(\dm+1)/2$ at one (\cref{app:further}). We do not prove this.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{Setup and scope}\label{app:setup}
+
+In the appendix we write $d$ for $\dm$, and $\dg{u}$ for the diagonal matrix with the entries of a row $u$, so that $h\odot u = h\dg{u}$. A dot marks the component of a direction at a parameter, such as $\dot E$ at $E$, and the derivative of a quantity along the direction. A direction is \emph{flat} if the outputs at all inputs do not change to first order along it. The functional dimension at given parameters is $\Par$ minus the dimension of the space of flat directions.
+
+\para{Normalization.} For $\varepsilon > 0$, RMSNorm divides every row $h_r$ of $h$ by $\sqrt{\norm{h_r}^2/d + \varepsilon}$. LayerNorm is $N(hP)$ with $P = I - \one\one^\top/d$, where $\one$ is the column of ones: it subtracts the mean of every row first. Its gain and bias, if it has them, fold into the matrix that reads it and the bias of this matrix.
+
+\para{Layers.} The layers are those of \citet[Appendix~A]{karbevski2026skips}. All MLP layers of a network are of one kind and have $\dhid \ge d$ hidden units. They apply $\tanh$ or GELU, or they are gated layers, SwiGLU and GeGLU, where hidden unit $j$ has a gate column $c_j$, a value column $e_j$ and an output row $a_j$, and adds $\rho(vc_j)\,(ve_j)\,a_j$ to the output at the input row $v$, with $\rho$ SiLU or GELU. All attention layers of a network have the same number $H$ of heads, of width $d_h$ with $Hd_h = d$. Head $i$ has $W_{Q,i}, W_{K,i}, W_{V,i} \in \R^{d\times d_h}$ and $W_{O,i} \in \R^{d_h\times d}$. Token $r$ gives token $q$ the score $v_rW_{Q,i}\,\mathcal R_{r,q}\,W_{K,i}^\top v_q^\top/\sqrt{d_h}$, where $\mathcal R_{r,q}$ is the identity or, with rotary embeddings, a rotation that depends on the difference of the positions. The mask is arbitrary, as long as some token attends to itself and to another token. With rotary embeddings, at the standard angles, some token attends to itself and to the two tokens before it. Without skips, every token attends to itself.
+
+\para{Query-key normalization.} In the released models queries and keys pass through RMSNorm and are multiplied by gains, a form of query-key normalization \citep{henry2020qknorm}. The score is $\nu(v_rW_{Q,i})\,\dg{\gamma_Q}\,\mathcal R_{r,q}\,\dg{\gamma_K}\,\nu(v_qW_{K,i})^\top/\sqrt{d_h}$, with $\nu$ an RMSNorm on $\R^{1\times d_h}$ and rows $\gamma_Q, \gamma_K \in \R^{1\times d_h}$ that the heads of a layer share. \Cref{thm:basis,thm:fd,thm:pathway} hold for such layers as well (\cref{app:prf-qk}).
+
+\para{Networks.} In \eqref{eq:net} let $d \ge 2$ and $\din, \dout \ge d$, and let the inputs range over all matrices $x$ with $\din$ columns, with one timestep for all tokens. A layer without a scale or a gate is one with $s_\ell = \one^\top$ or $g_\ell = \one^\top$ fixed. In \cref{thm:fd} every layer has a scale and a gate of its own, or layers share them, and all $K$ entries are free. For the residual network it is enough that one scale or gate is free; those that are fixed do not count in $K$.
+
+\para{Qwen-Image-2.1.} The transformer has $L/2 = 32$ blocks of an attention and a SwiGLU layer, $d = 4096$, $H = 32$ heads of width $128$ with query-key normalization and rotary embeddings on three axes, and $\dhid = 12288$. It has no biases, and LayerNorm without gains. The input sequence holds text tokens, tokens of condition images and tokens of the target image. A text token with the embedding $c \in \R^{1\times\dctx}$, $\dctx = 4096$, enters as
+\begin{equation}\label{eq:text}
+\mathrm{GELU}\big(\nu(c)\dg{\gamma}\,T_1\big)\,T_2, \qquad T_1 \in \R^{\dctx\times d},\ T_2 \in \R^{d\times d},
+\end{equation}
+with RMSNorm $\nu$ and a gain $\gamma$. An image token $x \in \R^{1\times\din}$ enters as $xE$, and the output at the target tokens is read through $D$, with $\din = \dout = 64$. A text token attends to the tokens before it, and the tokens of an image attend to these and to each other, so target tokens attend to all tokens. The modulation is \eqref{eq:pathway} without biases, with $d_c = d$: all attention layers share the scale $1 + \varphi(t)M_1$ and the gate $\tanh(\varphi(t)M_2)$, all MLP layers share another such pair, and the readout has the scale $1 + \varphi(t)M_5$. Text and condition tokens use the modulation at $t = 0$, target tokens the one at $t$. We read this off the published code \citep{vonplaten2022diffusers} and the weight files. GELU is its $\tanh$ approximation in all three designs, and the proof of \cref{thm:qwen} holds for both. \Cref{fig:full} shows the whole network.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/qwen_image_21_graph.pdf}
+\caption{\textbf{Qwen-Image-2.1 in full.} Gray boxes are weights, with the sizes of the matrices, and yellow is the timestep pathway. The green numbers count the redundant parameters at the place where they act, in one block for those inside the frame. Together they are the $17{,}180{,}736$ of \cref{thm:qwen}.}
+\label{fig:full}
+\end{figure}
+
+\para{The scope of \cref{thm:qwen}.} The theorem is about this design at any sizes with $Hd_h = d$, $d_h$ even, $\dhid \ge d$ and $d_c = d$, and with $\din, \dout \ge 3$ in the place of the condition above. All normalizations have $\varepsilon > 0$, and the rotation planes of one axis have different frequencies between $0$ and $\pi$. The inputs range over all sequences with at least two text tokens and with target images that vary in height and in width, and over the timesteps of an interval.
+
+\para{Qwen-Image.} The transformer has $60$ blocks with $d = 3072$ and $H = 24$ heads of width $128$. An image stream and a text stream each have query, key, value and output matrices with biases, query-key gains, and GELU layers of $12288$ hidden units. The attention runs over the tokens of both streams together. Every block computes from $\varphi(t)$, with weights and biases, a scale, a gate and a vector that is added after the scale, the \emph{shift}, for each layer of each stream. The readout has a scale and a shift. The text enters through an RMSNorm with a gain and a linear map $T$. The output is that of the image stream. \Cref{fig:graphs} leaves out the shifts and biases of Qwen-Image and Wan and the gains of their normalizations.
+
+\para{Wan~2.2.} T2V-A14B has two networks with $40$ blocks, $d = 5120$ and $\dhid = 13824$, and TI2V-5B has one with $30$ blocks, $d = 3072$ and $\dhid = 14336$. The heads have width $128$. A block has a self-attention layer with rotary embeddings, a cross-attention layer from the video to the text, and a GELU layer. All matrices have biases, and the RMSNorms of queries and keys run over all heads together, with gains of $d$ entries. The first and the last layer of a block have a scale, a shift and a gate, the six rows $m_\ell + \varphi(t)M + m$ with $1$ added to the scales. Here $M$ and $m$ are shared by the blocks, and $m_\ell$ belongs to the block. The cross-attention layer reads a LayerNorm with a gain and a bias and has no modulation. The readout has the scale $1 + m' + e(t)$ and the shift $m'' + e(t)$, where $e(t)$ is the argument of the outer $\silu$ in \eqref{eq:pathway}. The text enters as $c = \mathrm{GELU}(\,\cdot\,T_1 + b_1)\,T_2 + b_2$, and the keys and values of every cross-attention layer read $c$. In TI2V-5B the timestep can differ between the tokens, for instance $t = 0$ for a given first frame.
+
+\section{Proofs}\label{app:proofs}
+
+\subsection{\texorpdfstring{\cref{thm:basis}}{Theorem 1} under LayerNorm}\label{app:prf-basis}
+
+Under LayerNorm a layer sees a hidden state only through $hP$, so a change of basis is an orthogonal $Q$ with $Q\one = \pm\one$, which commutes with $P$. At timestep $j$ the equation is now $P\,Q^\top\dg{s_j}\,W = P\dg{s'_j}\,W'$.
+
+\begin{proposition}[LayerNorm]\label{prop:lnbasis}
+Let $Q$ be orthogonal with $Q\one = \pm\one$, let $d \ge 4$, let $W$ have $d$ rows and rank $d$, and let the scales $s_1, s_2, s_3$ be such that any three of the vectors $\sigma_i = (s_{1,i}, s_{2,i}, s_{3,i})$, $i = 1, \dots, d$, are linearly independent. If $P\,Q^\top\dg{s_j}\,W = P\dg{s'_j}\,W'$ for $j = 1, 2, 3$, with scales $s'_j$ without zero entries, then there are a permutation matrix $\Pi$ and a sign with $PQ = \pm P\,\Pi$.
+\end{proposition}
+
+\begin{proof}
+Let $Z = W'W^+$ with a right inverse $W^+$ of $W$. The kernel of $P$ is spanned by $\one$, so $Q^\top\dg{s_j} - \dg{s'_j}\,Z = \one w_j$ with rows $w_j$. For fixed $i$, the entries in column $i$ for the three timesteps say that
+\begin{equation}\label{eq:lnthree}
+Q_{ik}\,\sigma_i - Z_{ki}\,\sigma'_k = \omega_i \in \R^3 \qquad\text{for all } k,
+\end{equation}
+with $\sigma'_k = (s'_{1,k}, s'_{2,k}, s'_{3,k})$ and $\omega_i = (w_{1,i}, w_{2,i}, w_{3,i})$.
+
+First let $\omega_i = \kappa_i\sigma_i$ for all $i$, with numbers $\kappa_i$. Then $(Q_{ik} - \kappa_i)\,\sigma_i = Z_{ki}\,\sigma'_k$, and as the $\sigma_i$ are pairwise not parallel, for every $k$ at most one $i$ has $Q_{ik} \neq \kappa_i$. So column $k$ of $Q$ is $\kappa + m_ku_{i(k)}$, with the column $\kappa$ of the numbers $\kappa_i$, a unit vector $u_{i(k)}$ and a number $m_k$. If $\kappa = 0$, $Q$ is a signed permutation, and $Q\one = \pm\one$ makes all signs equal. If $\kappa \neq 0$, put $x_k = \kappa_{i(k)}m_k$. Two orthogonal columns with $i(k) \neq i(l)$ give $x_k + x_l = -\norm\kappa^2$. Two columns with $i(k) = i(l)$ would give $x_k + x_l + m_km_l = -\norm\kappa^2$; as $Q$ has rank $d$, at most one such pair exists, and comparing it with two other columns gives $x_k = x_l = -\norm\kappa^2/2$ and $m_km_l = 0$, a contradiction to $x_k, x_l \neq 0$. So $i(\cdot)$ is a permutation and, as $d \ge 3$, $x_k = -\norm\kappa^2/2$ for all $k$. The columns have norm one, so $m_k = \pm1$. Hence $\norm\kappa^2 = d\,\norm\kappa^4/4$, so $\norm\kappa^2 = 4/d$ and $\kappa_{i(k)} = -2m_k/d$. With $Q\one = \pm\one$ all $m_k$ are equal, and $Q = \pm(\Pi - 2\,\one\one^\top/d)$ with a permutation matrix $\Pi$. So $PQ = \pm P\,\Pi$.
+
+Now let $\omega_i$ not be a multiple of $\sigma_i$ for some $i$. By \eqref{eq:lnthree} all $\sigma'_k$ then lie in the plane $\Omega_i$ of $\sigma_i$ and $\omega_i$. If all $\sigma'_k$ are multiples of one vector, this vector is not parallel to $\sigma_i$, and \eqref{eq:lnthree} gives the same $Q_{ik}$ for all $k$. If they are not, they span $\Omega_i$. Of any three indices, one, say $l$, has $\sigma_l \notin \Omega_i$. If $\omega_l$ were not a multiple of $\sigma_l$, the $\sigma'_k$ would also span the plane of $\sigma_l$ and $\omega_l$, which is not $\Omega_i$. So $\omega_l = \kappa_l\sigma_l$, and $(Q_{lk} - \kappa_l)\,\sigma_l = Z_{kl}\,\sigma'_k$ gives $Q_{lk} = \kappa_l$ for all $k$. In both cases $Q$ has a row of equal entries $\pm1/\sqrt d$, whose sum is $\pm\sqrt d$. But the row sums of $Q$ are $\pm1$, a contradiction.
+\end{proof}
+
+\subsection{Query-key normalization}\label{app:prf-qk}
+
+For rows $a, b \in \R^{1\times d}$ let $\sigma_{\mathcal R}(a, b) = \nu(aW_Q)\,\dg{\gamma_Q}\,\mathcal R\,\dg{\gamma_K}\,\nu(bW_K)^\top$ be the score of a head without the factor $1/\sqrt{d_h}$. With rotary embeddings the matrices $\mathcal R$ rotate $d_h/2$ coordinate planes. We say that a set of these matrices \emph{separates the planes} if only the matrices that act on every plane as a multiple of a rotation commute with all products $\mathcal R\,\mathcal R'^{-1}$ of its members.
+
+\begin{lemma}[Scores]\label{lem:scores}
+Let $\mathcal A$ be a union of linear subspaces of $\R^{1\times d}$ that spans it, and let $\mathcal B$ be $\R^{1\times d}$ or a hyperplane in it. Along a direction $(\dot W_Q, \dot W_K, \dot\gamma_Q, \dot\gamma_K)$ let $\dot\sigma_{\mathcal R}(a, b) = 0$ for all $a \in \mathcal A$, $b \in \mathcal B$ and all $\mathcal R$ in a set that separates the planes. If $\mathcal B$ is a hyperplane, let there also be one $\mathcal R$, a rotation of the planes, such that every $a \in \mathcal A$ has a row $b \notin \mathcal B$ with $\dot\sigma_{\mathcal R}(a, yb) = 0$ for all numbers $y$. Let $W_Q$ and the restriction of $W_K$ to $\mathcal B$ have rank $d_h$, let the gains have no zero entries, and let the two entries of $\gamma_K$ in every plane have different squares. Let $0$ be the only diagonal matrix $\Xi$ with $q\,\Xi\,q^\top = 0$ for all $q \in \mathcal A W_Q$. Then $\dot W_Q = 0$, $\dot W_K = 0$, and there is one number $\alpha$ for every plane such that $\dot\gamma_K = \alpha\gamma_K$ and $\dot\gamma_Q = -\alpha\gamma_Q$ on its two coordinates.
+\end{lemma}
+
+\begin{proof}
+Let $q = aW_Q$, $k = bW_K$, $\dot q = a\dot W_Q$, $\dot k = b\dot W_K$, $\varrho_q^2 = \norm q^2/d_h + \varepsilon$ and $G = \dg{\gamma_Q}\,\mathcal R\,\dg{\gamma_K}$. As $\dot\nu = \dot q/\varrho_q - (q\dot q^\top)\,q/(d_h\varrho_q^3)$, the hypothesis says that
+\[
+\varrho_k^2\big(\varrho_q^2\,\dot q - q\dot q^\top q/d_h\big)Gk^\top + \varrho_q^2\,qG\big(\varrho_k^2\,\dot k - k\dot k^\top k/d_h\big)^\top + \varrho_q^2\varrho_k^2\,q\dot Gk^\top = 0 .
+\]
+Put $xa$ and $yb$ in the place of $a$ and $b$. The terms in $xy$ are $\varepsilon^2$ times
+\begin{equation}\label{eq:bilinear}
+\dot q\,Gk^\top + qG\dot k^\top + q\dot Gk^\top = 0 .
+\end{equation}
+Subtracting it leaves $\big(q\dot q^\top\varrho_k^2 + k\dot k^\top\varrho_q^2\big)\,qGk^\top = 0$. On a subspace of $\mathcal A$ on which $q$ is not identically zero, neither is $qGk^\top$, so the bracket vanishes, and its terms in $x^2$ and in $y^2$ are $\varepsilon\,q\dot q^\top = 0$ and $\varepsilon\,k\dot k^\top = 0$. There is such a subspace, and on the others $q\dot q^\top = 0$ as well.
+
+Equation \eqref{eq:bilinear} is linear in $a$, so it holds for all $a \in \R^{1\times d}$. If $aW_Q = 0$, it gives $a\dot W_QGk^\top = 0$ for all $k \in \R^{1\times d_h}$, so $a\dot W_Q = 0$. Hence $\dot W_Q = W_QX$ with a matrix $X$, and in the same way $\dot W_K = W_KX'$ on $\mathcal B$. Then \eqref{eq:bilinear} is $XG + GX'^\top + \dot G = 0$. With $Y = \dg{\gamma_Q}^{-1}(X\dg{\gamma_Q} + \dg{\dot\gamma_Q})$ and $Y' = (\dg{\gamma_K}X'^\top + \dg{\dot\gamma_K})\,\dg{\gamma_K}^{-1}$ this reads $Y\mathcal R + \mathcal RY' = 0$ for all $\mathcal R$ in the set. So $Y'$ commutes with all $\mathcal R'^{-1}\mathcal R$, and it is a multiple of a rotation on every plane and zero between the planes. From $kX'k^\top = k\dot k^\top = 0$ for all $k$, $X'$ is antisymmetric. As $Y'_{ce} = \gamma_{K,c}\,X'_{ec}/\gamma_{K,e}$ for $c \neq e$, $X'$ vanishes between the planes, and in a plane $\{c, e\}$ the equation $Y'_{ce} = -Y'_{ec}$ gives $X'_{ec}\,(\gamma_{K,c}^2 - \gamma_{K,e}^2) = 0$. So $X' = 0$, and $\dot\gamma_K = \alpha\gamma_K$ with one $\alpha$ for each plane. Now $Y = -Y'$ is diagonal, so $X$ is diagonal, and $qXq^\top = q\dot q^\top = 0$ on $\mathcal AW_Q$ gives $X = 0$ and $\dot\gamma_Q = -\alpha\gamma_Q$.
+
+If $\mathcal B$ is a hyperplane, $\dot W_K = uw$ with a row $w$ and a column $u$ that vanishes on $\mathcal B$. Take $a$, $b \notin \mathcal B$ and $\mathcal R$ as in the hypothesis. The part of the direction at the gains leaves the score unchanged, so the terms in $y$ give $\varepsilon\,(bu)\,qGw^\top = 0$, thus $aW_QGw^\top = 0$. This holds for all $a \in \mathcal A$, so $Gw^\top = 0$ and $w = 0$.
+\end{proof}
+
+Without rotary embeddings, $\mathcal R = I$, the same argument with $\mathcal A = \mathcal B = \R^{1\times d}$ shows that $X$ and $X'$ are antisymmetric, and $Y = -Y'$ gives $X = X' = 0$ if the squares of $\gamma_{Q,c}\gamma_{K,c}$ are pairwise different. One number $\alpha$ per coordinate is left.
+
+\para{The functional dimension without conditioning.} Under pre-RMSNorm, (F2) holds for networks in which queries and keys are normalized, with $\Lsym = H\,d_h^2 + d_h/2$ for an attention layer with rotary embeddings, and $H\,d_h^2 + d_h$ without. The symmetries are those of values and outputs, one matrix per head, and those of \cref{lem:scores}. For the equality we go through the proofs of Theorems~4 and~5 of \citet[Appendix~C]{karbevski2026skips}, which use the scores in four places. \emph{(1)~Free attention weights.} When the queries of a layer are multiplied by a large number $\lambda$, here the gains $\gamma_Q$, its attention weights behave like independent variables. The proof needs that, for almost all weights, no rational combination of the scores of all heads is identically zero, where scores between two tokens $r \neq q$ in both directions are taken together. Let a combination have the coefficient $\kappa \neq 0$ at a score of head $i$. At weights with $W_{Q,j} = 0$ for $j \neq i$ only the scores of head $i$ remain, and for suitable $W_{Q,i}$ and $W_{K,i}$ the two directions are linearly independent functions. So the combination is not identically zero at these weights, and the weights at which it is have measure zero. There are countably many combinations. \emph{(2)~Even and odd parts.} The proofs separate the score of $r$ for itself from that of $r$ for $q$ by replacing $v_q$ by $-v_q$. The normalized score is odd in $v_q$ as well. \emph{(3)~Polynomials.} In the skipless case the derivative of the output of a layer is a polynomial in the rows that it reads, and an identity extends from an open set to all rows. With normalized scores the derivative is analytic, which is enough. \emph{(4)~The end.} The proofs find that the derivative of $\sigma_{\mathcal R}(a, b)$ vanishes for rows $a$ and $b$ of norm $\sqrt d$, which suffices for bilinear scores, in the skipless case after $\dot W_Q$ and $\dot W_K$ are replaced by $\dot W_Q + ZW_Q$ and $\dot W_K + ZW_K$ with the change of basis $Z$ at the hidden state. For $\varepsilon > 0$ the same step gives it for all rows, because the derivative of the sum of the layers then vanishes at all hidden states in the residual case, and because the numbers $c(a)$ of that proof vanish in the skipless case. \Cref{lem:scores} with $\mathcal A = \mathcal B = \R^{1\times d}$ then leaves the symmetries above.
+
+\subsection{Free modulation (\texorpdfstring{\cref{thm:fd}}{Theorem 2}, \texorpdfstring{\cref{cor:gain}}{Corollary 3})}\label{app:prf-fd}
+
+\begin{proof}[Proof of \cref{thm:fd}]\prfanchor{prf:fd}
+Let $t_1, \dots, t_S$ be the timesteps. We write $u^j$ for a scale $s_\ell(t_j)$ and $g^j$ for a gate $g_\ell(t_j)$, and $\mu^j = \dot u^j/u^j$ for the entrywise quotient.
+
+\emph{Reduction to one timestep.} At $t_j$ the network is \eqref{eq:plain} with the weights $E$, $\dg{u^j}\Wread^{\ell}$, $\Wwrite^{\ell}\dg{g^j}$ and $\dg{u^j}D$. For $S = 1$ the map from the parameters to these weights is a submersion wherever the modulation has no zero entry, and its kernel, which consists of the rescalings, has dimension $K$. So the functional dimension is that of \eqref{eq:plain}, which is (F2), and $\Par$ exceeds the number of its weights by $K$. Let $S \ge 2$. For almost all parameters, the weights at every $t_j$ are generic for \eqref{eq:plain}. By (F2) the flat directions of \eqref{eq:plain} at generic weights are those of the changes of basis and of the layer symmetries, since these are flat and move almost all weights in independent directions \citep[Lemma~15]{karbevski2026skips}, so that their number is right. So a direction of the parameters is flat if and only if for every $j$ there are antisymmetric matrices $\Xi^j_0, \dots, \Xi^j_L$, all equal if the network has skips, and layer symmetries such that
+\begin{align}
+\dot E &= E\,\Xi^j_0, \label{eq:E}\\
+\dg{\dot u^j}\,\Wread^{\ell} + \dg{u^j}\,\dot W_{\mathrm{read}}^{\ell} &= -\Xi^j_{\ell-1}\dg{u^j}\,\Wread^{\ell} + \dg{u^j}\,\Wread^{\ell}\circ X^j_\ell, \label{eq:R}\\
+\dot W_{\mathrm{write}}^{\ell}\dg{g^j} + \Wwrite^{\ell}\dg{\dot g^j} &= \Wwrite^{\ell}\dg{g^j}\,\Xi^j_\ell - X^j_\ell\circ\Wwrite^{\ell}\dg{g^j}, \label{eq:W}\\
+\dg{\dot u^j}D + \dg{u^j}\dot D &= -\Xi^j_L\dg{u^j}D. \label{eq:D}
+\end{align}
+Here $X^j_\ell$ stands for the layer symmetries of layer $\ell$. For a head they replace $W_{Q,i}$, $W_{K,i}$, $W_{V,i}$ by $W_{Q,i}X$, $-W_{K,i}X^\top$, $W_{V,i}X'$ and $W_{O,i}$ by $X'W_{O,i}$, where $X$ commutes with the rotations, and for a hidden unit of a gated layer they multiply $e_j$ and $a_j$ by a number. For $\tanh$ and GELU layers and for the gate columns $c_j$ these terms are zero. The rescalings and the layer symmetries are flat, and they are independent, since the $K$ rescalings are independent at the modulation, where the layer symmetries vanish. So the functional dimension is at most $\Par - K - \Lsym$. We show that a flat direction is a sum of these.
+
+\emph{A matrix without layer symmetries.} Let $W$ have $d$ rows and rank $d$, and let $\dg{\dot u^j}W + \dg{u^j}\dot W = -\Xi\dg{u^j}W$ for $j = 1, 2$ with one antisymmetric $\Xi$. With $Z = \dot WW^+$ and a right inverse $W^+$, the entries $i \neq k$ say that $u^j_iZ_{ik} + \Xi_{ik}u^j_k = 0$. For almost all $u^1$ and $u^2$ the determinant $u^1_iu^2_k - u^2_iu^1_k$ is not zero, so $Z_{ik} = \Xi_{ik} = 0$. Hence $\Xi = 0$, $\mu^j_i = -Z_{ii}$ is the same for all $j$, and $\dot W = -\dg{\mu}W$: the direction is a rescaling.
+
+\emph{With skips.} As $E$ has rank $d$, \eqref{eq:E} gives one matrix $\Xi$ for all $j$. Apply the last step to \eqref{eq:D}: $\Xi = 0$, and $D$ and its scale move by rescalings.
+
+\emph{Without skips, the first hidden state.} By \eqref{eq:E} again $\Xi^j_0 = \Xi$ for all $j$. If the first layer is an MLP layer, the last step applies to its read or to its matrix of gate columns, and $\Xi = 0$. Let it be an attention layer, and let $M_i = W_{Q,i}W_{K,i}^\top$. By \eqref{eq:R}, $\dot M_i = -\Psi^jM_i - M_i\Psi^{j\top}$ with $\Psi^j = \dg{u^j}^{-1}\Xi\dg{u^j} + \dg{\mu^j}$, because the terms of $X^j$ cancel. So $\Theta = \Psi^1 - \Psi^2$ solves $\Theta M_i + M_i\Theta^\top = 0$ for every head. This is a linear system for $\Xi$ and $\mu^1 - \mu^2$. It has only the zero solution for almost all weights and scales if this is so at one choice of them. Take $M_i$ diagonal, with nonzero entries $m_c$ at the $d_h$ indices $c$ of the $i$-th block of coordinates and zeros elsewhere. The entry $(c, e)$ is $\Theta_{ce}m_e + m_c\Theta_{ec}$ if $c$ and $e$ are in block $i$, and $\Theta_{ce}m_e$ if only $e$ is. As $\Theta_{ce} = \Xi_{ce}\,(u^1_e/u^1_c - u^2_e/u^2_c)$ for $c \neq e$, all $\Xi_{ce}$ vanish for generic scales and $m_c$. The diagonal entries give $\mu^1 = \mu^2$. With normalized queries and keys, the scores are $\nu(aW_{Q,i})\cdots$, their symmetries by \cref{lem:scores} do not move $W_{Q,i}$, and \eqref{eq:R} at $W_{Q,1}, \dots, W_{Q,H}$ is the equation without layer symmetries for the $d\times d$ matrix $W_Q$ of all heads.
+
+\emph{Layer by layer.} Let $\Xi^j_{\ell-1} = 0$ for all $j$. Then \eqref{eq:R} shows that $\mu^j$ and $X^j_\ell$ do not depend on $j$. For $\tanh$ and GELU layers and for the gate columns, $\dg{\mu^j}W = -\dot W$. For the value columns of a gated layer, $\dot e_k + \mu\odot e_k$ is then a multiple of $e_k$ that does not depend on $j$. For an attention layer, $\dg{\mu^j}M_i + M_i\dg{\mu^j} = -\dot M_i$, whose diagonal entries give $\mu^j$ if $M_i$ has no zero there, and as $W_{Q,i}$ and $W_{V,i}$ have rank $d_h$, \eqref{eq:R} gives $X$ and $X'$. With normalized queries and keys, $W_Q$ gives $\mu^j$ as in a GELU layer, and the gains do not depend on $j$. So $\Wread^{\ell}$ moves by a rescaling and a layer symmetry. In \eqref{eq:W} the matrix $\dot W_{\mathrm{write}}^{\ell} + X_\ell\circ\Wwrite^{\ell}$ now does not depend on $j$. Multiply by a left inverse of $\Wwrite^{\ell}$, which has rank $d$: with a matrix $Z$ that does not depend on $j$,
+\begin{equation}\label{eq:gate}
+\Xi^j_\ell = \dg{g^j}^{-1}Z\dg{g^j} + \dg{\dot g^j/g^j} .
+\end{equation}
+Antisymmetry gives $Z_{ik}\,(g^j_k)^2 + Z_{ki}\,(g^j_i)^2 = 0$ for $i \neq k$ and $j = 1, 2$, so $Z_{ik} = 0$ if $(g^1_k/g^1_i)^2 \neq (g^2_k/g^2_i)^2$. Hence $\Xi^j_\ell = 0$, $\dot g^j/g^j$ does not depend on $j$, and $\Wwrite^{\ell}$ moves by a rescaling and the layer symmetry $X_\ell$. This proves the step from $\ell - 1$ to $\ell$. With skips all $\Xi^j_\ell$ vanish from the start, and the same argument applies to every layer. At the end \eqref{eq:D} with $\Xi^j_L = 0$ is a rescaling. If layers share a scale or a gate, their rescalings are the same, since $\dot u^j/u^j$ and $\dot g^j/g^j$ are.
+\end{proof}
+
+\Cref{cor:gain} is the difference of the values in \cref{thm:fd}, where $\Par$ grows by $K$ with every timestep. If only some of the matrices are modulated, the proof with skips needs one free scale or one free gate. Behind a scale one uses a matrix of rank $d$ without layer symmetries or, in an attention layer, the matrices $M_i$ as above, and before a gate \eqref{eq:gate}.
+
+\subsection{The timestep pathway (\texorpdfstring{\cref{thm:pathway}}{Theorem 4})}\label{app:prf-pathway}
+
+Let $0 < \omega_1 < \dots < \omega_R$ be the frequencies in $\tau(t) = (\cos\omega_1t, \dots, \cos\omega_Rt, \sin\omega_1t, \dots, \sin\omega_Rt)$. We write $z = \tau(t)A + a$ and $e = \silu(z)B + b$ for the arguments of the two activations in \eqref{eq:pathway}, so $\varphi = \silu(e)$. Without biases, $a$ and $b$ are zero and do not move.
+
+\begin{lemma}[The pathway]\label{lem:pathway}
+For almost all $A$, $a$, $B$ and $b$, and for almost all $A$ and $B$ if there are no biases, the following holds on every interval.\\
+\textup{\textbf{(i)}} The functions $1, \varphi_1, \dots, \varphi_{d_c}$ of $t$ are linearly independent.\\
+\textup{\textbf{(ii)}} If $\dot\varphi = \varphi X + x$ for all $t$, with a matrix $X$ and a row $x$, along a direction $(\dot A, \dot a, \dot B, \dot b)$, then this direction is zero.\\
+\textup{\textbf{(iii)}} If $\varphi v = \kappa\sinh(2\varphi w)$ for all $t$, with columns $v$ and $w$, $w$ without zero entries, and a number $\kappa$, then $\kappa = 0$ and $v = 0$.\\
+\textup{\textbf{(iv)}} Let $\tau$ take pairwise different values at $t_1, \dots, t_S$, $S \le d_c$. For almost all $A$, $a$, $B$ and $b$, and also without biases, the rows $\varphi(t_1), \dots, \varphi(t_S)$ are linearly independent.
+\end{lemma}
+
+\begin{proof}
+The function $\silu(z) = z/(1 + e^{-z})$ is meromorphic on $\C$. Its poles are simple and form the set $\mathcal P = i\pi(2\mathbb Z + 1)$, and at them $\silu'$ has double poles. The functions $z_j$ are entire.
+
+\emph{Poles of $e$.} As $\operatorname{Im}t \to \infty$, $z_j(t) = \beta_je^{-i\omega_Rt}(1 + o(1))$, uniformly in $\operatorname{Re}t$, where $2\beta_j$ is the sum of the coefficient of $\cos\omega_Rt$ and $i$ times that of $\sin\omega_Rt$, which is not zero for almost all $A$. By Rouch\'e's theorem $z_j$ therefore takes every value in $\mathcal P$ of large modulus at points with arbitrarily large imaginary part, and there its derivative is not zero. Let $t_*$ be such a point. For almost all $A$ and $a$ no other $z_l$ is in $\mathcal P$ at $t_*$: given $z_j$, there are countably many such points, and $z_l(t_*)$ is a nonconstant affine function of column $l$ of $A$. So $\silu(z_j)$ has a simple pole at $t_*$, the other $\silu(z_l)$ are analytic there, and every $e_k$ has a simple pole at $t_*$ if $B$ has no zero entry.
+
+\emph{Poles of $\varphi$.} Near its pole $t_*$, $e_k$ takes every value in $\mathcal P$ of large modulus once, at points $t_n \to t_*$, where its derivative is not zero. For almost all $B$ and $b$, no other $e_l$ is in $\mathcal P$ at these points, by the same count. So at $t_n$ the function $\varphi_k$ has a simple pole, and the others are analytic.
+
+\emph{(i) and (iii).} The identities extend from an interval to the complement in $\C$ of the poles and their limit points, which is connected. In $c_0 + \sum_kc_k\varphi_k = 0$ the pole at $t_n$ gives $c_k = 0$. In (iii), $\varphi w$ has a simple pole at $t_n$, so $\sinh(2\varphi w)$ has an essential singularity, and $\varphi v$ has at most a pole. So $\kappa = 0$, and $v = 0$ by (i).
+
+\emph{(ii).} We have $\dot\varphi_k = \silu'(e_k)\,\dot e_k$. At $t_n$, $\silu'(e_k)$ has a double pole and $\varphi X + x$ at most a simple one, so $\dot e_k(t_n) = 0$ for all large $n$. The function
+\[
+\dot e_k = \sum_j\big(\silu'(z_j)\,\dot z_jB_{jk} + \silu(z_j)\,\dot B_{jk}\big) + \dot b_k
+\]
+is meromorphic at $t_*$, the limit of its zeros $t_n$, so it vanishes identically. At $t_*$ the term $\silu'(z_j)\,\dot z_jB_{jk}$ would have a double pole and the others at most a simple one, so $\dot z_j(t_*) = 0$. Now $\dot z_j = \tau\dot A_{\cdot j} + \dot a_j$ is a trigonometric polynomial with the same frequencies. If it is not identically zero, it equals $\beta e^{-i\omega t}(1 + o(1))$ as $\operatorname{Im}t \to \infty$ with $\beta \neq 0$ and $\omega \in \{0, \omega_1, \dots, \omega_R\}$, so it has no zeros with large imaginary part. But the points $t_*$ have arbitrarily large imaginary part. So $\dot z_j = 0$, that is $\dot A = 0$ and $\dot a = 0$. In what is left of $\dot e_k = 0$, the simple poles of $\silu(z_j)$ at $t_*$ give $\dot B_{jk} = 0$, and then $\dot b_k = 0$.
+
+\emph{(iv).} The minors of the matrix with the rows $\varphi(t_j)$ are analytic in the weights, so one choice suffices, and we take $a = 0$ and $b = 0$. Put $x_j = \silu(\tau(t_j)A)$. The columns of the matrix are $(\silu(x_1\beta), \dots, \silu(x_S\beta))$ for the columns $\beta$ of $B$. So it suffices that $\sum_j\lambda_j\silu(x_j\beta) = 0$ for all $\beta$ only if all $\lambda_j$ are zero. For almost all $A$ no $x_j$ is zero, and none is an odd multiple $nx_k$ of another one: to first order in $A$ this would mean $\tau(t_j) = n\tau(t_k)$, so $n = \pm1$, since all rows $\tau(t)$ have the norm $\sqrt R$. But $n = 1$ is excluded, and $n = -1$ as well because $\silu$ is not odd. Hence for almost all $\beta$ the numbers $y_j = x_j\beta$ are not zero, and no quotient of two of them is an odd integer. The function $\sum_j\lambda_j\silu(sy_j)$ vanishes for all real $s$, and at $s = i\pi/y_k$ its term $j = k$ is the only one with a pole. So $\lambda_k = 0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:pathway}]\prfanchor{prf:pathway}
+\emph{(ii).} The rows $\varphi(t_1), \dots, \varphi(t_S)$ are linearly independent for almost all weights by \cref{lem:pathway}(iv), so $M$ can give the modulations at the $S$ timesteps any values, also if they pass through $\tanh$, with values in $(-1, 1)$. The map from the weights of the pathway to the $S\cdot K$ free entries is then a submersion, and the functional dimension is that of \cref{thm:fd}.
+
+\emph{(i).} The rescalings and the layer symmetries are flat, where a rescaling by $\lambda$ now multiplies a column of $M$ and an entry of $m$ (for a scale $1 + \varphi M + m$, the entry of $1 + m$). So the functional dimension is at most $\Par - K - \Lsym$. Let a direction be flat at all timesteps of the interval. For almost all weights, almost all pairs $(t, t')$ of timesteps give modulations that are generic in the sense of the proof of \cref{thm:fd} for $S = 2$, since $M$ and $m$ can give the modulations at $t$ and $t'$ any values if $\tau(t) \neq \tau(t')$, by \cref{lem:pathway}(iv). For such a pair that proof gives $\dot\mu = \lambda\odot\mu$ for the modulations $\mu(t)$ and $\mu(t')$, with one row $\lambda$ that the direction at the matrices $\Wread$, $\Wwrite$ and $D$ determines, up to their layer symmetries. So $\lambda$ is the same for all these pairs, and $\dot\mu(t) = \lambda\odot\mu(t)$ holds for all $t$ by continuity. With $\mu = \varphi M + m$, where the constant in a scale is included in $m$, this is
+\[
+\dot\varphi M + \varphi\dot M + \dot m = \varphi M\dg\lambda + \lambda\odot m .
+\]
+As $d_c \le K$, $M$ has a right inverse for almost all weights, so $\dot\varphi = \varphi X + x$, and \cref{lem:pathway} gives $\dot A = 0$, $\dot a = 0$, $\dot B = 0$, $\dot b = 0$. Then $\dot M = M\dg\lambda$ and $\dot m = \lambda\odot m$ by (i) of the lemma, a rescaling.
+
+In the form of Qwen-Image-2.1 the upper bound is that of the layer symmetries. The scales $1 + \varphi M$ give $\dot\varphi M + \varphi\dot M = \lambda + \varphi M\dg\lambda$ in the same way, so the direction at $A$ and $B$ is zero if the scales have at least $d_c$ entries, and the independence of $1$ and $\varphi$ gives $\lambda = 0$ and $\dot M = 0$. For the gates $\tanh(\varphi M')$ with $\dot\varphi = 0$, $\dot\mu = \lambda\odot\mu$ is $\varphi\dot M' = \tfrac12\,\lambda\odot\sinh(2\varphi M')$, and \cref{lem:pathway}(iii) gives $\lambda = 0$ and $\dot M' = 0$.
+\end{proof}
+
+\subsection{The design of Qwen-Image-2.1 (\texorpdfstring{\cref{thm:qwen}}{Theorem 5})}\label{app:prf-qwen}
+
+\prfanchor{prf:qwen}The listed symmetries are flat: those of the heads and of \cref{lem:scores}, the rescaling of each hidden unit, $\gamma \mapsto \gamma\odot\lambda$ with $T_1 \mapsto \dg\lambda^{-1}T_1$, and $T_2 \mapsto T_2 + v\one^\top$ and $E \mapsto E + v\one^\top$ with columns $v$, since $\one^\top P = 0$ and every matrix that reads the hidden states sees them through $P$. They are independent. It remains to show, at one choice of the weights, that there are no other flat directions. As the outputs are analytic in the weights, the rank of the Jacobian is then at least as large for almost all weights.
+
+\para{Notation.} At the timestep $t$ let $s$ and $g$ be the scale and the gate of the attention layers, $s'$ and $g'$ those of the MLP layers and $s''$ the scale of the readout, and let $s_0 = s(0)$. We choose finitely many timesteps, $0$ and at most $d - 1$ others, and call the set of the latter $\mathcal T$. The modulations at these timesteps take all values in an open set, as in the proof of \cref{thm:pathway}(ii). \emph{Generic} refers to the modulations and to all weights. Let $C_i = W_{V,i}W_{O,i}$ for the heads of the first layer, and $C = \sum_iC_i$. As every hidden state is read through $P$, we may work with its part $hP$. We use the following fact several times.
+
+\begin{lemma}[Diagonals]\label{lem:diagonals}
+Let $Z$ be a matrix with $d \ge 4$ rows, any three of which are linearly independent, let $u_1, u_2$ be rows without zero entries whose ratios $u_{2,i}/u_{1,i}$ are pairwise different, and let $P\big(\dg{\dot u_j}Z + \dg{u_j}\dot Z\big) = 0$ for $j = 1, 2$. Then $\dot u_1 = \lambda\odot u_1$, $\dot u_2 = \lambda\odot u_2$ and $\dot Z = -\dg\lambda Z$ with one row $\lambda$.
+\end{lemma}
+
+\begin{proof}
+There are rows $w_j$ with $\dg{\dot u_j}Z + \dg{u_j}\dot Z = \one w_j$. For row $i$ this is $\lambda_{j,i}Z_i + \dot Z_i = w_j/u_{j,i}$ with $\lambda_j = \dot u_j/u_j$. So $(\lambda_{1,i} - \lambda_{2,i})\,Z_i = w_1/u_{1,i} - w_2/u_{2,i}$ lies in the span of $w_1$ and $w_2$, which contains at most two rows of $Z$. For at least two indices $i$ both sides therefore vanish, so $w_1 = (u_{1,i}/u_{2,i})\,w_2$ with two different factors. Hence $w_1 = w_2 = 0$, and the claim follows.
+\end{proof}
+
+\para{Small writes and free variables.} Multiply the matrices $\Wwrite$ of all layers after the first attention layer by a number $\delta$, and divide by $\delta$ the columns of the Jacobian at the matrices $\Wread$ and gains of these layers and at the columns of the pathway matrices that give $s'$ and $g'$. This does not change its rank. As $\delta \to 0$ the Jacobian on a batch converges, and its rank is lower semicontinuous, so it suffices to find weights at which the limit has no other kernel. Let $h$ be the row of a target token after the first layer. In the limit, a direction is in the kernel if and only if, at all inputs,
+\begin{equation}\label{eq:limit}
+\Der N(hP)\big[(\dot h + \dot\Lambda)P\big]\,\dg{s''}D + N(hP)\big(\dg{\dot s''}D + \dg{s''}\dot D\big) = 0 .
+\end{equation}
+Here $\dot h$ is the derivative of $h$, and $\dot\Lambda$ is the derivative of the sum of the outputs of all later layers, read at the hidden states after the first layer, along the direction at their own matrices and, for MLP layers, at the columns of the pathway matrices that give $s'$ and $g'$. In the limit the entries of the direction at $A$ and $B$ do not enter $\dot\Lambda$.
+
+We treat the attention weights of all layers, and the numbers $y_j = 1/(1 + e^{-vc_j})$ for the hidden units of a SwiGLU layer at an input row $v$, as independent variables. This is the lemma ``Free variables'' of \citet[Appendix~C.3]{karbevski2026skips}: if the gains $\gamma_Q$ and the gate columns grow by a factor $\lambda$, and the rows $a_j$ shrink by it, then for arbitrarily large $\lambda$ the kernel is at most as large as the one for independent variables. Its proof only needs that the scores and the numbers $vc_j$ satisfy no rational linear relation on an open set of inputs. A relation between the numbers $vc_j$ alone would make a combination of the columns $c_j$ a multiple of $1/s'$, which is false for generic columns. A relation that contains a score is excluded as in \cref{app:prf-qk}, by setting $W_Q = 0$ in all other heads, also in the first layer, where the rows of the target tokens fill a space of at least two dimensions. Where $vc_j < 0$, $y_j$ is close to $0$ in the place of $1$, and the proof is the same. We apply it twice, first to the later layers with the first layer fixed, and then to the first layer. For the first step the hidden states of two target tokens after the first layer have to fill an open set. They do for suitable weights: if all heads of one token give almost all their weight to one text token, and all heads of the other to another text token, the two states move with the states of these two text tokens. The state of a text token contains its own embedded row, so it moves independently of the state of a target token that gives almost all its weight to another text token.
+
+\para{Step 1: the later layers.} Let $\varrho^2 = \norm{hP}^2 + d\varepsilon$ and $D_t = P\dg{s''}D$. Up to a positive factor, $\Der N(hP)[p]\,\dg{s''}D$ is $\varrho^2pD_t - (hp^\top)\,hD_t$ for a row $p = pP$. We use two consequences. If this vanishes for one $p$ and all $hP$ in an open set, then $p = 0$: the terms of degree $0$ and $2$ in $hP$ are $pD_t = 0$ and $(hp^\top)\,hD_t = 0$. If it vanishes for $p = hPRP$ with a matrix $R = PRP$, then $RD_t = 0$ and $hRh^\top = 0$, so $R$ is antisymmetric.
+
+\emph{Hidden units.} Let $c_j^t = P\dg{s'}c_j$, $e_j^t = P\dg{s'}e_j$ and $a_j^t = a_j\dg{g'}P$. The coefficient of $y_j^2$ in \eqref{eq:limit} is a multiple of the above expression at $p = a_j^t$ by the number $(hc_j^t)(h\dot c_j^t)(he_j^t)$, so $\dot c_j^t = 0$. The coefficient of $y_j$ then has $p = hR$ with $R = \dot e_j^ta_j^t + e_j^t\dot a_j^t$. This $R$ is antisymmetric with $RD_t = 0$. If it were not zero, its rank would be two and its row space would contain $a_j^t$, but $a_j^tD_t \neq 0$. So $R = 0$, and $\dot e_j^t = \mu_je_j^t$ and $\dot a_j^t = -\mu_ja_j^t$ with a number $\mu_j$, which may depend on $t$. Now compare two timesteps. \Cref{lem:diagonals} for the matrix of all $c_j$ gives $\dot s' = \lambda'\odot s'$ and $\dot c_j = -\dg{\lambda'}c_j$. Then $(\lambda' - \mu_j)\odot e_j + \dot e_j$ is a multiple of the vector $1/s'$ at each timestep, so $(\mu_j(t) - \mu_j(t'))\,e_j$ lies in the span of two such vectors. For generic $e_j$ this forces $\mu_j(t) = \mu_j(t')$, and then $\dot e_j = (\mu_j - \lambda')\odot e_j$. \Cref{lem:diagonals} for the transpose of $\Wwrite$ gives $\dot g' = \kappa'\odot g'$ and $\dot a_j = -\mu_ja_j - \kappa'\odot a_j$. So the direction at the MLP layers is a rescaling of $s'$ and one of $g'$, together with rescalings of the hidden units.
+
+\emph{Heads.} Let head $i$ of a later attention layer give the weight $\omega$ to another target token with the row $n_q$ of $N(hP)$, and $1 - \omega$ to the token itself, with the row $n_r$. The terms in $\omega^2$ have $p = (n_q - n_r)\dg sC_i\dg gP$ times a number, and for generic $n_q$ the above expression is not zero at this $p$, since $C_i\dg gD_t$ has rank at least two. So $\dot\sigma(n_r\dg s, n_q\dg s) = \dot\sigma(n_r\dg s, n_r\dg s)$ for the score $\sigma$ of the head, and the part that is odd in $n_q$ gives $\dot\sigma(n_r\dg s, n_q\dg s) = 0$. In the same way $\dot\sigma(n_r\dg s, n_q\dg{s_0}) = 0$ for text tokens. The rows $n\dg s$ with $n\one = 0$ form a hyperplane for every timestep, and generic hyperplanes of this kind span $\R^{1\times d}$. So \cref{lem:scores} applies, and only the gains move. The terms in $\omega$ have $p = (n_q - n_r)\dg s\,\dot C_i\dg gP$ with $\dot C_i$ the derivative of $W_{V,i}W_{O,i}$, so $P\dg s\,\dot C_i\dg gP = 0$ for all $t \in \mathcal T$. Hence $\dot C_i = (1/s)^\top\alpha + \beta\,(1/g)$ with a row $\alpha$ and a column $\beta$ that depend on $t$. If $\dot C_i$ had rank two, its column space would contain $(1/s)^\top$ for every $t$, and if it had rank one, its column space or its row space would be spanned by this vector or by $1/g$. For three generic timesteps neither is possible. So $\dot C_i = 0$, and only the symmetry of the head is left.
+
+\para{Step 2: the first layer at one timestep.} Now $\dot\Lambda = 0$. Fix $t \in \mathcal T$. Let $x$ be the row of a target token, and let $a = N(xEP)\dg s$ be what the first layer reads at it. Let $b = N(cP)\dg{s_0}$ be the same for a text token whose embedded row \eqref{eq:text} is $c$. The rows $b$ fill an open subset of the hyperplane $\mathcal H_0 = \{b : bv_0 = 0\}$ with $v_0 = (1/s_0)^\top$. Let head $i$ give the weight $\omega_i$ to the text token and $1 - \omega_i$ to the target token itself. With $\hat C_i = C_i\dg gP$ and $\hat C = \sum_i\hat C_i$,
+\[
+hP = \alpha + \textstyle\sum_i\omega_i\Delta_i, \qquad \alpha = xEP + a\hat C, \qquad \Delta_i = (b - a)\,\hat C_i,
+\]
+and $\Phi = \dot hP = \dot\alpha + \sum_i\omega_i\dot\Delta_i + \sum_i\omega_i(1 - \omega_i)\,\kappa_i\Delta_i$, where $\kappa_i$ is the derivative of the score of the text token minus that of the target token for itself. With $\dot D_t = P(\dg{\dot s''}D + \dg{s''}\dot D)$, \eqref{eq:limit} is
+\begin{equation}\label{eq:poly}
+\varrho^2\,(\Phi D_t + hP\dot D_t) = \big(hP\,\Phi^\top\big)\,hD_t, \qquad \varrho^2 = \norm{hP}^2 + d\varepsilon,
+\end{equation}
+an identity between polynomials in $\omega = (\omega_1, \dots, \omega_H)$.
+
+\emph{The normalization.} The polynomial $\varrho^2$ has degree two and is positive on $\R^H$, so it is irreducible over $\R$. The entries of $hD_t$ have degree one. Hence $\varrho^2$ divides $hP\Phi^\top$, and
+\begin{equation}\label{eq:split}
+hP\,\Phi^\top = \varrho^2\,l, \qquad \Phi D_t + hP\dot D_t = l\,hD_t,
+\end{equation}
+where $l = l_0 + \sum_il_i\omega_i$. The terms of degree two in the second equation are $-\kappa_i\Delta_iD_t = l_i\Delta_iD_t$ and $l_i\Delta_jD_t + l_j\Delta_iD_t = 0$ for $i \neq j$. For generic $b$ the rows $\Delta_iD_t$ and $\Delta_jD_t$ are linearly independent, so $l_i = 0$ and $\kappa_i = 0$ for all $i$. The terms of degree zero in the first equation are $\alpha\dot\alpha^\top = l_0\,(\norm\alpha^2 + d\varepsilon)$, so $l_0$ does not depend on $b$.
+
+\emph{The text token.} The terms in $\omega_i$ of the second equation are
+\begin{equation}\label{eq:linear}
+\big[(\dot b - \dot a)\,\hat C_i + (b - a)\,\dot{\hat C}_i\big]D_t + (b - a)\,\hat C_i\dot D_t = l_0\,(b - a)\,\hat C_iD_t .
+\end{equation}
+So $\dot b\,\hat C_iD_t$ is an affine function of $b$, for every $i$ and $t$. The columns of the matrices $\hat C_iD_t$, for all heads and generic timesteps, span $\R^d$. Therefore $\dot b = b\mathcal M + m$ on $\mathcal H_0$, with a matrix $\mathcal M$ and a row $m$ that do not depend on $t$. The matrix $\mathcal M$ may be changed by $v_0w$ with any row $w$. The part of \eqref{eq:linear} that is linear in $b$ shows that $l_0$ does not depend on $x$.
+
+\emph{The target token.} Let $r = m + a\mathcal M - \dot a$ and $B_i = \mathcal M\hat C_i + \dot{\hat C}_i - l_0\hat C_i$. For $\Delta = b - a$ we have $\dot\Delta_i - l_0\Delta_i = \Delta B_i + r\hat C_i$. The terms in $\omega_i\omega_j$ of the first equation in \eqref{eq:split} are
+\begin{equation}\label{eq:quadratic}
+\Delta\,\hat C_i\,(\Delta B_j + r\hat C_j)^\top + \Delta\,\hat C_j\,(\Delta B_i + r\hat C_i)^\top = 0
+\end{equation}
+for all $i$ and $j$. For a fixed $x$ this holds on the affine hyperplane $\Delta v_0 = -av_0$, and $av_0 \neq 0$ for generic $x$. A polynomial that vanishes there is a multiple of $\Delta v_0 + av_0$. The one in \eqref{eq:quadratic} has no constant term, so it is $(\Delta v_0 + av_0)\,\Delta p_{ij}$ with a column $p_{ij}$, and its quadratic part shows that $p_{ij}$ does not depend on $x$. The linear part is
+\begin{equation}\label{eq:rpart}
+\big(\hat C_i\hat C_j^\top + \hat C_j\hat C_i^\top\big)\,r^\top = (av_0)\,p_{ij} .
+\end{equation}
+The left kernel of $\hat C = C\dg gP$ is spanned by one row $k$. The sum of \eqref{eq:rpart} over all $i$ and $j$ determines $r$ up to multiples of $k$, so $r = (av_0)\,r_0 + \beta k$ with a fixed row $r_0$ and a number $\beta$ that depends on $x$. As $k\hat C_i\hat C_i^\top k^\top \neq 0$, \eqref{eq:rpart} for $i = j$ gives $\beta = \beta_0\,(av_0)$ with a fixed $\beta_0$. So $r = (av_0)\,r_1$ with a row $r_1$ that depends only on $t$. Put $\mathcal M_t = \mathcal M - v_0r_1$. Then
+\begin{equation}\label{eq:ab}
+\dot b = b\mathcal M_t + m \ \text{ on } \mathcal H_0, \qquad \dot a = a\mathcal M_t + m .
+\end{equation}
+With $\mathcal M_t$ in the place of $\mathcal M$, $r$ vanishes, and \eqref{eq:quadratic} says that $\Delta\hat C_iB_j^\top\Delta^\top + \Delta\hat C_jB_i^\top\Delta^\top = 0$. As $x$ varies, these $\Delta$ fill an open subset of $\R^{1\times d}$, so $\hat C_iB_j^\top + \hat C_jB_i^\top$ is antisymmetric for all $i$ and $j$.
+
+\emph{One rotation.} We claim that $B_i = \hat C_iY_t$ with one antisymmetric matrix $Y_t = PY_tP$. Write $\hat C_i = W_{V,i}O_i$ with $O_i = W_{O,i}\dg gP$, which has rank $d_h$. By its definition, $B_i$ is a matrix times $O_i$, plus $W_{V,i}$ times a matrix. Let $W_V = [W_{V,1} \mid \dots \mid W_{V,H}]$, which is invertible, and let $B_{ki}$ be the $k$-th block of $d_h$ rows of $W_V^{-1}B_i$. For $k \neq i$, $B_{ki} = F_{ki}O_i$ with a $d_h\times d_h$ matrix $F_{ki}$. Multiply $\hat C_iB_i^\top$ by $W_V^{-1}$ from the left and by its transpose from the right. The result is antisymmetric, and its blocks in the rows $k \neq i$ vanish, so $O_iB_{ki}^\top = O_iO_i^\top F_{ki}^\top = 0$ and $F_{ki} = 0$. So $B_i = W_{V,i}G_i$ with $G_i = B_{ii}$, and the same step for $i$ and $j$ gives $O_iG_j^\top + G_iO_j^\top = 0$. For the matrices $O$ and $G$ of all blocks, $OG^\top + GO^\top = 0$. The matrix $O = W_O\dg gP$ is injective on $P\R^d$, and $O^\top$ maps $\R^d$ onto $P\R^d$, so the column space of $G$, which is that of $GO^\top = -OG^\top$, lies in the one of $O$. Hence $G = OY_t$ with $Y_t = PY_tP$, and $O(Y_t + Y_t^\top)O^\top = 0$ makes $Y_t$ antisymmetric.
+
+\emph{Consequences.} Now $\dot\Delta_i = \Delta_i(Y_t + l_0)$. The terms in $\omega_i$ of the first equation in \eqref{eq:split} are $\alpha\dot\Delta_i^\top + \Delta_i\dot\alpha^\top = 2l_0\,\alpha\Delta_i^\top$, so $\Delta_i\big(\dot\alpha - \alpha(Y_t + l_0)\big)^\top = 0$. The rows $\Delta_i$ span those of $P$, so $\dot\alpha = \alpha(Y_t + l_0)$. With this, $\alpha\dot\alpha^\top = l_0\norm\alpha^2$, and the terms of degree zero give $l_0d\varepsilon = 0$. So $l_0 = 0$, and \eqref{eq:linear} becomes $\Delta_i(Y_tD_t + \dot D_t) = 0$, that is
+\begin{equation}\label{eq:Dt}
+\dot D_t = -Y_tD_t .
+\end{equation}
+By \eqref{eq:ab} and $\sum_iB_i = \hat CY_t$, $\dot\alpha = x\dot EP + m\hat C + a\hat CY_t$, and this equals $\alpha Y_t = xEY_t + a\hat CY_t$ for all $x$. So
+\begin{equation}\label{eq:Et}
+\dot EP = EY_t, \qquad m\hat C = 0 .
+\end{equation}
+The second equation says that $mC$ is a multiple of $1/g$, for every $t \in \mathcal T$, so $m = 0$.
+
+\para{Step 3: several timesteps, $Y_t = 0$.} Sum $B_i = \hat C_iY_t$ over $i$ and multiply by $C^{-1}$. With $Z = C^{-1}(\mathcal MC + \dot C)$, which does not depend on $t$, $p = C^{-1}v_0$ and $q_t = -r_1C$,
+\[
+(Z + pq_t)\,\dg g + \dg{\dot g} - \dg gY_t = c_t\one^\top
+\]
+with a column $c_t$. Let $\xi = q_t\odot g$. The entry $(i, j)$, $i \neq j$, is $g_i(Y_t)_{ij} = Z_{ij}g_j + p_i\xi_j - c_{t,i}$. As $Y_t$ is antisymmetric,
+\begin{equation}\label{eq:five}
+Z_{ij}\,g_j^2 + Z_{ji}\,g_i^2 = g_i\,(c_{t,j} - p_j\xi_i) + g_j\,(c_{t,i} - p_i\xi_j) \qquad (i \neq j).
+\end{equation}
+Put $G_i = g_i/p_i$, $z_{ij} = Z_{ij}\,p_j/p_i$, $\zeta_i = c_{t,i}/p_i$ and $\eta_i = G_i\xi_i$, and divide by $p_ip_j$. Then
+\begin{equation}\label{eq:G}
+z_{ij}\,G_j^2 + z_{ji}\,G_i^2 = \zeta_iG_j + \zeta_jG_i - \eta_i - \eta_j \qquad (i \neq j).
+\end{equation}
+
+\begin{lemma}[Five coordinates]\label{lem:five}
+Let numbers $z_{ij}$, $1 \le i \neq j \le 5$, be such that for all $G$ in an open subset of $\R^5$ there are $\zeta_i$ and $\eta_i$ with \eqref{eq:G}. Then $z_{ij}$ does not depend on $i$.
+\end{lemma}
+
+\begin{proof}
+Let $\mu_i = \prod_{k\neq i}(G_i - G_k)^{-1}$. For every polynomial $f$ of degree at most three, $\sum_i\mu_if(G_i) = 0$. So the symmetric matrix $\mu_i\mu_j(G_i - G_j)^2$ is orthogonal to the right side of \eqref{eq:G}, and
+\begin{equation}\label{eq:dual}
+\sum_{i\neq j}z_{ij}\,\mu_i\mu_j\,(G_i - G_j)^2\,G_j^2 = 0
+\end{equation}
+for all $G$. Let $G_1$ and $G_2$ tend to the same number $G$. The terms with $\{i, j\} = \{1, 2\}$ stay bounded, and $\mu_1$ and $\mu_2$ have simple poles with opposite residues. The pole of \eqref{eq:dual} vanishes, so
+\[
+\sum_{j=3}^5\frac{(z_{1j} - z_{2j})\,G_j^2 + (z_{j1} - z_{j2})\,G^2}{\prod_{k\in\{3,4,5\}\setminus\{j\}}(G_j - G_k)} = 0 .
+\]
+The part without $G$, multiplied by $(G_3 - G_4)(G_4 - G_5)(G_5 - G_3)$, is a combination of the monomials $G_j^2G_k$, each with the coefficient $\pm(z_{1j} - z_{2j})$. So $z_{1j} = z_{2j}$ for $j = 3, 4, 5$, and by symmetry $z_{ij} = z_{kj}$ for all pairwise different $i, j, k$.
+\end{proof}
+
+The numbers $z_{ij}$ with \eqref{eq:G} at given $G$ form a linear space, so for each five coordinates $15$ generic timesteps leave only the solutions of \cref{lem:five}. As $d - 1 \ge 15$, we have enough of them. So $Z_{ij} = p_i\beta_j$ for all $i \neq j$, with a row $\beta$. We change $\mathcal M$ by $-v_0\beta C^{-1}$, which changes $Z$ by $-p\beta$, and have $Z_{ij} = 0$ for $i \neq j$. Then \eqref{eq:G} is $\zeta_iG_j + \zeta_jG_i = \eta_i + \eta_j$. The difference of this equation for $(i, j)$ and $(i, k)$, and then of two such differences, gives $(\zeta_i - \zeta_l)(G_j - G_k) + (G_i - G_l)(\zeta_j - \zeta_k) = 0$ for pairwise different $i, l, j, k$. So the quotients $(\zeta_i - \zeta_l)/(G_i - G_l)$ of two disjoint pairs of indices are opposite to each other. With five indices, two pairs that share an index are both disjoint from a third one, so their quotients are equal, and then all quotients are equal and zero. Hence $\zeta_i = \theta_t$ for all $i$, and $\eta_i + \eta_j = \theta_t(G_i + G_j)$ gives $\eta_i = \theta_tG_i$. So $c_t = \theta_tp$ and $\xi = \theta_t\one^\top$, and $g_i(Y_t)_{ij} = p_i\xi_j - c_{t,i} = 0$. This proves $Y_t = 0$ for all $t \in \mathcal T$. The diagonal entries give $\dot g = \kappa\odot g$ with $\kappa_i = -Z_{ii}$, which does not depend on $t$, and $\mathcal M_t = \mathcal M + \theta_tv_0\,(1/g)\,C^{-1}$.
+
+\para{Step 4: the first layer, the embeddings and the readout.} Now $\dot EP = 0$ by \eqref{eq:Et}, so $E$ moves by a matrix $v\one^\top$. By \eqref{eq:Dt} $\dot D_t = 0$, and \cref{lem:diagonals} for $D$, whose rows are generic in $\R^{1\times\dout}$ with $\dout \ge 3$, shows that $s''$ and $D$ move by a rescaling.
+
+\emph{The scale.} As $N(xEP)$ does not move, $\dot a = N(xEP)\dg{\dot s}$, and \eqref{eq:ab} with $m = 0$ gives $EP\big(\dg{\dot s} - \dg s\mathcal M_t\big) = 0$. Let $\bar E = EP$ have the columns $\bar E_j$. Column $j$ of this equation says that
+\begin{equation}\label{eq:column}
+\bar E\,\dg{\mathcal M_{\cdot j}}\,s^\top = \dot s_j\bar E_j - \theta_t\big((1/g)\,C^{-1}\big)_j\,\bar E\,\dg{v_0}\,s^\top .
+\end{equation}
+Let $\mathcal X$ be the space of all $y \in \R^d$ such that $\bar E\dg ys^\top$ lies in the span of $\bar E_j$ and $\bar E\dg{v_0}s^\top$ for every row $s$. Modulo $\bar E_j$, the linear maps $s^\top \mapsto \bar E\dg ys^\top$ and $s^\top \mapsto \bar E\dg{v_0}s^\top$ then have parallel values at every $s$. The second one has rank at least two, since $\din \ge 3$, so the first is a multiple of it. As the columns $\bar E_k$ with $k \neq j$ are not multiples of $\bar E_j$, $y$ is a combination of $v_0$ and the unit vector $u_j$. Finitely many generic rows $s$, at most $d - 2$, already cut out this space. So $\mathcal M_{\cdot j} = \lambda_ju_j + \beta'_jv_0$ with numbers $\lambda_j$ and $\beta'_j$. Inserted in \eqref{eq:column}, where $\bar E_j$ and $\bar E\dg{v_0}s^\top$ are independent, this gives $\dot s_j = \lambda_js_j$ and $\beta' = -\theta_t\,(1/g)\,C^{-1}$ for every $t \in \mathcal T$. The rows $1/g$ at two timesteps are not parallel, so $\beta' = 0$ and $\theta_t = 0$. Hence $\mathcal M_t = \mathcal M = \dg\lambda$, $\dot s = \lambda\odot s$, and $\dot a = a\dg\lambda$, $\dot b = b\dg\lambda$.
+
+\emph{Values and outputs.} From $B_i = 0$ we have $\big(\dg\lambda C_i + \dot C_i + C_i\dg\kappa\big)\dg gP = 0$ for every $t \in \mathcal T$, so the matrix in brackets is a column times $1/g$ for two rows $1/g$ that are not parallel, and it is zero. So $W_{V,i}$ and $W_{O,i}$ move by the rescalings of $s$ and $g$ and by a symmetry of the head.
+
+\emph{Queries and keys.} From $\kappa_i = 0$, and from the part that is odd in $b$, the derivative of the score of a text token for a target token vanishes. Here $a$ and $b$ move by $a\dg\lambda$ and $b\dg\lambda$, so $\dot\sigma(a, b) = 0$ along the direction with $\dot W_Q + \dg\lambda W_Q$ and $\dot W_K + \dg\lambda W_K$ in the place of $\dot W_Q$ and $\dot W_K$, for all rows $a$ in the row spaces of $\bar E\dg s$, $t \in \mathcal T$, and all $b \in \mathcal H_0$. The same argument with a second target token in the place of the text token gives $\dot\sigma(a, a') = 0$ for two rows of the same timestep, and generically $a'v_0 \neq 0$. For generic scales the row spaces span $\R^{1\times d}$, and no diagonal matrix $\Xi \neq 0$ has $q\,\Xi\,q^\top = 0$ on their images under $W_Q$: with $a = w\bar E\dg s$ the entries of $aW_Q$ are $d_h$ generic linear forms in $s$, whose squares are linearly independent. The positions of text tokens and image tokens differ on all three axes, and those of two target tokens on one axis at a time, so the rotations separate the planes. \Cref{lem:scores} then gives $\dot W_Q = -\dg\lambda W_Q$ and $\dot W_K = -\dg\lambda W_K$, and one scaling of the gains for each plane, which the heads share.
+
+\emph{The text projection.} By $b = N(cP)\dg{s_0}$, the equation $\dot b = b\dg\lambda$ says that $\Der N(cP)[\dot cP] = N(cP)\dg\theta$ with $\theta = \lambda - \dot s_0/s_0$. The left side is orthogonal to $\one$, so $N(cP)\,\theta^\top = 0$ for all $c$, and $\theta = \theta_0\one^\top$. Solving for $\dot c$ gives
+\begin{equation}\label{eq:cubic}
+\dot cP = \theta_0\,\big(1 + \norm{cP}^2/(d\varepsilon)\big)\,cP .
+\end{equation}
+Here $c = \rho(z)\,T_2$ with $z = \nu(\cdot)\,\hat T_1$, $\hat T_1 = \dg\gamma T_1$ and $\rho = \mathrm{GELU}$ entry by entry. As $\dctx \ge d$, the row $z$ fills an open set. If $y\hat T_1 = 0$, adding $y$ to $\nu(\cdot)$ changes only $\dot z$, by $y\dot{\hat T}_1$, so $\big(\rho'(z)\odot y\dot{\hat T}_1\big)T_2P = 0$ for all $z$. The left kernel of $T_2P$ is spanned by $p' = \one^\top T_2^{-1}$, which has no zero entry, and $\rho'(z)\odot y\dot{\hat T}_1$ is a multiple of $p'$ for all $z$ only if $y\dot{\hat T}_1 = 0$. So $\dot{\hat T}_1 = \hat T_1X$ and $\dot z = zX$. With $R = \dot T_2T_2^{-1}$, \eqref{eq:cubic} says that
+\[
+\pi(z) = \rho'(z)\odot zX + \rho(z)R - \theta_0\,\big(1 + \norm{cP}^2/(d\varepsilon)\big)\,\rho(z)
+\]
+is a multiple of $p'$ for all $z$. Let all $z_k$ with $k \neq j$ tend to $-\infty$, where $\rho$, $\rho'$ and $z\rho'(z)$ tend to zero. Then $\pi_k \to \rho(z_j)R_{jk}$ stays bounded for $k \neq j$, so $\pi_j$ does as well. It contains $\rho'(z_j)\sum_kz_kX_{kj}$, so $X_{kj} = 0$ for $k \neq j$. In the limit $\pi_j = \rho'(z_j)z_jX_{jj} + \rho(z_j)R_{jj} - \theta_0(1 + c_j\rho(z_j)^2)\,\rho(z_j)$ with $c_j > 0$, and this is a multiple of $\rho(z_j)$, the same as in $\pi_k = \rho(z_j)R_{jk}$. As $z_j \to \infty$ the cubic term gives $\theta_0 = 0$. Then $X_{jj} = 0$, since $\rho'(z)\,z$ is not a multiple of $\rho(z)$. So $\dot{\hat T}_1 = 0$, and $\dot T_2P = 0$ because $\rho(z)\,\dot T_2P = 0$ for all $z$. The text projection moves only by the listed symmetries.
+
+\para{Step 5: the timestep pathway.} We have shown that a direction in the kernel of the limit moves the matrices of the layers by layer symmetries and by rescalings $\lambda$, $\kappa$, $\lambda'$, $\kappa'$ and $\lambda''$, and that $\dot s = \lambda\odot s$, $\dot g = \kappa\odot g$ and the same for $s'$, $g'$ and $s''$ at all $t \in \mathcal T$. The matrices determine the rescalings, and almost every timestep lies in a generic set $\mathcal T$, so these equations hold for all timesteps. By the last part of the proof of \cref{thm:pathway}(i), the equations for $s$ and $s''$ show that $\lambda$, $\lambda''$ and the direction at $A$, $B$, $M_1$ and $M_5$ are zero. Then $\dot\varphi = 0$, and those for $g$, $s'$ and $g'$ show the same for $\kappa$, $\lambda'$, $\kappa'$ and the other matrices of the pathway. This leaves the listed symmetries, and proves \cref{thm:qwen}. \qed
+
+\section{The reductions}\label{app:reach}
+
+The following maps change the weights and keep the function. For each model they are listed in the order in which they are applied, and \cref{tab:kinds} counts the entries that they fix. Where a map divides by an entry or inverts a matrix, almost all weights allow it. In floating point the rows are chosen by pivoting. A row or column that is ``last'' can be any fixed one.
+
+\para{Heads and gains.} Two maps occur in all models. Let $\beta_i$ be $d_h$ rows of $W_{V,i}$ that form an invertible matrix. The map $W_{V,i} \mapsto W_{V,i}\beta_i^{-1}$, $W_{O,i} \mapsto \beta_iW_{O,i}$ turns them into the identity. And multiplying $\gamma_K$ by a number on one rotation plane and dividing $\gamma_Q$ by it turns one of the two entries of $\gamma_Q$ into $1$. Without rotary embeddings this works for every coordinate.
+
+\para{Qwen-Image-2.1.} \emph{(1)~Embeddings.} The gain $\gamma$ of the text merges into $T_1$ and becomes $1$. As LayerNorm removes means, $T_2$ and $E$ may be changed by $v\one^\top$, and their last columns become $0$. \emph{(2)~Heads.} \emph{(3)~Gains.} \emph{(4)~Hidden units.} For hidden unit $j$, dividing $e_j$ by one of its entries and multiplying $a_j$ by it turns the entry into $1$. The numbers of entries are those of \cref{thm:qwen}. On a fixed list of timesteps the pathway is replaced by its values, and the rescalings turn the modulation at the first timestep into ones.
+
+\para{Qwen-Image.} \emph{(1)~Constants of the shifts.} The bias of every shift moves into the biases of the matrices that read behind it, and becomes $0$. \emph{(2)~Rescalings.} The constant part of every scale, $1$ plus the bias of the matrix that computes it, and the bias of every gate become $1$. \emph{(3)~Last shift.} The shift of the readout enters the output only as $\varphi(t)M_{\mathrm{shift}}D$. Let $D_1$ be $\dout$ rows of $D$ that form an invertible matrix. The matrix $M_{\mathrm{shift}}DD_1^{-1}$, placed in the $\dout$ columns of these rows, gives the same output, and the other $d - \dout$ columns become $0$. \emph{(4)~Value biases.} The attention weights of a token over both streams add up to $1$. So the value bias $b$ of the image stream can be subtracted from the value biases of both streams, if $bW_O$ is added to the output bias of each stream with its own $W_O$. It becomes $0$ in the image stream. \emph{(5)~Heads,} with $\beta_i$ from the image stream. The map acts on the value matrices, the value biases and the output matrices of both streams. \emph{(6)~Gains,} with the entry $1$ in the image stream. \emph{(7)~Embeddings.} The gain of the text merges into $T$ and becomes $1$, and the last columns of $T$ and $E$ and the last entries of their biases become $0$. \emph{(8)~Unused weights.} In the last block, the query matrix, bias and gain of the text stream, its output matrix and bias, its MLP layer, and the rows that compute the gate of its attention layer and the scale, shift and gate of its MLP layer can take any values. These are $14d^2 + 11d + d_h$ entries. The constants of the last four rows, $4d$ entries, are fixed by (1) and (2) already.
+
+\para{Wan~2.2.} \emph{(1)~Bias of the projection.} It moves into the constants $m_\ell$ of the blocks, and $m$ becomes $0$. \emph{(2)~Constants of the shifts.} Those of the blocks and of the readout move into the biases behind them, and become $0$. \emph{(3)~Text state.} The matrix $T_2$ and the bias $b_2$ merge into the keys and values of all cross-attention layers, $W_K \mapsto T_2W_K$, $b_K \mapsto b_K + b_2W_K$ and the same for the values, and become $I$ and $0$. \emph{(4)~Norm of the cross-attention.} The gain and the bias of its LayerNorm merge into the query matrix and its bias, and become $1$ and $0$. \emph{(5)~Rescalings.} The constants of the scales and gates of the first block become $1$. \emph{(6)~Value biases.} A value bias moves into the output bias, $b_O \mapsto b_O + b_VW_O$, and becomes $0$, in both attention layers. \emph{(7)~Heads,} in both attention layers. \emph{(8)~Gains,} one for each of the $d_h/2$ planes of a head in the self-attention, and one for each of the $d$ coordinates in the cross-attention. \emph{(9)~Means in the cross-attention.} Its queries read a LayerNorm without a scale, and its output has no gate. So the last row of its query matrix, the last column of its output matrix and the last entry of its output bias become $0$. \emph{(10)~Embedding.} The last column of $E$ and the last entry of its bias become $0$.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrlrr@{}}
+\toprule
+ & \multicolumn{2}{l}{\textbf{Qwen-Image}} & \multicolumn{3}{l}{\textbf{Wan~2.2}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+ & entries & & entries & T2V-A14B & TI2V-5B \\
+\midrule
+values of the heads & $BHd_h^2$ & $23{,}592{,}960$ & $2BHd_h^2$ & $52{,}428{,}800$ & $23{,}592{,}960$ \\
+value biases & $Bd$ & $184{,}320$ & $2Bd$ & $409{,}600$ & $184{,}320$ \\
+gains & $Bd_h/2$ & $3{,}840$ & $3Bd/2$ & $307{,}200$ & $138{,}240$ \\
+norm of the cross-attention & & & $2Bd$ & $409{,}600$ & $184{,}320$ \\
+means in the cross-attention & & & $B(2d+1)$ & $409{,}640$ & $184{,}350$ \\
+constants of shifts & $(4B+1)d$ & $740{,}352$ & $(2B+1)d$ & $414{,}720$ & $187{,}392$ \\
+rescalings & $(8B+1)d$ & $1{,}477{,}632$ & $4d$ & $20{,}480$ & $12{,}288$ \\
+bias of the projection & & & $6d$ & $30{,}720$ & $18{,}432$ \\
+last shift & $d_c(d - \dout)$ & $9{,}240{,}576$ & & & \\
+text state & & & $d^2 + d$ & $26{,}219{,}520$ & $9{,}440{,}256$ \\
+embeddings & $2\dctx + \din + 2$ & $7{,}234$ & $\din + 1$ & $65$ & $193$ \\
+unused weights & $14d^2 + 7d + d_h$ & $132{,}142{,}208$ & & & \\
+\midrule
+total & & $167{,}389{,}122$ & & $80{,}650{,}345$ & $33{,}942{,}751$ \\
+\bottomrule
+\end{tabular}
+\caption{The entries that the reductions fix, for $B$ blocks. For T2V-A14B the numbers are those of one of its two networks.}
+\label{tab:kinds}
+\end{table}
+
+\para{Proof of \cref{prop:reduce}.}\prfanchor{prf:reduce} No map changes an entry that an earlier one has fixed. The maps that act on the rows of the value matrices or on the value biases, those for the shifts, the text state and the rescalings, come before the maps that fix entries there. The rescalings keep a constant that is $0$, and the maps for the heads keep a value bias that is $0$. The later maps act on other matrices and biases. So the numbers of \cref{tab:kinds} add up. By \citet[Proposition~7]{karbevski2026skips}, whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the function fixes more entries than $\Par$ minus the functional dimension. So for Qwen-Image-2.1 the reduction is optimal.
+
+\section{Further results}\label{app:further}
+
+\para{LayerNorm.} In \cref{thm:fd} LayerNorm can take the place of RMSNorm for the layers of the released models.
+
+\begin{proposition}[Free modulation under LayerNorm]\label{prop:lnfd}
+Let the layers of the residual network \eqref{eq:net} be MLP layers as in \cref{thm:fd} and attention layers with $H \ge 2$ heads and normalized queries and keys, with LayerNorm in the place of $N$ and $d \ge 4$. At three or more timesteps and for almost all parameters, the functional dimension is $\Par - K - \Lsym - \din$.
+\end{proposition}
+
+\begin{proof}
+The rescalings, the layer symmetries and $E \mapsto E + v\one^\top$ are flat and independent. Let $U$ be a $d\times(d-1)$ matrix whose columns are an orthonormal basis of the complement of $\one$, so that $P = UU^\top$. At a fixed timestep $t_j$ the network is, up to constant factors, a pre-RMSNorm network of width $d - 1$ with the weights $EU$, $U^\top\dg{u^j}\Wread^{\ell}$, $\Wwrite^{\ell}\dg{g^j}U$ and $U^\top\dg{u^j}D$ \citep[Appendix~B]{karbevski2026skips}. Its heads have the total width $d$ in the place of $d - 1$. The proof of (F2) for residual networks only uses that the matrices of a head have rank $d_h$, and $d_h \le d - 1$ since $H \ge 2$. So a direction is flat if and only if \eqref{eq:E} to \eqref{eq:D} hold for these weights, with antisymmetric $\Xi^j$ of size $d - 1$. From $\dot EU = EU\Xi^j$ we get one matrix $\Xi$. Let $\hat\Xi = U\Xi U^\top$ and $Z = \dot DD^+$. Then \eqref{eq:D} is $\dg{\dot u^j} + \dg{u^j}Z + \hat\Xi\dg{u^j} = \one w^j$ with rows $w^j$. For $i \neq k$ its entries are $Z_{ik}u^j_i + \hat\Xi_{ik}u^j_k = w^j_k$. As vectors over three timesteps, for two indices $i$ and $i'$ different from $k$, $Z_{ik}u_i - Z_{i'k}u_{i'} + (\hat\Xi_{ik} - \hat\Xi_{i'k})\,u_k = 0$ with linearly independent $u_i, u_{i'}, u_k$. So $Z_{ik} = 0$, and $\hat\Xi_{ik} = \xi_k$ does not depend on $i$. As $\hat\Xi$ is antisymmetric, $\xi_k = -\xi_i$ for all $i \neq k$, so $\xi = 0$ and $\Xi = 0$. \Cref{lem:diagonals} then shows that $D$, the matrices $W_Q$, $W_K$ and the matrices $\Wread$ of $\tanh$ and GELU layers and of gate columns move by rescalings, with $\lambda$ for the scale of their layer. For the value matrix of a head, $\dg\lambda W_{V,i} + \dot W_{V,i} - W_{V,i}X^j = (1/u^j)^\top w^j$ with matrices $X^j$. The difference for two timesteps has its column space in that of $W_{V,i}$ and in the span of two generic vectors, so it is zero, since $d_h + 2 \le d$. Hence $X^j$ does not depend on $j$ and $w^j = 0$. For value columns of gated layers the same is Step~1 of \cref{app:prf-qwen}. The matrices $\Wwrite$ follow from \cref{lem:diagonals}, and $\dot EU = 0$ gives $\dot E = v\one^\top$.
+\end{proof}
+
+\para{Shifts and biases.} The adaptive layer normalization of \citet{peebles2023scalable} adds a shift after the scale, and in most released models the matrices have biases. A constant that is added to an entry of a shift at all timesteps moves into the biases behind it, so if $K$ counts the entries of the shifts as well, each of them still has one redundant parameter. A value bias merges into the output bias. Without rotary embeddings and query-key normalization a key bias adds the same number to all scores of a token, and has no effect. In small networks of this kind the rank of the Jacobian at two and three timesteps is $\Par - K - \Lsym - \din - 1$, minus $d$ for each attention layer with rotary embeddings and $2d$ without them (\cref{tab:checks}). We do not prove this.
+
+\para{Learned skips.} With a trainable matrix $A_\ell$ in the skip, $h_\ell = h_{\ell-1}A_\ell + \dots$, and no conditioning, an orthogonal change of basis at every hidden state makes these matrices triangular, so a learned skip adds at most $d(d+1)/2$ degrees of freedom to an identity skip \citep[Theorems~2 and~4, Appendix~C.8]{karbevski2026skips}. By \cref{thm:basis} two timesteps leave no such change of basis. In small networks, learned skips then add $d^2$ each (\cref{tab:checks}).
+
+\section{Numerical checks}\label{app:numerics}
+
+\para{Small networks.} We compute the Jacobian of the outputs in all parameters with exact derivatives, in double precision, on more outputs than parameters. We scale its columns to norm one and read its rank off its singular values. All networks have $d = 4$, two heads of width $2$, and MLP layers of $5$ hidden units ($6$ in \cref{fig:spectra}), and all entries of the weights, of the modulation and of the inputs are random. A block is an attention layer and an MLP layer, in the design of Wan with a cross-attention layer between them. The small networks of the released designs have $\din = \dout = 2$, and otherwise $\din = \dout = 5$. \Cref{tab:checks} compares the ranks with the counts of the paper. They agree in all $212$ runs. The singular value at the count is at least $10^{-12}$ of the largest, and the next one is below $10^{-15}$. These networks are smaller than \cref{thm:qwen} asks for. We therefore also compute one block of the design of Qwen-Image-2.1 with $d = d_c = \dctx = \dhid = 16$, two heads and $\din = \dout = 3$, at random timesteps. It has $4224$ parameters, and the theorem gives $4041$. The rank is $4041$ in three draws of the weights: singular value number $4041$ is at least $10^{-5}$ of the largest, and the next one is below $10^{-15}$. \Cref{fig:spectra} shows two blocks of an attention layer with rotary embeddings and a GELU layer under pre-RMSNorm, so $L = 4$ and $K = 36$, with $\din = \dout = 6$. The lines are medians over $20$ draws, and the bands run from the smallest to the largest value. A change of basis has $d(d-1)/2 = 6$ dimensions. At one timestep one is left with skips and five without, and at two timesteps none.
+
+\begin{table}[ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.45in}>{\raggedright\arraybackslash}p{2.75in}rr@{}}
+\toprule
+\textbf{Statement} & \textbf{Networks} & \textbf{Parameters} & \textbf{Agree} \\
+\midrule
+\cref{thm:fd} & one block, with and without skips; $\tanh$, GELU, SwiGLU, GeGLU; with and without rotary embeddings; $1$, $2$, $3$ timesteps & $164$ to $224$ & $96$ of $96$ \\
+\addlinespace[2pt]
+\cref{thm:fd} & two blocks, SwiGLU, modulation shared by the blocks or not; $1$, $2$, $5$ timesteps & $308$ to $468$ & $24$ of $24$ \\
+\addlinespace[2pt]
+\cref{thm:fd}, normalized queries and keys & one block, SwiGLU, rotary embeddings, with and without skips; $1$, $2$, $3$ timesteps & $188$ to $228$ & $12$ of $12$ \\
+\addlinespace[2pt]
+\cref{prop:lnfd}, and beyond & the same with LayerNorm; also without skips and at $1$ and $2$ timesteps & $188$ to $228$ & $12$ of $12$ \\
+\addlinespace[2pt]
+\cref{app:further}, shifts and biases & one block, GELU, LayerNorm, with and without rotary embeddings; $1$, $2$, $3$ timesteps, and computed modulation & $210$ to $378$ & $14$ of $14$ \\
+\addlinespace[2pt]
+\cref{app:further}, learned skips & one block, SwiGLU; $1$, $2$, $3$ timesteps & $216$ to $256$ & $6$ of $6$ \\
+\addlinespace[2pt]
+\cref{thm:qwen}, tables & the design of Qwen-Image-2.1, one and two blocks, also with RMSNorm; computed modulation, and tables of $3$ and $5$ timesteps & $285$ to $425$ & $24$ of $24$ \\
+\addlinespace[2pt]
+\cref{prop:reduce}, equality & the design of Qwen-Image, one and two blocks; computed modulation, and tables of $2$, $3$, $4$ timesteps & $429$ to $1026$ & $12$ of $12$ \\
+\addlinespace[2pt]
+\cref{prop:reduce}, equality & the design of Wan~2.2, one and two blocks; computed modulation, and tables of $3$ and $4$ timesteps & $415$ to $748$ & $12$ of $12$ \\
+\bottomrule
+\end{tabular}
+\caption{Runs in which the rank of the Jacobian equals the count, with two draws of the weights for each setting.}
+\label{tab:checks}
+\end{table}
+
+\para{Released weights.} We apply the reductions of \cref{app:reach} to the released transformers, whose $16$-bit weights for Qwen-Image-2.1-Turbo and $32$-bit weights for Wan2.2-TI2V-5B we convert to double precision, and evaluate the original and the reduced network block by block on the same random inputs. For Qwen-Image-2.1-Turbo the input has $8$ text tokens, a condition image of $2\times2$ tokens and a target image of $2\times4$ tokens, at the $8$ timesteps of the release. The modulation is a table, and its first timestep is folded into the weights. The reduction fixes $17{,}180{,}736$ entries of the weights, and the outputs differ by at most $2.1\cdot10^{-14}$ of their largest entry. For Wan2.2-TI2V-5B the input has $2\times2\times3$ video tokens and $8$ text tokens, two of them padding, at $6$ timesteps between $40$ and $999$. The reduction fixes $33{,}942{,}751$ entries, and the outputs differ by at most $4.2\cdot10^{-14}$ of their largest entry.
+
+\para{The hypotheses of \cref{thm:basis} and \cref{prop:lnbasis} in a released model.} We compute the scales and gates of Qwen-Image-2.1-Turbo from the released weights, at its eight timesteps and at $t = 0$. For each of the five rows and each of the $36$ pairs of timesteps, the absolute values of the $4096$ ratios of \cref{thm:basis} are pairwise different. The smallest difference between two of them is $2.7\cdot10^{-12}$, in double precision. Under LayerNorm \cref{prop:lnbasis} asks for three timesteps at which any three of the vectors $\sigma_i$ are linearly independent. This holds for the scale of the attention layers at the first, the fifth and the eighth timestep: the planes that one vector spans with the others differ by angles of at least $7\cdot10^{-12}$.
+
+\section{Open points of this draft}\label{app:open}
+
+\para{What we believe and do not prove.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item The counts of \cref{prop:reduce} for Qwen-Image and Wan are exact for almost all weights. In all $24$ runs on small networks of these designs the rank of the Jacobian equals the count (\cref{tab:checks}).
+\item \Cref{thm:qwen} holds for smaller $d$ as well. The bound $d \ge 16$ only comes from the $15$ timesteps that we use for five coordinates in \cref{lem:five}, and the runs at $d = 4$ agree with the formula.
+\item On a fixed list of timesteps the exact designs behave as \cref{thm:pathway}(ii) says, with LayerNorm from the second timestep on. \Cref{prop:lnfd} asks for three timesteps, and the runs at two agree with the same formula.
+\item With shifts and biases, and with learned skips, the formulas of \cref{app:further} hold for almost all weights.
+\end{itemize}
+
+\para{Concerns.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item The theorems are about exact symmetries. If the scales at two timesteps are almost proportional, a rotation changes the function only a little. How far trained modulations are from proportional decides how much \cref{thm:basis} matters in practice, for instance for quantization, and we have not measured it yet.
+\item ``Almost all weights'' says nothing about one trained network. For Qwen-Image-2.1-Turbo we check the hypothesis of \cref{thm:basis}, but not the rank of the Jacobian, which is out of reach at this size.
+\item The proof of \cref{thm:qwen} is the longest one, and it relies on a lemma of the companion paper for free attention weights. It is the part to check first.
+\item The statement numbers of \citet{karbevski2026skips} are those of its draft of 24 December 2026.
+\end{itemize}
+
+\para{To do.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item Formalize the results in Lean, in a library of its own beside the one of the companion paper.
+\item Prove equality for Qwen-Image and Wan, and \cref{thm:qwen} on finite lists of timesteps.
+\item Measure how far the modulations of the released models are from proportional, and prove a version of \cref{thm:basis} for matrices that are almost diagonal.
+\item Train diffusion transformers with and without skips at the same size, where the functional dimensions agree.
+\end{itemize}
+
+\end{document}

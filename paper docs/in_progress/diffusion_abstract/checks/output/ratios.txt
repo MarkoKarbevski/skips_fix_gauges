@@ -1,0 +1,6 @@
+scale of the attention layers    smallest entry 4.2e-05, smallest difference of the absolute values of two ratios, over the 36 pairs of timesteps, 2.7e-12
+gate of the attention layers     smallest entry 1.2e-06, smallest difference of the absolute values of two ratios, over the 36 pairs of timesteps, 1.6e-10
+scale of the MLP layers          smallest entry 7.9e-06, smallest difference of the absolute values of two ratios, over the 36 pairs of timesteps, 9.2e-11
+gate of the MLP layers           smallest entry 8.8e-06, smallest difference of the absolute values of two ratios, over the 36 pairs of timesteps, 3.5e-12
+scale of the readout             smallest entry 1.0e-06, smallest difference of the absolute values of two ratios, over the 36 pairs of timesteps, 2.1e-10
+scale of the attention layers, first, fifth and eighth timestep: smallest angle between two planes that share a vector 7.8e-12

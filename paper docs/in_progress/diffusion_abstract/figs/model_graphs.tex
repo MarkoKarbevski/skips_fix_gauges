@@ -1,0 +1,68 @@
+% The computation graphs of Qwen-Image-2.1, Qwen-Image and Wan 2.2 (Figure 2).
+\documentclass[10pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}[cg]
+\useasboundingbox (-0.2,-65.2) rectangle (139.7,11.1);
+% ---------- titles
+\node[ttl] at (0,9.6) {Qwen-Image-2.1};             \node[sub] at (0,6.2) {image; $32$ blocks, $\dm = 4096$};
+\node[ttl] at (44.5,9.6) {Qwen-Image};              \node[sub] at (44.5,6.2) {image; $60$ blocks, $\dm = 3072$};
+\node[ttl] at (100,9.6) {Wan2.2-TI2V-5B};           \node[sub] at (100,6.2) {video; $30$ blocks, $\dm = 3072$};
+% ---------- the timestep pathway, common to the three designs
+\node[tb,anchor=west] (t) at (0,0) {timestep $t$};
+\node[tb,right=3.4mm of t] (tau) {cosines and sines $\tau(t)$};
+\node[tb,right=3.4mm of tau] (A) {$\cdot A$};
+\node[tb,right=3.4mm of A] (p1) {SiLU};
+\node[tb,right=3.4mm of p1] (B) {$\cdot B$};
+\node[tb,right=3.4mm of B] (p2) {SiLU};
+\node[tb,right=3.4mm of p2] (phi) {$\varphi(t)$};
+\foreach \a/\b in {t/tau,tau/A,A/p1,p1/B,B/p2,p2/phi} \draw[et] (\a) -- (\b);
+\coordinate (bus) at (0,-3.6);
+\draw[et,-] (phi.south) -- (phi.south |- bus);
+% ---------- the modulation of each design
+\node[tb,text width=39.4mm,align=center,anchor=north] (Ma) at (20.5,-6) {one $M$ and one $M'$ for all blocks;\\[-0.2mm] text and condition image at $t = 0$};
+\node[tb,text width=50.4mm,align=center,anchor=north] (Mb) at (70.5,-6) {two matrices $M_\ell$ in every block,\\[-0.2mm] one for text and one for image};
+\node[tb,text width=37.9mm,align=center,anchor=north] (Mc) at (119.75,-6) {one $M$ for all blocks,\\[-0.2mm] and constants $m_\ell$ in every block};
+\foreach \n in {Ma,Mb,Mc} \draw[et] (phi.south |- bus) -| (\n.north);
+% =====================================================================  (a)
+\begin{scope}[shift={(0,-16.4)}]
+\node[lbl] (ta) at (8.7,0) {text};             \node[wt] (Ta) at (8.7,-4.4) {$T_1$, GELU, $T_2$};
+\node[lbl] (ca) at (24,0) {condition image};   \node[wt] (Ca) at (24,-4.4) {$E$};
+\node[lbl] (xa) at (37,0) {target};            \node[wt] (Xa) at (37,-4.4) {$E$};
+\draw[ed] (ta) -- (Ta); \draw[ed] (ca) -- (Ca); \draw[ed] (xa) -- (Xa);
+\draw[st] (Xa.south) |- (2.6,-8.4) -- (2.6,-46.4);
+\draw[st] (Ta.south) -- (Ta.south |- 0,-8.4); \draw[st] (Ca.south) -- (Ca.south |- 0,-8.4);
+\blk{0}{41}{-10.4}{-43.4}{$\times\,32$}
+\side{a1}{2.6}{1}{-17.4}{$s$}{$g$}{20.4}    \lay{20.4}{39.4}{-17.4}{attention\\$32$ heads}
+\side{a2}{2.6}{1}{-32.4}{$s'$}{$g'$}{20.4}  \lay{20.4}{39.4}{-32.4}{SwiGLU\\$12288$ units}
+\readout{2.6}{1}{-46.4}{$s''$} \node[lbl,anchor=west] (oa) at (26.6,-46.4) {target}; \draw[ed] (rod) -- (oa);
+\end{scope}
+% =====================================================================  (b)
+\begin{scope}[shift={(44.5,-16.4)}]
+\node[lbl] (tb) at (2.6,0) {text};   \node[wt] (Tb) at (2.6,-4.4) {$T$};  \draw[ed] (tb) -- (Tb);
+\node[lbl] (xb) at (49.4,0) {image}; \node[wt] (Xb) at (49.4,-4.4) {$E$}; \draw[ed] (xb) -- (Xb);
+\draw[st] (Tb.south) -- (2.6,-45.2); \draw[st] (Xb.south) -- (49.4,-46.4);
+\blk{0}{52}{-10.4}{-43.4}{$\times\,60$}
+\draw[black!55,line width=0.6pt,dashed,rounded corners=0.8mm] (0.9,-20.1) -- (18.7,-20.1) -- (18.7,-29.3) -- (26,-29.3) -- (26,-41.4) -- (0.9,-41.4) -- cycle;
+\side{b1}{2.6}{1}{-17.4}{$s$}{$g$}{20.2}   \side{b2}{49.4}{-1}{-17.4}{$s$}{$g$}{31.8}
+\lay{20.2}{31.8}{-17.4}{attention\\$24$ heads}
+\side{b3}{2.6}{1}{-32.4}{$s'$}{$g'$}{20.2} \side{b4}{49.4}{-1}{-32.4}{$s'$}{$g'$}{31.8}
+\lay{20.2}{25.4}{-32.4}{\rotatebox{90}{GELU}} \lay{26.6}{31.8}{-32.4}{\rotatebox{90}{GELU}}
+\readout{49.4}{-1}{-46.4}{$s''$} \node[lbl,anchor=east] (ob) at (25.4,-46.4) {image}; \draw[ed] (rod) -- (ob);
+\end{scope}
+% =====================================================================  (c)
+\begin{scope}[shift={(100,-16.4)}]
+\node[lbl] (xc) at (2.6,0) {video}; \node[wt] (Xc) at (2.6,-4.4) {$E$}; \draw[ed] (xc) -- (Xc);
+\node[lbl] (tc) at (31,0) {text};  \node[wt,draw=tealB,fill=tealF] (Tc) at (31,-4.4) {$T_1$, GELU, $T_2$}; \draw[ed] (tc) -- (Tc);
+\draw[st] (Xc.south) -- (2.6,-46.4);
+\blk{0}{39.5}{-10.4}{-43.4}{$\times\,30$}
+\side{c1}{2.6}{1}{-15.2}{$s$}{$g$}{20.4}    \lay{20.4}{33.4}{-15.2}{self-\\attention}
+\side{c3}{2.6}{1}{-35.3}{$s'$}{$g'$}{20.4}  \lay{20.4}{33.4}{-35.3}{GELU}
+\node[nm] (c2n) at (8.9,-25.25) {LN}; \plusat{c2p}{2.6,-30.55}
+\draw[ed] (2.6,-25.25) -- (c2n); \draw[ed] (c2n) -- (20.4,-25.25); \draw[ed] (20.4,-30.55) -- (c2p); \lay{20.4}{33.4}{-25.25}{cross-\\attention}
+\draw[st,draw=tealB,->] (36.2,-6.2) -- (36.2,-46.4); \draw[ed,draw=tealB,line width=0.9pt] (36.2,-27.9) -- (33.4,-27.9);
+\node[rotate=90,text=tealB,inner sep=0pt] at (38,-19) {text state};
+\readout{2.6}{1}{-46.4}{$s''$} \node[lbl,anchor=west] (oc) at (26.6,-46.4) {video}; \draw[ed] (rod) -- (oc);
+\end{scope}
+\end{tikzpicture}
+\end{document}

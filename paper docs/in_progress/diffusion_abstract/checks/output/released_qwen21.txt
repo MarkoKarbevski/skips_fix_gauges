@@ -1,0 +1,36 @@
+smallest |entry| of the folded rows [4.16e-05, 3.87e-05, 0.00042, 0.00015, 0.000878]
+block  0  centred states differ by 2.6e-15   28 s  0.7 GB
+block  1  centred states differ by 2.6e-15   57 s  1.1 GB
+block  2  centred states differ by 2.6e-15   86 s  1.6 GB
+block  3  centred states differ by 2.7e-15   131 s  2.0 GB
+block  4  centred states differ by 2.8e-15   161 s  2.5 GB
+block  5  centred states differ by 2.9e-15   252 s  2.9 GB
+block  6  centred states differ by 1.7e-14   285 s  3.3 GB
+block  7  centred states differ by 4.2e-14   346 s  3.8 GB
+block  8  centred states differ by 5.2e-14   378 s  4.2 GB
+block  9  centred states differ by 5.4e-14   423 s  4.6 GB
+block 10  centred states differ by 4.1e-14   482 s  5.1 GB
+block 11  centred states differ by 4.6e-14   529 s  5.5 GB
+block 12  centred states differ by 4.9e-14   589 s  5.9 GB
+block 13  centred states differ by 5.0e-14   619 s  6.4 GB
+block 14  centred states differ by 5.3e-14   667 s  6.8 GB
+block 15  centred states differ by 5.2e-14   706 s  7.3 GB
+block 16  centred states differ by 5.0e-14   762 s  7.7 GB
+block 17  centred states differ by 4.8e-14   818 s  8.1 GB
+block 18  centred states differ by 4.6e-14   905 s  8.6 GB
+block 19  centred states differ by 4.6e-14   965 s  9.0 GB
+block 20  centred states differ by 4.7e-14   1006 s  9.4 GB
+block 21  centred states differ by 5.7e-14   1077 s  9.9 GB
+block 22  centred states differ by 5.9e-14   1153 s  10.3 GB
+block 23  centred states differ by 6.1e-14   1197 s  10.7 GB
+block 24  centred states differ by 6.1e-14   1241 s  11.2 GB
+block 25  centred states differ by 5.4e-14   1300 s  11.6 GB
+block 26  centred states differ by 5.2e-14   1346 s  12.0 GB
+block 27  centred states differ by 4.9e-14   1388 s  12.5 GB
+block 28  centred states differ by 4.7e-14   1481 s  12.9 GB
+block 29  centred states differ by 4.9e-14   1506 s  13.4 GB
+block 30  centred states differ by 5.1e-14   1535 s  13.8 GB
+block 31  centred states differ by 5.4e-14   1651 s  14.2 GB
+relative difference of the outputs, by timestep ['3.5e-15', '5.9e-15', '6.0e-15', '2.1e-14', '4.9e-15', '9.1e-15', '6.1e-15', '5.8e-15']
+fixed entries 17180736 largest condition number of a block 438.4
+parameters 7115124736 time pathway 101711872 table kept 159744 of 180224

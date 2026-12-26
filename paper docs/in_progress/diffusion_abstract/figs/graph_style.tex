@@ -1,0 +1,41 @@
+% Shared style of the computation graphs. Unit: mm. Gray: weights. Amber: the timestep. Green: the text state of Wan, and redundant parameters.
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\newcommand{\dm}{d_{\mathrm{model}}}
+\definecolor{amberF}{HTML}{FBEED2}\definecolor{amberB}{HTML}{A96C12}
+\definecolor{tealF}{HTML}{DDF0EC}\definecolor{tealB}{HTML}{0B6E61}
+\tikzset{
+  cg/.style={x=1mm,y=1mm,font=\scriptsize,>={Stealth[length=1.5mm,width=1.2mm]}},
+  wt/.style={draw=black!65,fill=black!7,rounded corners=0.5mm,inner sep=0.8mm,minimum height=3.6mm,line width=0.4pt},
+  nm/.style={draw=black!65,fill=white,rounded corners=0.5mm,inner sep=0.6mm,minimum height=3.2mm,line width=0.4pt},
+  tb/.style={draw=amberB,fill=amberF,rounded corners=0.5mm,inner sep=0.8mm,minimum height=3.6mm,line width=0.4pt},
+  tm/.style={circle,draw=amberB,fill=amberF,inner sep=0pt,minimum size=4.6mm,line width=0.5pt},
+  pl/.style={circle,draw=black,fill=white,inner sep=0pt,minimum size=2.4mm,line width=0.5pt},
+  st/.style={line width=1.2pt,line cap=round,rounded corners=0.6mm},
+  ed/.style={->,line width=0.45pt,draw=black!80},
+  et/.style={->,line width=0.5pt,draw=amberB},
+  lbl/.style={inner sep=0.3mm},
+  ttl/.style={anchor=west,inner sep=0pt,font=\footnotesize\bfseries},
+  sub/.style={anchor=west,inner sep=0pt,text=black!65},
+}
+% a frame around one block: left, right, top, bottom, label
+\newcommand{\blk}[5]{\draw[black!35,line width=0.5pt,rounded corners=1mm] (#1,#3) rectangle (#2,#4); \node[anchor=north,inner sep=0.5mm,text=black!70] at ($(#1,#3)!0.5!(#2,#3)$) {#5};}
+\newcommand{\plusat}[2]{\node[pl] (#1) at (#2) {}; \draw[line width=0.5pt] (#1.north) -- (#1.south) (#1.west) -- (#1.east);}
+% one side of a modulated layer: name, stream x, sign, y, scale, gate, edge x of the box
+\newcommand{\side}[7]{%
+  \node[nm] (#1n) at (#2+#3*6.3,#4) {LN}; \node[tm] (#1s) at (#2+#3*12.6,#4) {#5}; \node[tm] (#1g) at (#2+#3*12.6,#4-5.3) {#6}; \plusat{#1p}{#2,#4-5.3}
+  \draw[ed] (#2,#4) -- (#1n); \draw[ed] (#1n) -- (#1s); \draw[ed] (#1s) -- (#7,#4); \draw[ed] (#7,#4-5.3) -- (#1g); \draw[ed] (#1g) -- (#1p);}
+% the box of a layer: left, right, y, text
+\newcommand{\lay}[4]{\draw[wt] (#1,#3+2.1) rectangle (#2,#3-7.4); \node[align=center,inner sep=0pt] at ($(#1,#3-2.65)!0.5!(#2,#3-2.65)$) {#4};}
+% the readout: stream x, sign, y, scale
+\newcommand{\readout}[4]{%
+  \node[nm] (ron) at (#1+#2*6.3,#3) {LN}; \node[tm] (ros) at (#1+#2*12.6,#3) {#4}; \node[wt] (rod) at (#1+#2*19.4,#3) {$D$};
+  \draw[ed] (#1,#3) -- (ron); \draw[ed] (ron) -- (ros); \draw[ed] (ros) -- (rod);}
+% a number of redundant parameters at the place where they act
+\newcommand{\rn}[3]{\node[draw=tealB,fill=tealF,text=tealB!70!black,rounded corners=1.2mm,inner xsep=0.8mm,inner ysep=0.5mm,line width=0.4pt] at (#1,#2) {#3};}

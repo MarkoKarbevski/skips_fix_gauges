@@ -1,0 +1,56 @@
+% Qwen-Image-2.1 in full, with the places of its redundant parameters (Figure 3).
+\documentclass[10pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}[cg]
+\useasboundingbox (-0.9,-61.4) rectangle (138.9,4.4);
+% ---------- inputs, from below to the stream (y = 0)
+\node[lbl] (tx) at (9.5,-40.2) {text, width $4096$};
+\node[nm] (tn) at (9.5,-34.6) {RMSNorm};
+\node[wt] (tg) at (9.5,-28.6) {gain $\gamma$: $4096$};
+\node[wt] (T1) at (9.5,-20.4) {$T_1$: $4096\times4096$};
+\node[nm] (ge) at (9.5,-14.4) {GELU};
+\node[wt] (T2) at (9.5,-8.4) {$T_2$: $4096\times4096$};
+\draw[ed] (tx) -- (tn); \draw[ed] (tn) -- (tg); \draw[ed] (tg) -- (T1); \draw[ed] (T1) -- (ge); \draw[ed] (ge) -- (T2);
+\node[lbl,align=center] (im) at (29.5,-19.6) {condition image\\[-0.2mm] and target,\\[-0.2mm] width $64$};
+\node[wt] (E) at (29.5,-8.4) {$E$: $64\times4096$}; \draw[ed] (im) -- (E);
+\draw[st] (T2.north) -- (9.5,0) -- (126,0); \draw[st] (E.north) -- (29.5,0);
+\rn{9.5}{-24.5}{$4096$}  \rn{4.4}{-3.5}{$4096$} \rn{26}{-3.5}{$64$}
+% ---------- the block
+\draw[black!35,line width=0.5pt,rounded corners=1mm] (40.5,4) rectangle (112.3,-52.4); \node[anchor=north east,inner sep=0.8mm,text=black!70] at (112.3,4) {$\times\,32$};
+% attention: scale, then queries, keys, values
+\node[nm] (an) at (46,-6) {LN}; \node[tm] (as) at (46,-12) {$s$};
+\draw[ed] (46,0) -- (an); \draw[ed] (an) -- (as);
+\node[wt,minimum width=8mm] (Q) at (46,-20.5) {$W_Q$}; \node[wt,minimum width=8mm] (K) at (56,-20.5) {$W_K$}; \node[wt,minimum width=8mm] (V) at (66,-20.5) {$W_V$};
+\draw[line width=0.45pt,draw=black!80] (as) -- (46,-16.4) -- (66,-16.4); \foreach \n in {Q,K,V} \draw[ed] (\n |- 0,-16.4) -- (\n);
+\node[nm,align=center] (Qn) at (46,-28) {RMS-\\[-0.3mm]Norm}; \node[nm,align=center] (Kn) at (56,-28) {RMS-\\[-0.3mm]Norm};
+\node[wt] (Qg) at (46,-35.8) {$\gamma_Q$}; \node[wt] (Kg) at (56,-35.8) {$\gamma_K$};
+\node[nm,minimum width=18mm] (S) at (51,-43) {rotate, softmax}; \node[nm] (W) at (66,-43) {average};
+\draw[ed] (Q) -- (Qn); \draw[ed] (K) -- (Kn); \draw[ed] (Qn) -- (Qg); \draw[ed] (Kn) -- (Kg); \draw[ed] (Qg) -- (Qg |- S.north); \draw[ed] (Kg) -- (Kg |- S.north); \draw[ed] (S) -- (W); \draw[ed] (V) -- (W);
+\node[wt,minimum width=8mm] (O) at (76,-20.5) {$W_O$}; \node[tm] (ag) at (76,-12) {$g$}; \plusat{ap}{76,0}
+\draw[ed] (W) -| (O); \draw[ed] (O) -- (ag); \draw[ed] (ag) -- (ap);
+\rn{51}{-35.8}{$64$}  \rn{71}{-31}{$32\cdot128^2$}
+\node[lbl] at (61,-49.4) {attention: $32$ heads of width $128$};
+% MLP layer
+\node[nm] (mn) at (87,-6) {LN}; \node[tm] (ms) at (87,-12) {$s'$}; \draw[ed] (87,0) -- (mn); \draw[ed] (mn) -- (ms);
+\node[wt,minimum width=8mm] (C) at (87,-20.5) {$c_j$}; \node[wt,minimum width=8mm] (U) at (97,-20.5) {$e_j$};
+\draw[line width=0.45pt,draw=black!80] (ms) -- (87,-16.4) -- (97,-16.4); \foreach \n in {C,U} \draw[ed] (\n |- 0,-16.4) -- (\n);
+\node[nm] (si) at (87,-28) {SiLU}; \node[nm] (pr) at (97,-43) {product}; \draw[ed] (C) -- (si); \draw[ed] (si) |- (pr); \draw[ed] (U) -- (pr);
+\node[wt,minimum width=8mm] (Wr) at (107,-20.5) {$a_j$}; \node[tm] (mg) at (107,-12) {$g'$}; \plusat{mp}{107,0}
+\draw[ed] (pr) -| (Wr); \draw[ed] (Wr) -- (mg); \draw[ed] (mg) -- (mp);
+\rn{102}{-31}{$12288$}
+\node[lbl] at (96.4,-49.4) {SwiGLU: $12288$ hidden units};
+% ---------- readout
+\node[nm] (rn) at (126,-6) {LN}; \node[tm] (rs) at (126,-12) {$s''$}; \node[wt] (D) at (126,-20.5) {$D$: $4096\times64$};
+\node[lbl,align=center] (out) at (126,-29.5) {output at the\\[-0.2mm] target tokens, width $64$};
+\draw[ed] (126,0) -- (rn); \draw[ed] (rn) -- (rs); \draw[ed] (rs) -- (D); \draw[ed] (D) -- (out);
+% ---------- timestep pathway
+\begin{scope}[shift={(0,-59)}]
+\node[tb,anchor=west] (t) at (0,0) {$t$};
+\node[tb,right=2.7mm of t] (tau) {$\tau(t)$: $256$};
+\node[tb,right=2.7mm of tau] (A) {$A$: $256\times4096$}; \node[tb,right=2.7mm of A] (p1) {SiLU}; \node[tb,right=2.7mm of p1] (B) {$B$: $4096\times4096$}; \node[tb,right=2.7mm of B] (p2) {SiLU};
+\node[tb,right=2.7mm of p2] (M) {$M_1, \dots, M_5$: $4096\times4096$}; \node[tb,anchor=east] (o) at (138.7,0) {$s, g, s', g', s''$};
+\foreach \a/\b in {t/tau,tau/A,A/p1,p1/B,B/p2,p2/M,M/o} \draw[et] (\a) -- (\b);
+\end{scope}
+\end{tikzpicture}
+\end{document}
