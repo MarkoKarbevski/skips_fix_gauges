@@ -35,7 +35,8 @@ finite batches of inputs.
 | Theorem 4, for any layers with the property `Chained` | `ae_funDimOf_skiplessFam_of_chained` | `Networks/Skipless.lean` |
 | **Corollary 5** | `funDim_residual_eq_skipless_none`, `funDim_residual_eq_skipless_rms` | `MainSkipless.lean` |
 | **Lemma 6** (Free numbers) | (a) `freeNumbers`; (b) `finrank_iInf_ker_le_of_freeNumbers`; the assumption on the rates `Rates`, the map `𝒮` `LocalChart` | `General/FreeNumbers.lean` |
-| **Lemma 7** (One layer), in the form that the theorems use | at generic weights a layer has its symmetries `HybridLayer.hasSymmetries`; for Theorem 3 it has no others `HybridLayer.isolated`; for Theorem 4 `HybridLayer.chained` | `Main.lean`; `MainSkipless.lean` |
+| **Lemma 7** (One layer) | `HybridLayer.oneLayer`, with the statement at given weights `FreeLayer.OneLayer`; the layer with free numbers `HybridLayer.free`, which at the true numbers is the layer itself `HybridLayer.free_extends`; the directions of the layer symmetries `HybridLayer.finrank_still` | `MainOneLayer.lean`; `Layers/OneLayer.lean` |
+| the properties of one layer that the theorems use | at generic weights a layer has its symmetries `HybridLayer.hasSymmetries`; for Theorem 3 it has no others `HybridLayer.isolated`; for Theorem 4 `HybridLayer.chained`; for Theorem 10 `HybridLayer.readsWords` | `Main.lean`; `MainSkipless.lean`; `MainWords.lean` |
 | **Lemma 8** (Gains) | `ae_gains`; for all gains with two explicit properties `gains` | `Layers/Gains.lean` |
 | **Proposition 9** (Softmax output) | for Theorem 3 `funDim_hybrid_softmax_none`, `funDim_hybrid_softmax_rms`; for Theorem 4 `funDim_skipless_softmax_none`, `funDim_skipless_softmax_rms`; both cases in one statement `funDim_hybrid_softmax`, `funDim_skipless_softmax` | `MainWords.lean` |
 | **Theorem 10** (One-hot inputs) | `funDimWords_hybrid_none`, `funDimWords_hybrid_rms`; both cases in one statement `funDimWords_hybrid`; the functional dimension on one-hot inputs is that on real inputs `funDimWords_eq_funDimOf_hybrid` | `MainWords.lean` |
@@ -123,8 +124,14 @@ In another form:
   statement does not say it.
 - **Under pre-RMSNorm** the triangular matrices of Appendix C are lower triangular, and only their zeros
   count as fixed entries.
-- **Lemma 7** is not stated as in the paper. In its place are the properties `Isolated` and `Chained`,
-  which say what Theorems 3 and 4 need of a layer ([`STATUS.md`](STATUS.md) explains them).
+- **Lemma 7.** Only the numbers of the output gates are free, and the memory keeps its true numbers. So
+  the hypothesis is asked, and `ẏ = y Z'` is stated, only at the true numbers of the memory. The
+  hypothesis of the paper implies this one, by a step that is not formalized (header of
+  `Layers/OneLayer.lean`). In the place of a direction of the layer symmetries there is one along which
+  the layer does not move, for any input, which is the same at almost all weights (header of
+  `MainOneLayer.lean`). A layer has at least one head. The proofs of the theorems do not use the lemma.
+  They use the properties `Isolated`, `Chained` and `ReadsWords` of a layer ([`STATUS.md`](STATUS.md)
+  explains them).
 
 Not stated in Lean:
 

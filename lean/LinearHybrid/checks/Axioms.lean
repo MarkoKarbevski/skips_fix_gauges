@@ -87,7 +87,11 @@ run_cmd do
 #print axioms LinearHybrid.funDimWords_hybrid_none
 #print axioms LinearHybrid.funDimWords_hybrid_rms
 #print axioms LinearHybrid.funDimWords_eq_funDimOf_hybrid
--- Lemma 6, the properties in the place of Lemma 7, and Lemma 8
+-- Lemma 7
+#print axioms LinearHybrid.HybridLayer.oneLayer
+#print axioms LinearHybrid.HybridLayer.free_extends
+#print axioms LinearHybrid.HybridLayer.finrank_still
+-- Lemma 6, the properties of one layer that the theorems use, and Lemma 8
 #print axioms LinearHybrid.freeNumbers
 #print axioms LinearHybrid.finrank_iInf_ker_le_of_freeNumbers
 #print axioms LinearHybrid.HybridLayer.hasSymmetries

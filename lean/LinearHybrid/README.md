@@ -21,6 +21,8 @@ declarations with `lake env lean LinearHybrid/checks/Axioms.lean`.
 - `Consequences.lean`: **Section 6**, no lossless reduction goes further.
 - `MainWords.lean`: **Appendix G**, a softmax at the end (**Proposition 9**) and one-hot inputs
   (**Theorem 10**).
+- `MainOneLayer.lean`: **Lemma 7**, one layer with free numbers, with the definitions and the proof in
+  `Layers/OneLayer.lean`.
 - `MainIdentifiable.lean`: **Section 6** and Appendix C, local identifiability.
 - `HybridLayer.lean`: the layers with their widths, their counts and the scope.
 - `Memory/Defs.lean`: the memory of a head, equation (3).

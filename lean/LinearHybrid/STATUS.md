@@ -51,6 +51,10 @@ of Lean (`checks/Axioms.lean`).
   `freeNumbers`, `finrank_iInf_ker_le_of_freeNumbers`. The sets `I` and `𝒱` need not be open there. The
   same file has a form for fixed weights and inputs that grow along a ray,
   `eq_zero_of_freeNumbers_ray`, which is not in the paper.
+- **Lemma 7** (One layer), for all linear attention layers and softmax attention with an output gate
+  (`HybridLayer.oneLayer` in `MainOneLayer.lean`). Only the numbers of the output gates are free, and the
+  memory keeps its true numbers. The proof needs no large weights: it compares the outputs of the layer
+  for almost all inputs and numbers, and then uses the work on the memories below.
 - **Lemma 8** (Gains): `gains` for all gains that satisfy two explicit conditions, and `ae_gains`, which
   says that almost all gains do (`Layers/Gains.lean`).
 - **The numbers of Table 2** and those in the text of Section 6 (`Numbers.lean`).
@@ -204,10 +208,11 @@ space of the hidden states.
 ## Concerns
 
 - All definitions and statements have been compared with the paper by readers who did not write them, in
-  four readings: the layers, Theorems 3 and 4, Corollary 5, Proposition 1 and Lemmas 6 and 8; then
+  five readings: the layers, Theorems 3 and 4, Corollary 5, Proposition 1 and Lemmas 6 and 8; then
   Proposition 2, Appendix C, Section 6, Table 2 and local identifiability; then the reductions again,
-  after they were made stronger, with Tables 2 and 3 and Section 6; then Proposition 9 and Theorem 10.
-  Two differences were found and repaired. Gated softmax attention had the same constants `ε` for all
-  heads in Lean. The paper did not say that the bound of Theorem 10 also depends on the normalizations.
-- Lemma 7 is not stated in Lean in the form of the paper. In its place are the properties `Isolated` and
-  `Chained`, which say what the two theorems need of a layer.
+  after they were made stronger, with Tables 2 and 3 and Section 6; then Proposition 9 and Theorem 10;
+  then Lemma 7. Two differences were found and repaired. Gated softmax attention had the same constants
+  `ε` for all heads in Lean. The paper did not say that the bound of Theorem 10 also depends on the
+  normalizations. Where the form of a statement differs, [`STATEMENTS.md`](STATEMENTS.md) says how.
+- The proofs of Theorems 3, 4 and 10 do not use Lemma 7. They use the properties `Isolated`, `Chained`
+  and `ReadsWords`, which say what each theorem needs of a layer.

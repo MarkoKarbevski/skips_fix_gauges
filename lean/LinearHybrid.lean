@@ -66,3 +66,5 @@ import LinearHybrid.Words.Memories
 import LinearHybrid.Words.WordStep
 import LinearHybrid.Words.FirstLayer
 import LinearHybrid.MainWords
+import LinearHybrid.Layers.OneLayer
+import LinearHybrid.MainOneLayer
