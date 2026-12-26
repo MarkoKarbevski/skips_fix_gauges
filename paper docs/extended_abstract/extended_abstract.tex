@@ -198,6 +198,8 @@ computes the same function. \prf{prf:learned}{app:prf-cob}
 
 Learned skips are invertible for almost all weights, and the residual networks have $L\dm^2$ fewer parameters. Identity skips, the usual residual connections, are a reduction of generic learned linear skips. Under pre-RMSNorm the reduction stops at the triangular skips of part (ii). Such a skip has $\dm(\dm+1)/2$ entries, and with one layer none of them is redundant (\cref{thm:oneblock}); a count of dimensions does not give this in general (\cref{app:further}). SliceGPT \citep{ashkboos2024slicegpt} inserts the orthogonal skips $Q_{\ell-1}^\top Q_\ell$ into a residual transformer without changing its function (Section~3.3 there), the orthogonal case of (ii) applied backwards. Orthogonal changes of basis have been used for the approximate compression of transformers \citep{ashkboos2024slicegpt,he2024getting}.
 
+\para{Remark.} Singular matrices reduce as well, with more zeros. Without normalization, learned skips of any ranks become diagonal matrices of zeros and ones. Under pre-RMSNorm, a singular skip becomes a triangular matrix with columns of zeros. In both parts of \cref{prop:reduce}, a singular $W_1$ becomes a triangular matrix with rows of zeros.
+
 \subsection{Identity skips keep one change of basis}\label{sec:identity}
 
 What is left of the free bases once the skips are identities? An identity skip carries $h_{\ell-1}$ unchanged into $h_\ell$, so the two hidden states must change basis together.
