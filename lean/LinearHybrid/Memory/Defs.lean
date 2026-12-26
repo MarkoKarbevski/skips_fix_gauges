@@ -3,12 +3,12 @@ import SkipsLean.Imports
 /-!
 # The memory of a linear attention head
 
-Paper, Section 3, equation (2): a head carries a matrix from token to token, its *memory*,
+Paper, Section 3, equation (3): a head carries a matrix from token to token, its *memory*,
 
   `S_t = A_t S_{t-1} + β_t k_tᵀ u_t`,   `o_t = q_t S_t`,   `S_0 = 0`.
 
 The tokens are numbered from `0` here, so `memory A B (t + 1)` is the memory after token `t`, and
-`memory A B 0 = 0`. `B_t` is what token `t` writes, `β_t k_tᵀ u_t` in equation (2).
+`memory A B 0 = 0`. `B_t` is what token `t` writes, `β_t k_tᵀ u_t` in equation (3).
 -/
 
 namespace LinearHybrid
@@ -17,17 +17,17 @@ open Matrix
 
 variable {n : ℕ} {K V : Type*} [Fintype K]
 
-/-- **The memory,** equation (2): `memory A B (t + 1) = A_t (memory A B t) + B_t`, starting at `0`.
+/-- **The memory,** equation (3): `memory A B (t + 1) = A_t (memory A B t) + B_t`, starting at `0`.
 After the last token it stays as it is. -/
 def memory (A : Fin n → Matrix K K ℝ) (B : Fin n → Matrix K V ℝ) : ℕ → Matrix K V ℝ
   | 0 => 0
   | t + 1 => if h : t < n then A ⟨t, h⟩ * memory A B t + B ⟨t, h⟩ else memory A B t
 
-/-- **What token `t` writes** in equation (2): the matrix `β_t k_tᵀ u_t`. -/
+/-- **What token `t` writes** in equation (3): the matrix `β_t k_tᵀ u_t`. -/
 def writes (β : Fin n → ℝ) (k : Fin n → K → ℝ) (u : Fin n → V → ℝ) (t : Fin n) : Matrix K V ℝ :=
   β t • vecMulVec (k t) (u t)
 
-/-- **The outputs of a head,** equation (2): `o_t = q_t S_t`. -/
+/-- **The outputs of a head,** equation (3): `o_t = q_t S_t`. -/
 def readout (A : Fin n → Matrix K K ℝ) (β : Fin n → ℝ) (q k : Fin n → K → ℝ) (u : Fin n → V → ℝ)
     (t : Fin n) : V → ℝ :=
   q t ᵥ* memory A (writes β k u) (t + 1)

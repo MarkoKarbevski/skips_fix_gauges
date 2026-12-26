@@ -4,9 +4,9 @@ import HyperLatent.Networks.Residual
 # Layers that can be isolated
 
 Paper, Appendix B.5, proof of Theorem 3, "Free numbers": "By Lemma 6(b), used for all new layers
-together, there are weights of the new layers at which (10) has at most as many solutions as with free
+together, there are weights of the new layers at which (12) has at most as many solutions as with free
 numbers in the new layers. […] When all numbers of the output gates of one new layer are zero, its
-gates and their motions vanish, so its term in (10) is zero, and the other terms do not change. Hence
+gates and their motions vanish, so its term in (12) is zero, and the other terms do not change. Hence
 `𝓛̇_ℓ(v; ς) = 0` for every new layer."
 
 Here one property of a single layer takes the place of this step, `Isolated s sym`: whatever other
@@ -16,7 +16,7 @@ hidden state `h`, there are weights of the layer at which the solutions `(η, u)
   `D_q 𝓛(χ(h))[η] + R(h) u = 0`   for all `h`
 
 form a space of dimension at most `sym + dim {u | R(h) u = 0 for all h}`. An induction over the
-layers (`exists_finrank_sum_le`) then gives the bound of the paper for equation (10).
+layers (`exists_finrank_sum_le`) then gives the bound of the paper for equation (12).
 
 * `commonKer`: the common kernel of a family of linear maps.
 * `isolated_of_freeForm`: the softmax attention and MLP layers of `HyperLatent` have the property.
@@ -385,7 +385,7 @@ private theorem fderiv_residualFam_eq (κ : Fin L → LayerSpec T d)
     (congrArg (fun θ => denseFam κ χ θ x) (Prod.ext rfl (Prod.ext (Prod.ext rfl ?_) rfl)))
   exact ((congrArg (1 + ·) (smul_zero s)).trans (add_zero (1 : ConnIdx L → ℝ))).symm
 
-/-- The sum of the motions of all layers that read the same state `u`, equation (10). -/
+/-- The sum of the motions of all layers that read the same state `u`, equation (12). -/
 private noncomputable def sumMotion (κ : Fin L → LayerSpec T d) (χ : HiddenNorm L)
     (w : LayerWts κ) (u : Matrix T d ℝ) : LayerWts κ →ₗ[ℝ] Matrix T d ℝ :=
   (densePsi κ χ w u).comp (LinearMap.inl ℝ (LayerWts κ) (connDirs χ))
@@ -407,7 +407,7 @@ private theorem sumMotion_apply (κ : Fin L → LayerSpec T d) (χ : HiddenNorm 
   rw [h0, map_zero, map_zero, add_zero]
   rfl
 
-/-- **Equation (10):** if every layer can be isolated, there are weights at which the solutions of
+/-- **Equation (12):** if every layer can be isolated, there are weights at which the solutions of
 `∑_ℓ 𝓛̇_ℓ = u Ξ` for all `u`, with `Ξ = 0` in the case (N), form a space of dimension at most the
 layer symmetries. -/
 private theorem exists_finrank_layerSolutions_le_of_isolated [Nonempty T]
@@ -488,7 +488,7 @@ theorem ae_funDimOf_residualFam_of_isolated [Nonempty T] (κ : Fin L → LayerSp
     ∀ᵐ θ ∂μ, Skips.funDimOf (residualFam κ χ) θ + (χ.dim (Fintype.card d) + ∑ ℓ, sym ℓ)
       = Module.finrank ℝ (NetParams d dIn dOut (LayerWts κ)) := by
   have hκ := fun ℓ => (hsym ℓ).analytic
-  -- weights of the layers for equation (10), and ends of rank `d`
+  -- weights of the layers for equation (12), and ends of rank `d`
   obtain ⟨w, hw⟩ := exists_finrank_layerSolutions_le_of_isolated κ sym hχ hκ hiso
   obtain ⟨E, hE⟩ := (generically_rank_eq_card hIn).exists_mem
   obtain ⟨D', hD'⟩ := (generically_rank_eq_card hOut).exists_mem
@@ -508,7 +508,7 @@ theorem ae_funDimOf_residualFam_of_isolated [Nonempty T] (κ : Fin L → LayerSp
   obtain ⟨τ, hτ, hτ0⟩ := ((eventually_finrank_comap_flatOf_le (residualFam κ χ)
     (smallNet κ E w D) (smallNetDir κ) (limitMap κ χ E w D) hlimit).and
       self_mem_nhdsWithin).exists
-  -- the ends: the directions with limit `0` are given by `𝔤` and by solutions of (10)
+  -- the ends: the directions with limit `0` are given by `𝔤` and by solutions of (12)
   have hlim : Module.finrank ℝ (⨅ x, LinearMap.ker (limitMap κ χ E w D x) : Submodule ℝ _)
       ≤ χ.dim (Fintype.card d) + Module.finrank ℝ
         (layerSolutions (χ (Fin.last L)) (sumMotion κ χ w)) := by

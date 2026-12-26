@@ -11,10 +11,12 @@ was changed for it. Build it with `lake build LinearHybrid`.
 
 ## Files
 
-- `Memory/Defs.lean`: the memory of a head, equation (2).
-- `Memory/ChangeOfBasis.lean`: Proposition 1.
+- `Memory/Defs.lean`: the memory of a head, equation (3).
+- `Memory/ChangeOfBasis.lean`, `Memory/Rotation.lean`: Proposition 1.
 - `General/Functions.lean`: sigmoid, SiLU, softplus and the normalizations.
-- `General/FreeNumbers.lean`: Lemma 6.
+- `General/Analytic.lean`: small facts on analytic functions.
+- `General/FreeNumbers.lean`, `General/RayPole.lean`: Lemma 6, and a form of it for inputs that grow
+  along a ray.
 - `General/Isolated.lean`: the property of one layer that Theorem 3 needs, and Theorem 3 for abstract
   layers.
 - `Layers/Core.lean`: layers with output gates, split into the memory, the output normalization and the
@@ -23,10 +25,12 @@ was changed for it. Build it with `lake build LinearHybrid`.
 - `Layers/Delta.lean`, `Layers/DeltaHead.lean`, `Layers/DeltaOneToken.lean`: the memory of Gated
   DeltaNet and Kimi Delta Attention.
 - `Layers/Mamba2.lean`, `Layers/Mamba2Head.lean`, `Layers/Mamba2OneToken.lean`: the memory of Mamba-2.
-- `Layers/Modules.lean`: the output gates and forget gates of all models.
-- `Layers/GateNumbers.lean`, `Layers/OutputGates.lean`: the step from a memory with output gates to a
-  layer that Theorem 3 can use.
+- `Layers/Mamba3Defs.lean`, `Layers/Mamba3Symmetries.lean`, `Layers/Mamba3.lean`: the memory of Mamba-3,
+  its symmetries, and the proof that there are no others, with the steps in `Layers/Mamba3Rows.lean`,
+  `Layers/Mamba3Motion.lean`, `Layers/Mamba3Special.lean`, `Layers/Mamba3Second.lean` and
+  `Layers/RotatingScores.lean`.
 - `Layers/Softmax.lean`, `Layers/SoftmaxHead.lean`: softmax attention with an output gate.
-- `General/Analytic.lean`: small facts on analytic functions.
-- `Layers/Mamba3.lean`, `Layers/Gains.lean`, `Memory/Rotation.lean`: Mamba-3, Lemma 8 and rotations of
-  pairs of channels (in work).
+- `Layers/Gains.lean`: Lemma 8.
+- `Layers/Modules.lean`: the output gates and forget gates of all models.
+- `Layers/GateNumbers.lean`, `Layers/OutputGates.lean`, `Layers/OutputNorm.lean`: the step from a memory,
+  an output normalization and output gates to a layer that Theorem 3 can use.

@@ -4,6 +4,7 @@ import LinearHybrid.Memory.Rotation
 import LinearHybrid.General.Functions
 import LinearHybrid.General.Analytic
 import LinearHybrid.General.FreeNumbers
+import LinearHybrid.General.RayPole
 import LinearHybrid.General.Isolated
 import LinearHybrid.Layers.Core
 import LinearHybrid.Layers.Convolution
@@ -11,8 +12,10 @@ import LinearHybrid.Layers.Forget
 import LinearHybrid.Layers.Modules
 import LinearHybrid.Layers.GateNumbers
 import LinearHybrid.Layers.OutputGates
+import LinearHybrid.Layers.OutputNorm
 import LinearHybrid.Layers.Delta
 import LinearHybrid.Layers.Mamba2
 import LinearHybrid.Layers.Gains
 import LinearHybrid.Layers.Softmax
+import LinearHybrid.Layers.RotatingScores
 import LinearHybrid.Layers.Mamba3

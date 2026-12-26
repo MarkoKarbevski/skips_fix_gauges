@@ -65,7 +65,8 @@ theorem hasDerivAt_softplus (z : ℝ) : HasDerivAt softplus (Real.sigmoid z) z :
     ring
   rwa [h2] at h1
 
-/-- `SiLU` moves by `ς (1 + z - z ς) ż` with `ς = σ(z)`, equation (6) of the paper. -/
+/-- `SiLU` moves by `ς (1 + z - z ς) ż` with `ς = σ(z)`, as after equation (5) of the
+paper. -/
 theorem hasDerivAt_silu (z : ℝ) : HasDerivAt Skips.silu
     (Real.sigmoid z + z * (Real.sigmoid z * (1 - Real.sigmoid z))) z := by
   have h1 := (hasDerivAt_id z).mul (Real.hasDerivAt_sigmoid z)
@@ -140,6 +141,61 @@ theorem analyticAt_rmsRow {K : Type*} [Fintype K] {ε : ℝ} (hε : 0 < ε) {f :
     ((Finset.analyticAt_fun_sum _ fun l _ => (hf l).fun_mul (hf l)).div_const).fun_add
       analyticAt_const
   exact (((analyticAt_sqrt h2).comp_of_eq h1 rfl).fun_inv (Real.sqrt_pos.2 h2).ne').fun_mul (hf l)
+
+/-- The derivative of the inverse of a root. -/
+theorem hasDerivAt_inv_sqrt {n : ℝ → ℝ} {n' s : ℝ} (hn : HasDerivAt n n' s) (h : 0 < n s) :
+    HasDerivAt (fun r => (Real.sqrt (n r))⁻¹)
+      (-((Real.sqrt (n s))⁻¹ * (n s)⁻¹ * (n' / 2))) s := by
+  have h1 := (hn.sqrt h.ne').fun_inv (Real.sqrt_pos.2 h).ne'
+  refine h1.congr_deriv ?_
+  have h2 : Real.sqrt (n s) ^ 2 = n s := Real.sq_sqrt h.le
+  have h3 : Real.sqrt (n s) ≠ 0 := (Real.sqrt_pos.2 h).ne'
+  rw [h2]
+  field_simp
+
+/-- **The motion of a row under an RMSNorm** of the row `v` that moves by `v'`. -/
+theorem hasDerivAt_rmsRow {K : Type*} [Fintype K] {ε : ℝ} (hε : 0 < ε) {v : ℝ → K → ℝ}
+    {v' : K → ℝ} {s : ℝ} (hv : ∀ l, HasDerivAt (fun r => v r l) (v' l) s) (l : K) :
+    HasDerivAt (fun r => Skips.rmsRow ε (v r) l)
+      ((Real.sqrt ((v s ⬝ᵥ v s) / (Fintype.card K : ℝ) + ε))⁻¹ * (v' l
+        - ((v s ⬝ᵥ v s) / (Fintype.card K : ℝ) + ε)⁻¹ * ((v s ⬝ᵥ v') / (Fintype.card K : ℝ))
+          * v s l)) s := by
+  have h1 : HasDerivAt (fun r => (v r ⬝ᵥ v r) / (Fintype.card K : ℝ) + ε)
+      (2 * ((v s ⬝ᵥ v') / (Fintype.card K : ℝ))) s := by
+    have h2 : HasDerivAt (fun r => v r ⬝ᵥ v r) (∑ l, (v' l * v s l + v s l * v' l)) s :=
+      HasDerivAt.fun_sum fun l _ => (hv l).mul (hv l)
+    refine ((h2.div_const _).add_const ε).congr_deriv ?_
+    rw [← mul_div_assoc, dotProduct, Finset.mul_sum]
+    exact congrArg (· / _) (Finset.sum_congr rfl fun l _ => by ring)
+  have h0 : 0 < (v s ⬝ᵥ v s) / (Fintype.card K : ℝ) + ε := add_pos_of_nonneg_of_pos
+    (div_nonneg (Finset.sum_nonneg fun _ _ => mul_self_nonneg _) (Nat.cast_nonneg _)) hε
+  refine ((hasDerivAt_inv_sqrt h1 h0).fun_mul (hv l)).congr_deriv ?_
+  ring
+
+/-- **The motion of a row under an RMSNorm on groups.** -/
+theorem hasDerivAt_rmsGroups {J B : Type*} [Fintype J] [DecidableEq B] (grp : J → B) {ε : B → ℝ}
+    (hε : ∀ b, 0 < ε b) {v : ℝ → J → ℝ} {v' : J → ℝ} {s : ℝ}
+    (hv : ∀ l, HasDerivAt (fun r => v r l) (v' l) s) (j : J) :
+    HasDerivAt (fun r => rmsGroups grp ε (v r) j)
+      ((Real.sqrt ((∑ l with grp l = grp j, v s l ^ 2) /
+          ((Finset.univ.filter fun l => grp l = grp j).card : ℝ) + ε (grp j)))⁻¹ * (v' j
+        - ((∑ l with grp l = grp j, v s l ^ 2) /
+            ((Finset.univ.filter fun l => grp l = grp j).card : ℝ) + ε (grp j))⁻¹
+          * ((∑ l with grp l = grp j, v s l * v' l) /
+            ((Finset.univ.filter fun l => grp l = grp j).card : ℝ)) * v s j)) s := by
+  have h1 : HasDerivAt (fun r => (∑ l with grp l = grp j, v r l ^ 2) /
+      ((Finset.univ.filter fun l => grp l = grp j).card : ℝ) + ε (grp j))
+      (2 * ((∑ l with grp l = grp j, v s l * v' l) /
+        ((Finset.univ.filter fun l => grp l = grp j).card : ℝ))) s := by
+    have h2 : HasDerivAt (fun r => ∑ l with grp l = grp j, v r l ^ 2)
+        (∑ l with grp l = grp j, 2 * (v s l * v' l)) s := by
+      refine HasDerivAt.fun_sum fun l _ => ((hv l).fun_pow 2).congr_deriv ?_
+      push_cast
+      ring
+    refine ((h2.div_const _).add_const (ε (grp j))).congr_deriv ?_
+    rw [← mul_div_assoc, Finset.mul_sum]
+  refine ((hasDerivAt_inv_sqrt h1 (rmsGroups_pos grp hε (v s) j)).fun_mul (hv j)).congr_deriv ?_
+  ring
 
 /-! ### Derivatives in one of two variables -/
 

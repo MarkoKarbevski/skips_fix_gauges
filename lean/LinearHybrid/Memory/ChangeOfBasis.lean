@@ -3,7 +3,7 @@ import LinearHybrid.Memory.Defs
 /-!
 # The changes of basis of the memory (Proposition 1)
 
-Paper, **Proposition 1** (Changes of basis of the memory): "In (2) replace `q_t` by `q_t K`, `k_t` by
+Paper, **Proposition 1** (Changes of basis of the memory): "In (3) replace `q_t` by `q_t K`, `k_t` by
 `k_t K^{-⊤}` and `A_t` by `A'_t`. The outputs `o_t` stay the same for all queries, keys and values if
 and only if `K A'_t K⁻¹ = A_t` for all `t ≥ 2`. Let `A'_t` be the transition with the new key and the
 old gates. The matrices `K` that satisfy this for all keys and all values of the gates are the
@@ -109,7 +109,7 @@ theorem readout_changeOfBasis_iff [Nonempty V] {G : Matrix K K ℝ} (hG : IsUnit
 /-- The transition of the delta rule, `I - β kᵀ k`. -/
 def deltaRule (β : ℝ) (k : K → ℝ) : Matrix K K ℝ := 1 - β • vecMulVec k k
 
-/-- **`A_t = α_t I`** (Mamba-2): every invertible matrix satisfies (3). -/
+/-- **`A_t = α_t I`** (Mamba-2): every invertible matrix satisfies (4). -/
 theorem follows_scalar {G : Matrix K K ℝ} (hG : IsUnit G.det) (α : ℝ) :
     G * (α • (1 : Matrix K K ℝ)) * G⁻¹ = α • (1 : Matrix K K ℝ) := by
   rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_nonsing_inv G hG]
@@ -123,7 +123,7 @@ private theorem conj_eq_iff {G M N : Matrix K K ℝ} (hG : IsUnit G.det) :
   · intro h
     rw [h, Matrix.mul_assoc, Matrix.mul_nonsing_inv G hG, Matrix.mul_one]
 
-/-- **`A_t = Diag(α_t)`** (gated linear attention): exactly the diagonal matrices satisfy (3) for
+/-- **`A_t = Diag(α_t)`** (gated linear attention): exactly the diagonal matrices satisfy (4) for
 all values of the forget gates in `(0, 1)`. -/
 theorem follows_diagonal_iff {G : Matrix K K ℝ} (hG : IsUnit G.det) :
     (∀ α : K → ℝ, (∀ l, α l ∈ Set.Ioo (0 : ℝ) 1) → G * diagonal α * G⁻¹ = diagonal α)
@@ -164,7 +164,7 @@ private theorem orthogonal_of_keys {G : Matrix K K ℝ} (hG : IsUnit G.det)
   have h2 : Gᵀ = G⁻¹ := by rw [← h1, transpose_transpose, h1]
   rw [h2, Matrix.mul_nonsing_inv G hG]
 
-/-- **`A_t = α_t (I - β_t k_tᵀ k_t)`** (Gated DeltaNet): exactly the orthogonal matrices satisfy (3)
+/-- **`A_t = α_t (I - β_t k_tᵀ k_t)`** (Gated DeltaNet): exactly the orthogonal matrices satisfy (4)
 for all keys and all values of the two gates in `(0, 1)`. -/
 theorem follows_delta_iff {G : Matrix K K ℝ} (hG : IsUnit G.det) :
     (∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∀ k : K → ℝ,
@@ -188,7 +188,7 @@ theorem follows_delta_iff {G : Matrix K K ℝ} (hG : IsUnit G.det) :
     rw [h1, transpose_transpose]
 
 /-- **`A_t = (I - β_t k_tᵀ k_t) Diag(α_t)`** (Kimi Delta Attention): exactly the diagonal matrices
-with entries `±1` satisfy (3) for all keys and all values of the gates in `(0, 1)`. -/
+with entries `±1` satisfy (4) for all keys and all values of the gates in `(0, 1)`. -/
 theorem follows_delta_diagonal_iff {G : Matrix K K ℝ} (hG : IsUnit G.det) :
     (∀ α : K → ℝ, (∀ l, α l ∈ Set.Ioo (0 : ℝ) 1) → ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∀ k : K → ℝ,
       G * (deltaRule β (k ᵥ* (G⁻¹)ᵀ) * diagonal α) * G⁻¹ = deltaRule β k * diagonal α)
