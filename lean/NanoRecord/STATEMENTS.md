@@ -301,7 +301,7 @@ hashes, any activation of the small nets, and tokens counted from `0`.
 | **Lemma 2** (Rows with signs), (i) | `signs_iff` | `Lemmas/Signs.lean` | proved, compared |
 | Lemma 2 (ii) | `signs_diagonal`; with it in Section 3: `orthogonal_diagonal` | `Lemmas/Signs.lean` | proved, compared |
 | Lemma 2 (iii) | `card_not_told_apart_le`, as a count over all matrices of signs (`signRows`) | `Lemmas/Signs.lean` | proved, compared |
-| Lemma 2 (iv) | the spaces `𝒴`, `𝒴₀`: `signsTwoY`, `signsTwoY₀`; `𝒴₀ ⊆ 𝒴`: `signsTwoY₀_le`; the dimension: `ae_finrank_signsTwoY`, without the hypotheses `n₊ ≥ 1`, `n₋ ≥ 1` of the paper, which the proof does not use | `Lemmas/SignsTwoRows.lean` | proved; not yet compared |
+| Lemma 2 (iv) | the spaces `𝒴`, `𝒴₀`: `signsTwoY`, `signsTwoY₀`; `𝒴₀ ⊆ 𝒴`, for any two real rows: `signsTwoY₀_le`; the dimension: `ae_finrank_signsTwoY`, written `dim 𝒴 = dim 𝒴₀ + (n₊ − n)(n₋ − n)` with differences of natural numbers and the numbers as cardinalities of types, without the hypotheses `n₊ ≥ 1`, `n₋ ≥ 1` of the paper, which the proof does not use | `Lemmas/SignsTwoRows.lean` | proved, compared |
 | **Lemma 3** (A weight per group), the equivalence | `groups_tfae` | `Lemmas/Groups.lean` | proved, compared |
 | Lemma 3, "these `G` form a group" | `exists_subgroup_passesGroups` | `Lemmas/Groups.lean` | proved, compared |
 | Lemma 3, the component of the identity | one inclusion: `blockDiagonal_of_isPreconnected`, `det_block_pos_of_isPreconnected`; the other inclusion is not stated | `Lemmas/Groups.lean` | proved, compared |
