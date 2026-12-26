@@ -49,14 +49,21 @@ Formalized in Lean 4 (`lean/NanoRecord` of the repository, a library of its own 
 `STATEMENTS.md` puts each statement beside its formal counterpart, and Appendix G of the draft says what is covered):
 - the function of the model (Appendix A), for general sizes;
 - the first sentence of the proposition: every map of (S1) to (S5) keeps the function;
-- the second sentence, for the vectors that Step 5 of the proof lists: for almost all weights they are linearly
-  independent, and their number is 204,027 at the sizes of the record (not formalized: that these vectors are the
-  derivatives of the maps);
+- the second sentence, for the vectors that Step 5 of the proof lists: each of them is the derivative of a curve of
+  weights along which the function does not change; for almost all weights they are linearly independent, their
+  number is 204,027 at the sizes of the record, and those of each of the five items alone span a space of the
+  dimension of its term (not formalized: that the maps have no other tangent directions than these vectors);
+- the third sentence: the weights at which the values under the projection are above the threshold, on finitely
+  many sequences, form an open set of positive measure; there the function is differentiable in the weights, and at
+  almost all of them the rank of its Jacobian is at most the number of parameters minus 204,027;
 - the nine lemmas on matrices, except part (iv) of the lemma on rows with signs and the statements that a set of
   matrices is a manifold (their dimensions are formalized as dimensions of linear spaces).
 
+A second reader has compared the Lean statements with the text of the draft, except the statements on the five
+items alone and on the open set of positive measure, which `STATEMENTS.md` lists as not yet compared.
+
 To do:
 - reader pass of the whole text;
-- the full singular values of the copies 3 and 4 (about an hour each on two cores), to make the table uniform;
-- Lean: that the vectors of Step 5 are the derivatives of the maps; the bound on the functional dimension
-  (third sentence of the proposition). Not started.
+- the full singular values of the copies 3 and 4 (about an hour each on two cores), to make the table uniform:
+  the computation is running;
+- Lean: the second reading of the statements named above.
