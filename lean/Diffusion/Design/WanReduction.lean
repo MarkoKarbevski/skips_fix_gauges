@@ -22,8 +22,8 @@ column of `E` and the last entry of its bias become `0`."
 
 * `fixed`: the entries that the reduction fixes, with their values. The rows of `β_i` are the first
   `d_h` rows.
-* `ae_exists_reduced`: **Proposition 6 for Wan 2.2:** for almost all weights there are weights with
-  these entries and with the same function.
+* `ae_exists_reduced`: the reduction of Theorem 6 for Wan 2.2: for almost all weights there are weights
+  with these entries and with the same function.
 * `card_entry`, `card_fixed`: the number of parameters, and the number of the fixed entries.
 * `params_releasedA14B` and the three theorems after it: the numbers at the released sizes.
 -/
@@ -736,9 +736,9 @@ def redundant (N : Sizes) : ℕ :=
   N.B * (2 * (N.H * (2 * N.p) ^ 2)) + 2 * (N.B * N.d) + N.B * (N.H * N.p + N.d) + 2 * (N.B * N.d)
     + N.B * (2 * N.d + 1) + (2 * N.B + 1) * N.d + 4 * N.d + 6 * N.d + (N.d ^ 2 + N.d) + (N.dIn + 1)
 
-/-- **Proposition 6 for Wan 2.2:** "The maps of Appendix C fix […] `80,650,345` in each of the two
-networks of Wan2.2-T2V-A14B, and `33,942,751` of Wan2.2-TI2V-5B, for almost all weights and without
-changing the function." This holds at any sizes, for all numbers of tokens, with any positions and
+/-- **The reduction of Wan 2.2.** Below Theorem 6: "The maps of Appendix C fix exactly so many
+parameters without changing the function", `80,650,345` in each of the two networks of
+Wan2.2-T2V-A14B and `33,942,751` in Wan2.2-TI2V-5B. This holds at any sizes, for all numbers of tokens, with any positions and
 any masks, and for all timesteps, which may differ between the tokens. -/
 theorem ae_exists_reduced (hB : 0 < N.B) (hH : 0 < N.H) (hp : 0 < N.p)
     (μ : Measure (Wts N)) [μ.IsAddHaarMeasure] :

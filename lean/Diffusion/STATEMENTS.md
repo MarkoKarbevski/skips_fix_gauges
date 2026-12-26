@@ -11,7 +11,8 @@ the statement names. The functional dimension is `funDimOn` (`General/FunDim.lea
 the Jacobian of the outputs over all finite batches of inputs. By `funDimOn_add_finrank_flatOn` it is the
 number of parameters minus the dimension of the space of flat directions, as in Appendix A.
 
-All numbered statements of the paper are proved.
+All numbered statements of the paper are proved, except Theorem 6 as an equality, Proposition 17, and
+Lemmas 11 to 15, which only the proofs of these two use.
 
 ## The numbered statements
 
@@ -27,20 +28,21 @@ All numbered statements of the paper are proved.
 | Theorem 5, the numbers `7,115,124,736` and `17,180,736` | `Qwen21.Design.card_entry`, `Qwen21.params_released`, `Qwen21.redundant_released` | `Design/Qwen21Reduction.lean` |
 | Theorem 5, the released sizes are in its scope; the sequences of the published code, a text and a target image, satisfy its hypothesis on the inputs | `Qwen21.inScope_released`; `Qwen21.nonempty_rich_textImage` | `Exact/Theorem.lean`; `Exact/Layouts.lean` |
 | Appendix C, the reduction of Qwen-Image-2.1 | `Qwen21.Design.ae_exists_reduced`; the number of the entries that it fixes `Qwen21.Design.card_fixed` | `Design/Qwen21Reduction.lean` |
-| **Proposition 6** for Qwen-Image, with the numbers `20,430,401,088` and `167,389,122` | `QwenImage.ae_exists_reduced`; `QwenImage.card_entry`, `QwenImage.card_fixed`, `QwenImage.params_released`, `QwenImage.redundant_released` | `Design/QwenImageReduction.lean` |
-| Proposition 6 for Wan 2.2, with the numbers `14,288,491,584` and `80,650,345` (T2V-A14B), `4,999,787,712` and `33,942,751` (TI2V-5B) | `Wan.ae_exists_reduced`; `Wan.card_entry`, `Wan.card_fixed`, `Wan.params_releasedA14B`, `Wan.redundant_releasedA14B`, `Wan.params_released5B`, `Wan.redundant_released5B` | `Design/WanReduction.lean` |
+| **Theorem 6**, the reduction of Qwen-Image, so that at least so many parameters are redundant, with the numbers `20,430,401,088` and `167,389,122` | `QwenImage.ae_exists_reduced`; `QwenImage.card_entry`, `QwenImage.card_fixed`, `QwenImage.params_released`, `QwenImage.redundant_released` | `Design/QwenImageReduction.lean` |
+| Theorem 6, the reduction of Wan 2.2, with the numbers `14,288,491,584` and `80,650,345` (T2V-A14B), `4,999,787,712` and `33,942,751` (TI2V-5B) | `Wan.ae_exists_reduced`; `Wan.card_entry`, `Wan.card_fixed`, `Wan.params_releasedA14B`, `Wan.redundant_releasedA14B`, `Wan.params_released5B`, `Wan.redundant_released5B` | `Design/WanReduction.lean` |
 | **Proposition 7** | `exists_perm_of_scales_layerNorm` | `Basis/LayerNorm.lean` |
 | **Lemma 8** | `scores`; for any invertible matrix in the place of the rotation `scores_kernel`; the remark after the proof, without rotary embeddings, `scores_plain` | `Design/Scores.lean` |
 | **Lemma 9** (i) to (iii), with biases; without | `lemma9`; `lemma9_noBias` | `Pathway/Statement.lean` |
 | Lemma 9 (iv), with biases; without | `lemma9_times`; `lemma9_times_noBias` | `Pathway/Statement.lean` |
 | **Lemma 10** | `diagonals` | `Basis/LayerNorm.lean` |
-| **Proposition 11** | `Design.proposition11` | `Main.lean` |
+| **Proposition 16** | `Design.proposition16` | `Main.lean` |
+| **Proposition 18** (i); (ii) | `sum_wedge_le`; `exists_signedPerm_near` | `Basis/Errors.lean` |
 
 ## Networks, definitions and equations
 
 | Paper | Lean | File |
 |---|---|---|
-| the transformers of Theorem 2 with all widths as numbers, with plain or with normalized queries and keys; the scope of Appendix A | `Design`; `Design.InScope`, for Proposition 11 `Design.InScopeLN` | `Main.lean` |
+| the transformers of Theorem 2 with all widths as numbers, with plain or with normalized queries and keys; the scope of Appendix A | `Design`; `Design.InScope`, for Proposition 16 `Design.InScopeLN` | `Main.lean` |
 | *layer symmetries*; `Params`; `K` | `Design.sym`; `Design.params`, `pathwayParams`, `pathwayParamsQwen`; `Design.K` | `Main.lean` |
 | the networks (1) and (2), with any position kernel, any index types, and layers that differ in kind and width | `GainArch.eval`; `gainEval`, as a function of the parameters `gainFam`; the kinds of layers `GainKind` | `Gains/Defs.lean` |
 | which layers share a scale or a gate, and which are free | `Sharing`; `Sharing.Enough` | `Modulated/Defs.lean`; `Modulated/Transformer.lean` |
@@ -61,7 +63,7 @@ All numbered statements of the paper are proved.
 | what this step uses of a layer: for heads with any analytic and odd scores; for the other kinds | `nonempty_layerData_heads`; `nonempty_layerData_plain` | `Skipless/Heads.lean`; `Skipless/Plain.lean` |
 | Theorem 2 for any layers with three properties; all networks of the paper have them | `GainAdmissible.ae_funDimOn`, `GainAdmissible.ae_funDimOn_one`; `exists_gainAdmissible` | `Gains/Theorem.lean`; `Gains/Admissible.lean` |
 | Theorem 4 for such layers | `GainAdmissible.ae_funDimOn_ada`, `GainAdmissible.ae_funDimOn_qwen`, `GainAdmissible.ae_funDimOn_ada_times`, `GainAdmissible.ae_funDimOn_qwen_times` | `Gains/Computed.lean` |
-| Proposition 11 for any mixture of the kinds of layers | `ae_funDimOn_layerNorm` | `Gains/Admissible.lean` |
+| Proposition 16 for any mixture of the kinds of layers | `ae_funDimOn_layerNorm` | `Gains/Admissible.lean` |
 | Appendix B.3: (8) to (11); (12) | `Modulated/Compare.lean` is about them; `eq_zero_of_gates` | `Modulated/Compare.lean` |
 | Lemma 9 (i) to (iii) at finitely many timesteps, as the proofs of Theorems 4 and 5 use it; at the special weights of its proof | `exists_times_pathway`, `exists_times_sinh_both`; `eq_zero_of_specialWts` | `Pathway/Generic.lean`; `Pathway/Special.lean` |
 | Theorem 5, the upper bound | `Qwen21.Design.ae_funDimOn_add_redundant_le` | `Exact/Theorem.lean` |
@@ -94,7 +96,7 @@ Theorems 2 and 4 are also proved once more for layers without gains, as `SkipsLe
   tokens. The width is `d = 2 p H` for `p` rotation planes, so `9 ≤ d` in Lean is `d ≥ 10`. The
   normalizations of the hidden states, of queries and keys and of the text have constants of their own, and
   the activation of the text projection is any `GeluLike` function.
-- **Proposition 6** holds at any sizes, for all numbers of tokens, with any positions and masks. In Wan the
+- **The reductions of Theorem 6** hold at any sizes, for all numbers of tokens, with any positions and masks. In Wan the
   timesteps may differ between the tokens.
 - **(F2) for normalized queries and keys.** The paper goes through the proofs of the companion paper and
   changes them in four places (Appendix B.2). In Lean, networks with skips are networks of `HyperLatent`,
@@ -106,6 +108,7 @@ Theorems 2 and 4 are also proved once more for layers without gains, as `SkipsLe
 
 ## Not formalized
 
-The claims of Appendix D that have no number (shifts and biases, learned skips), the equality of the counts of
-Proposition 6 in small networks, and the numerical checks. Appendix G of the paper lists what is believed
+That no more parameters are redundant in Qwen-Image and Wan than the reductions of Theorem 6 fix, with Lemmas
+11 to 15; Proposition 17; the claims of Appendix D that have no number (shifts and biases, learned skips,
+the remarks on short lists of timesteps and on rotations of a few coordinates); and the numerical checks. Appendix G of the paper lists what is believed
 without a proof, and what is to do.

@@ -2,9 +2,9 @@ import Diffusion.Gains.LayerNormAlgebra
 import SkipsLean.Network.LayerNorm
 
 /-!
-# Free modulation under LayerNorm (Proposition 11)
+# Free modulation under LayerNorm (Proposition 16)
 
-Paper, **Proposition 11** (Free modulation under LayerNorm): "Let the layers of the residual network
+Paper, **Proposition 16** (Free modulation under LayerNorm): "Let the layers of the residual network
 (2) be MLP layers as in Theorem 2 and attention layers with `H ≥ 2` heads and normalized queries and
 keys, with LayerNorm in the place of `N` and `d ≥ 4`. Let every layer have a free scale and a free
 gate, of its own or shared, and the readout a free scale. At three or more timesteps and for almost
@@ -16,7 +16,7 @@ all parameters, the functional dimension is `Params - K - layer symmetries - d_i
 * `lnNorm`: LayerNorm of the rows of a matrix, `N(h P)`.
 * `GainKind.LayerNormScope`: the layers of the proposition.
 * `ResidualF2`: (F2) for residual networks with the same layers and another width, as a hypothesis.
-* `ae_funDimOn_layerNorm_of_residualF2`: Proposition 11, from (F2) for the network of width `d - 1`.
+* `ae_funDimOn_layerNorm_of_residualF2`: Proposition 16, from (F2) for the network of width `d - 1`.
 
 The proof. Let the columns of `U` be an orthonormal basis of the rows of mean zero, so that `P = U
 U^⊤`. The network computes the function of a network of width `d - 1` under RMSNorm with the weights
@@ -341,7 +341,7 @@ private theorem sym_mem_flatOn {skips : Bool} {A : GainArch T d L}
 
 /-! ### The equations at one timestep -/
 
-/-- **The generic conditions on the parameters** in the proof of Proposition 11. -/
+/-- **The generic conditions on the parameters** in the proof of Proposition 16. -/
 private structure LnGood (c : Sharing L I G) (Y : GainSyms A) (p : GainModParams A I G S dIn dOut) :
     Prop where
   good : GainGood c Y p
@@ -821,7 +821,7 @@ private theorem flatOn_eq_range (hε : 0 < ε) (hq : q ≠ 0) (hU : Uᵀ * U = 1
       have h2 := narrow_embLin (A := A) (I := I) (G := G) (dOut := dOut) hU hP q (rmsNorm ε) c j p v
       exact (congrArg (· ∈ _) h2).mpr (Submodule.zero_mem _)
 
-/-- **Proposition 11 for abstract layers.** The layers of the narrower network, of the width `m`
+/-- **Proposition 16 for abstract layers.** The layers of the narrower network, of the width `m`
 under RMSNorm, have the properties `GainAdmissible`, and the matrices that read are rigid in the
 sense of `ReadRigid`. -/
 private theorem ae_funDimOn_lnNorm (hε : 0 < ε) (hq : q ≠ 0) (hU : Uᵀ * U = 1)
@@ -864,7 +864,7 @@ end Abstract
 end Narrow
 /-! ### The layers of the proposition -/
 
-/-- **The layers of Proposition 11** in a network of width `d`, for the token `t`: MLP layers with
+/-- **The layers of Proposition 16** in a network of width `d`, for the token `t`: MLP layers with
 at least `d` hidden units, and attention layers with normalized queries and keys, whose heads have
 the width `d_h ≤ d - 2` and the total width `H d_h ≥ d`. In the paper `H d_h = d`, and then `H ≥ 2`
 and `d ≥ 4` give `d_h ≤ d - 2`. -/
@@ -953,7 +953,7 @@ private theorem GainKind.LayerNormScope.generically_readRigid {κ : GainKind T} 
       hκ.1.1 hκ.1.2
 
 set_option linter.unusedSectionVars false in
-/-- **Proposition 11 (Free modulation under LayerNorm).** Every layer and the readout have a free
+/-- **Proposition 16 (Free modulation under LayerNorm).** Every layer and the readout have a free
 scale, every layer a free gate; they may be shared. The hypothesis `hF2` is (F2) for the residual
 network of width `d - 1` with the same layers. `Gains/Residual.lean` proves it, and
 `Gains/Admissible.lean` puts the two together. -/

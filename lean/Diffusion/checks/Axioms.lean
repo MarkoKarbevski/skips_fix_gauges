@@ -13,6 +13,8 @@ only `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms Diffusion.isSignedPerm_of_gates
 #print axioms Diffusion.isSignedPerm_of_gates_eq
 #print axioms Diffusion.exists_gates_of_isSignedPerm
+#print axioms Diffusion.sum_wedge_le
+#print axioms Diffusion.exists_signedPerm_near
 #print axioms Diffusion.exists_perm_of_scales_layerNorm
 #print axioms Diffusion.diagonals
 #print axioms Diffusion.modEval_eq
@@ -28,7 +30,7 @@ only `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms Diffusion.Design.theorem4_one_qwen
 #print axioms Diffusion.Design.theorem4_two
 #print axioms Diffusion.Design.theorem4_two_qwen
-#print axioms Diffusion.Design.proposition11
+#print axioms Diffusion.Design.proposition16
 #print axioms Diffusion.exists_gainAdmissible
 #print axioms Diffusion.ae_funDimOn_ofKinds_residual
 #print axioms Diffusion.ae_funDimOn_ofKinds_skipless

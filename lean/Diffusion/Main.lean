@@ -4,7 +4,7 @@ import SkipsLean.PositionDepth.Bias
 import SkipsLean.Dimension.ParameterCount
 
 /-!
-# Theorem 2, Corollary 3, Theorem 4 and Proposition 11 with the widths and counts of the paper
+# Theorem 2, Corollary 3, Theorem 4 and Proposition 16 with the widths and counts of the paper
 
 The theorems of `Diffusion/Gains/` are for any position kernel, for index types in the place of
 widths, and for layers that differ in kind and in their widths. Here are the same theorems for the
@@ -22,7 +22,7 @@ to know the definitions of this file, `GainArch`, `gainEval`, `gainFam` and `Gai
 * `corollary3_one`, `corollary3_two`, `corollary3_second`: Corollary 3.
 * `theorem4_one`, `theorem4_one_qwen`: Theorem 4 (i), for the modulation (4) and in the form of
   Qwen-Image-2.1; `theorem4_two`, `theorem4_two_qwen`: Theorem 4 (ii).
-* `proposition11`: Proposition 11, free modulation under LayerNorm.
+* `proposition16`: Proposition 16, free modulation under LayerNorm.
 -/
 
 namespace Diffusion
@@ -626,13 +626,13 @@ theorem theorem4_two_qwen (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Eno
       = N.params + (S * N.K I G + N.K I G) := hp
   omega
 
-/-! ### Proposition 11 -/
+/-! ### Proposition 16 -/
 
 /-- **The same network with LayerNorm** in the place of the RMSNorm of the hidden states, `N(h) =
 RMSNorm(h P)` with `P = I - 𝟏𝟏^⊤/d`. -/
 noncomputable abbrev archLN : GainArch (Fin N.T) (Fin N.d) L := .ofKinds (lnNorm N.ε) N.kind
 
-/-- **The scope of Proposition 11.** "MLP layers as in Theorem 2 and attention layers with `H ≥ 2`
+/-- **The scope of Proposition 16.** "MLP layers as in Theorem 2 and attention layers with `H ≥ 2`
 heads and normalized queries and keys, with LayerNorm in the place of `N` and `d ≥ 4`"; here `H d_h
 = d`. The network has skips. -/
 structure InScopeLN : Prop where
@@ -646,11 +646,11 @@ structure InScopeLN : Prop where
   le_units : N.d ≤ N.dhid
   token : ∃ t, N.sees t t ∧ N.heads.SeesBefore N.sees t
 
-/-- **Proposition 11 (Free modulation under LayerNorm).** "Let every layer have a free scale and a
+/-- **Proposition 16 (Free modulation under LayerNorm).** "Let every layer have a free scale and a
 free gate, of its own or shared, and the readout a free scale. At three or more timesteps and for
 almost all parameters, the functional dimension is `Params - K - layer symmetries - d_in`." Here
 `Params = params + S K`. -/
-theorem proposition11 (hN : N.InScopeLN) (c : Sharing L I G) (hc : c.Enough false) {S : ℕ}
+theorem proposition16 (hN : N.InScopeLN) (c : Sharing L I G) (hc : c.Enough false) {S : ℕ}
     (hS : 3 ≤ S) (μ : Measure (GainModParams N.archLN I G S (Fin N.dIn) (Fin N.dOut)))
     [μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (gainFam N.archLN 1 c) p + (N.K I G + N.sym + N.dIn)

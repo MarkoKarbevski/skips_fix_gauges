@@ -10,11 +10,11 @@ Here the parts come together. (F2) for networks of any mixture of the kinds of l
 of Appendix A, attention layers with normalized queries and keys among them, is proved in
 `Gains/Residual.lean` with skips and in `Gains/Skipless.lean` without. So these networks have all
 that Theorems 2 and 4 use (`GainAdmissible`, `Gains/Theorem.lean`, `Gains/Computed.lean`), and the
-hypothesis of Proposition 11 (`Gains/LayerNorm.lean`) holds. `Diffusion/Main.lean` states the
+hypothesis of Proposition 16 (`Gains/LayerNorm.lean`) holds. `Diffusion/Main.lean` states the
 theorems with the widths and counts of the paper.
 
 * `exists_gainAdmissible`: the networks are admissible, with and without skips.
-* `ae_funDimOn_layerNorm`: Proposition 11.
+* `ae_funDimOn_layerNorm`: Proposition 16.
 -/
 
 namespace Diffusion
@@ -45,7 +45,7 @@ theorem exists_gainAdmissible {ε : ℝ} (hε : 0 < ε) (κ : Fin L → GainKind
     rw [hcount, basisDim, ite_eq_right Bool.false_ne_true]
     exact hθ
 
-/-- **Proposition 11 (Free modulation under LayerNorm).** "Let every layer have a free scale and a
+/-- **Proposition 16 (Free modulation under LayerNorm).** "Let every layer have a free scale and a
 free gate, of its own or shared, and the readout a free scale. At three or more timesteps and for
 almost all parameters, the functional dimension is `Params - K - layer symmetries - d_in`", for the
 residual network (2) under LayerNorm, whose layers are MLP layers and attention layers with

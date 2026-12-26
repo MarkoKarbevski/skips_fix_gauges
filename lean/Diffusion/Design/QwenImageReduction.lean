@@ -29,8 +29,8 @@ take any values."
 
 * `fixed`: the entries that the reduction fixes, with their values. The rows of `β_i` are the first
   `d_h` rows, those of `D_1` the first `d_out` rows, and the unused weights become `0`.
-* `ae_exists_reduced`: **Proposition 6 for Qwen-Image:** for almost all weights there are weights
-  with these entries and with the same function.
+* `ae_exists_reduced`: the reduction of Theorem 6 for Qwen-Image: for almost all weights there are
+  weights with these entries and with the same function.
 * `card_entry`, `card_fixed`: the number of parameters, and the number of the fixed entries.
 * `params_released`, `redundant_released`: the numbers at the released sizes.
 -/
@@ -735,9 +735,9 @@ private theorem red_fixed (hH : 0 < N.H) (hO : N.dOut ≤ N.d) {l : Fin N.d}
   | _ => simp [fixed] at h
 
 set_option linter.unusedVariables false in
-/-- **Proposition 6 for Qwen-Image:** "The maps of Appendix C fix `167,389,122` parameters of
-Qwen-Image […], for almost all weights and without changing the function." This holds at any sizes,
-for all numbers of tokens, with any positions and any mask, at all timesteps. -/
+/-- **The reduction of Qwen-Image.** Below Theorem 6: "The maps of Appendix C fix exactly so many
+parameters without changing the function", `167,389,122` at the released sizes. This holds at any
+sizes, for all numbers of tokens, with any positions and any mask, at all timesteps. -/
 theorem ae_exists_reduced (hB : 0 < N.B) (hH : 0 < N.H) (hp : 0 < N.p) (hO : N.dOut ≤ N.d)
     (μ : Measure (Wts N)) [μ.IsAddHaarMeasure] :
     ∀ᵐ θ ∂μ, ∃ θ' : Wts N, (∀ e v, fixed e = some v → θ' e = v) ∧ ∀ y, eval θ' y = eval θ y := by

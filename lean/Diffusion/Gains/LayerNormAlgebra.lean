@@ -4,7 +4,7 @@ import Diffusion.Gains.Symmetries
 /-!
 # Free modulation under LayerNorm: the linear algebra
 
-Paper, the proof of Proposition 11. Under LayerNorm a layer sees a hidden state only through `h P`,
+Paper, the proof of Proposition 16. Under LayerNorm a layer sees a hidden state only through `h P`,
 with `P = centering d`, so the equations of a flat direction hold only up to `P`, that is, up to a
 matrix whose rows are all equal. Here are the steps that compare the timesteps, for one matrix at a
 time, and the generic conditions that they need.

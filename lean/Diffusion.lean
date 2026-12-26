@@ -1,3 +1,4 @@
+import Diffusion.Basis.Errors
 import Diffusion.Basis.LayerNorm
 import Diffusion.Basis.TwoTimesteps
 import Diffusion.Design.FiveCoordinates
