@@ -107,7 +107,10 @@ def svd_only(name, seed=0, rows_factor=1.75, T=6, threads=None, **kw):
     fast = json.load(open(os.path.join(OUT, f"{name}_seed{seed}_rec_fast.json")))
     assert fast["Params"] == P and fast["sequences"] == nseq and abs(fast["calibration"]["AF"] - cal["AF"]) < 1e-9 * abs(cal["AF"])
     J = rank.jacobian(fw, p, Z)
-    t0 = time.time(); s = sla.svd(J, compute_uv=False, overwrite_a=True, check_finite=False); ts = time.time() - t0
+    # J is C-contiguous, so J.T is Fortran-contiguous and LAPACK works on it in place (no second copy);
+    # a matrix and its transpose have the same singular values.
+    assert J.flags.c_contiguous
+    t0 = time.time(); s = sla.svd(J.T, compute_uv=False, overwrite_a=True, check_finite=False); ts = time.time() - t0
     r, last, first0 = rank.rank_from_svals(s)
     res = {k: v for k, v in fast.items() if k not in ("test", "smallest", "diag_R_min", "t_qr", "smallest_vector_share")}
     res.update(tag="rec", rank=int(r), nullity=int(P - r), last_nonzero_rel=last, first_zero_rel=first0, smax_svd=float(s[0]),

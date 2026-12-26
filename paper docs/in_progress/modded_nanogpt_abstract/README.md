@@ -29,10 +29,11 @@ Measured, on copies that follow the rules of the record (16 sign rows, reserved 
 nets that read the stream without a normalization drawn at unit scale):
 - copy 1 and copy 2 (model dimension 8), two draws each: kernel of the Jacobian = span of the maps (249 and 279),
   from all singular values of the Jacobian;
-- copy 3 and copy 4 (model dimension 16), one draw each: kernel of the Jacobian = span of the maps (518 and 411).
-  Here not all singular values were computed: the Jacobian, divided by its largest singular value, is stacked on
-  an orthonormal basis of the span, and the smallest singular value of this matrix is 2.4e-7 and 1.5e-7, where
-  the Jacobian sends the maps to zero up to 2e-17;
+- copy 3 and copy 4 (model dimension 16), one draw each: kernel of the Jacobian = span of the maps (518 and 411),
+  from all singular values of the Jacobian (the last that counts is 2.4e-7 and 1.5e-7 of the largest, the next
+  2e-16 and 3e-16). An earlier test without all singular values gave the same (`*_rec_fast.json`): the Jacobian,
+  divided by its largest singular value, stacked on an orthonormal basis of the span has the smallest singular
+  value 2.4e-7 and 1.5e-7;
 - copy 1 with GELU (249 - 99), without the cap (249 + 8), with the normalization constant of the record
   (249, and 45 further singular values between 8e-14 and 3e-9 of the largest), with constant zero (249 + 45,
   spanned with the 45 further maps);
@@ -62,6 +63,4 @@ Formalized in Lean 4 (`lean/NanoRecord` of the repository, a library of its own 
 A second reader has compared the Lean statements with the text of the draft.
 
 To do:
-- reader pass of the whole text;
-- the full singular values of the copies 3 and 4 (about an hour each on two cores), to make the table uniform:
-  the computation is running.
+- reader pass of Appendix C (the proofs of the lemmas); the main text and the other appendices have had one.

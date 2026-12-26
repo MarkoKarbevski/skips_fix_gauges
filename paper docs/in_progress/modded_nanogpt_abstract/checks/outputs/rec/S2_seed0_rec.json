@@ -1,0 +1,58 @@
+{
+ "name": "S2",
+ "seed": 0,
+ "Params": 14029,
+ "sequences": 228,
+ "T": 6,
+ "rows": 24624,
+ "predicted": {
+  "QK": 30,
+  "VO": 92,
+  "units": 187,
+  "mix": 30,
+  "gains": 45,
+  "new": 27,
+  "total": 411
+ },
+ "map_columns": 427,
+ "map_rank": 411,
+ "basis_columns": 411,
+ "map_max_resid": 2.0654417728138253e-17,
+ "pool": {
+  "one_sign_channels": [],
+  "untold_pairs": []
+ },
+ "calibration": {
+  "Apost": 2.2095435811104815,
+  "AL": 4.57152234175684,
+  "AF": 18.459366453681362,
+  "rms": {
+   "c3": 1.9758582525625668,
+   "c9": 4.660858929011939,
+   "x10": 17.589526210807502,
+   "post": 0.9999999999999999,
+   "mu": 1.0,
+   "nu": 1.0
+  },
+  "min_moderate": {
+   "post": 288,
+   "mu": 288,
+   "nu": 287
+  }
+ },
+ "S_pool": 16,
+ "dedicated": true,
+ "eps": 0.1,
+ "smax": 3605.2380113083545,
+ "t_jac": 18.4,
+ "tag": "rec",
+ "rank": 13618,
+ "nullity": 411,
+ "last_nonzero_rel": 1.4530184249731961e-07,
+ "first_zero_rel": 3.0721563503638763e-16,
+ "smax_svd": 3605.2380113083655,
+ "calibrated": true,
+ "softcap": true,
+ "mlp": "relu2",
+ "t_svd": 2010.1
+}

@@ -1387,8 +1387,6 @@ plain \eqref{eq:plain} & $28$ & $64$ & $64$ & $8$ & $0$ & $164$ & $164$ \\
 
 \para{The Jacobian.} We compute the Jacobian $J$ of the map from $\theta$ to the logarithms of all outputs $F_\theta(z)_t$ on these sequences, by reverse-mode automatic differentiation in double precision, and its singular values. The rank of $J$ is read at the largest ratio between two consecutive singular values; \cref{tab:copies} gives the two singular values at this gap. For every map of \cref{app:sym} we compute its tangent directions at $\theta$. In every copy, $J$ sends each of them to zero, up to $10^{-16}$ of its largest singular value, and their span has the dimension $\mathcal N$ of \eqref{eq:count}. So the kernel of $J$ is this span exactly when $\Par - \operatorname{rank}J = \mathcal N$.
 
-For the copies 3 and 4 we have not computed all singular values. Let the columns of $Q$ be an orthonormal basis of the span. We stack $J$, divided by its largest singular value, on $Q^\top$, and compute the smallest singular value of this matrix from its QR factorization. It is positive exactly when the kernel of $J$ meets the orthogonal complement of the span only in zero, and with $JQ = 0$ the kernel is then the span. \Cref{tab:copies} gives this singular value as the last one, and the largest $\norm{Jt}/\norm{t}$ over the tangent directions $t$ as the next.
-
 \begin{table}[t]
 \centering\footnotesize
 \renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{3.6pt}
@@ -1402,8 +1400,8 @@ For the copies 3 and 4 we have not computed all singular values. Let the columns
 1, second draw & $2$ & $4$ & $8$ & $9$ & $3$ & $10$ & $3{,}945$ & $249$ & $249$ & $3\cdot10^{-7}$ & $4\cdot10^{-17}$ \\
 2, first draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $279$ & $5\cdot10^{-9}$ & $2\cdot10^{-17}$ \\
 2, second draw & $2$ & $4$ & $8$ & $9$ & $6$ & $10$ & $4{,}257$ & $279$ & $279$ & $3\cdot10^{-8}$ & $3\cdot10^{-17}$ \\
-3 & $2$ & $8$ & $16$ & $17$ & $4$ & $18$ & $14{,}026$ & $518$ & $518$\rlap{$^\ast$} & $2\cdot10^{-7}$ & $1\cdot10^{-17}$ \\
-4 & $4$ & $4$ & $16$ & $17$ & $3$ & $18$ & $14{,}029$ & $411$ & $411$\rlap{$^\ast$} & $1\cdot10^{-7}$ & $2\cdot10^{-17}$ \\
+3 & $2$ & $8$ & $16$ & $17$ & $4$ & $18$ & $14{,}026$ & $518$ & $518$ & $2\cdot10^{-7}$ & $2\cdot10^{-16}$ \\
+4 & $4$ & $4$ & $16$ & $17$ & $3$ & $18$ & $14{,}029$ & $411$ & $411$ & $1\cdot10^{-7}$ & $3\cdot10^{-16}$ \\
 \addlinespace[2pt]
 \multicolumn{12}{@{}l}{\emph{Variants of copy 1, first draw}}\\
 \multicolumn{7}{@{}l}{\quad GELU in the place of $\relu^2$} & $3{,}945$ & $150$ & $150$ & $7\cdot10^{-8}$ & $3\cdot10^{-17}$ \\
@@ -1412,7 +1410,7 @@ For the copies 3 and 4 we have not computed all singular values. Let the columns
 \multicolumn{7}{@{}l}{\quad $\varepsilon = 0$ in every normalization} & $3{,}945$ & $294$ & $294$ & $1\cdot10^{-7}$ & $4\cdot10^{-17}$ \\
 \bottomrule
 \end{tabular}
-\caption{Copies of the record model. $\mathcal N$: independent symmetries by \eqref{eq:count}, for the variants as the text says. At the gap: the last singular value of $J$ that counts for the rank and the next, relative to the largest. $^\ast$: by the test of the text, without all singular values.}
+\caption{Copies of the record model. $\mathcal N$: independent symmetries by \eqref{eq:count}, for the variants as the text says. At the gap: the last singular value of $J$ that counts for the rank and the next, relative to the largest.}
 \label{tab:copies}
 \end{table}
 
