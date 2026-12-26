@@ -1,6 +1,7 @@
 import LinearHybrid.Memory.Defs
 import LinearHybrid.Memory.ChangeOfBasis
 import LinearHybrid.Memory.Rotation
+import LinearHybrid.Memory.Dimension
 import LinearHybrid.General.Functions
 import LinearHybrid.General.Analytic
 import LinearHybrid.General.FreeNumbers
@@ -10,6 +11,7 @@ import LinearHybrid.General.Sum
 import LinearHybrid.General.GenericKernel
 import LinearHybrid.General.Tangent
 import LinearHybrid.General.Chained
+import LinearHybrid.General.Entries
 import LinearHybrid.Layers.Core
 import LinearHybrid.Layers.Convolution
 import LinearHybrid.Layers.Forget
@@ -38,3 +40,4 @@ import LinearHybrid.Layers.GoodWeights
 import LinearHybrid.Layers.GatedChained
 import LinearHybrid.Layers.ChainedOld
 import LinearHybrid.MainSkipless
+import LinearHybrid.Numbers

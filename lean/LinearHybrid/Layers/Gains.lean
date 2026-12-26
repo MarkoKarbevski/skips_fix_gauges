@@ -1,16 +1,17 @@
 import LinearHybrid.General.Analytic
+import HyperLatent.General.Generic
 
 /-!
 # Gains behind a normalization (Lemma 8)
 
-Paper, Appendix B.4, **Lemma 8** (Gains). "Let `q(x) = γ^Q ⊙ N(x W_Q)` and `k(x) = γ^K ⊙ N(x W_K)` for
-rows `x ∈ ℝ^{1×d}`, where `W_Q` and `W_K` have independent columns. For almost all gains the following
-holds. If a direction moves `k(x)` by `k(x) M` and `q(x)` by `q(x)(τ I - Mᵀ)` for all `x`, with a
-matrix `M` and a number `τ`, then `Ẇ_Q = 0`, `Ẇ_K = 0`, `M` is diagonal, `γ̇^K = γ^K M` and
+Paper, Appendix B.4, **Lemma 8** (Gains). "Let `q(x) = γ^Q ⊙ N(x W_Q)` and `k(x) = γ^K ⊙ N(x W_K)`
+for rows `x ∈ ℝ^{1×d}`, where `W_Q` and `W_K` have independent columns. For almost all gains the
+following holds. If a direction moves `k(x)` by `k(x) M` and `q(x)` by `q(x)(τ I - Mᵀ)` for all `x`,
+with a matrix `M` and a number `τ`, then `Ẇ_Q = 0`, `Ẇ_K = 0`, `M` is diagonal, `γ̇^K = γ^K M` and
 `γ̇^Q = γ^Q (τ I - M)`."
 
-The gains for which it holds are those without zeros for which the squares of the products
-`γ^K_j γ^Q_j` are different.
+It holds for all gains without zeros for which the squares of the products `γ^K_j γ^Q_j` are
+different (`gains`), and almost all gains are of this form (`ae_gains`).
 -/
 
 namespace LinearHybrid
@@ -23,8 +24,9 @@ variable {d K : Type*} [Fintype d] [Fintype K] [DecidableEq K]
 noncomputable def gainRow (ε : ℝ) (γ : K → ℝ) (W : Matrix d K ℝ) (x : d → ℝ) : K → ℝ :=
   fun l => γ l * Skips.rmsRow ε (x ᵥ* W) l
 
-/-- One half of the proof of Lemma 8: if a direction moves the row `γ ⊙ N(x W)` by itself times a matrix
-`N`, for all `x`, then `Ẇ = W B` with an antisymmetric matrix `B`, and `N` is given by `B` and `γ̇`. -/
+/-- One half of the proof of Lemma 8: if a direction moves the row `γ ⊙ N(x W)` by itself times a
+matrix `N`, for all `x`, then `Ẇ = W B` with an antisymmetric matrix `B`, and `N` is given by `B`
+and `γ̇`. -/
 private theorem exists_antisymmetric {ε : ℝ} (hε : 0 < ε) {W W' : Matrix d K ℝ}
     (hW : Function.Surjective fun x : d → ℝ => x ᵥ* W) {γ γ' : K → ℝ} (hγ : ∀ l, γ l ≠ 0)
     {N : Matrix K K ℝ}
@@ -155,9 +157,9 @@ private theorem exists_antisymmetric {ε : ℝ} (hε : 0 < ε) {W W' : Matrix d 
     rw [h6, Matrix.row_apply] at h5
     linarith
 
-/-- **Lemma 8 (Gains).** The rows `x W` take all values because the columns of `W` are independent. A
-direction `(Ẇ_Q, Ẇ_K, γ̇^Q, γ̇^K)` moves the queries and keys by the derivatives at `s = 0` along the
-line of weights through the given ones. -/
+/-- **Lemma 8 (Gains).** The rows `x W` take all values because the columns of `W` are independent.
+A direction `(Ẇ_Q, Ẇ_K, γ̇^Q, γ̇^K)` moves the queries and keys by the derivatives at `s = 0` along
+the line of weights through the given ones. -/
 theorem gains {εq εk : ℝ} (hεq : 0 < εq) (hεk : 0 < εk) {WQ WK : Matrix d K ℝ}
     (hWQ : Function.Surjective fun x : d → ℝ => x ᵥ* WQ)
     (hWK : Function.Surjective fun x : d → ℝ => x ᵥ* WK) {γQ γK : K → ℝ} (hγQ : ∀ l, γQ l ≠ 0)
@@ -222,5 +224,29 @@ theorem gains {εq εk : ℝ} (hεq : 0 < εq) (hεk : 0 < εk) {WQ WK : Matrix 
     rw [ite_eq_left rfl, h3, mul_zero, add_zero, Matrix.sub_apply, Matrix.smul_apply,
       Matrix.one_apply_eq, smul_eq_mul, mul_one, Matrix.transpose_apply] at e1
     exact e1.symm
+
+/-- **Almost all gains satisfy the hypotheses of `gains`:** no gain is zero, and the squares of the
+products `γ^K_j γ^Q_j` are different. A point `γ` is the pair `(γ^Q, γ^K)`. -/
+theorem ae_gains (μ : MeasureTheory.Measure ((K → ℝ) × (K → ℝ))) [μ.IsAddHaarMeasure] :
+    ∀ᵐ γ ∂μ, (∀ l, γ.1 l ≠ 0) ∧ (∀ l, γ.2 l ≠ 0) ∧
+      ∀ l j, l ≠ j → (γ.2 l * γ.1 l) ^ 2 ≠ (γ.2 j * γ.1 j) ^ 2 := by
+  -- the gains are analytic functions of the point
+  have hQ : ∀ l, AnalyticOnNhd ℝ (fun γ : (K → ℝ) × (K → ℝ) => γ.1 l) Set.univ := fun l =>
+    ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : K => ℝ) l).comp
+      (ContinuousLinearMap.fst ℝ (K → ℝ) (K → ℝ))).analyticOnNhd _
+  have hK : ∀ l, AnalyticOnNhd ℝ (fun γ : (K → ℝ) × (K → ℝ) => γ.2 l) Set.univ := fun l =>
+    ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : K => ℝ) l).comp
+      (ContinuousLinearMap.snd ℝ (K → ℝ) (K → ℝ))).analyticOnNhd _
+  refine HyperLatent.Generically.ae (.and (.all fun l => ⟨_, hQ l, ⟨1, one_ne_zero⟩, fun _ h => h⟩)
+    (.and (.all fun l => ⟨_, hK l, ⟨1, one_ne_zero⟩, fun _ h => h⟩)
+      (.all fun l => .all fun j => ?_))) μ
+  by_cases h : l = j
+  · exact .of_forall fun _ h' => absurd h h'
+  · -- the difference of the two squares is not zero at a point with one gain `2`
+    refine ⟨fun γ => (γ.2 l * γ.1 l) ^ 2 - (γ.2 j * γ.1 j) ^ 2,
+      (((hK l).mul (hQ l)).pow 2).sub (((hK j).mul (hQ j)).pow 2),
+        ⟨(1, Function.update 1 l 2), ?_⟩, fun γ h' _ => sub_ne_zero.1 h'⟩
+    simp [Function.update_of_ne (Ne.symm h)]
+    norm_num
 
 end LinearHybrid

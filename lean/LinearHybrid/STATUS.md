@@ -15,20 +15,24 @@ Lean.
   (`HybridLayer.spec`), their *layer symmetries* (`HybridLayer.sym`, the last row of Table 1 and
   Appendix A), their numbers of parameters (`HybridLayer.params`, `HybridLayer.finrank_wt`) and the scope
   of Appendix A (`HybridLayer.InScope`). It is a little more general than in the paper: the MLP layers of
-  a network may be of different kinds, and Mamba-3 without output normalization does not need `d_v ≤ d`.
+  a network may be of different kinds, Mamba-3 without output normalization does not need `d_v ≤ d`, the
+  values of gated softmax attention may have another width than its queries and keys, and some layers may
+  have no head. Inputs and outputs have at least the width `d ≥ 2` of the hidden states.
 - **Theorem 4 and Corollary 5,** in the same form (`MainSkipless.lean`): `funDim_skipless_none`,
   `funDim_skipless_rms`, `funDim_residual_eq_skipless_none`, `funDim_residual_eq_skipless_rms`. The
   hypothesis on the number of channels is `HybridLayer.Wide`. It asks for `d ≤ H d_v`, and for softmax
   attention without an output gate for `d ≤ H d_h` in place of the `d = H d_h` of the paper.
-- **Proposition 1**, the equivalence and the five transitions with their matrices
-  (`Memory/ChangeOfBasis.lean`, `Memory/Rotation.lean`): `readout_changeOfBasis_iff`, `follows_scalar`,
-  `follows_diagonal_iff`, `follows_delta_iff`, `follows_delta_diagonal_iff`, `follows_rotation_iff`, and
-  the dimension for Mamba-3, `finrank_commute_rot`.
+- **Proposition 1:** the equivalence, `readout_changeOfBasis_iff` (`Memory/ChangeOfBasis.lean`), and the
+  table with the matrices and their dimensions for all five transitions, `basisChanges_scalar`,
+  `groupDim_scalar` and so on (`Memory/Dimension.lean`). The dimension of a group of matrices is that of
+  its Lie algebra.
 - **Lemma 6** (Free numbers), parts (a) and (b), as in the paper (`General/FreeNumbers.lean`):
   `freeNumbers`, `finrank_iInf_ker_le_of_freeNumbers`. The sets `I` and `𝒱` need not be open there. The
   same file has a form for fixed weights and inputs that grow along a ray,
   `eq_zero_of_freeNumbers_ray`, which is not in the paper.
-- **Lemma 8** (Gains): `gains` in `Layers/Gains.lean`.
+- **Lemma 8** (Gains): `gains` for all gains that satisfy two explicit conditions, and `ae_gains`, which
+  says that almost all gains do (`Layers/Gains.lean`).
+- **The numbers of Table 2** and those in the text of Section 5 (`Numbers.lean`).
 - **Theorem 3 for abstract layers** (`General/Isolated.lean`): if every layer has at least `sym ℓ`
   symmetries (`LayerSpec.HasSymmetries`, from `HyperLatent`) and the property `Isolated` below, the
   functional dimension of the residual network is `Params - d² - ∑ sym ℓ`, or with `d (d - 1)/2`, at
@@ -37,8 +41,8 @@ Lean.
   symmetries and the property `Chained` below, the functional dimension of the skipless network is
   `Params - (L + 1) d² - ∑ sym ℓ`, or with `d (d - 1)/2` (`ae_funDimOf_skiplessFam_of_chained`).
 - **The memories of all layers of the paper,** the part of Lemma 7 that Theorem 3 needs: each one is
-  analytic, it has the symmetries of Proposition 2 at generic weights, and at some weights it has no
-  others.
+  analytic, its symmetries have at least the dimension that Proposition 2 counts at generic weights, and
+  at some weights they have no larger one.
   - Gated DeltaNet and Kimi Delta Attention: `deltaCore_fixed`, `deltaCore_normRigid`
     (`Layers/Delta.lean`).
   - Mamba-2: `mamba2Core_fixed`, `mamba2Core_rigid` (`Layers/Mamba2.lean`).
@@ -47,9 +51,9 @@ Lean.
   - Softmax attention with an output gate: `softmaxCore_symmetric`, `softmaxCore_rigid`
     (`Layers/Softmax.lean`). The proof is shorter than in the paper: it needs no free numbers, only
     inputs with all rows equal and inputs in which one row differs from the others.
-- **The output gates and forget gates of all models** (`Layers/Modules.lean`): a matrix `W_G` and the
-  forget gates of Gated DeltaNet have no symmetries, products of rank `r` have exactly the maps (iii) of
-  Proposition 2, and Kimi K3 has one more rescaling for every head.
+- **The output gates and forget gates of all models** (`Layers/Modules.lean`): the symmetries of a matrix
+  `W_G` and of the forget gates of Gated DeltaNet have the dimension `0`, those of a product of rank `r`
+  the dimension `r²` of the maps (iii) of Proposition 2, and Kimi K3 has one more for every head.
 - **The output normalizations with gains** (`Layers/OutputNorm.lean`): `Core.normed_symmetric`,
   `Core.normed_rigid`.
 - **The step "The output gates" of Lemma 7** for the layers with `f_t = g_t ⊙ p_t`
@@ -72,9 +76,8 @@ Lean.
 
 ## Not started
 
-- The dimensions in Proposition 1 for the other four transitions.
-- Proposition 2 as it stands in the paper, with the exact reductions, and Appendix C.
-- The numbers of Table 2.
+- Proposition 2 as it stands in the paper, with the exact reductions, and Appendix C. The statements for
+  whole networks are written, their proofs are in progress.
 
 ## The proof of Theorem 3 (a shorter way than in the paper)
 
@@ -131,13 +134,14 @@ columns, and then one large number at all gates is enough.
 
 ## Concerns
 
-- The definitions of the layers and the statements of Theorems 3 and 4 have been compared with the paper
-  by their author only. A second reading is under way.
+- A second reader has compared the definitions of the layers and the statements of Theorems 3 and 4,
+  Corollary 5, Proposition 1 and Lemmas 6 and 8 with the paper. One difference was found and repaired:
+  gated softmax attention had the same constants `ε` for all heads.
+- Lemma 7 is not stated in Lean in the form of the paper. In its place are the properties `Isolated` and
+  `Chained` below, which say what the two theorems need of a layer.
 
 ## To do, in this order
 
-1. A second reading of the statements of Theorems 3 and 4 against the paper.
-2. The dimensions in Proposition 1, and the numbers of Table 2.
-3. Proposition 2 and the reductions of Appendix C.
-4. `STATEMENTS.md`, which puts every statement of the paper beside its Lean statement, and the check of
+1. Proposition 2 and the reductions of Appendix C.
+2. `STATEMENTS.md`, which puts every statement of the paper beside its Lean statement, and the check of
    the axioms.

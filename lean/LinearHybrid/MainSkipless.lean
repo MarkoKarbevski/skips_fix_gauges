@@ -18,7 +18,8 @@ by exactly `L d²` without normalization and by exactly `L d (d - 1)/2` under pr
 * `HybridLayer.chained`: every layer in the scope has the property `Chained`, from which the lower
   bound follows.
 * `funDim_skipless_none`, `funDim_skipless_rms`: **Theorem 4.** The MLP layers may be of different
-  kinds.
+  kinds. As in Appendix A, the hidden states have the width `d ≥ 2`, inputs and outputs have at least
+  this width, and the sequences have at least two tokens.
 * `funDim_residual_eq_skipless`, `…_none`, `…_rms`: **Corollary 5.**
 -/
 
@@ -91,7 +92,7 @@ theorem chained (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScope
       hq hk hF.analytic
     have h1 := Core.normed_rigid (gi := Prod.snd) hKa
       (deltaCore_normRigid (d := Fin d) hd' hc hcT hT Function.surjective_id hq hk hF) hε
-    have h2 := Core.normed_symmetric (d := Fin d) (grp := Prod.fst) (gi := Prod.snd) 
+    have h2 := Core.normed_symmetric (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)
       (deltaCore_fixed (n := T) (V := Fin dh) (grp := (id : Fin H → Fin H)) hc hq hk
         (Forget.perChannel_symmetric (H := Fin H) (K := Fin dh) hr')) hε
     have h3 := Core.normed_varies (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)
@@ -126,7 +127,7 @@ theorem chained (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScope
       hq hk hF.analytic
     have h1 := Core.normed_rigid (gi := Prod.snd) hKa
       (deltaCore_normRigid (d := Fin d) hd' hc hcT hT Function.surjective_id hq hk hF) hε
-    have h2 := Core.normed_symmetric (d := Fin d) (grp := Prod.fst) (gi := Prod.snd) 
+    have h2 := Core.normed_symmetric (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)
       (deltaCore_fixed (n := T) (V := Fin dh) (grp := (id : Fin H → Fin H)) hc hq hk
         (Forget.bounded_symmetric (H := Fin H) (K := Fin dh) hr')) hε
     have h3 := Core.normed_varies (d := Fin d) (grp := Prod.fst) (gi := Prod.snd)

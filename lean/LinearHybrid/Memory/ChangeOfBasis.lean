@@ -19,7 +19,8 @@ depend on the key of its token, so it is a function of the key. The first token 
 * `follows_delta_iff`: `α_t (I - β_t k_tᵀ k_t)`, the orthogonal ones.
 * `follows_delta_diagonal_iff`: `(I - β_t k_tᵀ k_t) Diag(α_t)`, the diagonal ones with entries `±1`.
 
-The rotations are in `LinearHybrid/Memory/Rotation.lean`.
+The rotations are in `LinearHybrid/Memory/Rotation.lean`, and the table with the dimensions is in
+`LinearHybrid/Memory/Dimension.lean`.
 -/
 
 namespace LinearHybrid
@@ -75,10 +76,11 @@ private theorem readout_two (A : Fin n → Matrix K K ℝ) (β : Fin n → ℝ) 
     vecMul_smul, vecMul_vecMulVec, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
     mul_assoc]
 
-/-- **Proposition 1, the equivalence:** with the queries `q_t K` and the keys `k_t K^{-⊤}` the
-transitions `A'` give the same outputs as the transitions `A` with the old queries and keys, for all
-queries, keys and values, if and only if `K A'_t K⁻¹ = A_t` at every token but the first, for all
-keys of this token. -/
+/-- **Proposition 1, the equivalence:** with the queries `q_t K` and the keys `k_t K^{-⊤}`, for an
+invertible matrix `K`, the transitions `A'` give the same outputs as the transitions `A` with the old
+queries and keys, for all queries, keys and values, if and only if `K A'_t K⁻¹ = A_t` at every token
+but the first, for all keys of this token. The write gates `β_t` are positive, and the values have at
+least one channel. -/
 theorem readout_changeOfBasis_iff [Nonempty V] {G : Matrix K K ℝ} (hG : IsUnit G.det)
     (A A' : Fin n → (K → ℝ) → Matrix K K ℝ) {β : Fin n → ℝ} (hβ : ∀ t, 0 < β t) :
     (∀ (q k : Fin n → K → ℝ) (u : Fin n → V → ℝ) (t : Fin n),

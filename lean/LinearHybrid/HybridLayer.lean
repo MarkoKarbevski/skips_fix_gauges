@@ -55,7 +55,8 @@ inductive HybridLayer : Type
   | mamba3Norm (H p u dv : ℕ) (εq εk : ℝ) (ε : Fin H → ℝ)
   /-- Softmax attention with an output gate. The heads of a group share their keys and values. `ϑ`
   are the angles of the rotary embeddings. -/
-  | gatedSoftmax (H G p u dv : ℕ) (grp : Fin H → Fin G) (ϑ : Fin p → ℝ) (εq εk : ℝ)
+  | gatedSoftmax (H G p u dv : ℕ) (grp : Fin H → Fin G) (ϑ : Fin p → ℝ) (εq : Fin H → ℝ)
+      (εk : Fin G → ℝ)
   /-- Softmax attention without an output gate, with rotary embeddings on `2p` of the `2p + u`
   channels of a head; without rotary embeddings for `p = 0`. -/
   | softmax (H p u : ℕ) (ϑ : Fin p → ℝ)
@@ -159,12 +160,17 @@ def params (d : ℕ) : HybridLayer → ℕ
   | geglu m => 3 * d * m
 
 /-- **The scope of Appendix A** for one layer, in a network of width `d` on sequences of `T` tokens.
-All widths are at least `1`, every group has a head, and every normalization has a constant `ε > 0`.
-"The sequences have `T ≥ max(c, 2)` tokens […], and `T ≥ 3` if softmax attention has rotary
-embeddings. Every fixed rotation turns its pairs by distinct angles in `(0, π)`. The widths satisfy
-`r ≤ d` and `r ≤ H d_h` for products of rank `r`; `d_v ≤ d` and `d_k + d_R/2 ≤ d` in Mamba-3, and
-`d_h ≤ d` in softmax attention"; an MLP layer has at least `d` hidden units. The condition `T ≥ 2`
-is a hypothesis of the theorems. -/
+The widths of queries, keys and values are at least `1`, every group has a head, and every
+normalization has a constant `ε > 0`. "The sequences have `T ≥ max(c, 2)` tokens […], and `T ≥ 3` if
+softmax attention has rotary embeddings. Every fixed rotation turns its pairs by distinct angles in
+`(0, π)`. The widths satisfy `r ≤ d` and `r ≤ H d_h` for products of rank `r`; `d_v ≤ d` and
+`d_k + d_R/2 ≤ d` in Mamba-3, and `d_h ≤ d` in softmax attention"; an MLP layer has at least `d`
+hidden units.
+
+The condition `T ≥ 2` is a hypothesis of the theorems. Some conditions of the paper are not needed
+and do not appear here: `d_v ≤ d` in Mamba-3 without output normalization, a positive width of the
+queries and keys in gated softmax attention, and a head in Gated DeltaNet, Kimi Delta Attention,
+Mamba-2 and softmax attention without an output gate. -/
 def InScope (T d : ℕ) : HybridLayer → Prop
   | gatedDeltaNet _ _ c dk dv grp _ εq εk ε => 1 ≤ dk ∧ 1 ≤ dv ∧ 1 ≤ c ∧ c ≤ T
       ∧ Function.Surjective grp ∧ (∀ g, 0 < εq g) ∧ (∀ g, 0 < εk g) ∧ ∀ h, 0 < ε h
@@ -179,7 +185,7 @@ def InScope (T d : ℕ) : HybridLayer → Prop
   | mamba3Norm H p u dv εq εk ε => 1 ≤ H ∧ 1 ≤ 2 * p + u ∧ 1 ≤ dv ∧ dv ≤ d ∧ 2 * p + u + p ≤ d
       ∧ 0 < εq ∧ 0 < εk ∧ ∀ h, 0 < ε h
   | gatedSoftmax H _ p u dv grp ϑ εq εk => 1 ≤ H ∧ 1 ≤ dv ∧ 2 * p + u ≤ d
-      ∧ Function.Surjective grp ∧ (1 ≤ p → 3 ≤ T) ∧ Angles ϑ ∧ 0 < εq ∧ 0 < εk
+      ∧ Function.Surjective grp ∧ (1 ≤ p → 3 ≤ T) ∧ Angles ϑ ∧ (∀ h, 0 < εq h) ∧ ∀ g, 0 < εk g
   | softmax _ p u ϑ => 1 ≤ 2 * p + u ∧ 2 * p + u ≤ d ∧ (1 ≤ p → 3 ≤ T) ∧ Angles ϑ
   | tanh m => d ≤ m
   | gelu m => d ≤ m

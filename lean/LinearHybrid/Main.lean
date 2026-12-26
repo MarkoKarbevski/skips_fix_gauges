@@ -21,7 +21,8 @@ measure.
   the lower bound.
 * `HybridLayer.finrank_wt`: the number of parameters of a layer.
 * `funDim_hybrid_none`, `funDim_hybrid_rms`: **Theorem 3.** The MLP layers may be of different
-  kinds.
+  kinds. As in Appendix A, the hidden states have the width `d ≥ 2`, inputs and outputs have at least
+  this width, and the sequences have at least two tokens.
 -/
 
 namespace LinearHybrid
@@ -147,9 +148,11 @@ theorem hasSymmetries (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.I
     rw [show (LayerKind.geglu (Fin m) : LayerKind (Fin T)).sym = m from Fintype.card_fin m] at h1
     exact h1
 
-/-- **Every layer in the scope can be isolated,** which is what the lower bound uses: Lemma 7 for
-the linear attention layers and for softmax attention with an output gate, and the steps "Hidden
-units" and "Heads" of the companion paper for the other layers. -/
+/-- **Every layer in the scope can be isolated,** which is what the lower bound uses. For the linear
+attention layers and for softmax attention with an output gate this is what the lower bound needs of
+Lemma 7: the input of the layer does not move, the weights are special ones, and only the dimension of
+the space of directions is bounded. For the other layers it follows from the steps "Hidden units" and
+"Heads" of the companion paper. -/
 theorem isolated (κ : HybridLayer) (hd : 2 ≤ d) (hT : 2 ≤ T) (h : κ.InScope T d) :
     Isolated (κ.spec T d) κ.sym := by
   have hd0 : Nonempty (Fin d) := nonempty_fin (by omega)

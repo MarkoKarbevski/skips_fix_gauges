@@ -808,7 +808,7 @@ theorem mamba3Core_varies {H R U V : Type} [Fintype H] [Fintype R] [Fintype U] [
 
 theorem softmaxCore_varies {G H R U V : Type} [Fintype G] [Fintype H] [Fintype R] [Fintype U]
     [Fintype V] [DecidableEq G] [DecidableEq H] [DecidableEq R] [DecidableEq U] [DecidableEq V]
-    {grp : H → G} {ϑ : R → ℝ} {εq εk : ℝ} [Nonempty d] (hn : 2 ≤ n) :
+    {grp : H → G} {ϑ : R → ℝ} {εq : H → ℝ} {εk : G → ℝ} [Nonempty d] (hn : 2 ≤ n) :
     (softmaxCore n R U V grp ϑ εq εk).Varies d := by
   classical
   rintro ⟨h, j⟩

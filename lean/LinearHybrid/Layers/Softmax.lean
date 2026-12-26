@@ -46,23 +46,23 @@ noncomputable def causalSoftmax (e : Fin n → ℝ) (t s : Fin n) : ℝ :=
 
 /-- **Softmax attention before its output gate** (see the header). `ϑ` are the angles of the
 rotation `𝓡`, which turns the pairs `R` of channels and keeps the channels `U`. The other parameters
-are the gains `(γ^Q, γ^K)`. `εq` and `εk` are the constants of the normalizations of the queries and
-keys. -/
+are the gains `(γ^Q, γ^K)`. `εq` and `εk` are the constants of the normalizations of the queries of
+every head and of the keys of every group. -/
 noncomputable def softmaxCore (n : ℕ) (R U V : Type) [Fintype R] [Fintype U] [Fintype V]
-    [DecidableEq R] [DecidableEq U] [DecidableEq V] (grp : H → G) (ϑ : R → ℝ) (εq εk : ℝ) :
-    Core (Fin n) (H × V) where
+    [DecidableEq R] [DecidableEq U] [DecidableEq V] (grp : H → G) (ϑ : R → ℝ) (εq : H → ℝ)
+    (εk : G → ℝ) : Core (Fin n) (H × V) where
   C := SoftmaxCol G H (RotChan R U) V
   E := (RotChan R U → ℝ) × (RotChan R U → ℝ)
   p Z e := Matrix.of fun t hj =>
-    let q : RotChan R U → ℝ := fun l => e.1 l * Skips.rmsRow εq (fun l => Z t (.q hj.1 l)) l
+    let q : RotChan R U → ℝ := fun l => e.1 l * Skips.rmsRow (εq hj.1) (fun l => Z t (.q hj.1 l)) l
     let k : Fin n → RotChan R U → ℝ := fun s l =>
-      e.2 l * Skips.rmsRow εk (fun l => Z s (.k (grp hj.1) l)) l
+      e.2 l * Skips.rmsRow (εk (grp hj.1)) (fun l => Z s (.k (grp hj.1) l)) l
     let score : Fin n → ℝ := fun s =>
       ((q ᵥ* rot fun m => ((t : ℝ) - (s : ℝ)) * ϑ m) ⬝ᵥ k s) /
         Real.sqrt (Fintype.card (RotChan R U))
     ∑ s, causalSoftmax score t s * Z s (.v (grp hj.1) hj.2)
 
-variable {grp : H → G} {ϑ : R → ℝ} {εq εk : ℝ}
+variable {grp : H → G} {ϑ : R → ℝ} {εq : H → ℝ} {εk : G → ℝ}
 
 /-! ### The softmax -/
 
@@ -138,7 +138,7 @@ private theorem mul_sum_exp_eq {e : ℝ → Fin n → ℝ} {e' : Fin n → ℝ}
 
 set_option linter.unusedSectionVars false in
 /-- The outputs are analytic in the products `v W` and in the gains. -/
-theorem softmaxCore_analytic (hq : 0 < εq) (hk : 0 < εk) :
+theorem softmaxCore_analytic (hq : ∀ h, 0 < εq h) (hk : ∀ g, 0 < εk g) :
     (softmaxCore n R U V grp ϑ εq εk).Analytic := by
   refine fun x _ => analyticAt_matrix fun t hj => ?_
   -- the entries of `Z` and the gains
@@ -155,16 +155,16 @@ theorem softmaxCore_analytic (hq : 0 < εq) (hk : 0 < εk) :
     analyticAt_pi_iff.1 (analyticAt_snd.comp h1)
   show AnalyticAt ℝ (fun x : Matrix (Fin n) (SoftmaxCol G H (RotChan R U) V) ℝ
       × ((RotChan R U → ℝ) × (RotChan R U → ℝ)) => ∑ s, causalSoftmax (fun s =>
-        (((fun l => x.2.1 l * Skips.rmsRow εq (fun l => x.1 t (.q hj.1 l)) l)
+        (((fun l => x.2.1 l * Skips.rmsRow (εq hj.1) (fun l => x.1 t (.q hj.1 l)) l)
           ᵥ* rot fun m => ((t : ℝ) - (s : ℝ)) * ϑ m)
-          ⬝ᵥ fun l => x.2.2 l * Skips.rmsRow εk (fun l => x.1 s (.k (grp hj.1) l)) l)
+          ⬝ᵥ fun l => x.2.2 l * Skips.rmsRow (εk (grp hj.1)) (fun l => x.1 s (.k (grp hj.1) l)) l)
         / Real.sqrt (Fintype.card (RotChan R U))) t s * x.1 s (.v (grp hj.1) hj.2)) x
   refine Finset.analyticAt_fun_sum _ fun s _ => AnalyticAt.fun_mul ?_ (hZ s _)
   refine analyticAt_causalSoftmax (fun r => AnalyticAt.div_const ?_) t s
   refine Finset.analyticAt_fun_sum _ fun l _ => AnalyticAt.fun_mul ?_
-    ((hγK l).fun_mul (analyticAt_rmsRow hk (fun l => hZ r _) l))
+    ((hγK l).fun_mul (analyticAt_rmsRow (hk _) (fun l => hZ r _) l))
   exact Finset.analyticAt_fun_sum _ fun l' _ =>
-    ((hγQ l').fun_mul (analyticAt_rmsRow hq (fun l => hZ t _) l')).fun_mul analyticAt_const
+    ((hγQ l').fun_mul (analyticAt_rmsRow (hq _) (fun l => hZ t _) l')).fun_mul analyticAt_const
 
 variable {d : Type} [Fintype d]
 
@@ -179,17 +179,19 @@ private def colsK {K : Type} (W : Matrix d (SoftmaxCol G H K V) ℝ) (g : G) : M
 /-- **The scores** of the head `h` at the weights `θ` for the input `v`. -/
 private noncomputable def scoreOf (θ : (softmaxCore n R U V grp ϑ εq εk).Wt d) (h : H)
     (v : Matrix (Fin n) d ℝ) (t s : Fin n) : ℝ :=
-  ((gainRow εq θ.2.1 (colsQ θ.1 h) (v t) ᵥ* rot fun m => ((t : ℝ) - (s : ℝ)) * ϑ m)
-    ⬝ᵥ gainRow εk θ.2.2 (colsK θ.1 (grp h)) (v s)) / Real.sqrt (Fintype.card (RotChan R U))
+  ((gainRow (εq h) θ.2.1 (colsQ θ.1 h) (v t) ᵥ* rot fun m => ((t : ℝ) - (s : ℝ)) * ϑ m)
+    ⬝ᵥ gainRow (εk (grp h)) θ.2.2 (colsK θ.1 (grp h)) (v s))
+      / Real.sqrt (Fintype.card (RotChan R U))
 
 /-- **The motion of the scores** along the direction `η`, times `√d_h`, for the rows `x` and `x'`
 and the difference `i` of their positions. -/
 private noncomputable def dotOf (θ η : (softmaxCore n R U V grp ϑ εq εk).Wt d) (h : H) (i : ℝ)
     (x x' : d → ℝ) : ℝ :=
   scoreDot (rot fun m => i * ϑ m)
-    (gainRow εq θ.2.1 (colsQ θ.1 h) x) (gainDot εq θ.2.1 η.2.1 (colsQ θ.1 h) (colsQ η.1 h) x)
-    (gainRow εk θ.2.2 (colsK θ.1 (grp h)) x')
-    (gainDot εk θ.2.2 η.2.2 (colsK θ.1 (grp h)) (colsK η.1 (grp h)) x')
+    (gainRow (εq h) θ.2.1 (colsQ θ.1 h) x)
+    (gainDot (εq h) θ.2.1 η.2.1 (colsQ θ.1 h) (colsQ η.1 h) x)
+    (gainRow (εk (grp h)) θ.2.2 (colsK θ.1 (grp h)) x')
+    (gainDot (εk (grp h)) θ.2.2 η.2.2 (colsK θ.1 (grp h)) (colsK η.1 (grp h)) x')
 
 /-- The column of a channel of the values of a group. -/
 private def colV {K : Type} (W : Matrix d (SoftmaxCol G H K V) ℝ) (g : G) (j : V) : d → ℝ :=
@@ -204,13 +206,13 @@ private theorem softmaxCore_val (θ : (softmaxCore n R U V grp ϑ εq εk).Wt d)
 
 omit [DecidableEq G] [DecidableEq H] in
 /-- The motion of the scores along a direction of the weights. -/
-private theorem hasDerivAt_scoreOf (hq : 0 < εq) (hk : 0 < εk)
+private theorem hasDerivAt_scoreOf (hq : ∀ h, 0 < εq h) (hk : ∀ g, 0 < εk g)
     (θ η : (softmaxCore n R U V grp ϑ εq εk).Wt d) (h : H) (v : Matrix (Fin n) d ℝ) (t s : Fin n) :
     HasDerivAt (fun r : ℝ => scoreOf (θ + r • η) h v t s)
       (dotOf θ η h ((t : ℝ) - (s : ℝ)) (v t) (v s) / Real.sqrt (Fintype.card (RotChan R U))) 0 := by
   have h1 := hasDerivAt_score (rot fun m => ((t : ℝ) - (s : ℝ)) * ϑ m)
-    (hasDerivAt_gainRow hq θ.2.1 η.2.1 (colsQ θ.1 h) (colsQ η.1 h) (v t))
-    (hasDerivAt_gainRow hk θ.2.2 η.2.2 (colsK θ.1 (grp h)) (colsK η.1 (grp h)) (v s))
+    (hasDerivAt_gainRow (hq h) θ.2.1 η.2.1 (colsQ θ.1 h) (colsQ η.1 h) (v t))
+    (hasDerivAt_gainRow (hk (grp h)) θ.2.2 η.2.2 (colsK θ.1 (grp h)) (colsK η.1 (grp h)) (v s))
   simp only [zero_smul, add_zero] at h1
   exact h1.div_const _
 
@@ -260,7 +262,7 @@ private noncomputable def symDir (θ : (softmaxCore n R U V grp ϑ εq εk).Wt d
     · exact mul_left_comm _ _ _
 
 /-- Along `symDir` every output moves by a constant times itself. -/
-private theorem symDir_mem (hq : 0 < εq) (hk : 0 < εk)
+private theorem symDir_mem (hq : ∀ h, 0 < εq h) (hk : ∀ g, 0 < εk g)
     (θ : (softmaxCore n R U V grp ϑ εq εk).Wt d) (x : (G × V → ℝ) × (R ⊕ U → ℝ)) :
     symDir θ x ∈ (softmaxCore n R U V grp ϑ εq εk).constPairs θ := by
   intro v t hj
@@ -272,8 +274,8 @@ private theorem symDir_mem (hq : 0 < εq) (hk : 0 < εk)
     intro s
     refine (hasDerivAt_scoreOf hq hk θ (symDir θ x).1 hj.1 v t s).congr_deriv ?_
     rw [dotOf, scoreDot_eq_zero (μ := spread x.2), zero_div]
-    · exact gainDot_gain εq θ.2.1 (fun l => -spread x.2 l) (colsQ θ.1 hj.1) (v t)
-    · exact gainDot_gain εk θ.2.2 (spread x.2) (colsK θ.1 (grp hj.1)) (v s)
+    · exact gainDot_gain (εq hj.1) θ.2.1 (fun l => -spread x.2 l) (colsQ θ.1 hj.1) (v t)
+    · exact gainDot_gain (εk (grp hj.1)) θ.2.2 (spread x.2) (colsK θ.1 (grp hj.1)) (v s)
     · exact fun l l' h => rot_apply_eq_zero (fun _ => rfl) _ h
   rw [Finset.mul_sum]
   refine HasDerivAt.fun_sum fun s _ => ?_
@@ -296,7 +298,7 @@ private theorem generically_ne {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 number for every rotated pair and every other channel, which rescales the gains `γ^K` against
 `γ^Q`. -/
 theorem softmaxCore_symmetric [Nonempty d] [Nonempty H] (hgrp : Function.Surjective grp)
-    (hq : 0 < εq) (hk : 0 < εk) : (softmaxCore n R U V grp ϑ εq εk).Symmetric d
+    (hq : ∀ h, 0 < εq h) (hk : ∀ g, 0 < εk g) : (softmaxCore n R U V grp ϑ εq εk).Symmetric d
       (Fintype.card G * Fintype.card V + (Fintype.card R + Fintype.card U)) := by
   refine ⟨softmaxCore_analytic hq hk, ?_⟩
   obtain ⟨i₀⟩ := ‹Nonempty d›
@@ -348,7 +350,8 @@ private theorem val_const (θ : (softmaxCore n R U V grp ϑ εq εk).Wt d) (x : 
 
 /-- **Step 1:** if `ȯ_tj = ϑ_tj o_tj` for all inputs, the columns of the values move by `ϑ_tj` times
 themselves. -/
-private theorem colV_eq (hq : 0 < εq) (hk : 0 < εk) {θ η : (softmaxCore n R U V grp ϑ εq εk).Wt d}
+private theorem colV_eq (hq : ∀ h, 0 < εq h) (hk : ∀ g, 0 < εk g)
+    {θ η : (softmaxCore n R U V grp ϑ εq εk).Wt d}
     {φ : Fin n → H × V → ℝ} (hE : (η, φ) ∈ (softmaxCore n R U V grp ϑ εq εk).pairs θ) (t : Fin n)
     (hj : H × V) (x : d → ℝ) :
     x ⬝ᵥ colV η.1 (grp hj.1) hj.2 = φ t hj * (x ⬝ᵥ colV θ.1 (grp hj.1) hj.2) := by
@@ -395,7 +398,7 @@ private theorem val_otherRow (θ : (softmaxCore n R U V grp ϑ εq εk).Wt d) (s
     ite_eq_left (Finset.mem_univ s)]
 
 /-- The weight of the token `s` does not move, if the values of `x` and `x'` are different. -/
-private theorem weight_still (hq : 0 < εq) (hk : 0 < εk)
+private theorem weight_still (hq : ∀ h, 0 < εq h) (hk : ∀ g, 0 < εk g)
     {θ η : (softmaxCore n R U V grp ϑ εq εk).Wt d} {φ : Fin n → H × V → ℝ}
     (hE : (η, φ) ∈ (softmaxCore n R U V grp ϑ εq εk).pairs θ) {s t : Fin n} (hst : s ≤ t)
     (hj : H × V) {x x' : d → ℝ} (hx : (x' - x) ⬝ᵥ colV θ.1 (grp hj.1) hj.2 ≠ 0) : HasDerivAt
@@ -420,7 +423,7 @@ private theorem dotOf_neg_right (θ η : (softmaxCore n R U V grp ϑ εq εk).Wt
   simp only [dotOf, scoreDot, gainRow_neg, gainDot_neg, dotProduct_neg, neg_add]
 
 /-- **Step 2:** no score moves, except perhaps where the values of `x` and `x'` are both zero. -/
-private theorem scores_still (hq : 0 < εq) (hk : 0 < εk)
+private theorem scores_still (hq : ∀ h, 0 < εq h) (hk : ∀ g, 0 < εk g)
     {θ η : (softmaxCore n R U V grp ϑ εq εk).Wt d} {φ : Fin n → H × V → ℝ}
     (hE : (η, φ) ∈ (softmaxCore n R U V grp ϑ εq εk).pairs θ) {s t : Fin n} (hst : s < t)
     (hj : H × V) (hw : ∃ y, y ⬝ᵥ colV θ.1 (grp hj.1) hj.2 = 1) {x x' : d → ℝ}
@@ -481,8 +484,8 @@ private theorem scores_still (hq : 0 < εq) (hk : 0 < εk)
 /-- **The special weights:** the columns of all queries and keys are the same unit rows, the columns
 of the values are `(1, …, 1)`, the gains `γ^Q` are `1`, and the gains `γ^K` are different positive
 numbers. -/
-private noncomputable def special [DecidableEq d] (n : ℕ) (grp : H → G) (ϑ : R → ℝ) (εq εk : ℝ)
-    (ι : RotChan R U → d) : (softmaxCore n R U V grp ϑ εq εk).Wt d :=
+private noncomputable def special [DecidableEq d] (n : ℕ) (grp : H → G) (ϑ : R → ℝ) (εq : H → ℝ)
+    (εk : G → ℝ) (ι : RotChan R U → d) : (softmaxCore n R U V grp ϑ εq εk).Wt d :=
   (Matrix.of fun i a => match a with
     | .q _ l => unitCols ι i l
     | .k _ l => unitCols ι i l
@@ -494,7 +497,7 @@ channels are rotated, by distinct angles in `(0, π)`. -/
 theorem softmaxCore_rigid [Nonempty H] [Nonempty V] (hgrp : Function.Surjective grp) (hn : 2 ≤ n)
     (hnR : Nonempty R → 3 ≤ n) (hϑ : HyperLatent.Angles ϑ)
     (hd : 2 * Fintype.card R + Fintype.card U ≤ Fintype.card d) (hd1 : 1 ≤ Fintype.card d)
-    (hq : 0 < εq) (hk : 0 < εk) : (softmaxCore n R U V grp ϑ εq εk).Rigid d
+    (hq : ∀ h, 0 < εq h) (hk : ∀ g, 0 < εk g) : (softmaxCore n R U V grp ϑ εq εk).Rigid d
       (Fintype.card G * Fintype.card V + (Fintype.card R + Fintype.card U)) := by
   classical
   obtain ⟨i₀⟩ : Nonempty d := Fintype.card_pos_iff.1 hd1
@@ -539,7 +542,7 @@ theorem softmaxCore_rigid [Nonempty H] [Nonempty V] (hgrp : Function.Surjective 
         (∀ l, η.2.2 l = ((Fintype.equivFin (RotChan R U) l : ℝ) + 1) * μ l) ∧
         ∀ l, η.2.1 l = -(1 * μ l) := by
       intro h
-      refine scores_rigid hϑ hq hk ι.injective (fun _ => one_ne_zero)
+      refine scores_rigid hϑ (hq h) (hk (grp h)) ι.injective (fun _ => one_ne_zero)
         (fun l => (Nat.cast_add_one_pos _).ne') (fun l j hlj h4 => hlj ?_) fun i hi x x' hxx => ?_
       · rw [mul_one, mul_one, sq_eq_sq₀ (Nat.cast_add_one_pos _).le (Nat.cast_add_one_pos _).le,
           add_left_inj, Nat.cast_inj] at h4

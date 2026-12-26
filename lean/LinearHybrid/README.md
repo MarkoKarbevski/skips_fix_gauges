@@ -16,7 +16,9 @@ was changed for it. Build it with `lake build LinearHybrid`.
   **Corollary 5**.
 - `HybridLayer.lean`: the layers with their widths, their counts and the scope.
 - `Memory/Defs.lean`: the memory of a head, equation (3).
-- `Memory/ChangeOfBasis.lean`, `Memory/Rotation.lean`: Proposition 1.
+- `Memory/ChangeOfBasis.lean`, `Memory/Rotation.lean`, `Memory/Dimension.lean`: **Proposition 1**, the
+  equivalence and the table with the dimensions.
+- `Numbers.lean`: the numbers of Table 2 and of the text of Section 5.
 - `General/Functions.lean`: sigmoid, SiLU, softplus and the normalizations.
 - `General/Analytic.lean`: small facts on analytic functions.
 - `General/FreeNumbers.lean`, `General/RayPole.lean`: Lemma 6, and a form of it for inputs that grow
@@ -25,6 +27,7 @@ was changed for it. Build it with `lake build LinearHybrid`.
   for abstract layers, and the property for a part of a layer.
 - `General/Chained.lean`, `Networks/Skipless.lean`: the property of one layer that Theorem 4 needs, and
   Theorem 4 for abstract layers.
+- `General/Entries.lean`: entries of the weights with fixed values, for the exact reductions.
 - `General/GenericKernel.lean`, `General/Tangent.lean`: linear maps that depend analytically on a
   parameter, and the change of basis behind a normalization, equation (6).
 - `Layers/Core.lean`: layers with output gates, split into the memory, the output normalization and the
