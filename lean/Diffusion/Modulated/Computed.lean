@@ -109,7 +109,7 @@ end Derivative
 
 section Measure
 
-variable [FiniteDimensional ℝ W] [MeasurableSpace W] [BorelSpace W]
+variable [FiniteDimensional ℝ W] [MeasurableSpace W] [hW : BorelSpace W]
   {mod : W → Z → Modulation I G d}
 
 omit [Fintype T] [DecidableEq d] in
@@ -146,7 +146,7 @@ theorem Admissible.ae_funDimOn_times {S : ℕ} {mod : W → Fin S → Modulation
     (hs : Generically fun w => Function.Surjective fun (η : W) (j : Fin S) =>
       fderiv ℝ (fun w => mod w j) w η)
     (c : Sharing L I G) (hc : c.Enough skips) (hS : 2 ≤ S)
-    (μ : Measure (Params A dIn dOut × W)) [μ.IsAddHaarMeasure] :
+    (μ : Measure (Params A dIn dOut × W)) [hμ : μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (compFam A (stream L d skips) c mod) p
         + (Fintype.card d * (Fintype.card I + Fintype.card G) + N.symCount)
       = Module.finrank ℝ (ModParams A I G S dIn dOut) := by
@@ -180,7 +180,7 @@ theorem Admissible.ae_funDimOn_comp {mod : W → Z → Modulation I G d}
       ∧ ∀ (l : Modulation I G d) (η : W),
         fderiv ℝ (fun w => mod w z₀) w η = l * mod w z₀ →
         (∀ j, fderiv ℝ (fun w => mod w (z j)) w η = l * mod w (z j)) → (l, η) ∈ R w)
-    (μ : Measure (Params A dIn dOut × W)) [μ.IsAddHaarMeasure] :
+    (μ : Measure (Params A dIn dOut × W)) [hμ : μ.IsAddHaarMeasure] :
     ∀ᵐ p ∂μ, funDimOn (compFam A (stream L d skips) c mod) p + (r + N.symCount)
       = Module.finrank ℝ (Params A dIn dOut × W) := by
   have : BorelSpace (Params A dIn dOut × W) := Prod.borelSpace

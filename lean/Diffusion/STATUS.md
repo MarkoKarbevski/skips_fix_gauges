@@ -10,11 +10,15 @@ Files in this folder have no `sorry`. What is not proved is not stated in a file
 | Theorem 1, gates | `isSignedPerm_of_gates`, `isSignedPerm_of_gates_eq`, `exists_gates_of_isSignedPerm` | `Basis/TwoTimesteps.lean` |
 | **Theorem 2**, two or more timesteps; one timestep | `Design.theorem2`; `Design.theorem2_one` | `Main.lean` |
 | **Corollary 3** | `Design.corollary3_one`, `Design.corollary3_two`, `Design.corollary3_second` | `Main.lean` |
+| **Theorem 4** (i), for the modulation (12); in the form of Qwen-Image-2.1 | `Design.theorem4_one`; `Design.theorem4_one_qwen` | `Main.lean` |
+| **Theorem 4** (ii), in both forms | `Design.theorem4_two`, `Design.theorem4_two_qwen` | `Main.lean` |
 | the networks and the scope of Theorem 2, with all widths as numbers | `Design`, `Design.InScope`, `Design.sym`, `Design.params` | `Main.lean` |
 | the network (2), "at a single timestep (2) is a network (1)" | `modEval`, `modFam`, `modEval_eq` | `Modulated/Defs.lean` |
 | Theorem 2 for any layers with three properties (`Admissible`) | `Admissible.ae_funDimOn`, `Admissible.ae_funDimOn_one` | `Modulated/Transformer.lean` |
 | these properties for any position kernel, any index types, widths that differ between the layers | `Admissible.mlp`, `Admissible.gated` | `Modulated/Transformer.lean` |
-| **Theorem 4,** the part that does not depend on the pathway: any modulation that is computed from weights, (ii) and (i) | `Admissible.ae_funDimOn_times`, `Admissible.ae_funDimOn_comp` | `Modulated/Computed.lean` |
+| the pathway (12) and the two forms of the modulation | `pathway`; `adaMod`, `qwenMod` | `Pathway/Defs.lean`; `Pathway/Theorem.lean` |
+| Theorem 4 for any admissible layers | `Admissible.ae_funDimOn_ada`, `Admissible.ae_funDimOn_qwen`, `Admissible.ae_funDimOn_ada_times`, `Admissible.ae_funDimOn_qwen_times` | `Pathway/Theorem.lean` |
+| Theorem 4, the part that does not depend on the pathway: any modulation that is computed from weights, (ii) and (i) | `Admissible.ae_funDimOn_times`, `Admissible.ae_funDimOn_comp` | `Modulated/Computed.lean` |
 | **Proposition 7**, Theorem 1 under LayerNorm | `exists_perm_of_scales_layerNorm` | `Basis/LayerNorm.lean` |
 | **Lemma 9** (i) and (ii), at finitely many timesteps of any interval, for almost all weights, with and without biases | `exists_times_pathway` | `Pathway/Generic.lean`, `Pathway/Special.lean` |
 | Lemma 9 (iii), in the form that Theorem 4 uses: for almost all `A`, `B` and `w` | `exists_times_sinh` | `Pathway/Generic.lean` |
@@ -32,7 +36,10 @@ Every statement uses only the three axioms of Lean's standard library (`checks/A
 
 ## Where the Lean differs from the paper
 
-- **Theorem 2 leaves out layers with normalized queries and keys.** (F2) for them is not in `SkipsLean`.
+- **Theorems 2 and 4 leave out layers with normalized queries and keys.** (F2) for them is not in
+  `SkipsLean`.
+- Theorem 4 (i) is about any set of timesteps that contains an interval. Its frequencies are positive and
+  pairwise different, and the pathway has at least one frequency and one hidden number.
 - Theorem 2 allows `d_h ≤ d ≤ H d_h` in the place of `H d_h = d`.
 - Proposition 7 does not ask that the entries of the scales `s_j'` are not zero. The proof does not use it.
 - **Lemma 9 has a shorter proof.** Its conditions are analytic in the weights, so one choice of the weights
@@ -42,12 +49,11 @@ Every statement uses only the three axioms of Lean's standard library (`checks/A
 
 ## Plan
 
-1. **Theorem 4** for the pathway of the paper: part (ii) from Lemma 9 (iv), part (i) from Lemma 9 (i) to
-   (iii).
-2. **Theorem 2 with normalized queries and keys,** Lemma 8.
+1. **Lemma 8,** then Theorem 2 with normalized queries and keys.
+2. **The counts** of Theorem 5 and Proposition 6, then the reductions of Proposition 6 as maps that
+   keep the function.
 3. **Proposition 12.**
-4. **The counts** of Theorem 5 and Proposition 6, then the reductions of Proposition 6 as maps that
-   keep the function, then Theorem 5.
+4. **Theorem 5.**
 5. A second reader compares the statements with the paper.
 
 ## What we believe

@@ -22,6 +22,12 @@ only `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms Diffusion.Design.corollary3_one
 #print axioms Diffusion.Design.corollary3_two
 #print axioms Diffusion.Design.corollary3_second
+#print axioms Diffusion.Design.finrank_adaWts
+#print axioms Diffusion.Design.finrank_qwenWts
+#print axioms Diffusion.Design.theorem4_one
+#print axioms Diffusion.Design.theorem4_one_qwen
+#print axioms Diffusion.Design.theorem4_two
+#print axioms Diffusion.Design.theorem4_two_qwen
 #print axioms Diffusion.Admissible.ae_funDimOn
 #print axioms Diffusion.Admissible.ae_funDimOn_one
 #print axioms Diffusion.Admissible.ae_funDimOn_times

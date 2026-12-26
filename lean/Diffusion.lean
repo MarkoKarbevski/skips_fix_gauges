@@ -16,6 +16,7 @@ import Diffusion.Modulated.Transformer
 import Diffusion.Pathway.Defs
 import Diffusion.Pathway.Generic
 import Diffusion.Pathway.Special
+import Diffusion.Pathway.Theorem
 import Diffusion.Pathway.Timesteps
 
 /-!

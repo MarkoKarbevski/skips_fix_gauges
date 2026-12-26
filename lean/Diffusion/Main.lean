@@ -1,22 +1,26 @@
-import Diffusion.Modulated.Transformer
+import Diffusion.Pathway.Theorem
 import SkipsLean.PositionDepth.Rotary
 import SkipsLean.PositionDepth.Bias
 import SkipsLean.Dimension.ParameterCount
 
 /-!
-# Theorem 2 and Corollary 3 with the widths and counts of the paper
+# Theorem 2, Corollary 3 and Theorem 4 with the widths and counts of the paper
 
-The theorems of `Diffusion/Modulated/Transformer.lean` are for any position kernel, for index types
-in the place of widths, and for widths that differ between the layers. Here are the same theorems
-for the networks of the paper: all widths are numbers, the tokens are `0, …, T - 1`, and the scope,
-the layer symmetries and the numbers of parameters are written out. To read the statements it is
-enough to know the definitions of this file, `modEval` and `modFam`
-(`Diffusion/Modulated/Defs.lean`), and `funDimOn` (`Diffusion/General/FunDim.lean`).
+The theorems of `Diffusion/Modulated/Transformer.lean` and `Diffusion/Pathway/Theorem.lean` are for
+any position kernel, for index types in the place of widths, and for widths that differ between the
+layers. Here are the same theorems for the networks of the paper: all widths are numbers, the tokens
+are `0, …, T - 1`, and the scope, the layer symmetries and the numbers of parameters are written
+out. To read the statements it is enough to know the definitions of this file, `modEval` and
+`modFam` (`Diffusion/Modulated/Defs.lean`), `funDimOn` (`Diffusion/General/FunDim.lean`), and for
+Theorem 4 `pathway` (`Diffusion/Pathway/Defs.lean`), `adaMod` and `qwenMod`
+(`Diffusion/Pathway/Theorem.lean`).
 
 * `Design`: a transformer of Theorem 2; `Design.InScope`: the scope of Appendix A.
 * `Design.sym`: the *layer symmetries*; `Design.params`: the number of weights; `Design.K`.
 * `theorem2`: Theorem 2 at two or more timesteps; `theorem2_one`: at one timestep.
 * `corollary3_one`, `corollary3_two`, `corollary3_second`: Corollary 3.
+* `theorem4_one`, `theorem4_one_qwen`: Theorem 4 (i), for the modulation (12) and in the form of
+  Qwen-Image-2.1; `theorem4_two`, `theorem4_two_qwen`: Theorem 4 (ii).
 
 Layers with normalized queries and keys, which the paper also allows, are not among these.
 -/
@@ -462,6 +466,135 @@ theorem corollary3_second (hN : N.InScope skips) {I G : Type*} [Fintype I] [Fint
       + (N.K I G + (if skips then 1 else L + 1) * (N.d * (N.d - 1) / 2)) := by
   filter_upwards [N.theorem2 hN c hc le_rfl μ₂] with p₂ h2
   filter_upwards [N.theorem2_one hN c μ₁] with p₁ h1
+  omega
+
+/-! ### Theorem 4 -/
+
+/-- **The network (2) with a computed modulation:** at the timestep `t ∈ Z` the modulation is `mod w
+t`, for weights `w`. An input is a pair of a timestep and a matrix. -/
+noncomputable def computedFam (skips : Bool) {I G W Z : Type*} (c : Sharing L I G)
+    (mod : W → Z → Modulation I G (Fin N.d))
+    (p : Params N.arch (Fin N.dIn) (Fin N.dOut) × W) :
+    Z × Matrix (Fin N.T) (Fin N.dIn) ℝ → Matrix (Fin N.T) (Fin N.dOut) ℝ :=
+  compFam N.arch (stream L (Fin N.d) skips) c mod p
+
+/-- **The number of weights of the timestep pathway (12):** with `R` frequencies in `τ`, `m` hidden
+numbers and `d_c` outputs, `A` has `2 R m` entries, `a` has `m`, `B` has `m d_c`, `b` has `d_c`, `M`
+has `d_c K` and `m` has `K`. -/
+def _root_.Diffusion.pathwayParams (R m dc K : ℕ) : ℕ :=
+  (2 * R * m + m) + (m * dc + dc) + (dc * K + K)
+
+/-- The same without biases, for `A`, `B` and the matrices `M` and `M'`. -/
+def _root_.Diffusion.pathwayParamsQwen (R m dc K : ℕ) : ℕ := (2 * R * m + m * dc) + dc * K
+
+variable {I G : Type*} [Fintype I] [Fintype G] {R m dc : ℕ}
+
+/-- The number of parameters of the network with the modulation (12). -/
+theorem finrank_adaWts : Module.finrank ℝ (Params N.arch (Fin N.dIn) (Fin N.dOut)
+    × AdaWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))
+      = N.params + pathwayParams R m dc (N.K I G) := by
+  have h1 : Module.finrank ℝ (Modulation I G (Fin N.d)) = N.K I G := by
+    rw [finrank_modulation, Fintype.card_fin, K]
+  have h2 : Module.finrank ℝ (Fin dc → Modulation I G (Fin N.d)) = dc * N.K I G := by
+    rw [Module.finrank_pi_fintype, h1, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      smul_eq_mul]
+  rw [Module.finrank_prod, N.finrank_params, Module.finrank_prod, Module.finrank_prod,
+    Module.finrank_prod, Module.finrank_prod, Module.finrank_prod, h1, h2]
+  simp only [Module.finrank_matrix, Module.finrank_self, Module.finrank_fintype_fun_eq_card,
+    Fintype.card_sum, Fintype.card_fin, mul_one, pathwayParams]
+  ring
+
+/-- The number of parameters of the network in the form of Qwen-Image-2.1. -/
+theorem finrank_qwenWts : Module.finrank ℝ (Params N.arch (Fin N.dIn) (Fin N.dOut)
+    × QwenWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))
+      = N.params + pathwayParamsQwen R m dc (N.K I G) := by
+  have h1 : Module.finrank ℝ (Modulation I G (Fin N.d)) = N.K I G := by
+    rw [finrank_modulation, Fintype.card_fin, K]
+  rw [Module.finrank_prod, N.finrank_params, Module.finrank_prod, Module.finrank_prod,
+    Module.finrank_pi_fintype, h1]
+  simp only [Module.finrank_matrix, Module.finrank_self, Fintype.card_sum, Fintype.card_fin,
+    Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one, pathwayParamsQwen]
+  ring
+
+/-- **Theorem 4 (Computed modulation), (i), for the modulation (12).** "Let the modulation in
+Theorem 2 be computed by (12) with `2 ≤ d_c ≤ K`, and let `Params` count the weights of the pathway
+in its place. At all timesteps of an interval, with and without skips and for almost all weights,
+the functional dimension is `Params - K - layer symmetries`." The timesteps are those of any set `J`
+that contains an interval. The frequencies `ω` are positive and different. -/
+theorem theorem4_one (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough skips) (hR : 0 < R)
+    (hm : 0 < m) {ω : Fin R → ℝ} (hω : ∀ i, 0 < ω i) (hinj : Function.Injective ω) (h2 : 2 ≤ dc)
+    (hdc : dc ≤ N.K I G) {J : Set ℝ} {t₀ t₁ : ℝ} (ht : t₀ < t₁) (hJ : Set.Ioo t₀ t₁ ⊆ J)
+    (μ : Measure (Params N.arch (Fin N.dIn) (Fin N.dOut)
+      × AdaWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))) [hμ : μ.IsAddHaarMeasure] :
+    ∀ᵐ p ∂μ, funDimOn (N.computedFam skips c fun w (t : J) => adaMod ω w t) p
+        + (N.K I G + N.sym) = N.params + pathwayParams R m dc (N.K I G) := by
+  have : Nonempty (Fin R) := ⟨⟨0, hR⟩⟩
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  obtain ⟨D, hD⟩ := N.exists_admissible hN
+  have h := D.ae_funDimOn_ada (hμ := hμ) hω hinj (by rwa [Fintype.card_fin])
+    (by rwa [Fintype.card_fin, N.K_eq I G]) ht hJ c hc μ
+  rw [N.finrank_adaWts, N.K_eq I G, hD] at h
+  exact h
+
+/-- **Theorem 4 (i), in the form of Qwen-Image-2.1:** "In the form of Qwen-Image-2.1, with scales of
+at least `d_c` entries in total, it is `Params - layer symmetries`." -/
+theorem theorem4_one_qwen (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough skips)
+    (hR : 0 < R) (hm : 0 < m) {ω : Fin R → ℝ} (hω : ∀ i, 0 < ω i) (hinj : Function.Injective ω)
+    (h2 : 2 ≤ dc) (hdc : dc ≤ Fintype.card I * N.d) {J : Set ℝ} {t₀ t₁ : ℝ} (ht : t₀ < t₁)
+    (hJ : Set.Ioo t₀ t₁ ⊆ J) (μ : Measure (Params N.arch (Fin N.dIn) (Fin N.dOut)
+      × QwenWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))) [hμ : μ.IsAddHaarMeasure] :
+    ∀ᵐ p ∂μ, funDimOn (N.computedFam skips c fun w (t : J) => qwenMod ω w t) p + N.sym
+      = N.params + pathwayParamsQwen R m dc (N.K I G) := by
+  have : Nonempty (Fin R) := ⟨⟨0, hR⟩⟩
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  obtain ⟨D, hD⟩ := N.exists_admissible hN
+  have h := D.ae_funDimOn_qwen (hμ := hμ) hω hinj (by rwa [Fintype.card_fin])
+    (by rwa [Fintype.card_fin, Fintype.card_fin]) ht hJ c hc μ
+  rw [N.finrank_qwenWts, hD] at h
+  exact h
+
+/-- **Theorem 4 (ii), for the modulation (12).** "At `S` given timesteps with different `τ(t)`, `2 ≤
+S ≤ d_c`, it is that of Theorem 2 for free modulations: of all the weights of the pathway, `(S - 1)
+K` count." -/
+theorem theorem4_two (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough skips) (hR : 0 < R)
+    (hm : 0 < m) (ω : Fin R → ℝ) {S : ℕ} (hS : 2 ≤ S) (hSdc : S ≤ dc) {t : Fin S → ℝ}
+    (ht : Function.Injective fun j => timeEmb ω (t j))
+    (μ : Measure (Params N.arch (Fin N.dIn) (Fin N.dOut)
+      × AdaWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))) [hμ : μ.IsAddHaarMeasure] :
+    ∀ᵐ p ∂μ, funDimOn (N.computedFam skips c fun w j => adaMod ω w (t j)) p + N.sym
+      = N.params + (S - 1) * N.K I G := by
+  have : Nonempty (Fin R) := ⟨⟨0, hR⟩⟩
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  obtain ⟨D, hD⟩ := N.exists_admissible hN
+  have h := D.ae_funDimOn_ada_times (hμ := hμ) ω hS (by rwa [Fintype.card_fin]) ht c hc μ
+  rw [N.finrank_modParams, N.K_eq I G, hD] at h
+  filter_upwards [h] with p hp
+  obtain ⟨S, rfl⟩ : ∃ S', S = S' + 1 := ⟨S - 1, by omega⟩
+  rw [add_tsub_cancel_right]
+  rw [add_one_mul] at hp
+  have h1 : funDimOn (N.computedFam skips c fun w j => adaMod ω w (t j)) p + (N.K I G + N.sym)
+      = N.params + (S * N.K I G + N.K I G) := hp
+  omega
+
+/-- **Theorem 4 (ii), in the form of Qwen-Image-2.1.** -/
+theorem theorem4_two_qwen (hN : N.InScope skips) (c : Sharing L I G) (hc : c.Enough skips)
+    (hR : 0 < R) (hm : 0 < m) (ω : Fin R → ℝ) {S : ℕ} (hS : 2 ≤ S) (hSdc : S ≤ dc)
+    {t : Fin S → ℝ} (ht : Function.Injective fun j => timeEmb ω (t j))
+    (μ : Measure (Params N.arch (Fin N.dIn) (Fin N.dOut)
+      × QwenWts (Fin R) (Fin m) (Fin dc) I G (Fin N.d))) [hμ : μ.IsAddHaarMeasure] :
+    ∀ᵐ p ∂μ, funDimOn (N.computedFam skips c fun w j => qwenMod ω w (t j)) p + N.sym
+      = N.params + (S - 1) * N.K I G := by
+  have : Nonempty (Fin R) := ⟨⟨0, hR⟩⟩
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  obtain ⟨D, hD⟩ := N.exists_admissible hN
+  have h := D.ae_funDimOn_qwen_times (hμ := hμ) ω hS (by rwa [Fintype.card_fin]) ht c hc μ
+  rw [N.finrank_modParams, N.K_eq I G, hD] at h
+  filter_upwards [h] with p hp
+  obtain ⟨S, rfl⟩ : ∃ S', S = S' + 1 := ⟨S - 1, by omega⟩
+  rw [add_tsub_cancel_right]
+  rw [add_one_mul] at hp
+  have h1 : funDimOn (N.computedFam skips c fun w j => qwenMod ω w (t j)) p + (N.K I G + N.sym)
+      = N.params + (S * N.K I G + N.K I G) := hp
   omega
 
 end Design
