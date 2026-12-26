@@ -18,3 +18,9 @@ name = "SkipsLean"
 # It imports `SkipsLean`; nothing in `SkipsLean` imports it. Build it with `lake build HyperLatent`.
 [[lean_lib]]
 name = "HyperLatent"
+
+# The paper on linear attention in hybrid networks (`paper docs/in_progress/linear_attn_abstract`).
+# It imports `SkipsLean` and `HyperLatent`; neither of them imports it. Build it with
+# `lake build LinearHybrid`.
+[[lean_lib]]
+name = "LinearHybrid"
