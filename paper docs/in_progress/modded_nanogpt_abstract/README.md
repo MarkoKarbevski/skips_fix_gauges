@@ -3,7 +3,8 @@
 A short paper on the redundant parameters of the fastest accepted model of the NanoGPT speedrun
 (modded-nanogpt, `master` at commit `4ea6b93`, record 92 of track 1, 0.665 minutes).
 
-- `modded_nanogpt_abstract.tex`, `.pdf`: the draft (6 pages of main text, references, appendices A to F).
+- `modded_nanogpt_abstract.tex`, `.pdf`: the draft (6 pages of main text and two lines, references, appendices
+  A to G).
 - `figs/`: the two figures (symmetries by kind; computation graph of the record model).
 - `notes/network_spec.md`: the function that the model computes at inference, with general sizes.
 - `notes/claims_symmetries.md`: the list of maps (S1) to (S5) and the claim of independence, as they were proved.
@@ -44,11 +45,14 @@ Explained (they were "not settled" in the first commit):
   final-mix net had arguments above 8 at every token and are ReLUs in double precision. The maps with these two
   rescalings span the kernel.
 
-In work:
-- Lean formalization, in a library of its own beside `SkipsLean` (not yet in the repository): the lemmas on
-  matrices, the definition of the model, and the first sentence of the proposition (the maps keep the function).
+Formalized in Lean 4 (`lean/NanoRecord` of the repository, a library of its own beside `SkipsLean`; its
+`STATEMENTS.md` puts each statement beside its formal counterpart, and Appendix G of the draft says what is covered):
+- the function of the model (Appendix A), for general sizes;
+- the first sentence of the proposition: every map of (S1) to (S5) keeps the function;
+- the nine lemmas on matrices, except part (iv) of the lemma on rows with signs and the statements that a set of
+  matrices is a manifold (their dimensions are formalized as dimensions of linear spaces).
 
 To do:
 - reader pass of the whole text;
 - the full singular values of the copies 3 and 4 (about an hour each on two cores), to make the table uniform;
-- Lean: the independence of the tangent directions.
+- Lean: the independence of the tangent directions (second sentence of the proposition), not started.

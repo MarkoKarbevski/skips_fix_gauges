@@ -99,6 +99,7 @@ Which parameters of this model are redundant? \Cref{fig:bars} gives the answer b
 \item \textbf{The heads keep a fifth of their changes of basis.} Normalized and rotated queries and keys leave $32$ rotations to a head of width $64$. Paired heads share their changes of basis, and the heads that subtract a projection or add an embedding keep rotations or scales only (\cref{sec:layers}).
 \item \textbf{The model gains small symmetries.} Every hidden unit of a squared-ReLU MLP can be rescaled, and $718$ more dimensions come from gains, coefficients and tables that are read in part (\cref{sec:layers}).
 \item \textbf{We prove that these maps are symmetries,} of dimension $204{,}027$ at the sizes of the record, and independent at generic weights (\cref{prop:sym}). So the functional dimension is at most the number of parameters minus $204{,}027$, where no value under a projection has a squared norm below the threshold $10^{-8}$ of the code.
+\item \textbf{That the maps are symmetries is formalized in Lean~4} with Mathlib, as are the lemmas on matrices behind \cref{tab:choices} (\cref{app:lean}).
 \item \textbf{On small copies of the model, nothing else is redundant:} the kernel of the Jacobian of the parameter-to-output map is the span of these maps (\cref{sec:count}). We do not prove this at the sizes of the record.
 \end{itemize}
 
@@ -206,11 +207,11 @@ Each of the four alone leaves what \cref{tab:choices} lists, and together they l
 \section{The count}\label{sec:count}
 
 \begin{proposition}[Symmetries of the record model]\label{prop:sym}
-The maps \textup{(S1)} to \textup{(S5)} of \cref{app:sym} keep the function $F_\theta$ of the record model, for all weights $\theta$ and all sequences of tokens; the $H + 1$ maps that rescale values under the projection do so where every value $v$ of the layers $1$ and $3$ has $\norm{v}^2 > 10^{-8}$. For almost all $\theta$ the tangent directions of the maps at $\theta$ are linearly independent, of total dimension
+The maps \textup{(S1)} to \textup{(S5)} of \cref{app:sym} keep the function $F_\theta$ of the record model, for all weights $\theta$ and all sequences of tokens; the $H + 1$ maps that rescale values under the projection do so where every value $v$ of the layers $1$ and $3$ has $\norm{v}^2 > 10^{-8}$ before and after the map. For almost all $\theta$ the tangent directions of the maps at $\theta$ are linearly independent, of total dimension
 \[
 \mathcal N = 25{,}248 + 147{,}085 + 30{,}976 + 664 + 54 = 204{,}027,
 \]
-for the queries and keys, the values and outputs, the hidden units, the final mix and the gains, in this order. So the functional dimension of the record model is at most $\Par - \mathcal N$ at almost all weights that satisfy this condition on the inputs. \prf{prf:sym}{app:prf-sym}
+for the queries and keys, the values and outputs, the hidden units, the final mix and the gains, in this order. So the functional dimension of the record model is at most $\Par - \mathcal N$ at almost all weights at which these values have $\norm{v}^2 > 10^{-8}$ on the inputs. \prf{prf:sym}{app:prf-sym}
 \end{proposition}
 
 As a count of symmetries, $\mathcal N$ is only a lower bound for the number of redundant parameters. We measure that it is attained. The code of the model fixes its sizes only through $\dm = Hd_h$ and a few widths, so we build copies with $\dm = 8$ and $16$ and all eleven layers (\cref{app:numerics}). For each copy, formula \eqref{eq:count} gives a number $\mathcal N$ of independent symmetries, and we compute the exact Jacobian of the map from its parameters to its outputs on random sequences of six tokens.
@@ -1450,6 +1451,16 @@ The tensors of the code hold $10{,}817{,}440$ further entries that no forward pa
 \para{Symmetries.} By \eqref{eq:count}, (S1) has $384$ dimensions in the layers $1$ and $8$, $288$ in the paired layers and $24{,}576$ in the layers $3$ and $10$. In (S2), the pairs of the layers $0$ and $5$ have $98{,}304$, the heads of layer $3$ have $48{,}774$, and (c), (d), (e) have $7$. Of all symmetries, $32$ change a table: $3$ of (S2)(c), $3$ of (S2)(d), the $24$ of (S4)(b), and the lines 12 and 13 of (S5).
 
 \para{The plain transformer.} A transformer \eqref{eq:plain} with $\dm = 768$ and the heads of the record has $\binom{768}{2} = 294{,}528$ dimensions in (P1). In (P2) its queries and keys have $6\,(5\cdot64^2 + 2\cdot128^2) = 319{,}488$ dimensions and its values and outputs $6\,(5\cdot128^2 + 2\cdot64^2) = 540{,}672$. With the $768$ of (P3) this makes $1{,}155{,}456$.
+
+\section{Formalization in Lean}\label{app:lean}
+
+{\raggedright The following parts of this paper are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}, in the library \texttt{NanoRecord} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Its file \texttt{STATEMENTS.md} puts each statement beside its formal counterpart.\par}
+\begin{itemize}
+\item \emph{The model.} The function $F_\theta$ of \cref{app:model}, for general sizes.
+\item \emph{The first sentence of \cref{prop:sym}.} Every map of \cref{app:sym} keeps $F_\theta$, for all weights and all sequences of tokens, with the condition on $\norm{v}^2$ for (S2)(b) and for (S2)(d) in layer $1$.
+\item \emph{The lemmas of \cref{app:lemmas}}, with these limits. Part (iv) of \cref{lem:signs} is not formalized. A statement that a set of matrices is a manifold or a group of some dimension is formalized as the dimension of a linear space: the space of its tangent directions at one point, or the affine space in which the set is open. That the set is a manifold with this tangent space is not formalized. For \cref{lem:groups}, one inclusion of the statement on the connected component is formalized, and for \cref{lem:leading}~(ii) the matrices without their dimension.
+\end{itemize}
+The second sentence of \cref{prop:sym}, on the independence of the tangent directions, and the bound on the functional dimension are not formalized.
 
 
 \end{document}
