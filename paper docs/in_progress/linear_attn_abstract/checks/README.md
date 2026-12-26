@@ -13,7 +13,7 @@ Run them from this folder. The files in `output/` are the outputs that the paper
 | `figures.py` | draws Figures 1 and 3 into `../figs/`, after `spectra.py` has written `output/spectra.npz` | |
 | `trained_models.py` | evaluates the formulas at the sizes of published models: Table 2 and the numbers of Section 6 | `output/trained_models.txt` |
 
-`output/spectra.npz` (0.6 MB) is not in the repository; `spectra.py` writes it in about a minute.
+`output/spectra.npz` is not in the repository; `spectra.py` writes it in about fifteen minutes on two CPU cores.
 `count_redundant.py` takes two to three minutes.
 
 The computation graphs, Figures 2 and 4, are drawn in TikZ: `../figs/model_graph.tex` and `../figs/other_heads.tex`, with the shared
