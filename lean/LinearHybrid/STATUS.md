@@ -21,19 +21,25 @@ updated with every commit.
 - The softmax attention and MLP layers of `HyperLatent` have the property `Isolated`
   (`isolated_of_freeForm`).
 
+- **The memory of Gated DeltaNet and Kimi Delta Attention** (`Layers/Delta.lean`, with
+  `Layers/DeltaHead.lean` and `Layers/DeltaOneToken.lean`), the part of Lemma 7 for these layers that
+  Theorem 3 needs: it is analytic, it has the maps (i) of Proposition 2 and the symmetries of its forget
+  gates (`deltaCore_fixed`), and at some weights nothing else (`deltaCore_normRigid`). The proof uses
+  the special weights of the plan below, so the first belief below is confirmed for this memory.
+
 None of these files has a `sorry`, and they use only the three standard axioms.
 
 ## Stated, not proved yet
 
-- The memory of Gated DeltaNet and Kimi Delta Attention (`Layers/Delta.lean`) and of Mamba-2
-  (`Layers/Mamba2.lean`): definitions, and three theorems each with `sorry`. The first one is in work.
+- The memory of Mamba-2 (`Layers/Mamba2.lean`) and of Mamba-3 (`Layers/Mamba3.lean`), the rotations
+  (`Memory/Rotation.lean`) and Lemma 8 (`Layers/Gains.lean`): definitions, and theorems with `sorry`. In
+  work.
 - `Layers/Core.lean`, `Layers/Convolution.lean` and `Layers/Forget.lean` have only definitions and small
   lemmas.
 
 ## Not started
 
-- Proposition 1: the rotations of Mamba-3, and the dimensions of the last column.
-- Mamba-3, gated softmax attention, Lemma 8, the step "output gates".
+- Gated softmax attention, the forget gates of the three models, the step "output gates".
 - Proposition 2 and Appendix C, Theorem 4, Corollary 5.
 
 ## Plan of the proof of Theorem 3 (a shorter way than in the paper)

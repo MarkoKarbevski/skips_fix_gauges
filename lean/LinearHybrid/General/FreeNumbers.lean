@@ -26,8 +26,9 @@ most the dimension of the common kernel of the maps `𝒯_1(x, ς)`, where `x` a
 * `Rates`, `LocalChart`: the assumptions on `ρ` and on `𝒮`.
 * `freeNumbers`: Lemma 6 (a).
 * `finrank_iInf_ker_le_of_freeNumbers`: Lemma 6 (b).
-* `eq_zero_of_freeNumbers_line`: a form for fixed weights and inputs that grow along a line. It is not
-  in the paper. The proofs for the memories use it, where the paper lets the weights grow.
+* `eq_zero_of_freeNumbers_ray`, `eq_zero_of_freeNumbers_line`: a form for fixed weights and inputs that
+  grow along a line. It is not in the paper. The proofs for the memories use it, where the paper lets
+  the weights grow.
 -/
 
 namespace LinearHybrid
@@ -761,17 +762,16 @@ private theorem exists_chart (k : NumKind) (b : ℝ) {r : ℝ} (hr : r ≠ 0)
 /-- **Free numbers at fixed weights:** let the arguments `z_i(x)` of finitely many sigmoids and
 softplus functions change by `t r_i` when the input `x` changes by `t y`, where the numbers `|r_i|` are
 linearly independent over the rational numbers, and `r_i < 0` for the softplus functions. Let the
-function `F(x, ς)` have at most a pole along the line: for every `x`, a power of `μ` times
-`F(x + μ⁻¹ y, ς)` is analytic in `(μ, ς)`, also at `μ = 0`. If `F(x, ς) = 0` at the numbers that belong
+function `F(x, ς)` have at most a pole along the line: for every `x` and `μ > 0`, a power of `μ` times
+`F(x + μ⁻¹ y, ς)` is a function that is analytic for all `(μ, ς)`, also at `μ = 0`. If `F(x, ς) = 0` at the numbers that belong
 to `x`, for all inputs `x`, then `F = 0` for all inputs and all numbers. -/
-theorem eq_zero_of_freeNumbers_line {ι : Type*} [Fintype ι] {X E : Type*} [NormedAddCommGroup X]
-    [NormedSpace ℝ X] [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    (kind : ι → NumKind) (z : ι → X → ℝ)
+theorem eq_zero_of_freeNumbers_ray {ι : Type*} [Fintype ι] {X E : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [NormedAddCommGroup E] [NormedSpace ℝ E] (kind : ι → NumKind) (z : ι → X → ℝ)
     (y : X) (r : ι → ℝ) (hz : ∀ i x (t : ℝ), z i (x + t • y) = z i x + t * r i)
     (hr0 : ∀ i, r i ≠ 0) (hrneg : ∀ i, kind i = .softplus → r i < 0)
     (hr : LinearIndependent ℚ fun i => |r i|) (F : X → (ι → ℝ) → E)
     (hF : ∀ x, ∃ (N : ℕ) (G : ℝ × (ι → ℝ) → E), AnalyticOnNhd ℝ G Set.univ ∧
-      ∀ μ : ℝ, μ ≠ 0 → ∀ ς, G (μ, ς) = μ ^ N • F (x + μ⁻¹ • y) ς)
+      ∀ μ : ℝ, 0 < μ → ∀ ς, G (μ, ς) = μ ^ N • F (x + μ⁻¹ • y) ς)
     (h : ∀ x, F x (fun i => (kind i).fn (z i x)) = 0) (x : X) (ς : ι → ℝ) : F x ς = 0 := by
   -- the point `x = x' + y` on the line through `x'`
   obtain ⟨x', rfl⟩ : ∃ x', x = x' + y := ⟨x - y, (sub_add_cancel x y).symm⟩
@@ -780,7 +780,7 @@ theorem eq_zero_of_freeNumbers_line {ι : Type*} [Fintype ι] {X E : Type*} [Nor
   -- `G` vanishes at the numbers of the inputs on the line
   have hline : ∀ lam : ℝ, 0 < lam → G (lam⁻¹, fun i => φ i (Real.exp (-(lam * |r i|)))) = 0 := by
     intro lam hl
-    rw [hGF _ (inv_ne_zero hl.ne'), inv_inv]
+    rw [hGF _ (inv_pos.2 hl), inv_inv]
     have h1 := h (x' + lam • y)
     simp only [hz] at h1
     simp only [hφval]
@@ -819,7 +819,21 @@ theorem eq_zero_of_freeNumbers_line {ι : Type*} [Fintype ι] {X E : Type*} [Nor
     obtain ⟨g, -, hg⟩ := exists_dual_vector'' ℝ (G (1, ς))
     have h2 : (0 : ℝ) = ‖G (1, ς)‖ := (key g).symm.trans hg
     exact norm_eq_zero.1 h2.symm
-  rw [hGF 1 one_ne_zero, one_pow, one_smul, inv_one, one_smul] at h1
+  rw [hGF 1 one_pos, one_pow, one_smul, inv_one, one_smul] at h1
   exact h1
+
+/-- `eq_zero_of_freeNumbers_ray` for functions that behave in the same way for negative `μ`, such as
+polynomials in the input. -/
+theorem eq_zero_of_freeNumbers_line {ι : Type*} [Fintype ι] {X E : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    (kind : ι → NumKind) (z : ι → X → ℝ)
+    (y : X) (r : ι → ℝ) (hz : ∀ i x (t : ℝ), z i (x + t • y) = z i x + t * r i)
+    (hr0 : ∀ i, r i ≠ 0) (hrneg : ∀ i, kind i = .softplus → r i < 0)
+    (hr : LinearIndependent ℚ fun i => |r i|) (F : X → (ι → ℝ) → E)
+    (hF : ∀ x, ∃ (N : ℕ) (G : ℝ × (ι → ℝ) → E), AnalyticOnNhd ℝ G Set.univ ∧
+      ∀ μ : ℝ, μ ≠ 0 → ∀ ς, G (μ, ς) = μ ^ N • F (x + μ⁻¹ • y) ς)
+    (h : ∀ x, F x (fun i => (kind i).fn (z i x)) = 0) (x : X) (ς : ι → ℝ) : F x ς = 0 := by
+  exact eq_zero_of_freeNumbers_ray kind z y r hz hr0 hrneg hr F
+    (fun x => (hF x).imp fun N hN => hN.imp fun G hG => ⟨hG.1, fun μ hμ => hG.2 μ hμ.ne'⟩) h x ς
 
 end LinearHybrid

@@ -20,5 +20,7 @@ was changed for it. Build it with `lake build LinearHybrid`.
 - `Layers/Core.lean`: layers with output gates, split into the memory, the output normalization and the
   gates.
 - `Layers/Convolution.lean`, `Layers/Forget.lean`: the short convolution and the forget gates.
-- `Layers/Delta.lean`, `Layers/Mamba2.lean`: the memories of Gated DeltaNet, Kimi Delta Attention and
-  Mamba-2 (in work).
+- `Layers/Delta.lean`, `Layers/DeltaHead.lean`, `Layers/DeltaOneToken.lean`: the memory of Gated
+  DeltaNet and Kimi Delta Attention.
+- `Layers/Mamba2.lean`, `Layers/Mamba3.lean`, `Layers/Gains.lean`, `Memory/Rotation.lean`: Mamba-2,
+  Mamba-3, Lemma 8 and rotations of pairs of channels (in work).
