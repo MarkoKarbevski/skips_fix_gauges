@@ -10,6 +10,11 @@ import Diffusion.Design.Scores
 import Diffusion.Design.Sizes
 import Diffusion.Design.Wan
 import Diffusion.Design.WanReduction
+import Diffusion.Exact.Ends
+import Diffusion.Exact.LaterLayers
+import Diffusion.Exact.OneTimestep
+import Diffusion.Exact.Text
+import Diffusion.Exact.Timesteps
 import Diffusion.General.FunDim
 import Diffusion.General.Generic
 import Diffusion.Main
