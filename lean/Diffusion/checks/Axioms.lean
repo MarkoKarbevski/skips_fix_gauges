@@ -47,3 +47,15 @@ only `propext`, `Classical.choice` and `Quot.sound`.
 #print axioms Diffusion.Qwen21.Design.card_fixed
 #print axioms Diffusion.Qwen21.params_released
 #print axioms Diffusion.Qwen21.redundant_released
+#print axioms Diffusion.QwenImage.ae_exists_reduced
+#print axioms Diffusion.QwenImage.card_entry
+#print axioms Diffusion.QwenImage.card_fixed
+#print axioms Diffusion.QwenImage.params_released
+#print axioms Diffusion.QwenImage.redundant_released
+#print axioms Diffusion.Wan.ae_exists_reduced
+#print axioms Diffusion.Wan.card_entry
+#print axioms Diffusion.Wan.card_fixed
+#print axioms Diffusion.Wan.params_releasedA14B
+#print axioms Diffusion.Wan.redundant_releasedA14B
+#print axioms Diffusion.Wan.params_released5B
+#print axioms Diffusion.Wan.redundant_released5B

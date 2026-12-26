@@ -5,9 +5,11 @@ import Diffusion.Design.Ops
 import Diffusion.Design.Qwen21Reduction
 import Diffusion.Design.QwenImage
 import Diffusion.Design.QwenImage21
+import Diffusion.Design.QwenImageReduction
 import Diffusion.Design.Scores
 import Diffusion.Design.Sizes
 import Diffusion.Design.Wan
+import Diffusion.Design.WanReduction
 import Diffusion.General.FunDim
 import Diffusion.General.Generic
 import Diffusion.Main

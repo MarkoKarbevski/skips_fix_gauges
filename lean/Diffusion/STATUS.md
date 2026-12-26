@@ -27,9 +27,11 @@ Files in this folder have no `sorry`. What is not proved is not stated in a file
 | **Lemma 10** | `diagonals` | `Basis/LayerNorm.lean` |
 | **Lemma 11** | `five_coordinates` | `Design/FiveCoordinates.lean` |
 | the network Qwen-Image-2.1 with all its weights, for any sequence of tokens | `Qwen21.Design`, `Qwen21.Design.Entry`, `Qwen21.Design.eval` | `Design/QwenImage21.lean` |
-| Appendix C, the reduction of Qwen-Image-2.1: for almost all weights there are weights with the same function and with the listed entries fixed | `Qwen21.Design.ae_exists_reduced` | `Design/Qwen21Reduction.lean` |
+| **Theorem 5**, the reduction behind the upper bound: for almost all weights of Qwen-Image-2.1 there are weights with the same function and with the listed entries fixed | `Qwen21.Design.ae_exists_reduced` | `Design/Qwen21Reduction.lean` |
 | its number of parameters, `7,115,124,736`, and of fixed entries, `17,180,736` | `Qwen21.Design.card_entry`, `card_fixed`, `Qwen21.params_released`, `redundant_released` | `Design/Qwen21Reduction.lean` |
 | the networks Qwen-Image and Wan 2.2 with all their weights | `QwenImage.eval`, `Wan.eval` | `Design/QwenImage.lean`, `Design/Wan.lean` |
+| **Proposition 6** for Qwen-Image: the reduction, and the numbers `20,430,401,088` and `167,389,122` | `QwenImage.ae_exists_reduced`; `QwenImage.card_entry`, `card_fixed`, `params_released`, `redundant_released` | `Design/QwenImageReduction.lean` |
+| **Proposition 6** for Wan 2.2: the reduction, and the numbers `14,288,491,584` and `80,650,345` (A14B), `4,999,787,712` and `33,942,751` (5B) | `Wan.ae_exists_reduced`; `Wan.card_entry`, `card_fixed`, `params_releasedA14B`, `redundant_releasedA14B`, `params_released5B`, `redundant_released5B` | `Design/WanReduction.lean` |
 
 The theorems for any layers ask three things of the architecture (`Admissible`): the functional
 dimension of the network without conditioning at almost all weights (F2), the linear spaces of the layer
@@ -56,11 +58,11 @@ Every statement uses only the three axioms of Lean's standard library (`checks/A
 
 ## Plan
 
-1. **Proposition 6** for Qwen-Image and Wan 2.2: the reductions and the number of fixed entries.
-2. **Theorem 5.** The upper bound follows from the reduction. The lower bound needs the limit of small
-   writes, free attention weights, and Steps 1 to 5 of the proof.
-3. **Theorem 2 with normalized queries and keys,** and Proposition 12.
-4. A second reader compares the statements with the paper.
+1. **Theorem 5.** The upper bound follows from the reduction. The lower bound needs the limit of small
+   writes, free attention weights, and Steps 1 to 5 of the proof. We have a shorter proof than the
+   paper's, which needs no Lemma 11; the formalization follows it.
+2. **Theorem 2 with normalized queries and keys,** and Proposition 12.
+3. A second reader compares the statements with the paper.
 
 ## What we believe
 
