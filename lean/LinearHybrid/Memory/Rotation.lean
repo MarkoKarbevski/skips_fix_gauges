@@ -32,7 +32,8 @@ abbrev RotChan (R U : Type) : Type := (R × Fin 2) ⊕ U
 /-- **The rotation** that turns the pair `m` by the angle `φ m` and keeps the other channels. -/
 noncomputable def rot (φ : R → ℝ) : Matrix (RotChan R U) (RotChan R U) ℝ :=
   Matrix.fromBlocks (Matrix.of fun x y => if x.1 = y.1 then
-    !![Real.cos (φ x.1), -Real.sin (φ x.1); Real.sin (φ x.1), Real.cos (φ x.1)] x.2 y.2 else 0) 0 0 1
+    !![Real.cos (φ x.1), -Real.sin (φ x.1); Real.sin (φ x.1), Real.cos (φ x.1)] x.2 y.2
+      else 0) 0 0 1
 
 /-- **The matrix `J_m`:** it turns the pair `m` by a right angle and is zero on the other
 channels. -/

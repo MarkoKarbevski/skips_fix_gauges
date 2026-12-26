@@ -8,8 +8,8 @@ import SkipsLean.EqualRows.GenericUnits
 The symmetries of the two forms of output gates of `LinearHybrid/Layers/Core.lean` and of the three
 forms of forget gates of `LinearHybrid/Layers/Forget.lean`: none for a matrix `W_G` and for the
 forget gates of Gated DeltaNet, the maps (iii) of Proposition 2 for products `W↓ W↑` of rank `r`, of
-dimension `r²`, and for the forget gates of Kimi K3 also "for every head and `λ > 0` the map
-`a ↦ λ a` that divides `b` and the columns of `W↑` of this head by `λ`" (Appendix A).
+dimension `r²`, and for the forget gates of Kimi K3 also the maps (v), one for every head: `a ↦ λ
+a`, `b ↦ b/λ`, `W↑ ↦ W↑/λ` in the columns of the head.
 -/
 
 namespace LinearHybrid

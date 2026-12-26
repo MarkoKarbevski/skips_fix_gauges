@@ -86,8 +86,8 @@ theorem mamba3Core_analytic (hq : 0 < εq) (hk : 0 < εk) :
     (mamba3Core n H R U V εq εk).Analytic := by
   refine fun x _ => analyticAt_pi_iff.2 fun t => analyticAt_pi_iff.2 fun hj => ?_
   -- the entries of the products and of the other parameters
-  have hZ : ∀ s c, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
-      x.1 s c) x := fun s c => analyticAt_entry analyticAt_fst s c
+  have hZ : ∀ s c, AnalyticAt ℝ
+      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U => x.1 s c) x := fun s c => analyticAt_entry analyticAt_fst s c
   have e1 : AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
       x.2) x := analyticAt_snd
   have e2 := analyticAt_snd.comp e1
@@ -98,11 +98,11 @@ theorem mamba3Core_analytic (hq : 0 < εq) (hk : 0 < εk) :
       x.2.1 l) x := fun l => analyticAt_pi_iff.1 (analyticAt_fst.comp e1) l
   have hγK : ∀ l, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
       x.2.2.1 l) x := fun l => analyticAt_pi_iff.1 (analyticAt_fst.comp e2) l
-  have hbQ : ∀ h l, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
-      x.2.2.2.1 h l) x := fun h l =>
+  have hbQ : ∀ h l, AnalyticAt ℝ
+      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U => x.2.2.2.1 h l) x := fun h l =>
     analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (analyticAt_fst.comp e3) h) l
-  have hbK : ∀ h l, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
-      x.2.2.2.2.1 h l) x := fun h l =>
+  have hbK : ∀ h l, AnalyticAt ℝ
+      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U => x.2.2.2.2.1 h l) x := fun h l =>
     analyticAt_pi_iff.1 (analyticAt_pi_iff.1 (analyticAt_fst.comp e4) h) l
   have hb : ∀ h, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
       x.2.2.2.2.2.1 h) x := fun h => analyticAt_pi_iff.1 (analyticAt_fst.comp e5) h
@@ -110,11 +110,13 @@ theorem mamba3Core_analytic (hq : 0 < εq) (hk : 0 < εk) :
       x.2.2.2.2.2.2 h) x := fun h => analyticAt_pi_iff.1 (analyticAt_snd.comp e5) h
   obtain ⟨h, j⟩ := hj
   -- the numbers of a head
-  have hQ : ∀ s l, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
-      queries εq (x.1 s) x.2 h l) x := fun s l =>
+  have hQ : ∀ s l, AnalyticAt ℝ
+      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
+        queries εq (x.1 s) x.2 h l) x := fun s l =>
     ((hγQ l).fun_mul (analyticAt_rmsRow hq (fun l => hZ s (.q l)) l)).fun_add (hbQ h l)
-  have hKe : ∀ s l, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
-      keys εk (x.1 s) x.2 h l) x := fun s l =>
+  have hKe : ∀ s l, AnalyticAt ℝ
+      (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
+        keys εk (x.1 s) x.2 h l) x := fun s l =>
     ((hγK l).fun_mul (analyticAt_rmsRow hk (fun l => hZ s (.k l)) l)).fun_add (hbK h l)
   have hΔ : ∀ s, AnalyticAt ℝ (fun x : Matrix (Fin n) (Mamba3Col H R U V) ℝ × Mamba3Params H R U =>
       stepSize (x.1 s) x.2 h) x := fun s => analyticAt_softplus ((hZ s (.step h)).fun_add (hb h))
@@ -229,8 +231,8 @@ private theorem scaled_written (ha : ∀ m, a (.inl (m, 0)) = a (.inl (m, 1))) (
   have e1 : mixing (scaleV b Z t) h = mixing (Z t) h := rfl
   have e2 : stepSize (scaleV b Z t) (scaleE a c e) h = stepSize (Z t) e h := rfl
   have e3 : transition (scaleV b Z) (scaleE a c e) h t = transition Z e h t := rfl
-  rw [written, written, e1, e2, e3, h1, h2, ← Matrix.mul_assoc, ← Matrix.mul_assoc, transition_mul_diagonal ha,
-    Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul,
+  rw [written, written, e1, e2, e3, h1, h2, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+    transition_mul_diagonal ha, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.smul_mul, Matrix.mul_assoc (diagonal a) (transition Z e h t)]
 
 /-- **The outputs after the rescalings:** they are multiplied by `c b`. -/
@@ -448,18 +450,19 @@ private theorem dot_symDir (hq : 0 < εq) (hk : 0 < εk) (θ : (mamba3Core n H R
   exact hasDerivAt_exp_mul _ _
 
 /-- At generic weights `γ^K` has no zero entry and `δ` is not zero. -/
-private theorem generic_params [Nonempty H] : Generically fun θ : (mamba3Core n H R U V εq εk).Wt d =>
-    (∀ l : RotChan R U, θ.2.2.1 l ≠ 0) ∧ ∃ h : H, θ.2.2.2.2.2.2 h ≠ 0 := by
+private theorem generic_params [Nonempty H] :
+    Generically fun θ : (mamba3Core n H R U V εq εk).Wt d => (∀ l : RotChan R U, θ.2.2.1 l ≠ 0) ∧ ∃ h : H, θ.2.2.2.2.2.2 h ≠ 0 := by
   obtain ⟨h₀⟩ := ‹Nonempty H›
   refine Generically.and (Generically.all fun l => ?_) ?_
   · let f : (mamba3Core n H R U V εq εk).Wt d →ₗ[ℝ] ℝ :=
       { toFun := fun θ => θ.2.2.1 l, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
-    exact ⟨f, f.toContinuousLinearMap.analyticOnNhd _, ⟨(0, (0, fun _ => 1, 0, 0, 0, 0)), one_ne_zero⟩,
-      fun _ h => h⟩
+    exact ⟨f, f.toContinuousLinearMap.analyticOnNhd _,
+      ⟨(0, (0, fun _ => 1, 0, 0, 0, 0)), one_ne_zero⟩, fun _ h => h⟩
   · let f : (mamba3Core n H R U V εq εk).Wt d →ₗ[ℝ] ℝ :=
-      { toFun := fun θ => θ.2.2.2.2.2.2 h₀, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
-    exact ⟨f, f.toContinuousLinearMap.analyticOnNhd _, ⟨(0, (0, 0, 0, 0, 0, fun _ => 1)), one_ne_zero⟩,
-      fun _ h => ⟨h₀, h⟩⟩
+      { toFun := fun θ => θ.2.2.2.2.2.2 h₀, map_add' := fun _ _ => rfl,
+        map_smul' := fun _ _ => rfl }
+    exact ⟨f, f.toContinuousLinearMap.analyticOnNhd _,
+      ⟨(0, (0, 0, 0, 0, 0, fun _ => 1)), one_ne_zero⟩, fun _ h => ⟨h₀, h⟩⟩
 
 omit [Fintype H] [Fintype R] [Fintype U] [Fintype V] [DecidableEq H] [DecidableEq R] [DecidableEq U]
   [DecidableEq V] [Fintype d] in
@@ -484,7 +487,8 @@ theorem mamba3Core_symmetric [Nonempty H] (hq : 0 < εq) (hk : 0 < εk) :
       + (Fintype.card R + Fintype.card U) + 1) := by
   refine ⟨mamba3Core_analytic hq hk, generic_params.mono fun θ hθ => ?_⟩
   let l : (H × V → ℝ) × (R ⊕ U → ℝ) × ℝ →ₗ[ℝ] (mamba3Core n H R U V εq εk).constPairs θ :=
-    ((symDir θ).prod (LinearMap.fst ℝ _ _)).codRestrict _ fun x v t hj => dot_symDir hq hk θ x v t hj
+    ((symDir θ).prod (LinearMap.fst ℝ _ _)).codRestrict _ fun x v t hj =>
+      dot_symDir hq hk θ x v t hj
   have hl : Function.Injective l := by
     refine (injective_iff_map_eq_zero l).2 fun x hx => ?_
     have h1 : symDir θ x = 0 := congrArg (fun y => (y : _ × _).1) (congrArg Subtype.val hx)

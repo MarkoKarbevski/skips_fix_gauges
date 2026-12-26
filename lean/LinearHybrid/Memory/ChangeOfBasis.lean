@@ -5,8 +5,8 @@ import LinearHybrid.Memory.Defs
 
 Paper, **Proposition 1** (Changes of basis of the memory): "In (3) replace `q_t` by `q_t K`, `k_t`
 by `k_t K^{-⊤}` and `A_t` by `A'_t`. The outputs `o_t` stay the same for all queries, keys and
-values if and only if `K A'_t K⁻¹ = A_t` for all `t ≥ 2`. Let `A'_t` be the transition with the new
-key and the old gates. The matrices `K` that satisfy this for all keys and all values of the gates
+values if and only if `K A'_t K⁻¹ = A_t` for all `t ≥ 2` and all keys. Let `A'_t` be the transition
+with the new key and the old gates. The matrices `K` that satisfy this for all values of the gates
 are the following", with a table of five transitions.
 
 The change of basis is called `G` here, because `K` is the type of the channels. A transition may
@@ -33,20 +33,19 @@ variable {n : ℕ} {K V : Type*} [Fintype K] [DecidableEq K]
 theorem newKey_eq (G : Matrix K K ℝ) (k : K → ℝ) : k ᵥ* (G⁻¹)ᵀ = G⁻¹ *ᵥ k :=
   vecMul_transpose _ _
 
-/-- **The memory after the change of basis** is `K⁻¹ S_t`, if the transitions follow. -/
-theorem memory_changeOfBasis {G : Matrix K K ℝ} (hG : IsUnit G.det) {A A' : Fin n → Matrix K K ℝ}
-    (h : ∀ t : Fin n, (t : ℕ) ≠ 0 → G * A' t * G⁻¹ = A t) (β : Fin n → ℝ) (k : Fin n → K → ℝ)
-    (u : Fin n → V → ℝ) (m : ℕ) :
-    memory A' (writes β (fun t => k t ᵥ* (G⁻¹)ᵀ) u) m = G⁻¹ * memory A (writes β k u) m := by
+/-- **The memory after a change of basis, with any writes:** if every token writes `K⁻¹ B_t` in the
+place of `B_t` and the transitions follow, the memory becomes `K⁻¹ S_t`. -/
+theorem memory_changeOfBasis_writes {G : Matrix K K ℝ} (hG : IsUnit G.det)
+    {A A' : Fin n → Matrix K K ℝ} (h : ∀ t : Fin n, (t : ℕ) ≠ 0 → G * A' t * G⁻¹ = A t)
+    (B : Fin n → Matrix K V ℝ) (m : ℕ) :
+    memory A' (fun t => G⁻¹ * B t) m = G⁻¹ * memory A B m := by
   induction m with
   | zero => rw [memory_zero, memory_zero, Matrix.mul_zero]
   | succ m ih =>
     by_cases hm : m < n
     · rw [show m + 1 = ((⟨m, hm⟩ : Fin n) : ℕ) + 1 from rfl, memory_succ, memory_succ]
       show A' ⟨m, hm⟩ * memory A' _ m + _ = G⁻¹ * (A ⟨m, hm⟩ * memory A _ m + _)
-      have hw : writes β (fun t => k t ᵥ* (G⁻¹)ᵀ) u ⟨m, hm⟩ = G⁻¹ * writes β k u ⟨m, hm⟩ := by
-        rw [writes, writes, newKey_eq, Matrix.mul_smul, mul_vecMulVec]
-      rw [hw, Matrix.mul_add, ih]
+      rw [Matrix.mul_add, ih]
       rcases Nat.eq_zero_or_pos m with rfl | hm0
       · -- the first token: the memory is still `0`
         rw [memory_zero, Matrix.mul_zero, Matrix.mul_zero, Matrix.mul_zero, Matrix.mul_zero]
@@ -54,6 +53,15 @@ theorem memory_changeOfBasis {G : Matrix K K ℝ} (hG : IsUnit G.det) {A A' : Fi
           ← Matrix.mul_assoc, Matrix.nonsing_inv_mul G hG, Matrix.one_mul]
     · rw [memory, memory, dite_eq_right hm, dite_eq_right hm]
       exact ih
+
+/-- **The memory after the change of basis** is `K⁻¹ S_t`, if the transitions follow. -/
+theorem memory_changeOfBasis {G : Matrix K K ℝ} (hG : IsUnit G.det) {A A' : Fin n → Matrix K K ℝ}
+    (h : ∀ t : Fin n, (t : ℕ) ≠ 0 → G * A' t * G⁻¹ = A t) (β : Fin n → ℝ) (k : Fin n → K → ℝ)
+    (u : Fin n → V → ℝ) (m : ℕ) :
+    memory A' (writes β (fun t => k t ᵥ* (G⁻¹)ᵀ) u) m = G⁻¹ * memory A (writes β k u) m := by
+  rw [← memory_changeOfBasis_writes hG h]
+  refine congrArg (memory A' · m) (funext fun t => ?_)
+  rw [writes, writes, newKey_eq, Matrix.mul_smul, mul_vecMulVec]
 
 /-- Two matrices with the same products `q M xᵀ` are equal. -/
 private theorem eq_of_dotProduct {M N : Matrix K K ℝ}

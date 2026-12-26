@@ -118,7 +118,8 @@ theorem analyticAt_stepMap (hχ : χ.Pos) (hK : K.Analytic) (hm : RowMap m) (hr 
       (fun t => hm.analyticAt _ _ (hp.imp id fun h => h t)) analyticAt_fst hF hF'
   have h1 := analyticAt_fderiv_apply (b := stepOut K G a m χ θ φ Ω)
     (hr.output _ (Set.mem_univ _)) hy
-      ((analyticAt_matrix_mul hD (analyticAt_const (v := Ω))).fun_add (analyticAt_fst.fun_smul (analyticAt_matrix_mul hM (analyticAt_const (v := η.2)))))
+      ((analyticAt_matrix_mul hD (analyticAt_const (v := Ω))).fun_add
+        (analyticAt_fst.fun_smul (analyticAt_matrix_mul hM (analyticAt_const (v := η.2)))))
   exact h1.fun_add (analyticAt_fst.fun_smul ((hr.motion u _ (Set.mem_univ _)).comp_of_eq hy rfl))
 
 /-- Equation (13) is analytic in `p`. -/

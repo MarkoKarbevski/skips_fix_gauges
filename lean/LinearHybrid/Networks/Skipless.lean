@@ -476,7 +476,7 @@ private theorem finrank_flatOf_skiplessFam_le [Nonempty T] (κ : Fin L → Layer
 
 /-- **At generic weights no change of basis of the output of a layer has no effect:** if
 `𝓛(v) Y = 0` for all inputs `v`, then `Y = 0`. -/
-private theorem generically_out_mul_eq_zero [Nonempty T] {s : LayerSpec T d} {sym : ℕ}
+theorem generically_out_mul_eq_zero [Nonempty T] {s : LayerSpec T d} {sym : ℕ}
     (hs : AnalyticOnNhd ℝ (fun p : s.Wt × Matrix T d ℝ => s.out p.1 p.2) Set.univ)
     (hch : Chained s sym) : Generically fun q : s.Wt =>
       ∀ Y : Matrix d d ℝ, (∀ v, s.out q v * Y = 0) → Y = 0 := by

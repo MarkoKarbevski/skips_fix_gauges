@@ -8,9 +8,9 @@ import LinearHybrid.Networks.Reduced
 
 Paper, Proposition 2: "For almost all weights, (i) can make the first tap of every channel equal to
 `1`, (ii) every `γ_j` or the first entry of every column of `W_V`, (iii) the first `r` rows of every
-`W↓` the identity, and (iv) the number `δ` of one head and one gain `γ^K` for every rotated pair and
-every other channel equal to `1`. Together they fix as many entries as the last row of Table 1 says,
-the layer symmetries."
+`W↓` the identity, (iv) the number `δ` of one head and one gain `γ^K` for every rotated pair and
+every other channel equal to `1`, and (v) every number `a`. Together they fix as many entries as
+Table 1 counts, the layer symmetries."
 
 Appendix C (Reductions that reach the bound): "The maps of this paper can be applied together, and
 they fix as many entries as the theorems call redundant."
@@ -109,11 +109,6 @@ noncomputable def entries (T d : ℕ) : (κ : HybridLayer) → Entries (κ.spec 
 
 /-! ### Their number -/
 
-/-- Helper: the number of channels with a convolution. -/
-private theorem card_chan_fin (G H K V : ℕ) :
-    Fintype.card (Chan (Fin G) (Fin H) (Fin K) (Fin V)) = 2 * (G * K) + H * V := by
-  simp only [card_chan, Fintype.card_fin]
-
 /-- Helper: the number of entries of Mamba-3 that the maps (iv) fix, `d_k - d_R/2 + 1`. -/
 private theorem count_mamba3GainEntries {H : ℕ} (hH : 0 < H) (p u : ℕ) :
     (mamba3GainEntries H (Fin p) (Fin u)).count = p + u + 1 := by
@@ -124,7 +119,7 @@ private theorem count_mamba3GainEntries {H : ℕ} (hH : 0 < H) (p u : ℕ) :
   ring
 
 /-- **The number of these entries is the number of layer symmetries.** "Together they fix as many
-entries as the last row of Table 1 says." -/
+entries as Table 1 counts." -/
 theorem count_entries {T d : ℕ} (κ : HybridLayer) (hd : 0 < d) (h : κ.InScope T d) :
     (κ.entries T d).count = κ.sym := by
   cases κ with

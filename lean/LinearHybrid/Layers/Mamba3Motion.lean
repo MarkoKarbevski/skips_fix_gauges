@@ -96,12 +96,14 @@ omit [Fintype H] [Fintype V] [DecidableEq H] [DecidableEq R] [DecidableEq U] [De
 theorem hasDerivAt_ownScore (hεq : 0 < εq) (hεk : 0 < εk) :
     HasDerivAt (fun s : ℝ => ownScore εq εk (W + s • W') (e + s • e') h x)
       (ownScoreDot εq εk W W' e e' h x) 0 := by
-  have h1 : ∀ l : RotChan R U, HasDerivAt (fun s : ℝ => queries εq (x ᵥ* (W + s • W')) (e + s • e') h l
+  have h1 : ∀ l : RotChan R U, HasDerivAt (fun s : ℝ =>
+      queries εq (x ᵥ* (W + s • W')) (e + s • e') h l
       * keys εk (x ᵥ* (W + s • W')) (e + s • e') h l)
       (queriesDot εq W W' e e' h x l * keys εk (x ᵥ* W) e h l
         + queries εq (x ᵥ* W) e h l * keysDot εk W W' e e' h x l) 0 := fun l => by
     have h2 := (hasDerivAt_queries (W := W) (W' := W') (e := e) (e' := e') (h := h) (x := x)
-      hεq l).fun_mul (hasDerivAt_keys (W := W) (W' := W') (e := e) (e' := e') (h := h) (x := x) hεk l)
+      hεq l).fun_mul
+        (hasDerivAt_keys (W := W) (W' := W') (e := e) (e' := e') (h := h) (x := x) hεk l)
     simpa only [zero_smul, add_zero] using h2
   have h3 := HasDerivAt.fun_sum (u := Finset.univ) fun l _ => h1 l
   rw [Finset.sum_add_distrib] at h3
@@ -210,7 +212,8 @@ theorem hasDerivAt_turn (hεq : 0 < εq) (hεk : 0 < εk) {φ : ℝ → R → �
         * keys εk (x₀ ᵥ* (W + s • W')) (e + s • e') h l')
       ((queriesDot εq W W' e e' h x ᵥ* rot (φ 0)) l' * keys εk (x₀ ᵥ* W) e h l'
         + (queries εq (x ᵥ* W) e h ᵥ* rotDot (φ 0) ψ) l' * keys εk (x₀ ᵥ* W) e h l'
-        + (queries εq (x ᵥ* W) e h ᵥ* rot (φ 0)) l' * keysDot εk W W' e e' h x₀ l') 0 := fun l' => by
+        + (queries εq (x ᵥ* W) e h ᵥ* rot (φ 0)) l' * keysDot εk W W' e e' h x₀ l') 0 :=
+      fun l' => by
     have h5 := (h1 l').fun_mul (hasDerivAt_keys (W := W) (W' := W') (e := e) (e' := e') (h := h)
       (x := x₀) hεk l')
     simp only [zero_smul, add_zero] at h5

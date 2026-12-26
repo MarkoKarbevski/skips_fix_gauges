@@ -72,7 +72,8 @@ theorem hasDerivAt_col (hG : AnalyticOnNhd ℝ G.up Set.univ) (φ η : G.Wt d) (
 /-- The same at the weights that have grown: the motion does not grow. -/
 theorem hasDerivAt_col_grow (hG : AnalyticOnNhd ℝ G.up Set.univ) {lam : ℝ} (hlam : lam ≠ 0)
     (φ η : G.Wt d) (i : d) (j : J) :
-    HasDerivAt (fun r : ℝ => G.col (G.grow lam φ + r • G.growDir lam η) i j) (G.dotCol φ η i j) 0 := by
+    HasDerivAt (fun r : ℝ => G.col (G.grow lam φ + r • G.growDir lam η) i j) (G.dotCol φ η i j)
+      0 := by
   have h1 : ∀ r : ℝ, G.grow lam φ + r • G.growDir lam η = G.grow lam (φ + (lam⁻¹ * r) • η) := by
     intro r
     refine Prod.ext ?_ ?_
@@ -107,7 +108,8 @@ end Gate
 theorem hasDerivAt_out {s : LayerSpec T d}
     (hs : AnalyticOnNhd ℝ (fun p : s.Wt × Matrix T d ℝ => s.out p.1 p.2) Set.univ)
     (q η : s.Wt) (v : Matrix T d ℝ) (t : T) (i : d) :
-    HasDerivAt (fun r : ℝ => s.out (q + r • η) v t i) (fderiv ℝ (fun q' => s.out q' v) q η t i) 0 := by
+    HasDerivAt (fun r : ℝ => s.out (q + r • η) v t i) (fderiv ℝ (fun q' => s.out q' v) q η t i)
+      0 := by
   have h0 : DifferentiableAt ℝ (fun q' => s.out q' v) q :=
     ((hs (q, v) (Set.mem_univ _)).comp_of_eq (f := fun q' : s.Wt => (q', v))
       (analyticAt_id.prod analyticAt_const) rfl).differentiableAt
@@ -158,8 +160,8 @@ def follow {w : Type*} (ω : Matrix w d ℝ) : Matrix d d ℝ →ₗ[ℝ] Matrix
 omit [Fintype T] in
 /-- **A change of basis that is undone:** when the input moves by `v Y` and the columns by `-Y M`,
 the products `v M` do not move. -/
-theorem hasDerivAt_moved {C : Type*} (v : Matrix T d ℝ) (M : Matrix d C ℝ) (Y : Matrix d d ℝ) (t : T)
-    (j : C) : HasDerivAt (fun r : ℝ => ((v + r • (v * Y)) * (M + r • -(Y * M))) t j) 0 0 := by
+theorem hasDerivAt_moved {C : Type*} (v : Matrix T d ℝ) (M : Matrix d C ℝ) (Y : Matrix d d ℝ)
+    (t : T) (j : C) : HasDerivAt (fun r : ℝ => ((v + r • (v * Y)) * (M + r • -(Y * M))) t j) 0 0 := by
   have h1 : ∀ r : ℝ, ((v + r • (v * Y)) * (M + r • -(Y * M))) t j
       = (v * M) t j - r ^ 2 * (v * Y * Y * M) t j := by
     intro r
@@ -191,8 +193,8 @@ theorem Core.Analytic.hasDerivAt_moved {K : Core T J} (hK : K.Analytic) (θ : K.
 
 omit [Fintype T] [Fintype J] in
 /-- The arguments of the output gates do not move along a change of basis that is undone. -/
-theorem Gate.hasDerivAt_moved {G : Gate J} (φ : G.Wt d) (v : Matrix T d ℝ) (Y : Matrix d d ℝ) (t : T)
-    (j : J) : HasDerivAt (fun r : ℝ => ((v + r • (v * Y))
+theorem Gate.hasDerivAt_moved {G : Gate J} (φ : G.Wt d) (v : Matrix T d ℝ) (Y : Matrix d d ℝ)
+    (t : T) (j : J) : HasDerivAt (fun r : ℝ => ((v + r • (v * Y))
       * G.col (φ + r • ((-(Y * φ.1), 0) : G.Wt d))) t j) 0 0 := by
   have h1 := HasDerivAt.fun_sum (u := Finset.univ) fun l _ =>
     (LinearHybrid.hasDerivAt_moved v φ.1 Y t l).mul_const (G.up φ.2 l j)
@@ -206,7 +208,8 @@ theorem Gate.hasDerivAt_moved {G : Gate J} (φ : G.Wt d) (v : Matrix T d ℝ) (Y
 
 /-- **The motion of a sum of gated numbers** `∑_j a(z_j) p_j ω_j`. -/
 theorem hasDerivAt_gatedSum (a : Act) {z p ω : ℝ → J → ℝ} {z' p' ω' : J → ℝ}
-    (hz : ∀ j, HasDerivAt (fun r => z r j) (z' j) 0) (hp : ∀ j, HasDerivAt (fun r => p r j) (p' j) 0)
+    (hz : ∀ j, HasDerivAt (fun r => z r j) (z' j) 0)
+    (hp : ∀ j, HasDerivAt (fun r => p r j) (p' j) 0)
     (hω : ∀ j, HasDerivAt (fun r => ω r j) (ω' j) 0) :
     HasDerivAt (fun r => ∑ j, a.fn (z r j) * p r j * ω r j)
       (∑ j, (a.slope 1 (z 0 j) (Real.sigmoid (z 0 j)) * (z' j * p 0 j * ω 0 j)
@@ -526,8 +529,8 @@ theorem gatedMap_free [Nonempty T] (hχ : χ.Pos) (hK : K.Analytic)
     have h4 := eq_zero_of_nhd hχ h3 h𝒳 hne (fun h hh =>
       (mul_eq_zero.1 (h2 h hh t j l).1).resolve_right (hp h hh (t, j)))
         (Matrix.of fun s => if s = t then Pi.single l 1 else 0)
-    have h5 : ((Matrix.of fun s => if s = t then Pi.single l (1 : ℝ) else 0) * G.dotCol φ x.1.1.2) t j
-        = G.dotCol φ x.1.1.2 l j := by
+    have h5 : ((Matrix.of fun s => if s = t then Pi.single l (1 : ℝ) else 0)
+        * G.dotCol φ x.1.1.2) t j = G.dotCol φ x.1.1.2 l j := by
       simp only [Matrix.mul_apply, Matrix.of_apply, ite_true, Pi.single_apply, ite_mul, one_mul,
         zero_mul, Finset.sum_ite_eq', Finset.mem_univ]
     exact h5.symm.trans h4

@@ -179,8 +179,10 @@ theorem isolated_of_freeForm [DecidableEq T] {s : LayerSpec T d} {sym : ℕ} {q 
         (Set.mem_univ h₀) (Filter.eventually_of_mem (hB.mem_nhds hh₀) fun h hh => hmem x hx h hh y)
         (Set.mem_univ h)
     -- the projection to the weights, and its kernel
-    have h1 := (LinearMap.finrank_range_add_finrank_ker ((LinearMap.fst ℝ s.Wt U).domRestrict S)).symm
-    have h2 : Module.finrank ℝ (LinearMap.range ((LinearMap.fst ℝ s.Wt U).domRestrict S)) ≤ sym := by
+    have h1 := (LinearMap.finrank_range_add_finrank_ker
+      ((LinearMap.fst ℝ s.Wt U).domRestrict S)).symm
+    have h2 : Module.finrank ℝ (LinearMap.range ((LinearMap.fst ℝ s.Wt U).domRestrict S))
+        ≤ sym := by
       refine F.finrank_flat_le _ ?_
       rintro _ ⟨x, rfl⟩ v y y'
       -- the motion does not depend on the numbers at the inputs `v = χ(h)`, hence for all `v`
@@ -281,7 +283,8 @@ theorem exists_finrank_sum_le {L : ℕ} (κ : Fin L → LayerSpec T d) (sym : Fi
     (R : Matrix T d ℝ → U →ₗ[ℝ] Matrix T d ℝ)
     (hR : ∀ u, AnalyticOnNhd ℝ (fun h => R h u) Set.univ) :
     ∃ w : LayerWts κ, Module.finrank ℝ (commonKer fun h => LinearMap.coprod
-        (∑ ℓ, (motion (κ ℓ) (χ ℓ) (w ℓ) h).comp (LinearMap.proj (R := ℝ) (φ := fun ℓ => (κ ℓ).Wt) ℓ))
+        (∑ ℓ, (motion (κ ℓ) (χ ℓ) (w ℓ) h).comp
+          (LinearMap.proj (R := ℝ) (φ := fun ℓ => (κ ℓ).Wt) ℓ))
         (R h))
       ≤ ∑ ℓ, sym ℓ + Module.finrank ℝ (commonKer R) := by
   induction L generalizing U with

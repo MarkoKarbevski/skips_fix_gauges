@@ -96,7 +96,8 @@ theorem Analytic.val (h : K.Analytic) :
 
 variable {K} in
 /-- **The motion is a derivative along a line of weights,** for each number. -/
-theorem Analytic.hasDerivAt_line (h : K.Analytic) (θ η : K.Wt d) (v : Matrix T d ℝ) (t : T) (j : J) :
+theorem Analytic.hasDerivAt_line (h : K.Analytic) (θ η : K.Wt d) (v : Matrix T d ℝ) (t : T)
+    (j : J) :
     HasDerivAt (fun s : ℝ => K.val (θ + s • η) v t j) (K.dot θ v η t j) 0 := by
   have h1 : DifferentiableAt ℝ (fun θ' => K.val θ' v) θ := by
     exact ((h.val (θ, v) (Set.mem_univ _)).comp_of_eq (f := fun θ' : K.Wt d => (θ', v))

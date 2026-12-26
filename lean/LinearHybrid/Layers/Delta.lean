@@ -62,8 +62,10 @@ noncomputable def deltaCore (n c : ℕ) (V : Type) [Fintype V] [DecidableEq V] (
   p Z e := Matrix.of fun t hj =>
     -- the arguments of the SiLU functions, after the convolutions
     let z : Matrix (Fin n) (Chan G H K V) ℝ := conv e.1 (Matrix.of fun s ch => Z s (.inl ch))
-    let q : Fin n → K → ℝ := fun s => unitRow (εq (grp hj.1)) fun l => Skips.silu (z s (.q (grp hj.1) l))
-    let k : Fin n → K → ℝ := fun s => unitRow (εk (grp hj.1)) fun l => Skips.silu (z s (.k (grp hj.1) l))
+    let q : Fin n → K → ℝ := fun s => unitRow (εq (grp hj.1)) fun l =>
+      Skips.silu (z s (.q (grp hj.1) l))
+    let k : Fin n → K → ℝ := fun s => unitRow (εk (grp hj.1)) fun l =>
+      Skips.silu (z s (.k (grp hj.1) l))
     let u : Fin n → V → ℝ := fun s j => Skips.silu (z s (.v hj.1 j))
     let β : Fin n → ℝ := fun s => Real.sigmoid (Z s (.inr (.inl hj.1)))
     let α : Fin n → K → ℝ := fun s => F.α (fun i => Z s (.inr (.inr i))) e.2 hj.1

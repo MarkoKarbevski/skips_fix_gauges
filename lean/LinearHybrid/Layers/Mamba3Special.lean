@@ -274,8 +274,9 @@ theorem eq_zero_of_mul_analytic {P : Type*} [NormedAddCommGroup P] [NormedSpace 
     (h : ∀ x, f x * g x = 0) (x : P) : g x = 0 := by
   have h2 : g =ᶠ[nhds x₁] 0 := ((hf x₁).continuousAt.eventually_ne h1).mono fun z hz =>
     (mul_eq_zero.1 (h z)).resolve_left hz
-  exact (show AnalyticOnNhd ℝ g Set.univ from fun z _ => hg z).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    isPreconnected_univ (Set.mem_univ x₁) h2 (Set.mem_univ x)
+  have h3 : AnalyticOnNhd ℝ g Set.univ := fun z _ => hg z
+  exact h3.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ (Set.mem_univ x₁) h2
+    (Set.mem_univ x)
 
 /-- Coordinates are analytic. -/
 theorem analyticAt_coord (i : d) (x : d → ℝ) : AnalyticAt ℝ (fun x : d → ℝ => x i) x :=
@@ -326,7 +327,8 @@ theorem stepOne_ratio (hεq : 0 < εq) (hεk : 0 < εk) (hι : Function.Injectiv
     · rw [pow_eq_zero_iff two_ne_zero |>.1 ((mul_eq_zero.1 h5).resolve_left hc.ne'), zero_mul]
     · exact h5
   have ha : ∀ x : d → ℝ, AnalyticAt ℝ (fun x : d → ℝ => ∑ l, ϑ l * x (ρ l) ^ 2) x := fun x =>
-    Finset.analyticAt_fun_sum _ fun l _ => analyticAt_const.fun_mul ((analyticAt_coord _ x).fun_pow 2)
+    Finset.analyticAt_fun_sum _ fun l _ =>
+      analyticAt_const.fun_mul ((analyticAt_coord _ x).fun_pow 2)
   have h3 := eq_zero_of_mul_analytic (analyticAt_special_ownScore hεq hεk)
     (fun x => (analyticAt_coord (ρ j) x).fun_mul (ha x)) (special_ownScore_ne hεq hεk hι hg) h2
   have h4 := eq_zero_of_mul_analytic (analyticAt_coord (ρ j)) ha
@@ -344,7 +346,8 @@ theorem stepOne [Nonempty V] (hεq : 0 < εq) (hεk : 0 < εk) (hι : Function.I
     (∀ x : d → ℝ, (x ᵥ* W') (.mix h) = 0)
       ∧ (∀ x : d → ℝ, (x ᵥ* W') (.step h) + e'.2.2.2.2.1 h = 0)
       ∧ (∀ (x : d → ℝ) j, (x ᵥ* W') (.v h j) = (ϑ j - e'.2.2.2.2.2 h) * x (ρ j))
-      ∧ ∀ (x : d → ℝ) j, x (ρ j) * (ownScoreDot εq εk (specialW H ι κ ρ l₀ r) W' (specialE H g) e' h x
+      ∧ ∀ (x : d → ℝ) j, x (ρ j)
+        * (ownScoreDot εq εk (specialW H ι κ ρ l₀ r) W' (specialE H g) e' h x
           - e'.2.2.2.2.2 h * ownScore εq εk (specialW (V := V) H ι κ ρ l₀ r) (specialE H g) h x)
         = 0 := by
   have h2 := fun j x => oneRow_algebra (ϑ := ϑ j) fun s D => by

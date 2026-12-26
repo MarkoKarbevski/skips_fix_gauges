@@ -39,7 +39,8 @@ private theorem special_eq_zero [Nonempty V] (hn : 2 ≤ n) (hq : 0 < εq) (hk :
     (hE : ∀ v t hj, (mamba3Core n H R U V εq εk).dot (specialW H ι κ ρ l₀ r, specialE H g) v
         (W', e') t hj
       = ϑ t hj * (mamba3Core n H R U V εq εk).val (specialW H ι κ ρ l₀ r, specialE H g) v t hj)
-    {t₀ : Fin n} (h1 : ϑ t₀ = 0) (h2 : ∀ m, e'.2.1 (.inl (m, 0)) = 0) (h3 : ∀ u, e'.2.1 (.inr u) = 0)
+    {t₀ : Fin n} (h1 : ϑ t₀ = 0) (h2 : ∀ m, e'.2.1 (.inl (m, 0)) = 0)
+    (h3 : ∀ u, e'.2.1 (.inr u) = 0)
     {h₀ : H} (h4 : e'.2.2.2.2.2 h₀ = 0) : W' = 0 ∧ e' = 0 ∧ ϑ = 0 := by
   have hK := mamba3Core_analytic (n := n) (H := H) (R := R) (U := U) (V := V) hq hk
   have hι' : Function.Injective ι := hι.comp Sum.inl_injective
@@ -162,7 +163,8 @@ private theorem exists_special [Nonempty (RotChan R U)]
     rw [h3]
     exact f.injective
   · have h4 := (pow_left_inj₀ (h2 l).le (h2 j).le two_ne_zero).1 h3
-    exact (Fintype.equivFin (RotChan R U)).injective (Fin.ext (by exact_mod_cast add_right_cancel h4))
+    exact (Fintype.equivFin (RotChan R U)).injective
+      (Fin.ext (by exact_mod_cast add_right_cancel h4))
 
 /-- **The memory has no other symmetries,** without output normalization. -/
 theorem mamba3Core_rigid [Nonempty H] [Nonempty (RotChan R U)] [Nonempty V] (hn : 2 ≤ n)
@@ -215,8 +217,8 @@ theorem mamba3Core_normRigid [Nonempty H] [Nonempty (RotChan R U)] [Nonempty V] 
   · -- a direction that does not move the outputs is determined by the motions of `γ^K` and `δ`
     let t₀ : Fin n := ⟨0, zero_lt_two.trans_le hn⟩
     let l : (mamba3Core n H R U V εq εk).still θ →ₗ[ℝ] (R ⊕ U → ℝ) × ℝ :=
-      { toFun := fun x => (Sum.elim (fun m => x.1.2.2.1 (.inl (m, 0))) (fun u => x.1.2.2.1 (.inr u)),
-          x.1.2.2.2.2.2.2 h₀)
+      { toFun := fun x => (Sum.elim (fun m => x.1.2.2.1 (.inl (m, 0)))
+          (fun u => x.1.2.2.1 (.inr u)), x.1.2.2.2.2.2.2 h₀)
         map_add' := fun x y => Prod.ext (funext fun a => by cases a <;> rfl) rfl
         map_smul' := fun c x => Prod.ext (funext fun a => by cases a <;> rfl) rfl }
     have hl : Function.Injective l := by

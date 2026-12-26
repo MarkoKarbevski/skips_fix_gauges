@@ -5,8 +5,8 @@ import SkipsLean.Dimension.ExpOrbit
 # The table of Proposition 1, with the dimensions
 
 Paper, **Proposition 1** (Changes of basis of the memory): "Let `A'_t` be the transition with the
-new key and the old gates. The matrices `K` that satisfy (4) for all keys and all values of the
-gates are the following":
+new key and the old gates. The matrices `K` that satisfy (4) for all values of the gates are the
+following", where (4) is `K A'_t K⁻¹ = A_t` "for all `t ≥ 2` and all keys":
 
 | Transition `A_t` | Matrices `K` | Dimension |
 | --- | --- | --- |

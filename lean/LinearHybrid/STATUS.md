@@ -1,4 +1,4 @@
-# Status of the formalization (work in progress)
+# Status of the formalization
 
 Paper: "Linear Attention in Hybrid Language Models Has Almost No Redundant Parameters"
 (`paper docs/in_progress/linear_attn_abstract`). Numbers of statements and equations are those of the
@@ -27,25 +27,31 @@ of Lean (`checks/Axioms.lean`).
   table with the matrices and their dimensions for all five transitions, `basisChanges_scalar`,
   `groupDim_scalar` and so on (`Memory/Dimension.lean`). The dimension of a group of matrices is that of
   its Lie algebra.
-- **Proposition 2:** the maps (i) to (iv) and those of Appendix A leave the layers unchanged
-  (`Layers/Moves.lean`), and for almost all weights of a layer they lead to weights with the fixed
-  entries (`HybridLayer.generically_exists_reduced` in `MainReductions.lean`). The number of these
-  entries is that of the layer symmetries (`HybridLayer.count_entries`).
+- **Proposition 2:** the maps (i) to (v) and those of Appendix A leave the layers unchanged. They are
+  stated one by one, for the parts of the layers that they change, in `Layers/Moves.lean`, and all
+  together for every layer in `Layers/Inside.lean` (`HybridLayer.Inside`, `HybridLayer.Inside.out_eq`).
+  For almost all weights of a layer there are weights with the same map and with the fixed entries
+  (`HybridLayer.generically_exists_reduced` in `MainReductions.lean`). The number of these entries is
+  that of the layer symmetries (`HybridLayer.count_entries`).
 - **Appendix C, the reductions that reach the bound:** for almost all weights of a residual or a skipless
   network there are weights with the same function and with all fixed entries
   (`ae_exists_reduced_hybrid`, `ae_exists_reduced_hybrid_skipless`). The number of these entries and the
   functional dimension add up to the number of parameters (`funDim_add_count_hybrid`,
   `funDim_add_count_hybrid_skipless`).
-- **Section 5** (`Consequences.lean`): no reduction that keeps the function fixes more entries, and no
+- **Section 6** (`Consequences.lean`): no reduction that keeps the function fixes more entries, and no
   model with fewer parameters than the functional dimension computes the same function. The networks and
   their layers are analytic, so the theorems of `HyperLatent` for any analytic family apply.
+- **Local identifiability** (Section 6 and Appendix C, `MainIdentifiable.lean`): for almost all weights
+  `θ` of a residual or a skipless network, the weights near `θ` with the function of `θ` are exactly the
+  images of `θ` under the maps of the paper (`ae_identifiable_hybrid`, `ae_identifiable_hybrid_skipless`):
+  maps inside the layers, and changes of basis of the hidden states.
 - **Lemma 6** (Free numbers), parts (a) and (b), as in the paper (`General/FreeNumbers.lean`):
   `freeNumbers`, `finrank_iInf_ker_le_of_freeNumbers`. The sets `I` and `𝒱` need not be open there. The
   same file has a form for fixed weights and inputs that grow along a ray,
   `eq_zero_of_freeNumbers_ray`, which is not in the paper.
 - **Lemma 8** (Gains): `gains` for all gains that satisfy two explicit conditions, and `ae_gains`, which
   says that almost all gains do (`Layers/Gains.lean`).
-- **The numbers of Table 2** and those in the text of Section 5 (`Numbers.lean`).
+- **The numbers of Table 2** and those in the text of Section 6 (`Numbers.lean`).
 - **Theorem 3 for abstract layers** (`General/Isolated.lean`): if every layer has at least `sym ℓ`
   symmetries (`LayerSpec.HasSymmetries`, from `HyperLatent`) and the property `Isolated` below, the
   functional dimension of the residual network is `Params - d² - ∑ sym ℓ`, or with `d (d - 1)/2`, at
@@ -86,14 +92,6 @@ of Lean (`checks/Axioms.lean`).
   `Layers/Varies.lean` has what it needs of the memories: every channel depends on earlier tokens, the
   numbers of a token depend only on earlier rows, and they see all motions of the row of their token.
 - The softmax and MLP layers of the companion paper are `Chained` (`Layers/ChainedOld.lean`).
-
-## In progress
-
-- **Local identifiability** (Section 5 and Appendix C): near almost all weights, other weights with the
-  same function differ only by the maps of the paper. `HyperLatent` has this for the networks of the
-  companion paper, from a theorem for any analytic family (`exists_mem_orbit_of_fam_eq`). What is left
-  for the hybrids is that the maps near the identity give a surface of the dimension of the layer
-  symmetries, for every kind of layer.
 
 ## The proof of Theorem 3 (a shorter way than in the paper)
 
@@ -144,8 +142,9 @@ columns, and then one large number at all gates is enough.
 ## Hypotheses
 
 - `β_t > 0` in Proposition 1, and values of width at least 1.
-- Tokens are `Fin n` with `n ≥ max(c, 2)`, `c ≥ 1` taps, `d ≥ 2`, and heads, key channels and value
-  channels that are not empty. `n ≥ 3` for softmax attention with rotary embeddings.
+- Tokens are `Fin n` with `n ≥ max(c, 2)`, and `n ≥ 3` for softmax attention with rotary embeddings.
+  There are `c ≥ 1` taps, `d ≥ 2`, and the queries, keys and values of the linear attention layers have
+  at least the width 1. `HybridLayer.InScope` has all conditions, layer by layer.
 - Every normalization has its own `ε > 0`.
 
 ## The proof of the reductions
@@ -156,20 +155,23 @@ same map up to a factor on the left of the write, which is lower triangular with
 property goes from the parts of the weights of a layer to the layer, and from the layers to a network.
 The factor on the write matters without skips, where the first `d` rows of the write are fixed as well.
 
+## The proof of local identifiability
+
+A theorem of `HyperLatent` for any analytic family (`exists_mem_orbit_of_fam_eq`) reduces it to one
+question: do the maps near the identity give a surface of weights whose dimension is the number of
+redundant parameters? `General/Surface.lean` answers it without derivatives: the parameters of the maps
+can be read off linearly from the new weights, for example a factor of a column as a quotient of two
+entries. For a skipless network one more step is needed. If a change of basis of the output of a layer
+moves only its write, then the output of the layer does not change, and the outputs of a layer span the
+space of the hidden states.
+
 ## Concerns
 
-- A second reader has compared the definitions of the layers and the statements of Theorems 3 and 4,
-  Corollary 5, Proposition 1 and Lemmas 6 and 8 with the paper. One difference was found and repaired:
-  gated softmax attention had the same constants `ε` for all heads.
-- The statements on Proposition 2 and Appendix C are newer than this comparison. Their entries are written
-  out in `HybridLayer.entries`, and `HybridLayer.count_entries` checks their number.
+- Two second readers have compared the definitions and statements with the paper: first the layers,
+  Theorems 3 and 4, Corollary 5, Proposition 1 and Lemmas 6 and 8, then the table of Proposition 1,
+  Proposition 2, Appendix C, Section 6 and Table 2. One difference was found and repaired: gated softmax
+  attention had the same constants `ε` for all heads.
+- The reductions say that weights with the fixed entries and the same function exist. That they are
+  images under the maps of the paper is in the proofs, and not yet in the statements.
 - Lemma 7 is not stated in Lean in the form of the paper. In its place are the properties `Isolated` and
   `Chained`, which say what the two theorems need of a layer.
-
-## To do
-
-1. Local identifiability.
-2. Small corrections in the paper that came up here: in Proposition 2, the map of Kimi K3 that multiplies
-   `a` is missing from the list, although the count of the last sentence has it; `u_0 = 0` in Mamba-3
-   belongs to the definition of the layer; and in Proposition 1, a matrix that commutes with the rotations
-   of Mamba-3 also keeps the second term of its update.

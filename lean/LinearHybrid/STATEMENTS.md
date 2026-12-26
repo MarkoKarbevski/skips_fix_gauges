@@ -19,12 +19,16 @@ finite batches of inputs.
 | **Proposition 1**, the equivalence with (4) | `readout_changeOfBasis_iff`; the new memory is `K⁻¹ S_t`: `memory_changeOfBasis` | `Memory/ChangeOfBasis.lean` |
 | Proposition 1, the matrices of the table | `basisChanges_scalar`, `basisChanges_rotation`, `basisChanges_diagonal`, `basisChanges_delta`, `basisChanges_delta_diagonal` | `Memory/Dimension.lean` |
 | Proposition 1, the dimensions of the table | `groupDim_scalar`, `groupDim_rotation`, `groupDim_diagonal`, `groupDim_delta`, `groupDim_delta_diagonal` | `Memory/Dimension.lean` |
+| the change of basis of the memory of Mamba-3 (Appendix B.1) | `readout_changeOfBasis_mamba3` | `Layers/Moves.lean` |
 | **Proposition 2**, the maps (i) | `deltaCore_scaleChannels`, `mamba2Core_scaleChannels` | `Layers/Moves.lean` |
 | Proposition 2, the maps (ii) | `gated_scaleGains`, `gatedNorm_scaleGains`; Mamba-3 without output normalization `mamba3_scaleValues` | `Layers/Moves.lean` |
 | Proposition 2, the maps (iii) | `Forget.perChannel_changeFactors`, `Forget.bounded_changeFactors`, `Gate.lowRank_changeFactors`, with `deltaCore_congr_forget` | `Layers/Moves.lean` |
 | Proposition 2, the maps (iv) | `mamba3Core_scaleGains` | `Layers/Moves.lean` |
+| Proposition 2, the maps (v) | `Forget.bounded_scale`, with `deltaCore_congr_forget` | `Layers/Moves.lean` |
+| the maps of softmax attention with an output gate (Appendix A) | `softmaxCore_scaleGains`, `gatedSoftmax_scaleValues` | `Layers/Moves.lean` |
+| Proposition 2, "the following maps leave a layer unchanged", all together for every layer | `HybridLayer.Inside`, `HybridLayer.Inside.out_eq` | `Layers/Inside.lean` |
 | Proposition 2, the exact reduction | `HybridLayer.generically_exists_reduced`; the entries and their values `HybridLayer.entries` | `MainReductions.lean` |
-| Proposition 2, "they fix as many entries as the last row of Table 1 says" | `HybridLayer.count_entries`; the entries are independent `HybridLayer.distinct_entries` | `MainReductions.lean` |
+| Proposition 2, "they fix as many entries as Table 1 counts" | `HybridLayer.count_entries`; the entries are independent `HybridLayer.distinct_entries` | `MainReductions.lean` |
 | **Theorem 3** | `funDim_hybrid_none`, `funDim_hybrid_rms`; both cases in one statement `funDim_hybrid` | `Main.lean` |
 | Theorem 3, for any layers with the property `Isolated` | `ae_funDimOf_residualFam_of_isolated` | `General/Isolated.lean` |
 | **Theorem 4** | `funDim_skipless_none`, `funDim_skipless_rms`; both cases in one statement `funDim_skipless` | `MainSkipless.lean` |
@@ -44,7 +48,7 @@ finite batches of inputs.
 | scope of Appendix A; the hypothesis of Theorem 4 | `HybridLayer.InScope`; `HybridLayer.Wide` | `HybridLayer.lean` |
 | Gated DeltaNet and Kimi Delta Attention | `deltaCore`; the forget gates `Forget.perHead`, `Forget.perChannel`, `Forget.bounded` | `Layers/Delta.lean`; `Layers/Forget.lean` |
 | Mamba-2; Mamba-3 | `mamba2Core`; `mamba3Core` | `Layers/Mamba2.lean`; `Layers/Mamba3Defs.lean` |
-| softmax attention with an output gate; without | `softmaxCore`; `softmaxLayer` | `Layers/Softmax.lean`; `HyperLatent/Layers/Kinds.lean` |
+| softmax attention with an output gate; without | `softmaxCore`; `softmaxLayer` | `Layers/Softmax.lean`; `Layers/Attention.lean` |
 | the short convolution | `conv` | `Layers/Convolution.lean` |
 | the output gates and output normalizations | `gated`, `gatedNorm`, `Core.normed`, `Gate.full`, `Gate.lowRank` | `Layers/Core.lean` |
 | SiLU, softplus, `ν`, `N` | `Skips.silu`, `softplus`, `unitRow`, `rmsGroups` | `General/Functions.lean` |
@@ -57,7 +61,7 @@ finite batches of inputs.
 | (12) for one layer and all others | `Isolated` | `General/Isolated.lean` |
 | (13), (14), (G1) and (G2) | `Rest.pairs`, `Rest.Regular`, `Chained` | `General/Chained.lean` |
 
-## Section 5 and Appendix C
+## Section 6 and Appendix C
 
 | Paper | Lean | File |
 |---|---|---|
@@ -67,8 +71,10 @@ finite batches of inputs.
 | no model with fewer parameters than the functional dimension computes the same function | `no_smaller_model_hybrid`, `no_smaller_model_hybrid_skipless` | `Consequences.lean` |
 | two networks with the same `d` and as many parameters differ by the layer symmetries | `funDim_eq_add_of_params_eq` | `Consequences.lean` |
 | Table 2 | `table2_qwen3Next`, `table2_qwen3Next_softmax`, `table2_qwen35`, `table2_kimiLinear`, `table2_kimiK3`, `table2_nemotron`, `table2_mamba3`; its last column `table2_standard` | `Numbers.lean` |
-| the numbers in the text of Section 5 | `kimiLinear_lowRank`, `difference_qwen3Next`, `skip_qwen3Next` | `Numbers.lean` |
-| local identifiability | in progress | |
+| "The layers of Table 2 meet these conditions" (Appendix A) | `table2_inScope` | `Numbers.lean` |
+| the numbers in the text of Section 6 | `kimiLinear_lowRank`, `difference_qwen3Next`, `skip_qwen3Next` | `Numbers.lean` |
+| local identifiability | `ae_identifiable_hybrid`, `ae_identifiable_hybrid_skipless`; "these changes" `HybridNamed`, `HybridSkiplessNamed`, which keep the function: `HybridNamed.residualFam_eq`, `HybridSkiplessNamed.skiplessFam_eq`; for any layers that come with their maps `ae_identifiable_residual`, `ae_identifiable_skipless` | `MainIdentifiable.lean`; `Networks/Identifiable.lean` |
+| "the maps of this paper near the identity already give a submanifold of this dimension" | for one layer `HybridLayer.generically_surface`; the notion `Surface` | `Layers/Inside.lean`; `General/Surface.lean` |
 
 ## Where the Lean statements differ from the paper
 
@@ -92,6 +98,9 @@ In another form:
   head. The reduction is stated by its result: for almost all weights there are weights with the same map
   that have the fixed values. In `HybridLayer.reducible` it comes together with a change of basis of the
   hidden states, as Appendix C needs it.
+- **Local identifiability** says that near `θ` the weights with the function of `θ` are exactly the images
+  of `θ` under these changes. That a change near the identity is enough is a part of the proof, and the
+  statement does not say it.
 - **Under pre-RMSNorm** the triangular matrices of Appendix C are lower triangular, and only their zeros
   count as fixed entries.
 - **Lemma 7** is not stated as in the paper. In its place are the properties `Isolated` and `Chained`,
@@ -100,5 +109,6 @@ In another form:
 Not stated in Lean:
 
 - What the paper cites: (F1) to (F3) are proved in `SkipsLean` and `HyperLatent` for the layers there.
+- The paragraphs "Depth and time" and "The values" of Section 3.
 - Appendix D, whose counts are measured and not proved in the paper either, and the numerical checks of
   Appendix E.

@@ -56,8 +56,8 @@ def previousWrite {K V : Type*} (k : Fin n → K → ℝ) (u : Fin n → V → �
 
 /-- **The memory of Mamba-3** (see the header). `εq` and `εk` are the constants of the
 normalizations of the queries and keys. -/
-noncomputable def mamba3Core (n : ℕ) (H R U V : Type) [Fintype H] [Fintype R] [Fintype U] [Fintype V]
-    [DecidableEq H] [DecidableEq R] [DecidableEq U] [DecidableEq V] (εq εk : ℝ) :
+noncomputable def mamba3Core (n : ℕ) (H R U V : Type) [Fintype H] [Fintype R] [Fintype U]
+    [Fintype V] [DecidableEq H] [DecidableEq R] [DecidableEq U] [DecidableEq V] (εq εk : ℝ) :
     Core (Fin n) (H × V) where
   C := Mamba3Col H R U V
   E := Mamba3Params H R U

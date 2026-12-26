@@ -13,6 +13,7 @@ import LinearHybrid.General.Tangent
 import LinearHybrid.General.Chained
 import LinearHybrid.General.Entries
 import LinearHybrid.General.Reducible
+import LinearHybrid.General.Surface
 import LinearHybrid.Layers.Core
 import LinearHybrid.Layers.Convolution
 import LinearHybrid.Layers.Forget
@@ -49,3 +50,6 @@ import LinearHybrid.Layers.ReducedSoftmax
 import LinearHybrid.MainReductions
 import LinearHybrid.Consequences
 import LinearHybrid.Numbers
+import LinearHybrid.Networks.Identifiable
+import LinearHybrid.Layers.Inside
+import LinearHybrid.MainIdentifiable

@@ -4,9 +4,8 @@ import HyperLatent.Networks.Families
 # Entries with fixed values
 
 Paper, Proposition 2: "For almost all weights, (i) can make the first tap of every channel equal to
-`1`, […]. Together they fix as many entries as the last row of Table 1 says", and Appendix C: "The
-maps of this paper can be applied together, and they fix as many entries as the theorems call
-redundant."
+`1`, […]. Together they fix as many entries as Table 1 counts", and Appendix C: "The maps of this
+paper can be applied together, and they fix as many entries as the theorems call redundant."
 
 * `Entries E`: a finite family of entries of the weights `E`, each with a value. An entry is a
   coordinate of the weights, as a linear map to `ℝ`.

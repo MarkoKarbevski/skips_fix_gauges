@@ -376,8 +376,8 @@ theorem eventually_eq_zero_of_exp {ι : Type*} [Fintype ι] {r : ι → ℝ} (hp
                 (Real.exp_pos _).le (by positivity)
               rw [← Real.exp_add, ← Real.exp_add]
               refine Real.exp_le_exp.2 ?_
-              nlinarith [mul_le_mul_of_nonneg_left (by linarith : δ ≤ ρ (fun j => β (some j)) - ρ x₁)
-                (sub_nonneg.2 ht)]
+              nlinarith [mul_le_mul_of_nonneg_left
+                (by linarith : δ ≤ ρ (fun j => β (some j)) - ρ x₁) (sub_nonneg.2 ht)]
           _ = (t ^ m₁ * Real.exp (-(δ * (t - t₀)))) * (R ^ β none
                 * Real.exp (-(t₀ * ρ fun j => β (some j))) * Real.exp (t₀ * ρ x₁)) := by ring
           _ ≤ 1 * (R ^ β none * R ^ (∑ j, β (some j)) * M) := by
@@ -670,7 +670,8 @@ theorem finrank_iInf_ker_le_of_freeNumbers [FiniteDimensional ℝ X] {𝒳 : Set
         exact (h𝒯 (b j : V) (q.1, q.2.1 l, q.2.2 l)
           ⟨hq.1, hq.2.1 l trivial, hq.2.2 l trivial⟩).comp_of_eq h3 rfl
       have h3 : (fun q => LinearMap.toMatrix b b (L ∘ₗ J q) i j)
-          = fun q => LinearMap.toContinuousLinearMap (b.coord i ∘ₗ L) (J q (b j)) := funext fun q => by
+          = fun q => LinearMap.toContinuousLinearMap (b.coord i ∘ₗ L) (J q (b j)) := by
+        funext q
         rw [LinearMap.toMatrix_apply]
         rfl
       rw [h3]
@@ -686,7 +687,8 @@ theorem finrank_iInf_ker_le_of_freeNumbers [FiniteDimensional ℝ X] {𝒳 : Set
   have ha := freeNumbers hopen (isPreconnected_univ_pi fun _ => h𝒳c) (hρ.pi hx₁ m) (h𝒮.pi m) hIc h0
     (isPreconnected_univ_pi fun _ => h𝒱c) (fun _ _ => h𝒮0) hΔ
     ⟨q₁, ⟨h1, fun i _ => (e i).1.2.1, fun i _ => (e i).1.2.2⟩, hΔ₁⟩ Measure.addHaar
-  obtain ⟨x, hx, hxl⟩ := (Measure.dense_of_ae ha).exists_mem_open hopen ⟨fun _ => x₁, fun _ _ => hx₁⟩
+  obtain ⟨x, hx, hxl⟩ := (Measure.dense_of_ae ha).exists_mem_open hopen
+    ⟨fun _ => x₁, fun _ _ => hx₁⟩
   filter_upwards [hx hxl] with lam hlam
   refine finrank_le_of_disjoint_compl hC ((Submodule.eq_bot_iff _).2 fun v hv => ?_)
   -- a vector of the kernel at `λ` in the complement `C` is zero
@@ -777,7 +779,8 @@ theorem eq_zero_of_freeNumbers_ray {ι : Type*} [Fintype ι] {X E : Type*} [Norm
   -- the point `x = x' + y` on the line through `x'`
   obtain ⟨x', rfl⟩ : ∃ x', x = x' + y := ⟨x - y, (sub_add_cancel x y).symm⟩
   obtain ⟨N, G, hG, hGF⟩ := hF x'
-  choose φ φ' hφ hφ'c hφ'0 hφφ' hφval using fun i => exists_chart (kind i) (z i x') (hr0 i) (hrneg i)
+  choose φ φ' hφ hφ'c hφ'0 hφφ' hφval using fun i =>
+    exists_chart (kind i) (z i x') (hr0 i) (hrneg i)
   -- `G` vanishes at the numbers of the inputs on the line
   have hline : ∀ lam : ℝ, 0 < lam → G (lam⁻¹, fun i => φ i (Real.exp (-(lam * |r i|)))) = 0 := by
     intro lam hl

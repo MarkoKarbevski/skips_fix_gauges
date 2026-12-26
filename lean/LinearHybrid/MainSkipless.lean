@@ -28,18 +28,6 @@ namespace LinearHybrid
 open Matrix MeasureTheory HyperLatent
 open scoped Matrix.Norms.Elementwise
 
-/-- Helper: a comparison of widths as one of the numbers of indices. -/
-private theorem card_fin_le {k m : ℕ} (h : k ≤ m) :
-    Fintype.card (Fin k) ≤ Fintype.card (Fin m) := by
-  rwa [Fintype.card_fin, Fintype.card_fin]
-
-/-- Helper: a lower bound on a width as one on the number of indices. -/
-private theorem card_fin_le' {k m : ℕ} (h : k ≤ m) : k ≤ Fintype.card (Fin m) := by
-  rwa [Fintype.card_fin]
-
-/-- Helper: a width that is at least one gives an index. -/
-private theorem nonempty_fin {m : ℕ} (h : 1 ≤ m) : Nonempty (Fin m) := ⟨⟨0, h⟩⟩
-
 /-- Helper: at least `d` output channels in all heads together. -/
 private theorem card_out_le {d H V : ℕ} (h : d ≤ H * V) :
     Fintype.card (Fin d) ≤ Fintype.card (Fin H × Fin V) := by
@@ -48,11 +36,6 @@ private theorem card_out_le {d H V : ℕ} (h : d ≤ H * V) :
 namespace HybridLayer
 
 variable {T d : ℕ}
-
-/-- Helper: the number of channels with a convolution. -/
-private theorem card_chan_fin (G H K V : ℕ) :
-    Fintype.card (Chan (Fin G) (Fin H) (Fin K) (Fin V)) = 2 * (G * K) + H * V := by
-  simp only [card_chan, Fintype.card_fin]
 
 /-- **The step of the induction for every layer in the scope,** which is what the lower bound of
 Theorem 4 uses. -/

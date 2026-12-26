@@ -81,7 +81,8 @@ theorem isolated_of_sum {s s₀ s' : LayerSpec T d} {sym sym₀ : ℕ} (e : (s.W
           ((ContinuousLinearMap.fst ℝ s.Wt s₀.Wt).comp i).hasFDerivAt
         rw [show (i (e (q, q₀))).1 = q from congrArg Prod.fst (e3 _)]
         exact e1.hasFDerivAt
-      · refine HasFDerivAt.comp (e (q, q₀)) (g := fun q' => s₀.out q' v) (f := fun q' => (i q').2) ?_
+      · refine HasFDerivAt.comp (e (q, q₀)) (g := fun q' => s₀.out q' v)
+          (f := fun q' => (i q').2) ?_
           ((ContinuousLinearMap.snd ℝ s.Wt s₀.Wt).comp i).hasFDerivAt
         rw [show (i (e (q, q₀))).2 = q₀ from congrArg Prod.snd (e3 _)]
         exact e2.hasFDerivAt

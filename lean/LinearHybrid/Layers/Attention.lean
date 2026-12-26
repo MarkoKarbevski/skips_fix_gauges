@@ -42,7 +42,8 @@ def headsEquiv (d H M K : Type) :
       × (((M → Matrix d K ℝ) × (M → Matrix d K ℝ) × (M → Matrix d K ℝ)) × Matrix (M × K) d ℝ))
     ≃ₗ[ℝ] (((H ⊕ M → Matrix d K ℝ) × (H ⊕ M → Matrix d K ℝ) × (H ⊕ M → Matrix d K ℝ))
       × Matrix ((H ⊕ M) × K) d ℝ) where
-  toFun p := ((Sum.elim p.1.1.1 p.2.1.1, Sum.elim p.1.1.2.1 p.2.1.2.1, Sum.elim p.1.1.2.2 p.2.1.2.2),
+  toFun p := ((Sum.elim p.1.1.1 p.2.1.1, Sum.elim p.1.1.2.1 p.2.1.2.1,
+      Sum.elim p.1.1.2.2 p.2.1.2.2),
     Matrix.of fun x => Sum.elim (fun i => p.1.2 (i, x.2)) (fun i => p.2.2 (i, x.2)) x.1)
   invFun q := (((fun i => q.1.1 (.inl i), fun i => q.1.2.1 (.inl i), fun i => q.1.2.2 (.inl i)),
       Matrix.of fun x => q.2 (.inl x.1, x.2)),

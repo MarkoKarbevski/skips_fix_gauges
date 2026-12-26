@@ -84,7 +84,7 @@ run_cmd do
 #print axioms LinearHybrid.HybridLayer.chained
 #print axioms LinearHybrid.gains
 #print axioms LinearHybrid.ae_gains
--- Section 5 and Appendix C
+-- Section 6 and Appendix C
 #print axioms LinearHybrid.ae_exists_reduced_hybrid
 #print axioms LinearHybrid.ae_exists_reduced_hybrid_skipless
 #print axioms LinearHybrid.count_hybridEntries
@@ -98,7 +98,7 @@ run_cmd do
 #print axioms LinearHybrid.no_smaller_model_hybrid
 #print axioms LinearHybrid.no_smaller_model_hybrid_skipless
 #print axioms LinearHybrid.funDim_eq_add_of_params_eq
--- Table 2 and the numbers of Section 5
+-- Table 2 and the numbers of Section 6
 #print axioms LinearHybrid.table2_standard
 #print axioms LinearHybrid.table2_qwen3Next
 #print axioms LinearHybrid.table2_qwen3Next_softmax
@@ -110,3 +110,13 @@ run_cmd do
 #print axioms LinearHybrid.kimiLinear_lowRank
 #print axioms LinearHybrid.difference_qwen3Next
 #print axioms LinearHybrid.skip_qwen3Next
+#print axioms LinearHybrid.table2_inScope
+-- Appendix B.1, the second write of Mamba-3
+#print axioms LinearHybrid.readout_changeOfBasis_mamba3
+-- local identifiability
+#print axioms LinearHybrid.HybridLayer.Inside.out_eq
+#print axioms LinearHybrid.HybridLayer.generically_surface
+#print axioms LinearHybrid.HybridNamed.residualFam_eq
+#print axioms LinearHybrid.HybridSkiplessNamed.skiplessFam_eq
+#print axioms LinearHybrid.ae_identifiable_hybrid
+#print axioms LinearHybrid.ae_identifiable_hybrid_skipless

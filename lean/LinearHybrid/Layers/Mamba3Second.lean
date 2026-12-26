@@ -75,8 +75,8 @@ theorem oneRowEq_of_dot (hK : (mamba3Core n H R U V εq εk).Analytic) (hεq : 0
 
 /-- **The equation of the second token at the special weights,** with the numbers `D = Δ` and `A =
 softplus(x w^a)` in the places of the gates, after the numbers that are not zero are divided out. -/
-noncomputable def secondEq (εq εk : ℝ) (ι : RotChan R U → d) (κ : R → d) (ρ : V → d) (l₀ : RotChan R U)
-    (r : Fin 3 → ℝ) (g : RotChan R U → ℝ) (W' : Matrix d (Mamba3Col H R U V) ℝ)
+noncomputable def secondEq (εq εk : ℝ) (ι : RotChan R U → d) (κ : R → d) (ρ : V → d)
+    (l₀ : RotChan R U) (r : Fin 3 → ℝ) (g : RotChan R U → ℝ) (W' : Matrix d (Mamba3Col H R U V) ℝ)
     (e' : Mamba3Params H R U) (h : H) (x x₀ : d → ℝ) (D A : ℝ) : ℝ :=
   turnScoreDot εq εk (specialW H ι κ ρ l₀ r) W' (specialE H g) e' h x x₀ D
     - (1 - Real.exp (-A)) * (x ᵥ* W') (.decay h) * D
@@ -113,7 +113,8 @@ theorem secondEq_of_dot (hK : (mamba3Core n H R U V εq εk).Analytic) (hεq : 0
         - e'.2.2.2.2.2 h * ownScore εq εk (specialW (V := V) H ι κ ρ l₀ r) (specialE H g) h x) = 0)
     (hE : ∀ v, (mamba3Core n H R U V εq εk).dot (specialW H ι κ ρ l₀ r, specialE H g) v
         (W', e') ⟨1, hn⟩ (h, j)
-      = ϑ j * (mamba3Core n H R U V εq εk).val (specialW H ι κ ρ l₀ r, specialE H g) v ⟨1, hn⟩ (h, j))
+      = ϑ j
+        * (mamba3Core n H R U V εq εk).val (specialW H ι κ ρ l₀ r, specialE H g) v ⟨1, hn⟩ (h, j))
     (x x₀ : d → ℝ) : secondEq εq εk ι κ ρ l₀ r g W' e' h x x₀ (softplus (x (ι l₀) * -r 1))
       (softplus (x (ι l₀) * -r 2)) = 0 := by
   -- the equation, times the value of the first token
@@ -126,7 +127,8 @@ theorem secondEq_of_dot (hK : (mamba3Core n H R U V εq εk).Analytic) (hεq : 0
       ite_eq_right fun h0 => zero_ne_one (Fin.ext_iff.1 h0)
     have h4 := special_v (V := V) (ι := ι) (κ := κ) (ρ := ρ) (l₀ := l₀) (r := r) x h j
     have h5 := special_v (V := V) (ι := ι) (κ := κ) (ρ := ρ) (l₀ := l₀) (r := r) x₀ h j
-    have h8 : (mamba3Core n H R U V εq εk).val (specialW H ι κ ρ l₀ r, specialE H g) v ⟨1, hn⟩ (h, j)
+    have h8 : (mamba3Core n H R U V εq εk).val (specialW H ι κ ρ l₀ r, specialE H g) v
+          ⟨1, hn⟩ (h, j)
         = firstWeight εq εk (x ᵥ* specialW (V := V) H ι κ ρ l₀ r)
             (x₀ ᵥ* specialW (V := V) H ι κ ρ l₀ r) (specialE H g) h * x₀ (ρ j)
           + ownWeight εq εk (x ᵥ* specialW (V := V) H ι κ ρ l₀ r) (specialE H g) h * x (ρ j) := by
@@ -280,14 +282,16 @@ theorem stepTwo (hεq : 0 < εq) (hεk : 0 < εk) (hι : Function.Injective (Sum
   have hι' : Function.Injective ι := hι.comp Sum.inl_injective
   -- the scores move by `δ'` times themselves
   have h2 : ∀ x x₀ D, turnScoreDot εq εk (specialW H ι κ ρ l₀ r) W' (specialE H g) e' h x x₀ D
-      = e'.2.2.2.2.2 h * turnScore εq εk (specialW (V := V) H ι κ ρ l₀ r) (specialE H g) h x x₀ D := by
+      = e'.2.2.2.2.2 h
+        * turnScore εq εk (specialW (V := V) H ι κ ρ l₀ r) (specialE H g) h x x₀ D := by
     intro x x₀ D
     have h3 := h1 x x₀ D 0
     rw [secondEq, neg_zero, Real.exp_zero, sub_self, zero_mul, zero_mul, zero_mul, sub_zero] at h3
     exact sub_eq_zero.1 h3
   refine ⟨?_, ?_⟩
   · -- the column `w^a`
-    have h3 : ∀ x x₀ : d → ℝ, turnScore εq εk (specialW (V := V) H ι κ ρ l₀ r) (specialE H g) h x x₀ 1
+    have h3 : ∀ x x₀ : d → ℝ,
+        turnScore εq εk (specialW (V := V) H ι κ ρ l₀ r) (specialE H g) h x x₀ 1
         * (x ᵥ* W') (.decay h) = 0 := by
       intro x x₀
       have h4 := h1 x x₀ 1 1

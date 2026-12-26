@@ -17,12 +17,13 @@ layer unchanged, for all numbers `λ ≠ 0` and all invertible matrices `Y` and 
 * (iii) For every product `W↓ W↑` of rank `r`: `W↓ ↦ W↓ Y`, `W↑ ↦ Y⁻¹ W↑`.
 * (iv) In Mamba-3 […]: `(γ^K, b^K) ↦ (γ^K M, b^K M)`, `(γ^Q, b^Q) ↦ λ (γ^Q M⁻¹, b^Q M⁻¹)`, `δ ↦ λ
   δ`, `W_V ↦ W_V/λ`, where `M` is diagonal, with equal entries at the two channels of a rotated
-  pair."
+  pair.
+* (v) In Kimi K3, where a head has `α_t = exp(-5 σ(a (v_t W↓ W↑ + b)))` with the sigmoid `σ`, a
+  number `a > 0` and biases `b`, for `λ > 0`: `a ↦ λ a`, `b ↦ b/λ`, `W↑ ↦ W↑/λ` in the columns of
+  the head."
 
-Appendix A adds two maps for other layers: in Kimi K3 "for every head and `λ > 0` the map `a ↦ λ a`
-that divides `b` and the columns of `W↑` of this head by `λ`", and in softmax attention with an
-output gate the rescalings of the columns of `W_V` against the rows of `W_O`, and `(γ^K, γ^Q) ↦ (γ^K
-M, γ^Q M⁻¹)` with a diagonal `M` as in (iv).
+Appendix A adds the maps of softmax attention with an output gate: the rescalings of the columns of
+`W_V` against the rows of `W_O`, and `(γ^K, γ^Q) ↦ (γ^K M, γ^Q M⁻¹)` with a diagonal `M` as in (iv).
 
 Here all numbers `λ` of one kind are applied at once, one for every channel, gain or head.
 
@@ -33,8 +34,8 @@ Here all numbers `λ` of one kind are applied at once, one for every channel, ga
   `Gate.lowRank_changeFactors`; `deltaCore_congr_forget` says that a memory only sees the values of
   its forget gates.
 * (iv) `mamba3Core_scaleGains`.
-* Kimi K3: `Forget.bounded_scale`. Softmax attention with an output gate: `softmaxCore_scaleGains`
-  and `gatedSoftmax_scaleValues`.
+* (v) `Forget.bounded_scale`, for all numbers `λ ≠ 0`.
+* Softmax attention with an output gate: `softmaxCore_scaleGains`, `gatedSoftmax_scaleValues`.
 
 These theorems are about any gate and any function of the output gates, so they also hold for
 variants of the layers.
@@ -44,6 +45,46 @@ namespace LinearHybrid
 
 open Matrix HyperLatent
 open scoped Matrix.Norms.Elementwise
+
+/-! ### Mamba-3 and the change of basis of its memory -/
+
+section Mamba3Memory
+
+variable {n : ℕ} {K V : Type*} [Fintype K] [DecidableEq K]
+
+/-- **Mamba-3 also writes a part of the previous value,** `A_t (a_t k_{t-1}ᵀ u_{t-1})` with a number
+`a_t` (Appendix B.1): "If `K` commutes with `𝓡_t`, the new key `k_{t-1} K^{-⊤}` multiplies this term
+by `K⁻¹` from the left. So the memory becomes `K⁻¹ S_t` there as well, and the outputs stay the
+same." The transition is any `A_t` that commutes with `K`. -/
+theorem readout_changeOfBasis_mamba3 {G : Matrix K K ℝ} (hG : IsUnit G.det)
+    {A : Fin n → Matrix K K ℝ} (hA : ∀ t, G * A t = A t * G) (a b : Fin n → ℝ)
+    (q k : Fin n → K → ℝ) (u : Fin n → V → ℝ) (t : Fin n) :
+    (q t ᵥ* G) ᵥ* memory A (fun s =>
+        a s • (A s * previousWrite (fun r => k r ᵥ* (G⁻¹)ᵀ) u s)
+          + b s • vecMulVec (k s ᵥ* (G⁻¹)ᵀ) (u s)) (t + 1)
+      = q t ᵥ* memory A (fun s =>
+        a s • (A s * previousWrite k u s) + b s • vecMulVec (k s) (u s)) (t + 1) := by
+  -- the inverse commutes with the transitions as well
+  have hA' : ∀ s, A s * G⁻¹ = G⁻¹ * A s := fun s => by
+    have h1 : G⁻¹ * (G * A s) * G⁻¹ = G⁻¹ * (A s * G) * G⁻¹ := by rw [hA]
+    rwa [← Matrix.mul_assoc, Matrix.nonsing_inv_mul G hG, Matrix.one_mul, Matrix.mul_assoc,
+      Matrix.mul_assoc, Matrix.mul_nonsing_inv G hG, Matrix.mul_one] at h1
+  have h2 : (fun s => a s • (A s * previousWrite (fun r => k r ᵥ* (G⁻¹)ᵀ) u s)
+      + b s • vecMulVec (k s ᵥ* (G⁻¹)ᵀ) (u s))
+        = fun s => G⁻¹ * (a s • (A s * previousWrite k u s) + b s • vecMulVec (k s) (u s)) := by
+    funext s
+    have h3 : previousWrite (fun r => k r ᵥ* (G⁻¹)ᵀ) u s = G⁻¹ * previousWrite k u s := by
+      unfold previousWrite
+      split_ifs with h
+      · rw [Matrix.mul_zero]
+      · exact (congrArg (vecMulVec · _) (newKey_eq G _)).trans (mul_vecMulVec _ _ _).symm
+    rw [h3, newKey_eq, ← mul_vecMulVec, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
+      ← Matrix.mul_assoc, ← Matrix.mul_assoc, hA']
+  rw [h2, memory_changeOfBasis_writes hG (A := A) fun s _ => by
+    rw [hA, Matrix.mul_assoc, Matrix.mul_nonsing_inv G hG, Matrix.mul_one], vecMul_vecMul,
+    ← Matrix.mul_assoc, Matrix.mul_nonsing_inv G hG, Matrix.one_mul]
+
+end Mamba3Memory
 
 /-! ### (i) The channels of the convolutions -/
 
@@ -211,8 +252,8 @@ theorem Forget.bounded_changeFactors {Y Y' : Matrix (Fin r) (Fin r) ℝ} (hY : Y
   rw [vecMul_changeFactors hY]
   rfl
 
-/-- **The other map of Kimi K3** (Appendix A): for every head the number `a` is multiplied by `μ`,
-and the biases and the columns of `W↑` of this head are divided by `μ`. -/
+/-- **Proposition 2 (v),** the other map of Kimi K3: for every head the number `a` is multiplied by
+`μ`, and the biases and the columns of `W↑` of this head are divided by `μ`. -/
 theorem Forget.bounded_scale {μ : H → ℝ} (hμ : ∀ h, μ h ≠ 0) (Wd : Matrix d (Fin r) ℝ) (a : H → ℝ)
     (b : H × K → ℝ) (Wu : Matrix (Fin r) (H × K) ℝ) (x : d → ℝ) :
     (Forget.bounded r H K).val (Wd, (fun h => μ h * a h, fun hl => b hl / μ hl.1,

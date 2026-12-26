@@ -4,7 +4,7 @@ import LinearHybrid.MainReductions
 /-!
 # No lossless reduction goes further
 
-Paper, Section 5: "The maps (2) and those of Proposition 2 can be applied together, and fix as many
+Paper, Section 6: "The maps (2) and those of Proposition 2 can be applied together, and fix as many
 entries as the theorems call redundant (Appendix C). By [Proposition 7 of the companion paper],
 whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the
 function can fix more entries. For almost all weights, no model with fewer parameters than the
