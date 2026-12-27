@@ -1,0 +1,4 @@
+mod, with skips: 8432 parameters, count 7584, rank 7584, singular values 1.2e-09 7.3e-17
+mod, without skips: 8432 parameters, count 7584, rank 7584, singular values 5.8e-13 1.7e-16
+token, with skips: 8432 parameters, count 7664, rank 7664, singular values 3.1e-05 4.1e-17
+token, without skips: 8432 parameters, count 6944, rank 6944, singular values 5.3e-12 8.3e-17

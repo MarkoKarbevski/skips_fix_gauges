@@ -273,7 +273,7 @@ The counts of the released models hold for the network at all timesteps. On a li
 
 \para{Future work.}
 \begin{itemize}
-\item A skipless diffusion transformer has the functional dimension of its residual counterpart, and a skipless language model has $L\,\dm(\dm-1)/2$ less. How do their gaps in quality compare?
+\item A skipless diffusion transformer has the functional dimension of its residual counterpart, and a skipless language model has $L\,\dm(\dm-1)/2$ less. In small denoisers the skipless networks fall behind by similar amounts in both cases (\cref{app:numerics}). How do the gaps compare in large models?
 \item In small networks a learned skip $h_{\ell-1}A_\ell$ adds $\dm^2$ degrees of freedom at two timesteps, against $\dm(\dm+1)/2$ at one (\cref{app:further}). We do not prove this.
 \end{itemize}
 
@@ -913,23 +913,29 @@ For the five rows of the modulation of Qwen-Image-2.1-Turbo at its eight timeste
 
 \para{An absorbed rotation fixes the direction of the modulation.} Let $Q$ again be a Hadamard matrix divided by $\sqrt d$ and let the rows of $W$ be orthonormal. Let the rows $c \in \R^{1\times S}$ and $\bar s \in \R^{1\times d}$ be such that $c^\top\bar s$ is a matrix of rank one nearest to $\Sigma$. As the entries of $q$ are $\pm1/\sqrt d$, a matrix of rank one nearest to $\Sigma\dg qW$ is $c^\top\bar s\dg qW$. The factor $c^\top$ is the same for all columns $q$. So the smallest error is reached by the weights $W' = Q^\top\dg{\bar s}W$ with scales $s'_j$ whose entries are all equal to $c_j$. This is the network with the modulation $c_j\bar s$ in the place of $s(t_j)$, written in the rotated basis. Weights that absorb such a rotation as well as possible thus keep a modulation that the timestep only multiplies by a number. For other rotations that mix all coordinates, and for trained matrices, this holds approximately.
 
-\para{Images with an absorbed rotation.} We generate images of $512\times512$ pixels with Qwen-Image-2.1-Turbo in its eight steps, for four prompts and from the same noise for all variants of the weights. The rotation is $Q = HJH/d$ with a symmetric Hadamard matrix $H$ whose first row is $\one$ and a diagonal matrix $J$ of random signs with $J_{11} = 1$. Then $\one Q = \one$, as LayerNorm needs. We rotate all hidden states by $Q$. For each of the five rows of the modulation we choose the entries, and for each matrix the weights, that minimize the sum of the squared relative errors of all matrices next to this row, over the eight timesteps and $t = 0$. The relative errors are $0.059$ and $0.062$ for the scale and the gate of the attention layers, $0.038$ and $0.046$ for those of the MLP layers, and $0.029$ for the scale of the readout. If we do not rotate, and replace each row of the modulation by the best one that is proportional over the timesteps, the errors are the same to these digits.
-
-\Cref{fig:absorbed} shows the images. With the absorbed rotation, noise covers them and most details are lost. The proportional modulation gives nearly the same images without any rotation, as the last paragraph predicts. Both change the output of the network at the first step by $58$ to $67$ percent, measured by the norm of the difference. Rounding all matrices of the blocks to $4$ bits changes the matrices more and the output less, by $10$ to $23$ percent, and the images are free of noise. At $8$ bits the output changes by at most $1.2$ percent.
-
-Rotations that mix less do less harm. We sort the coordinates so that the modulations of neighbours are nearly proportional, and let $Q$ mix only blocks of $16$ neighbours. The errors of the matrices are between $0.021$ and $0.034$. The output of the first step changes by $29$ to $50$ percent, and the images are free of noise but show other scenes. The size of the hidden states matters as well: in front of the layers of blocks $8$, $16$ and $24$, $16$ of the $4096$ coordinates carry between $87$ and $96$ percent of $\norm{N(h)}^2$. A rotation that does not move the $64$ coordinates with the largest hidden states changes the output by $19$ to $36$ percent, and its images are still noisy. Weights that are fitted to the hidden states of the original network, in place of its matrices, do not improve on the first rotation. With them the output changes by $56$ to $64$ percent.
-
 \begin{figure}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{0pt}
 \begin{tabular}{@{}*{6}{>{\centering\arraybackslash}p{0.1666\linewidth}}@{}}
-original & weights in \mbox{$4$ bits} & rotation absorbed & proportional modulation & rotation in blocks of $16$ & rotation of all but $64$ \\[3pt]
+\shortstack{original\\\strut} & \shortstack{weights in\\\strut$4$ bits} & \shortstack{rotation\\\strut absorbed} & \shortstack{proportional\\\strut modulation} & \shortstack{rotation in\\\strut blocks of $16$} & \shortstack{rotation of\\\strut all but $64$} \\[1pt]
 \end{tabular}
 \includegraphics[width=\linewidth]{figs/absorbed_rotation_images.jpg}\\[6pt]
 \includegraphics{figs/absorbed_rotation_errors.pdf}
 \caption{\textbf{A rotation of the hidden states of Qwen-Image-2.1-Turbo, absorbed as well as possible.} Every row has one prompt and one noise. Below, for the first prompt, the change of the output of the network at the inputs of the original run, relative to the norm of the output.}
 \label{fig:absorbed}
 \end{figure}
+
+\para{Images with an absorbed rotation.} We generate images of $512\times512$ pixels with Qwen-Image-2.1-Turbo in its eight steps, for four prompts and from the same noise for all variants of the weights. The rotation is $Q = HJH/d$ with a symmetric Hadamard matrix $H$ whose first row is $\one$ and a diagonal matrix $J$ of random signs with $J_{11} = 1$. Then $\one Q = \one$, as LayerNorm needs. We rotate all hidden states by $Q$. For each of the five rows of the modulation we choose the entries, and for each matrix the weights, that minimize the sum of the squared relative errors of all matrices next to this row, over the eight timesteps and $t = 0$. The relative errors are $0.059$ and $0.062$ for the scale and the gate of the attention layers, $0.038$ and $0.046$ for those of the MLP layers, and $0.029$ for the scale of the readout. If we do not rotate, and replace each row of the modulation by the best one that is proportional over the timesteps, the errors are the same to these digits.
+
+\Cref{fig:absorbed} shows the images. With the absorbed rotation, noise covers them and most details are lost. The proportional modulation gives nearly the same images without any rotation, as the last paragraph predicts. Both change the output of the network at the first step by $58$ to $67$ percent, measured by the norm of the difference. Rounding all matrices of the blocks to $4$ bits changes the matrices more and the output less, by $10$ to $23$ percent, and the images are free of noise, though two of the four show another view. At $8$ bits the output changes by at most $1.2$ percent.
+
+Rotations that mix less do less harm. We sort the coordinates so that the modulations of neighbours are nearly proportional, and let $Q$ mix only blocks of $16$ neighbours. The errors of the matrices are between $0.021$ and $0.034$. The output of the first step changes by $29$ to $50$ percent, and the images are free of noise but differ from the original ones. The size of the hidden states matters as well: in front of the layers of blocks $8$, $16$ and $24$, $16$ of the $4096$ coordinates carry between $87$ and $96$ percent of $\norm{N(h)}^2$. A rotation that does not move the $64$ coordinates with the largest hidden states changes the output by $19$ to $36$ percent, and its images are still noisy. Weights that are fitted to the hidden states of the original network, in place of its matrices, do not improve on the first rotation. With them the output changes by $56$ to $64$ percent.
+
+\para{Small denoisers with and without skips.} Does a skipless network fall behind by less where the skips add no degrees of freedom? We train two designs of $8432$ parameters. Both are pre-RMSNorm transformers of three blocks, each with an attention layer of two heads and a GELU layer, so $L = 6$, and $d = 16$. In the first design the modulation is computed as in \eqref{eq:pathway}, with a scale and a gate for each kind of layer that all blocks share, and a scale of the readout. In the second the timestep enters as one more token, which holds $\varphi(t)$, the hidden states are not modulated, and the MLP layers are wider. At random weights the rank of the Jacobian is $7584$ in the first design, with and without skips, as in \cref{thm:pathway}. In the second it is $7664$ with skips and $6944$ without, which is $L\,d(d-1)/2 = 720$ less: the token $\varphi(t)$ fixes the basis of $h_0$, and only the skips pass this on to the other hidden states.
+
+The networks predict $z - x$ from $(1-t)\,x + t\,z$ for images $x$ of handwritten digits \citep{lecun1998gradient}, averaged to $8\times8$ pixels, Gaussian noise $z$ and $t \in [0, 1]$. We train them for $12{,}000$ steps of $256$ images with Muon \citep{jordan2024muon}, and report the mean square error on the test images, as the mean and the range over eight seeds. A skipless transformer needs a careful start \citep{ji2026cutting}. We start its layers close to isometries, with tokens that attend mostly to themselves, and let a factor in front of the skips fall from $1$ to $0$ in the first $30$ percent of the steps. The learning rate is the same for all networks. Of four values it had the lowest mean error in shorter runs.
+
+In the first design the error is $0.552$ ($0.550$ to $0.554$) with skips and $0.599$ ($0.572$ to $0.609$) without. In the second it is $0.558$ ($0.555$ to $0.560$) with skips and $0.596$ ($0.581$ to $0.613$) without. The gap is $0.047$ in the first design and $0.039$ in the second, and the standard error of the difference between the two is $0.006$. So at this size the skipless networks fall behind at least as much where the functional dimensions agree, and the functional dimension does not explain the gap. The error on the training images is nearly the same as on the test images. We did not determine whether the functions of the residual networks are out of reach of the skipless ones, or only harder to find by training.
 
 \section{Formalization in Lean}\label{app:lean}
 
@@ -955,7 +961,8 @@ The three designs of \cref{sec:models} are defined in Lean with all their weight
 
 \para{To do.}
 \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item Train diffusion transformers with and without skips at the same size, where the functional dimensions agree.
+\item Train diffusion transformers with and without skips at the same size on a larger scale. We only trained networks of $8432$ parameters (\cref{app:numerics}).
+\item Formalize the equality in \cref{thm:models} and \cref{prop:list} in Lean.
 \end{itemize}
 
 \end{document}

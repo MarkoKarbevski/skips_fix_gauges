@@ -15,6 +15,7 @@ and, for the figures, `matplotlib`. The released weights are read over HTTP from
 | `released_wan22_5b.py` | the same for Wan2.2-TI2V-5B | `released_wan22_5b.txt` | a quarter of an hour, 20 GB of downloads |
 | `ratios.py` | the hypotheses of Theorem 1 and Proposition 7 at the timesteps of Qwen-Image-2.1-Turbo | `ratios.txt` | one minute |
 | `proportional.py` | how far the trained scales and gates are from proportional, and the smallest error with which the trained matrices absorb a rotation (Appendix E) | `proportional.txt` | seven minutes, 2.7 GB of downloads |
+| `small_denoisers.py` | trains small denoisers with and without skips at the same number of parameters (Appendix E) | `small_denoisers.json`, `small_denoisers_rank.txt` | two hours |
 
 The folder `absorbed_rotation/` has the images of Figure 4. It runs Qwen-Image-2.1-Turbo from its released files (32 GB; the environment
 variable `QWEN` names their folder) with `torch`, `transformers`, `diffusers` and `scipy` on a CPU with 16 GB of memory. In this order:
