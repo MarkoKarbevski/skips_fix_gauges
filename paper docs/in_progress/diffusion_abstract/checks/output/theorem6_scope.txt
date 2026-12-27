@@ -1,0 +1,30 @@
+Theorem 6, all timesteps, d_model = 8, two of the three axes:
+  Qwen-Image, 1 block: 2179 parameters, count 1417, rank 1417, singular values 1.2e-04 1.0e-16, 25 s
+  Qwen-Image, 1 block: 2179 parameters, count 1417, rank 1417, singular values 5.0e-05 1.5e-16, 29 s
+  Qwen-Image, 2 blocks: 3923 parameters, count 3023, rank 3023, singular values 1.1e-05 4.3e-16, 130 s
+  Qwen-Image, 2 blocks: 3923 parameters, count 3023, rank 3023, singular values 4.3e-05 3.7e-16, 120 s
+  Wan 2.2, 1 block: 1595 parameters, count 1291, rank 1291, singular values 6.1e-08 3.1e-16, 28 s
+  Wan 2.2, 1 block: 1595 parameters, count 1291, rank 1291, singular values 1.3e-06 2.7e-16, 29 s
+  Wan 2.2, 2 blocks: 2411 parameters, count 1966, rank 1966, singular values 4.6e-07 3.1e-16, 71 s
+  Wan 2.2, 2 blocks: 2411 parameters, count 1966, rank 1966, singular values 7.8e-07 2.6e-16, 55 s
+Theorem 6, all timesteps, d_model = 12, three axes, in the scope of the theorem:
+  Qwen-Image, 1 block: 4611 parameters, count 3014, rank 3014, singular values 7.8e-05 1.5e-16, 150 s
+  Wan 2.2, 2 blocks: 4959 parameters, count 4150, rank 4150, singular values 1.4e-07 4.1e-16, 275 s
+Proposition 17, d_model = 12, eight timesteps besides 0, a table for the modulation:
+  Qwen-Image-2.1, 2 blocks: 2940 parameters, count 2668, rank 2668, singular values 3.7e-04 3.3e-16, 75 s
+  Qwen-Image-2.1, 2 blocks: 2940 parameters, count 2668, rank 2668, singular values 4.5e-04 5.5e-16, 98 s
+Qwen-Image-2.1 with two blocks and fewer timesteps, d_model = 8:
+  2 timesteps besides 0: 1256 parameters, count 1104, rank 1104, singular values 2.0e-04 3.4e-16, 54 s
+  2 timesteps besides 0: 1256 parameters, count 1104, rank 1104, singular values 2.4e-04 3.0e-16, 54 s
+  3 timesteps besides 0: 1296 parameters, count 1144, rank 1144, singular values 1.6e-04 1.7e-16, 49 s
+  3 timesteps besides 0: 1296 parameters, count 1144, rank 1144, singular values 3.8e-04 2.7e-16, 50 s
+  4 timesteps besides 0: 1336 parameters, count 1184, rank 1184, singular values 2.3e-04 2.5e-16, 49 s
+  4 timesteps besides 0: 1336 parameters, count 1184, rank 1184, singular values 5.6e-04 2.9e-16, 50 s
+Short lists with one block, and in the two other designs: more parameters are redundant than the count says
+  Qwen-Image-2.1, 1 block, 2 timesteps besides 0: 776 parameters, count 643, rank 598, singular values 5.9e-17 5.9e-17, 25 s
+  Qwen-Image-2.1, 1 block, 3 timesteps besides 0: 816 parameters, count 683, rank 662, singular values 8.5e-17 8.4e-17, 27 s
+  Qwen-Image, 2 blocks, 2 timesteps: 2307 parameters, count 1666, rank 1626, singular values 5.9e-17 5.9e-17, 100 s
+  Qwen-Image, 2 blocks, 3 timesteps: 2515 parameters, count 1837, rank 1829, singular values 1.2e-16 1.2e-16, 95 s
+  Qwen-Image, 2 blocks, 4 timesteps: 2723 parameters, count 2008, rank 2008, singular values 1.5e-05 2.1e-16, 82 s
+  Wan 2.2, 2 blocks, d_model = 12, 3 timesteps, 3 d (d + 1 - S (d_in + 2)) = 36: 3987 parameters, count 3154 - 36, rank 3089, singular values 7.0e-17 6.9e-17, 124 s
+  Wan 2.2, 2 blocks, d_model = 12, 4 timesteps, 3 d (d + 1 - S (d_in + 2)) = 0: 4071 parameters, count 3238, rank 3238, singular values 1.8e-07 3.3e-16, 124 s
