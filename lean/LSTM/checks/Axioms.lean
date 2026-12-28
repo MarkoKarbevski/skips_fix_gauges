@@ -54,6 +54,8 @@ run_cmd do
 #print axioms LSTM.funDimWords_languageModel_rms
 -- Proposition 8 (a) and (c)
 #print axioms LSTM.exists_funDimWords
+-- Proposition 8 (b) and (c)
+#print axioms LSTM.exists_funDimWords_skip
 -- the maps (3) keep the function
 #print axioms LSTM.Named.network_eq
 -- Appendix D, the exact reductions
@@ -64,6 +66,9 @@ run_cmd do
 -- Section 6, no lossless reduction goes further
 #print axioms LSTM.no_further_reduction
 #print axioms LSTM.no_smaller_model
+-- Section 6, local identifiability
+#print axioms LSTM.ae_identifiable
+#print axioms LSTM.ae_isolated_plain
 -- Table 2
 #print axioms LSTM.table2_medium
 #print axioms LSTM.table2_large

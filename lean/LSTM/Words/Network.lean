@@ -18,6 +18,8 @@ readout has a bias."
 * `exists_ae_funDimWords_wordRead`: **Proposition 8 (a) and (c) for abstract blocks.** One bound on
   the vocabulary serves all numbers of outputs, with and without a softmax. As the segment `{h_0}`
   is free, `laterFree κ = F - 1`.
+
+The steps of the proofs are in the namespace `LSTM.WordNetwork`.
 -/
 
 namespace LSTM
@@ -28,11 +30,13 @@ open scoped Matrix.Norms.Elementwise
 variable {d β V dOut : Type} [Fintype d] [DecidableEq d] [Fintype β] [Fintype V] [DecidableEq V]
   [Fintype dOut] {L : ℕ}
 
-/-! ### Helpers: the outputs on words -/
+namespace WordNetwork
+
+/-! ### The outputs on words -/
 
 omit [Fintype d] [DecidableEq d] [DecidableEq V] [Fintype dOut] in
 /-- The first hidden state of a sequence of words has the word vectors as its rows. -/
-private theorem oneHot_mul_wnw {T : Type} [DecidableEq V] (c : T → V) (E : Matrix V d ℝ) :
+theorem oneHot_mul {T : Type} [DecidableEq V] (c : T → V) (E : Matrix V d ℝ) :
     Skips.oneHot c * E = E.submatrix c id := by
   ext t j
   simp [Skips.oneHot, Matrix.mul_apply]
@@ -40,7 +44,7 @@ private theorem oneHot_mul_wnw {T : Type} [DecidableEq V] (c : T → V) (E : Mat
 omit [DecidableEq d] [Fintype V] [DecidableEq V] [Fintype dOut] in
 /-- The output of a readout with a bias: the product with the rows of the readout, plus the sum of
 the rows of the bias. -/
-private theorem withOnes_mul_wnw {T : Type} (h : Matrix T d ℝ) (D : Matrix (d ⊕ β) dOut ℝ) :
+theorem withOnes_mul {T : Type} (h : Matrix T d ℝ) (D : Matrix (d ⊕ β) dOut ℝ) :
     withOnes β h * D = h * D.submatrix Sum.inl id
       + Matrix.of fun _ j => ∑ i : β, D (Sum.inr i) j := by
   ext t j
@@ -48,7 +52,7 @@ private theorem withOnes_mul_wnw {T : Type} (h : Matrix T d ℝ) (D : Matrix (d 
 
 omit [DecidableEq d] [Fintype V] [DecidableEq V] [Fintype β] in
 /-- The rows with further entries `1` are analytic if the rows are. -/
-private theorem analyticOnNhd_withOnes_wnw [Fintype β] {P : Type*} [NormedAddCommGroup P]
+theorem analyticOnNhd_withOnes [Fintype β] {P : Type*} [NormedAddCommGroup P]
     [NormedSpace ℝ P] {T : ℕ} {f : P → Matrix (Fin T) d ℝ} (hf : AnalyticOnNhd ℝ f Set.univ) :
     AnalyticOnNhd ℝ (fun p => withOnes β (f p)) Set.univ := by
   refine fun p hp => AnalyticAt.pi fun t => AnalyticAt.pi fun i => ?_
@@ -58,7 +62,7 @@ private theorem analyticOnNhd_withOnes_wnw [Fintype β] {P : Type*} [NormedAddCo
 
 omit [DecidableEq d] [DecidableEq V] in
 /-- What the readout reads is analytic in the weights before it. -/
-private theorem analyticOnNhd_wordRead_wnw {n : ℕ} {b : Fin n → Block d}
+theorem analyticOnNhd_wordRead {n : ℕ} {b : Fin n → Block d}
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) {χ : Normalization} (hχ : χ.Pos) (T : ℕ) (x : Matrix (Fin T) V ℝ) :
     AnalyticOnNhd ℝ (fun p => wordRead b χ T p x) Set.univ := by
@@ -71,14 +75,14 @@ private theorem analyticOnNhd_wordRead_wnw {n : ℕ} {b : Fin n → Block d}
     (Set.mapsTo_univ _ _)
 
 /-- The weights before the readout, as a linear map of the parameters. -/
-private noncomputable def preL_wnw (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
+noncomputable def preL (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
     (b : Fin n → Block d) :
     ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut →L[ℝ] (Matrix V d ℝ × BlockWts b) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun θ => θ.1, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
 
 /-- The readout, as a linear map of the parameters. -/
-private noncomputable def endL_wnw (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
+noncomputable def endL (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
     (b : Fin n → Block d) :
     ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut →L[ℝ] Matrix (d ⊕ β) dOut ℝ :=
   LinearMap.toContinuousLinearMap
@@ -86,19 +90,19 @@ private noncomputable def endL_wnw (β : Type) [Fintype β] (dOut : Type) [Finty
 
 omit [DecidableEq d] [DecidableEq V] in
 /-- The network is analytic in its parameters, for every input. -/
-private theorem analyticOnNhd_readFam_wnw {n : ℕ} {b : Fin n → Block d}
+theorem analyticOnNhd_readFam {n : ℕ} {b : Fin n → Block d}
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) {χ : Normalization} (hχ : χ.Pos) (T : ℕ) (x : Matrix (Fin T) V ℝ) :
     AnalyticOnNhd ℝ (fun θ : ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut =>
       readFam β (wordRead b χ T) θ x) Set.univ := by
-  have h1 := (analyticOnNhd_wordRead_wnw hb hχ T x).comp
-    ((preL_wnw β dOut b).analyticOnNhd Set.univ) (Set.mapsTo_univ _ _)
-  exact Skips.analyticOnNhd_matrix_mul (analyticOnNhd_withOnes_wnw h1)
-    ((endL_wnw β dOut b).analyticOnNhd Set.univ)
+  have h1 := (analyticOnNhd_wordRead hb hχ T x).comp
+    ((preL β dOut b).analyticOnNhd Set.univ) (Set.mapsTo_univ _ _)
+  exact Skips.analyticOnNhd_matrix_mul (analyticOnNhd_withOnes h1)
+    ((endL β dOut b).analyticOnNhd Set.univ)
 
 omit [DecidableEq d] in
 /-- A direction is flat on all sequences of words if the output of every sequence stands still. -/
-private theorem mem_ker_onWords_wnw {n : ℕ} {b : Fin n → Block d}
+theorem mem_ker_onWords {n : ℕ} {b : Fin n → Block d}
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) {χ : Normalization} (hχ : χ.Pos) (T : ℕ)
     (θ η : ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut) :
@@ -109,16 +113,16 @@ private theorem mem_ker_onWords_wnw {n : ℕ} {b : Fin n → Block d}
       = ContinuousLinearMap.pi fun c =>
         fderiv ℝ (fun θ => readFam β (wordRead b χ T) θ (Skips.oneHot c)) θ :=
     fderiv_pi fun c =>
-      (analyticOnNhd_readFam_wnw hb hχ T (Skips.oneHot c) _ (Set.mem_univ _)).differentiableAt
+      (analyticOnNhd_readFam hb hχ T (Skips.oneHot c) _ (Set.mem_univ _)).differentiableAt
   rw [LinearMap.mem_ker]
   show fderiv ℝ (onWords (readFam β (wordRead b χ T))) θ η = 0 ↔ _
   rw [h1]
   exact funext_iff
 
-/-! ### Helpers: the directions of the symmetries -/
+/-! ### The directions of the symmetries -/
 
 /-- The map `(Z, a) ↦ χ₀(E) Z + a` of a table `E`, with `a` in every row. -/
-private noncomputable def affL_wnw (χ₀ : Normalization) (E : Matrix V d ℝ) :
+noncomputable def affL (χ₀ : Normalization) (E : Matrix V d ℝ) :
     (Matrix d d ℝ × (d → ℝ)) →ₗ[ℝ] Matrix V d ℝ where
   toFun p := χ₀.map E * p.1 + Matrix.of (fun _ => p.2)
   map_add' p q := by
@@ -135,11 +139,11 @@ private noncomputable def affL_wnw (χ₀ : Normalization) (E : Matrix V d ℝ) 
 
 /-- **For generic tables with at least `d + 1` words** no map `e ↦ e Z + a` other than zero vanishes
 on all normalized word vectors. -/
-private theorem generically_affine_wnw {χ₀ : Normalization} (hχ₀ : χ₀.Pos)
+theorem generically_affine {χ₀ : Normalization} (hχ₀ : χ₀.Pos)
     (hV : Fintype.card d + 1 ≤ Fintype.card V) :
     Generically fun E : Matrix V d ℝ => ∀ (Z : Matrix d d ℝ) (a : d → ℝ),
       χ₀.map E * Z + Matrix.of (fun _ => a) = 0 → Z = 0 ∧ a = 0 := by
-  let J : Matrix V d ℝ → (Matrix d d ℝ × (d → ℝ)) →ₗ[ℝ] Matrix V d ℝ := affL_wnw χ₀
+  let J : Matrix V d ℝ → (Matrix d d ℝ × (d → ℝ)) →ₗ[ℝ] Matrix V d ℝ := affL χ₀
   have hJ : ∀ p, AnalyticOnNhd ℝ (fun E => J E p) Set.univ := fun p =>
     (Skips.analyticOnNhd_matrix_mul (Normalization.analyticOnNhd_map hχ₀)
       analyticOnNhd_const).add analyticOnNhd_const
@@ -183,7 +187,7 @@ private theorem generically_affine_wnw {χ₀ : Normalization} (hχ₀ : χ₀.P
 omit [DecidableEq d] [DecidableEq V] in
 /-- **The motion of the table** that moves the normalized word vectors by a given matrix. It is
 linear in this matrix, and it acts row by row, also for the rows of a sequence of words. -/
-private theorem exists_tableMotion_wnw {χ₀ : Normalization} (hχ₀ : χ₀.Pos) (E : Matrix V d ℝ) :
+theorem exists_tableMotion {χ₀ : Normalization} (hχ₀ : χ₀.Pos) (E : Matrix V d ℝ) :
     ∃ m : Matrix V d ℝ →ₗ[ℝ] Matrix V d ℝ, Function.Injective m ∧
       ∀ (Y : Matrix V d ℝ) (T : ℕ) (c : Fin T → V),
         fderiv ℝ (χ₀.map : Matrix (Fin T) d ℝ → Matrix (Fin T) d ℝ) (E.submatrix c id)
@@ -211,7 +215,7 @@ omit [DecidableEq d] in
 /-- **The directions of the symmetries are flat on words:** the motion of the table and that of the
 first block together move `h_1` along `h_1 Z_1`, the other blocks turn `Z_ℓ` into `Z_{ℓ+1}`, and the
 rows of the readout move along `-Z_L D`, but not those of the bias. -/
-private theorem fderiv_readFam_eq_zero_wnw {b : Fin (L + 1) → Block d}
+theorem fderiv_readFam_eq_zero {b : Fin (L + 1) → Block d}
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) {χ : Normalization} (hχ : χ.Pos) (T : ℕ)
     (θ η : ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut) (c : Fin T → V)
@@ -263,21 +267,21 @@ private theorem fderiv_readFam_eq_zero_wnw {b : Fin (L + 1) → Block d}
     exact h.congr_deriv (Finset.sum_eq_zero fun i _ => hDr i j)
   have ho := ((hasDerivAt_matrix_mul hv' hDl').add hDr').congr_deriv (g' := 0) (by
     rw [hDl, Function.comp_apply, hγ0, Matrix.mul_neg, Matrix.mul_assoc, add_neg_cancel, add_zero])
-  have hF := ((analyticOnNhd_readFam_wnw hb hχ T (Skips.oneHot c)) (γ 0)
+  have hF := ((analyticOnNhd_readFam hb hχ T (Skips.oneHot c)) (γ 0)
     (Set.mem_univ _)).differentiableAt.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hγ
   rw [hγ0] at hF
   refine hF.unique (ho.congr_of_eventuallyEq (Filter.Eventually.of_forall fun s => ?_))
   have e := hidden_succ b T (γ s).1.2 ((γ s).1.1.submatrix c id) (Fin.last L)
   show withOnes β (χ.map (hidden b T (γ s).1.2 (Skips.oneHot c * (γ s).1.1) (Fin.last (L + 1))))
     * (γ s).2 = _
-  rw [oneHot_mul_wnw, withOnes_mul_wnw]
+  rw [oneHot_mul, withOnes_mul]
   exact congrArg (fun h => χ.map h * (γ s).2.submatrix Sum.inl id
     + Matrix.of fun _ j => ∑ i : β, (γ s).2 (Sum.inr i) j) e
 
 omit [DecidableEq d] in
 /-- **One change of basis for every free segment that does not start at `h_0`:** a space of
 dimension `laterFree κ * dim 𝔤`, with zero at `h_0`. The first layer has no identity skip. -/
-private theorem exists_laterSegments_wnw (κ : Fin (L + 1) → Link) (ht : ¬ (κ 0).tied)
+theorem exists_laterSegments (κ : Fin (L + 1) → Link) (ht : ¬ (κ 0).tied)
     (𝔤 : Submodule ℝ (Matrix d d ℝ)) :
     ∃ (K : Type) (_ : AddCommGroup K) (_ : Module ℝ K) (_ : FiniteDimensional ℝ K)
       (S : K →ₗ[ℝ] (Fin (L + 1 + 1) → 𝔤)), Function.Injective S ∧ (∀ ζ, S ζ 0 = 0)
@@ -302,14 +306,14 @@ private theorem exists_laterSegments_wnw (κ : Fin (L + 1) → Link) (ht : ¬ (�
   omega
 
 /-- The table, as a linear map of the parameters. -/
-private noncomputable def tableL_wnw (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
+noncomputable def tableL (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
     (b : Fin n → Block d) :
     ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut →L[ℝ] Matrix V d ℝ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun θ => θ.1.1, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
 
 /-- The weights of the block `ℓ`, as a linear map of the parameters. -/
-private noncomputable def wtL_wnw (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
+noncomputable def wtL (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
     (b : Fin n → Block d) (ℓ : Fin n) :
     ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut →L[ℝ] (b ℓ).Wt :=
   LinearMap.toContinuousLinearMap
@@ -317,15 +321,15 @@ private noncomputable def wtL_wnw (β : Type) [Fintype β] (dOut : Type) [Fintyp
 
 omit [DecidableEq d] [DecidableEq V] in
 /-- Every weight of the block `ℓ` occurs. -/
-private theorem wtL_surjective_wnw (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
+theorem wtL_surjective (β : Type) [Fintype β] (dOut : Type) [Fintype dOut] {n : ℕ}
     (b : Fin n → Block d) (ℓ : Fin n) :
-    Function.Surjective (wtL_wnw (V := V) β dOut b ℓ) := by
+    Function.Surjective (wtL (V := V) β dOut b ℓ) := by
   classical
   exact fun q => ⟨((0, Pi.single (M := fun ℓ => (b ℓ).Wt) ℓ q), 0),
     Pi.single_eq_same (M := fun ℓ => (b ℓ).Wt) ℓ q⟩
 
 /-- The motion `-Z D` of the rows of the readout `D`, with no motion of the bias. -/
-private noncomputable def endMove_wnw (D : Matrix (d ⊕ β) dOut ℝ) :
+noncomputable def endMove (D : Matrix (d ⊕ β) dOut ℝ) :
     Matrix d d ℝ →ₗ[ℝ] Matrix (d ⊕ β) dOut ℝ where
   toFun Z := Matrix.of (Sum.elim (-(Z * D.submatrix Sum.inl id)) 0)
   map_add' Z Z' := funext fun i => by
@@ -341,6 +345,10 @@ private noncomputable def endMove_wnw (D : Matrix (d ⊕ β) dOut ℝ) :
     cases i with
     | inl i => exact congrFun h i
     | inr i => exact (smul_zero c).symm
+
+end WordNetwork
+
+open WordNetwork
 
 /-- **At least so many parameters are redundant** on all sequences of words. -/
 theorem ae_funDimWords_wordRead_le {b : Fin (L + 1) → Block d} {κ : Fin (L + 1) → Link}
@@ -360,25 +368,25 @@ theorem ae_funDimWords_wordRead_le {b : Fin (L + 1) → Block d} {κ : Fin (L + 
   have hgE : Generically fun θ : ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut =>
       ∀ (Z : Matrix d d ℝ) (a : d → ℝ),
         χ₀.map θ.1.1 * Z + Matrix.of (fun _ => a) = 0 → Z = 0 ∧ a = 0 :=
-    (generically_affine_wnw hχ₀ hV).comp_linearMap (tableL_wnw β dOut b) fun E =>
+    (generically_affine hχ₀ hV).comp_linearMap (tableL β dOut b) fun E =>
       ⟨((E, 0), 0), rfl⟩
   have hgw : Generically fun θ : ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut =>
       ∀ ℓ, ∃ V : Submodule ℝ (b ℓ).Wt, sym ℓ ≤ Module.finrank ℝ V
         ∧ ∀ η ∈ V, ∀ (T : ℕ) (h : Matrix (Fin T) d ℝ),
           fderiv ℝ (fun q' => (b ℓ).out T q' h) (θ.1.2 ℓ) η = 0 :=
-    Generically.all fun ℓ => (hs ℓ).generic_flat.comp_linearMap (wtL_wnw β dOut b ℓ)
-      (wtL_surjective_wnw β dOut b ℓ)
+    Generically.all fun ℓ => (hs ℓ).generic_flat.comp_linearMap (wtL β dOut b ℓ)
+      (wtL_surjective β dOut b ℓ)
   have hgo : Generically fun θ : ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut =>
       ∀ ℓ, ∀ Z : Matrix d d ℝ, (∀ h, (b ℓ).out 2 (θ.1.2 ℓ) h * Z = 0) → Z = 0 :=
     Generically.all fun ℓ => (generically_out_mul_eq_zero (hb ℓ 2) (hp ℓ)).comp_linearMap
-      (wtL_wnw β dOut b ℓ) (wtL_surjective_wnw β dOut b ℓ)
-  obtain ⟨K, _, _, _, S, hS, hS0, hrel, hK⟩ := exists_laterSegments_wnw κ ht (χ.lie d)
+      (wtL β dOut b ℓ) (wtL_surjective β dOut b ℓ)
+  obtain ⟨K, _, _, _, S, hS, hS0, hrel, hK⟩ := exists_laterSegments κ ht (χ.lie d)
   filter_upwards [((hgE.and hgw).and hgo).ae μ] with θ hθ
   obtain ⟨⟨hE, hW⟩, hO⟩ := hθ
   choose W hWdim hWflat using hW
   choose ρ hρ using fun ℓ => (hs ℓ).changeOfBasis (θ.1.2 ℓ)
   obtain ⟨τ, hτ⟩ := h0.absorbs (θ.1.2 0)
-  obtain ⟨m, hm, hmc⟩ := exists_tableMotion_wnw hχ₀ θ.1.1
+  obtain ⟨m, hm, hmc⟩ := exists_tableMotion hχ₀ θ.1.1
   -- the matrix `Z_k` of the hidden state `k`
   let Z : Fin (L + 1 + 1) → K →ₗ[ℝ] Matrix d d ℝ := fun k =>
     (χ.lie d).subtype ∘ₗ LinearMap.proj k ∘ₗ S
@@ -391,11 +399,11 @@ theorem ae_funDimWords_wordRead_le {b : Fin (L + 1) → Block d} {κ : Fin (L + 
   let τ' : ∀ ℓ, (Matrix d d ℝ × (d → ℝ)) →ₗ[ℝ] (b ℓ).Wt := Fin.cons τ fun _ => 0
   let Φw : ∀ ℓ, M →ₗ[ℝ] (b ℓ).Wt := fun ℓ =>
     τ' ℓ ∘ₗ LinearMap.fst ℝ _ _ + (ρ ℓ ∘ₗ ((Z ℓ.castSucc).prod (Z ℓ.succ)) ∘ₗ πK + πW ℓ)
-  let ΦE : M →ₗ[ℝ] Matrix V d ℝ := m ∘ₗ affL_wnw χ₀ θ.1.1 ∘ₗ LinearMap.fst ℝ _ _
-  let ΦD : M →ₗ[ℝ] Matrix (d ⊕ β) dOut ℝ := endMove_wnw θ.2 ∘ₗ Z (Fin.last (L + 1)) ∘ₗ πK
+  let ΦE : M →ₗ[ℝ] Matrix V d ℝ := m ∘ₗ affL χ₀ θ.1.1 ∘ₗ LinearMap.fst ℝ _ _
+  let ΦD : M →ₗ[ℝ] Matrix (d ⊕ β) dOut ℝ := endMove θ.2 ∘ₗ Z (Fin.last (L + 1)) ∘ₗ πK
   let Φ : M →ₗ[ℝ] ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut :=
     (ΦE.prod (LinearMap.pi Φw)).prod ΦD
-  have hΦE : ∀ p, (Φ p).1.1 = m (affL_wnw χ₀ θ.1.1 p.1) := fun _ => rfl
+  have hΦE : ∀ p, (Φ p).1.1 = m (affL χ₀ θ.1.1 p.1) := fun _ => rfl
   have hΦ0 : ∀ p, (Φ p).1.2 0 = τ p.1
       + (ρ 0 (Z 0 p.2.1, Z (Fin.succ 0) p.2.1) + (p.2.2 0 : (b 0).Wt)) := fun _ => rfl
   have hΦs : ∀ p (ℓ : Fin L), (Φ p).1.2 ℓ.succ
@@ -422,7 +430,7 @@ theorem ae_funDimWords_wordRead_le {b : Fin (L + 1) → Block d} {κ : Fin (L + 
     refine (injective_iff_map_eq_zero _).2 fun p hp => ?_
     -- the table stands still, so `(Z, a) = 0`
     have h1 : p.1 = 0 := by
-      have h2 : m (affL_wnw χ₀ θ.1.1 p.1) = 0 := (hΦE p).symm.trans
+      have h2 : m (affL χ₀ θ.1.1 p.1) = 0 := (hΦE p).symm.trans
         (congrArg (fun η : ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut => η.1.1) hp)
       obtain ⟨h3, h4⟩ := hE p.1.1 p.1.2 ((map_eq_zero_iff m hm).1 h2)
       exact Prod.ext h3 h4
@@ -456,12 +464,12 @@ theorem ae_funDimWords_wordRead_le {b : Fin (L + 1) → Block d} {κ : Fin (L + 
   have hflat : LinearMap.range Φ
       ≤ LinearMap.ker (fderiv ℝ (onWords (readFam β (wordRead b χ T))) θ).toLinearMap := by
     rintro _ ⟨p, rfl⟩
-    refine (mem_ker_onWords_wnw hb hχ T θ (Φ p)).2 fun c => ?_
-    refine fderiv_readFam_eq_zero_wnw hb hχ T θ (Φ p) c (Z := fun k => Z k.succ p.2.1)
+    refine (mem_ker_onWords hb hχ T θ (Φ p)).2 fun c => ?_
+    refine fderiv_readFam_eq_zero hb hχ T θ (Φ p) c (Z := fun k => Z k.succ p.2.1)
       (S p.2.1 (Fin.last (L + 1))).2 ?_ (fun ℓ h => ?_) rfl (fun _ _ => rfl)
     · -- the table and `τ(Z, a)` together do not move the first block
       have h2 := hτ p.1.1 p.1.2 T (θ.1.1.submatrix c id)
-        ((m (affL_wnw χ₀ θ.1.1 p.1)).submatrix c id) (by
+        ((m (affL χ₀ θ.1.1 p.1)).submatrix c id) (by
           rw [hmc, map_submatrix]
           rfl)
       rw [hΦ0, hΦE, map_add, map_add, hWflat 0 _ (p.2.2 0).2, hmove0, add_zero,
@@ -484,12 +492,14 @@ theorem ae_funDimWords_wordRead_le {b : Fin (L + 1) → Block d} {κ : Fin (L + 
   have h2 := funDimWords_add_finrank_ker (readFam (dOut := dOut) β (wordRead b χ T)) θ
   omega
 
-/-! ### Helpers: weights that attain the bound -/
+namespace WordNetwork
+
+/-! ### Weights that attain the bound -/
 
 omit [DecidableEq d] in
 /-- **The motion of the output,** when the first hidden state `h`, the weights `w` of the blocks and
 the readout `D` move: the sum of the three motions. -/
-private theorem hasDerivAt_end_wnw {n : ℕ} {b : Fin n → Block d}
+theorem hasDerivAt_end {n : ℕ} {b : Fin n → Block d}
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) {χ : Normalization} (hχ : χ.Pos) (w w' : BlockWts b)
     (D D' : Matrix (d ⊕ β) dOut ℝ) (hr : (readoutOnes β χ D).Analytic)
@@ -508,7 +518,7 @@ private theorem hasDerivAt_end_wnw {n : ℕ} {b : Fin n → Block d}
         Set.univ := fun ℓ =>
       ((ContinuousLinearMap.proj (R := ℝ) (φ := fun ℓ => (b ℓ).Wt) ℓ).analyticOnNhd _).comp
         analyticOnNhd_fst (Set.mapsTo_univ _ _)
-    exact analyticOnNhd_withOnes_wnw ((Normalization.analyticOnNhd_map hχ).comp
+    exact analyticOnNhd_withOnes ((Normalization.analyticOnNhd_map hχ).comp
       (analyticOnNhd_hidden (fun ℓ => hb ℓ 2) hw analyticOnNhd_snd (Fin.last n))
       (Set.mapsTo_univ _ _))
   have hw := hasDerivAt_line w w'
@@ -527,7 +537,7 @@ private theorem hasDerivAt_end_wnw {n : ℕ} {b : Fin n → Block d}
 omit [DecidableEq d] in
 /-- **The chain rule for the network** on a sequence `c` of two words: a flat direction does not
 move the output of the network from `h_0` on, with the first block apart from the others. -/
-private theorem beforeBlock_eq_zero_wnw {b : Fin (L + 1) → Block d}
+theorem beforeBlock_eq_zero {b : Fin (L + 1) → Block d}
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) {χ : Normalization} (hχ : χ.Pos)
     (θ η : ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut)
@@ -550,7 +560,7 @@ private theorem beforeBlock_eq_zero_wnw {b : Fin (L + 1) → Block d}
   let k' : Matrix (Fin 2) d ℝ := fderiv ℝ ((b 0).out 2 (θ.1.2 0)) u (η.1.1.submatrix c id)
   have h1 := (hasDerivAt_comp_line
     (F := fun θ => readFam β (wordRead b χ 2) θ (Skips.oneHot c))
-    ((analyticOnNhd_readFam_wnw hb hχ 2 (Skips.oneHot c)) θ
+    ((analyticOnNhd_readFam hb hχ 2 (Skips.oneHot c)) θ
       (Set.mem_univ _)).differentiableAt η).congr_deriv hη
   -- the word vectors and the state behind the first block
   have hu : HasDerivAt (fun s : ℝ => (θ.1.1 + s • η.1.1).submatrix c id)
@@ -564,13 +574,13 @@ private theorem beforeBlock_eq_zero_wnw {b : Fin (L + 1) → Block d}
     simp only [zero_smul, add_zero] at h2
     exact h2
   -- the motion of the output
-  have h3 := hasDerivAt_end_wnw hb' hχ w η' θ.2 η.2 hr h2' rfl
+  have h3 := hasDerivAt_end hb' hχ w η' θ.2 η.2 hr h2' rfl
   have h6 := h1.unique (h3.congr_of_eventuallyEq (Filter.Eventually.of_forall fun s => by
     have e := hidden_succ b 2 (θ.1.2 + s • η.1.2) ((θ.1.1 + s • η.1.1).submatrix c id)
       (Fin.last L)
     show withOnes β (χ.map (hidden b 2 (θ.1.2 + s • η.1.2)
       (Skips.oneHot c * (θ.1.1 + s • η.1.1)) (Fin.last (L + 1)))) * (θ.2 + s • η.2) = _
-    rw [oneHot_mul_wnw]
+    rw [oneHot_mul]
     exact congrArg (fun h => withOnes β (χ.map h) * (θ.2 + s • η.2)) e))
   simp only [zero_smul, add_zero] at h6
   -- the derivative of the network from `h_0` on
@@ -595,7 +605,7 @@ omit [DecidableEq d] in
 /-- **The flat directions on all sequences of two words** have at most the dimension of the
 directions `Rest.wordPairs` of the network from `h_0` on, with the first block apart from the
 others. -/
-private theorem finrank_params_le_wnw {b : Fin (L + 1) → Block d}
+theorem finrank_params_le {b : Fin (L + 1) → Block d}
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) {χ : Normalization} (hχ : χ.Pos)
     (θ : ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut)
@@ -610,7 +620,7 @@ private theorem finrank_params_le_wnw {b : Fin (L + 1) → Block d}
       (beforeBlock (tailRest (fun ℓ : Fin L => b ℓ.succ)
             (readoutOnes β χ θ.2) fun ℓ => θ.1.2 ℓ.succ) (b 0) (θ.1.2 0)).wordPairs θ.1.1 :=
     { toFun := fun η => ⟨(η.1.1.1, (η.1.1.2 0, ((fun ℓ => η.1.1.2 ℓ.succ), η.1.2))), fun c =>
-        beforeBlock_eq_zero_wnw hb hχ θ η.1 hr c ((mem_ker_onWords_wnw hb hχ 2 θ η.1).1 η.2 c)⟩
+        beforeBlock_eq_zero hb hχ θ η.1 hr c ((mem_ker_onWords hb hχ 2 θ η.1).1 η.2 c)⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   refine LinearMap.finrank_le_finrank_of_injective (f := l) fun η η' h => ?_
@@ -625,7 +635,7 @@ omit [DecidableEq d] [Fintype V] [DecidableEq V] in
 /-- **Weights that attain the bound, for one number of outputs and two tokens:** for a large
 vocabulary there are weights at which the functional dimension on all sequences of words is at least
 the claimed number. -/
-private theorem exists_words_ge_wnw [Subsingleton β] {b : Fin (L + 1) → Block d}
+theorem exists_words_ge [Subsingleton β] {b : Fin (L + 1) → Block d}
     {κ : Fin (L + 1) → Link} {sym : Fin (L + 1) → ℕ} {χ χ₀ : Normalization} (hχ : χ.Pos)
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) (hp : ∀ ℓ, (b ℓ).Passes (χ.dim (Fintype.card d)) (κ ℓ) (sym ℓ))
@@ -650,7 +660,7 @@ private theorem exists_words_ge_wnw [Subsingleton β] {b : Fin (L + 1) → Block
   obtain ⟨n₀, hn₀⟩ := hwords _ (analytic_tailRest (fun ℓ => hb ℓ.succ) hr w) hinj
   refine ⟨n₀, fun V _ _ hV => ?_⟩
   obtain ⟨E, q, hE⟩ := hn₀ V hV
-  refine ⟨((E, Fin.cons q w), D), (finrank_params_le_wnw hb hχ ((E, Fin.cons q w), D) hr).trans
+  refine ⟨((E, Fin.cons q w), D), (finrank_params_le hb hχ ((E, Fin.cons q w), D) hr).trans
     (Nat.add_le_add_left (hE.trans (Nat.add_le_add_left ?_ _)) _)⟩
   -- the cases of the link of the first block
   rw [laterFree_succ, Fin.sum_univ_succ, hsym, zero_add]
@@ -660,11 +670,11 @@ private theorem exists_words_ge_wnw [Subsingleton β] {b : Fin (L + 1) → Block
       at hP1 hP2 ⊢ <;>
     omega
 
-/-! ### Helpers: from two tokens to any number of tokens -/
+/-! ### From two tokens to any number of tokens -/
 
 omit [DecidableEq d] [DecidableEq V] [Fintype dOut] in
 /-- **The first tokens of the output depend only on the first tokens of the input.** -/
-private theorem readFam_submatrix_wnw {n : ℕ} {b : Fin n → Block d} (χ : Normalization) {T T' : ℕ}
+theorem readFam_submatrix {n : ℕ} {b : Fin n → Block d} (χ : Normalization) {T T' : ℕ}
     (hT : T' ≤ T) (hc : ∀ ℓ (q : (b ℓ).Wt) (h : Matrix (Fin T) d ℝ),
       ((b ℓ).out T q h).submatrix (Fin.castLE hT) id
         = (b ℓ).out T' q (h.submatrix (Fin.castLE hT) id))
@@ -686,7 +696,7 @@ private theorem readFam_submatrix_wnw {n : ℕ} {b : Fin n → Block d} (χ : No
 omit [DecidableEq d] in
 /-- **The rank for `T ≥ 2` tokens is at least that for two tokens,** if the blocks are causal: a
 direction that is flat on all sequences of `T` words is flat on all sequences of two words. -/
-private theorem funDimWords_two_le_wnw {n : ℕ} {b : Fin n → Block d}
+theorem funDimWords_two_le {n : ℕ} {b : Fin n → Block d}
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) {χ : Normalization} (hχ : χ.Pos) {T : ℕ} (hT : 2 ≤ T)
     (hc : ∀ ℓ (q : (b ℓ).Wt) (h : Matrix (Fin T) d ℝ),
@@ -697,7 +707,7 @@ private theorem funDimWords_two_le_wnw {n : ℕ} {b : Fin n → Block d}
   have hle : LinearMap.ker (fderiv ℝ (onWords (readFam β (wordRead b χ T))) θ).toLinearMap
       ≤ LinearMap.ker (fderiv ℝ (onWords (readFam β (wordRead b χ 2))) θ).toLinearMap := by
     intro η hη
-    refine (mem_ker_onWords_wnw hb hχ 2 θ η).2 fun c' => ?_
+    refine (mem_ker_onWords hb hχ 2 θ η).2 fun c' => ?_
     -- the sequence `c'` with further words
     let c : Fin T → V := fun t => if ht : (t : ℕ) < 2 then c' ⟨t, ht⟩ else c' 0
     have hx : (Skips.oneHot c).submatrix (Fin.castLE hT) id = Skips.oneHot c' := by
@@ -714,17 +724,19 @@ private theorem funDimWords_two_le_wnw {n : ℕ} {b : Fin n → Block d}
           = fun θ => l (readFam β (wordRead b χ T) θ (Skips.oneHot c)) := by
       funext θ
       rw [← hx]
-      exact (readFam_submatrix_wnw χ hT hc θ (Skips.oneHot c)).symm
-    have h2 := l.hasFDerivAt.comp θ (analyticOnNhd_readFam_wnw hb hχ T (Skips.oneHot c) θ
+      exact (readFam_submatrix χ hT hc θ (Skips.oneHot c)).symm
+    have h2 := l.hasFDerivAt.comp θ (analyticOnNhd_readFam hb hχ T (Skips.oneHot c) θ
       (Set.mem_univ _)).differentiableAt.hasFDerivAt
     have h3 : fderiv ℝ (fun θ => l (readFam β (wordRead b χ T) θ (Skips.oneHot c))) θ η
         = l (fderiv ℝ (fun θ => readFam β (wordRead b χ T) θ (Skips.oneHot c)) θ η) :=
       DFunLike.congr_fun h2.fderiv η
-    rw [h1, h3, (mem_ker_onWords_wnw hb hχ T θ η).1 hη c, map_zero]
+    rw [h1, h3, (mem_ker_onWords hb hχ T θ η).1 hη c, map_zero]
   have h1 := Submodule.finrank_mono hle
   have h2 := funDimWords_add_finrank_ker (readFam (dOut := dOut) β (wordRead b χ T)) θ
   have h3 := funDimWords_add_finrank_ker (readFam (dOut := dOut) β (wordRead b χ 2)) θ
   omega
+
+end WordNetwork
 
 omit [Fintype V] [DecidableEq V] [Fintype dOut] in
 /-- **Proposition 8 (a) and (c) for abstract blocks** (see the header). -/
@@ -752,8 +764,8 @@ theorem exists_ae_funDimWords_wordRead [Subsingleton β] {b : Fin (L + 1) → Bl
   have hd : Fintype.card d ≤ Fintype.card (Option d) := by
     rw [Fintype.card_option]
     exact Nat.le_succ _
-  obtain ⟨n₁, hn₁⟩ := exists_words_ge_wnw (β := β) (dOut := d) hχ hb hp he h0 ht hsym le_rfl
-  obtain ⟨n₂, hn₂⟩ := exists_words_ge_wnw (β := β) (dOut := Option d) hχ hb hp he h0 ht hsym hd
+  obtain ⟨n₁, hn₁⟩ := exists_words_ge (β := β) (dOut := d) hχ hb hp he h0 ht hsym le_rfl
+  obtain ⟨n₂, hn₂⟩ := exists_words_ge (β := β) (dOut := Option d) hχ hb hp he h0 ht hsym hd
   refine ⟨max (Fintype.card d + 1) (max n₁ n₂), fun V _ _ hV => ?_⟩
   have hV0 : Fintype.card d + 1 ≤ Fintype.card V := (le_max_left _ _).trans hV
   have hV1 : n₁ ≤ Fintype.card V := ((le_max_left _ _).trans (le_max_right _ _)).trans hV
@@ -769,9 +781,9 @@ theorem exists_ae_funDimWords_wordRead [Subsingleton β] {b : Fin (L + 1) → Bl
             + Fintype.card d + (laterFree κ * χ.dim (Fintype.card d) + ∑ ℓ, sym ℓ))
           = Module.finrank ℝ (ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut) := by
     rintro dOut _ ⟨θ₀, h₀⟩ μ _
-    have h1 := funDimWords_two_le_wnw hb hχ hT (fun ℓ => (hs ℓ).causal T 2 hT) θ₀
+    have h1 := funDimWords_two_le hb hχ hT (fun ℓ => (hs ℓ).causal T 2 hT) θ₀
     filter_upwards [ae_funDimWords_ge μ (readFam β (wordRead b χ T))
-        (analyticOnNhd_readFam_wnw hb hχ T) θ₀,
+        (analyticOnNhd_readFam hb hχ T) θ₀,
       ae_funDimWords_wordRead_le hχ hχ₀ T hV0 hs hp h0 ht μ] with θ h2 h3
     omega
   -- one bound for all readouts
@@ -781,7 +793,7 @@ theorem exists_ae_funDimWords_wordRead [Subsingleton β] {b : Fin (L + 1) → Bl
             + Fintype.card d + (laterFree κ * χ.dim (Fintype.card d) + ∑ ℓ, sym ℓ))
           = Module.finrank ℝ (ReadParams (Matrix V d ℝ × BlockWts b) (d ⊕ β) dOut) :=
     fun dOut _ hOut μ _ => ae_funDimWords_readFam (wordRead b χ T)
-      (analyticOnNhd_wordRead_wnw hb hχ T) (key d (hn₁ V hV1)) (key (Option d) (hn₂ V hV2)) hOut μ
+      (analyticOnNhd_wordRead hb hχ T) (key d (hn₁ V hV1)) (key (Option d) (hn₂ V hV2)) hOut μ
   refine fun dOut _ _ μ _ => ⟨fun hOut => hall dOut hOut μ, fun hOut => ?_⟩
   -- with a softmax, one output less
   obtain ⟨o⟩ : Nonempty dOut := Fintype.card_pos_iff.1 (by omega)

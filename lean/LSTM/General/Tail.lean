@@ -210,7 +210,7 @@ theorem fderiv_tailOut_succ {b : Fin (L + 1) → Block d}
     congrArg r.B (hidden_succ b 2 (w + s • η) h (Fin.last L))))
   exact h3.trans (add_comm _ _)
 
-/-- An injective linear map of the later weights that carries the pairs of equation (13) to such
+/-- An injective linear map of the later weights that carries the pairs of equation (16) to such
 pairs gives a bound for the dimension. -/
 theorem finrank_pairs_le {r r' : Rest (Fin 2) d} (g : r.U →ₗ[ℝ] r'.U)
     (hg : Function.Injective g) (h : ∀ x ∈ r.pairs, (x.1, g x.2) ∈ r'.pairs) :
@@ -233,7 +233,7 @@ theorem finrank_commonKer_le {r r' : Rest (Fin 2) d} (g : r.U →ₗ[ℝ] r'.U)
     Subtype.ext (hg (congrArg Subtype.val hxy))
 
 /-- **The induction over the blocks,** from the last to the first: behind the blocks stands an end
-`r` whose pairs of equation (13) form a space of dimension at most `g`, and whose weights have no
+`r` whose pairs of equation (16) form a space of dimension at most `g`, and whose weights have no
 direction without effect. Then there are weights of the blocks at which the derivative of the output
 in the first hidden state is injective somewhere, with these bounds for the two dimensions. -/
 theorem exists_tailRest {g : ℕ} {r : Rest (Fin 2) d} (hr : r.Analytic) (hreg : r.Regular)
@@ -326,7 +326,7 @@ theorem exists_tailRest {g : ℕ} {r : Rest (Fin 2) d} (hr : r.Analytic) (hreg :
         omega
 
 /-- **The end of the network:** if the readout `D` has rank `d`, the derivative of `h ↦ χ(h) D` is
-injective, its pairs of equation (13) form a space of at most the dimension of `𝔤`, and every
+injective, its pairs of equation (16) form a space of at most the dimension of `𝔤`, and every
 direction of the readout has an effect. -/
 theorem readout_props [Fintype dOut] {χ : Normalization} (hχ : χ.Pos)
     {D : Matrix d dOut ℝ} (hD : D.rank = Fintype.card d) :

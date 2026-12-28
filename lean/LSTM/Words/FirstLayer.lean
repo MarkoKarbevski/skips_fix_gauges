@@ -6,22 +6,26 @@ import Mathlib.Analysis.SpecialFunctions.Artanh
 /-!
 # An LSTM layer that reads words
 
-Paper, Appendix C.2 and C.3, for the first layer of a network that reads words, an LSTM layer
+Paper, Appendix C.1 and C.2, for the first layer of a network that reads words, an LSTM layer
 without peephole weights and without a skip. "From now on a *word* is a word vector `e` together
 with rows `i, f, o, z ∈ ℝ^{1 × n}`, where the entries of `o` lie in `[-1, 1]`. Let `x = i ⊙ z`. For
-a sequence of two words `a, b` we have `m_1 = o_a tanh(x_a)`, `m_2 = o_b tanh(c)`, `c = f_b x_a +
-x_b`."
+a sequence of two words `a, b` we have, with the products taken entry by entry,
+`m_1 = o_a tanh(x_a)`, `m_2 = o_b tanh(c)`, `c = f_b x_a + x_b`."
 
 The layer writes `m P`. The rows `ι` of `P` are those of the identity, no row of `P` is zero, and
 the rows `m K` fill their space.
 
 * `lstm_readsWords`: **such a layer has the property that the theorem on words needs.**
+
+The steps of the proof are in the namespace `LSTM.WordLayer`.
 -/
 
 namespace LSTM
 
 open Matrix HyperLatent LinearHybrid Filter Topology
 open scoped Matrix.Norms.Elementwise
+
+namespace WordLayer
 
 section Words
 
@@ -31,7 +35,7 @@ variable {d n : Type} [Fintype n]
 
 /-- A word: a word vector `e` with the numbers `i, f, o` of the gates and the content `x = i z` of
 every cell. -/
-private structure Word (d n : Type) where
+structure Word (d n : Type) where
   e : d → ℝ
   i : n → ℝ
   f : n → ℝ
@@ -39,24 +43,24 @@ private structure Word (d n : Type) where
   x : n → ℝ
 
 /-- The motion of the content of a first word, when the arguments of the gates move by `α`. -/
-private noncomputable def xi (α : Word d n → Gate → n → ℝ) (w : Word d n) (j : n) : ℝ :=
+noncomputable def xi (α : Word d n → Gate → n → ℝ) (w : Word d n) (j : n) : ℝ :=
   (1 - w.i j) * w.x j * α w .i j + (w.i j - w.x j ^ 2 / w.i j) * α w .z j
 
 /-- The output of a first word. -/
-private noncomputable def out₁ (w : Word d n) (j : n) : ℝ := w.o j * Real.tanh (w.x j)
+noncomputable def out₁ (w : Word d n) (j : n) : ℝ := w.o j * Real.tanh (w.x j)
 
 /-- The content after a second word `b`, if `a` is the first one. -/
-private def cont₂ (a b : Word d n) (j : n) : ℝ := b.f j * a.x j + b.x j
+def cont₂ (a b : Word d n) (j : n) : ℝ := b.f j * a.x j + b.x j
 
 /-- The output of a second word `b`, if `a` is the first one. -/
-private noncomputable def out₂ (a b : Word d n) (j : n) : ℝ := b.o j * Real.tanh (cont₂ a b j)
+noncomputable def out₂ (a b : Word d n) (j : n) : ℝ := b.o j * Real.tanh (cont₂ a b j)
 
 /-- What the outputs of the first word add to the motion of the arguments of the second one. -/
-private noncomputable def back (L : Gate → Matrix n n ℝ) (a : Word d n) (g : Gate) : n → ℝ :=
+noncomputable def back (L : Gate → Matrix n n ℝ) (a : Word d n) (g : Gate) : n → ℝ :=
   out₁ a ᵥ* L g
 
 /-- The motion of the output of the second word `b` behind the first word `a`. -/
-private noncomputable def sec (α : Word d n → Gate → n → ℝ) (L : Gate → Matrix n n ℝ)
+noncomputable def sec (α : Word d n → Gate → n → ℝ) (L : Gate → Matrix n n ℝ)
     (a b : Word d n) (j : n) : ℝ :=
   b.o j * (1 - b.o j) * Real.tanh (cont₂ a b j) * (α b .o j + back L a .o j)
     + b.o j * (1 - Real.tanh (cont₂ a b j) ^ 2)
@@ -68,7 +72,7 @@ move by `α`, and the outputs that are read back by `L`. There are good words wi
 any numbers `f` and `o ≠ 0` and any content, and their numbers `i` can be varied a little; words
 with equal outputs move them, times `P`, by the same amount; and `α` is a function of the word
 vector where it does not move the forget gates. -/
-private structure Still (P : Matrix n d ℝ) (Good : Word d n → Prop)
+structure Still (P : Matrix n d ℝ) (Good : Word d n → Prop)
     (α : Word d n → Gate → n → ℝ) (L : Gate → Matrix n n ℝ) : Prop where
   row : ∀ j, P j ≠ 0
   ex : ∀ (e : d → ℝ) (f o x : n → ℝ), (∀ j, o j ≠ 0) → (∀ j, |o j| ≤ 1) → ∃ (i : n → ℝ) (ε : ℝ),
@@ -78,7 +82,7 @@ private structure Still (P : Matrix n d ℝ) (Good : Word d n → Prop)
   det : ∀ w w', w.e = w'.e → (∀ j, α w .f j = 0) → (∀ j, α w' .f j = 0) → α w = α w'
 
 /-- If `i ↦ (1 - i) x A + (i - x² / i) B` is constant near a point, then `A = B = 0`. -/
-private theorem eq_zero_of_vary {x A B i ε : ℝ} (hx : x ≠ 0) (hε : 0 < ε)
+theorem eq_zero_of_vary {x A B i ε : ℝ} (hx : x ≠ 0) (hε : 0 < ε)
     (h : ∀ i', |i' - i| < ε → i' ≠ 0 ∧ (1 - i') * x * A + (i' - x ^ 2 / i') * B
       = (1 - i) * x * A + (i - x ^ 2 / i) * B) : A = 0 ∧ B = 0 := by
   obtain ⟨h0, -⟩ := h i (by simpa using hε)
@@ -116,10 +120,10 @@ variable {P : Matrix n d ℝ} {Good : Word d n → Prop} {α : Word d n → Gate
   {L : Gate → Matrix n n ℝ}
 
 /-- The factor `1 - tanh²` is not zero. -/
-private theorem slope_ne (x : ℝ) : 1 - Real.tanh x ^ 2 ≠ 0 := (one_sub_tanh_sq_pos_lstm x).ne'
+theorem slope_ne (x : ℝ) : 1 - Real.tanh x ^ 2 ≠ 0 := (one_sub_tanh_sq_pos_lstm x).ne'
 
 /-- Two motions that differ only at the cell `k` are equal there, too. -/
-private theorem eq_at (h : Still P Good α L) {u v : n → ℝ} (huv : u ᵥ* P = v ᵥ* P) (k : n)
+theorem eq_at (h : Still P Good α L) {u v : n → ℝ} (huv : u ᵥ* P = v ᵥ* P) (k : n)
     (hoff : ∀ j, j ≠ k → u j = v j) : u k = v k := by
   classical
   have h1 : (u - v) ᵥ* P = 0 := by rw [sub_vecMul, huv, sub_self]
@@ -132,13 +136,13 @@ private theorem eq_at (h : Still P Good α L) {u v : n → ℝ} (huv : u ᵥ* P 
   exact (mul_eq_zero.1 h2).resolve_left (sub_ne_zero.2 hne)
 
 /-- A good word with the given word vector, numbers and content. -/
-private theorem word (h : Still P Good α L) (e : d → ℝ) (f x : n → ℝ) :
+theorem word (h : Still P Good α L) (e : d → ℝ) (f x : n → ℝ) :
     ∃ i, Good ⟨e, i, f, fun _ => 1, x⟩ := by
   obtain ⟨i, ε, hε, h1⟩ := h.ex e f (fun _ => 1) x (fun _ => one_ne_zero) (fun _ => by simp)
   exact ⟨i, (h1 i fun j => by simpa using hε).2⟩
 
 /-- The motion of the output of an open word. -/
-private theorem sec_open (a : Word d n) {b : Word d n} (hb : b.o = fun _ => 1) (j : n) :
+theorem sec_open (a : Word d n) {b : Word d n} (hb : b.o = fun _ => 1) (j : n) :
     sec α L a b j = (1 - Real.tanh (cont₂ a b j) ^ 2)
       * (b.f j * (1 - b.f j) * a.x j * (α b .f j + back L a .f j) + b.f j * xi α a j + xi α b j
         + (1 - b.i j) * b.x j * back L a .i j + (b.i j - b.x j ^ 2 / b.i j) * back L a .z j) := by
@@ -147,7 +151,7 @@ private theorem sec_open (a : Word d n) {b : Word d n} (hb : b.o = fun _ => 1) (
   ring
 
 /-- Step 1: open words with the same content have the same motion of their content. -/
-private theorem xi_eq (h : Still P Good α L) {a a' : Word d n} (ha : Good a) (ha' : Good a')
+theorem xi_eq (h : Still P Good α L) {a a' : Word d n} (ha : Good a) (ha' : Good a')
     (ho : a.o = fun _ => 1) (ho' : a'.o = fun _ => 1) (hx : a.x = a'.x) (k : n) :
     xi α a k = xi α a' k := by
   classical
@@ -169,7 +173,7 @@ private theorem xi_eq (h : Still P Good α L) {a a' : Word d n} (ha : Good a) (h
   linarith
 
 /-- What is read back vanishes if it does so behind all open words. -/
-private theorem read_eq_zero (h : Still P Good α L) {g : Gate} {k : n}
+theorem read_eq_zero (h : Still P Good α L) {g : Gate} {k : n}
     (hk : ∀ a, Good a → (a.o = fun _ => 1) → back L a g k = 0) (l : n) : L g l k = 0 := by
   classical
   obtain ⟨i, ha⟩ := h.word 0 0 (fun j => if j = l then 1 else 0)
@@ -180,7 +184,7 @@ private theorem read_eq_zero (h : Still P Good α L) {g : Gate} {k : n}
   exact (mul_eq_zero.1 h1).resolve_left (tanh_pos_lstm one_pos).ne'
 
 /-- Step 2: the input gates and the new contents do not read back the outputs. -/
-private theorem read_i_z (h : Still P Good α L) (l k : n) : L .i l k = 0 ∧ L .z l k = 0 := by
+theorem read_i_z (h : Still P Good α L) (l k : n) : L .i l k = 0 ∧ L .z l k = 0 := by
   classical
   have key : ∀ a, Good a → (a.o = fun _ => 1) → back L a .i k = 0 ∧ back L a .z k = 0 := by
     intro a ha ho
@@ -223,14 +227,14 @@ private theorem read_i_z (h : Still P Good α L) (l k : n) : L .i l k = 0 ∧ L 
     h.read_eq_zero (fun a ha ho => (key a ha ho).2) l⟩
 
 /-- The input gates and the new contents do not move with the outputs before them. -/
-private theorem back_i_z (h : Still P Good α L) (a : Word d n) (k : n) :
+theorem back_i_z (h : Still P Good α L) (a : Word d n) (k : n) :
     back L a .i k = 0 ∧ back L a .z k = 0 := by
   constructor
   · exact Finset.sum_eq_zero fun l _ => mul_eq_zero_of_right _ (h.read_i_z l k).1
   · exact Finset.sum_eq_zero fun l _ => mul_eq_zero_of_right _ (h.read_i_z l k).2
 
 /-- The motion of the output of an open word, after step 2. -/
-private theorem sec_open' (h : Still P Good α L) (a : Word d n) {b : Word d n}
+theorem sec_open' (h : Still P Good α L) (a : Word d n) {b : Word d n}
     (hb : b.o = fun _ => 1) (j : n) :
     sec α L a b j = (1 - Real.tanh (cont₂ a b j) ^ 2)
       * (b.f j * (1 - b.f j) * a.x j * (α b .f j + back L a .f j) + b.f j * xi α a j
@@ -240,7 +244,7 @@ private theorem sec_open' (h : Still P Good α L) (a : Word d n) {b : Word d n}
 
 /-- Step 3: the motion of the content of an open word is, for every cell, an additive function of
 the content of this cell. -/
-private theorem exists_additive (h : Still P Good α L) : ∃ X : n → ℝ → ℝ,
+theorem exists_additive (h : Still P Good α L) : ∃ X : n → ℝ → ℝ,
     (∀ a, Good a → (a.o = fun _ => 1) → ∀ k, xi α a k = X k (a.x k)) ∧
       ∀ k s t, X k (s + t) = X k s + X k t := by
   classical
@@ -317,7 +321,7 @@ private theorem exists_additive (h : Still P Good α L) : ∃ X : n → ℝ → 
 
 /-- Step 4: behind an open word, the forget gates with the numbers `0`, `1` and `2` give an equation
 for the motion of their arguments. -/
-private theorem forget_eq (h : Still P Good α L) {a b : Word d n} (ha : Good a) (hb : Good b)
+theorem forget_eq (h : Still P Good α L) {a b : Word d n} (ha : Good a) (hb : Good b)
     (ho : a.o = fun _ => 1) (hbo : b.o = fun _ => 1)
     (hf : ∀ j, b.f j = 0 ∨ b.f j = 1 ∨ b.f j = 2) :
     (fun j => (1 - Real.tanh (cont₂ a b j) ^ 2)
@@ -352,7 +356,7 @@ private theorem forget_eq (h : Still P Good α L) {a b : Word d n} (ha : Good a)
   rw [h2, sub_vecMul, h1, sub_self]
 
 /-- Step 4 (i): the forget gates do not read back the outputs. -/
-private theorem read_f (h : Still P Good α L) (l k : n) : L .f l k = 0 := by
+theorem read_f (h : Still P Good α L) (l k : n) : L .f l k = 0 := by
   classical
   obtain ⟨i, hb⟩ := h.word 0 (fun j => if j = k then 2 else 0) 0
   obtain ⟨b, hbe⟩ : ∃ b : Word d n, b = ⟨0, i, fun j => if j = k then 2 else 0, fun _ => 1, 0⟩ :=
@@ -408,11 +412,11 @@ private theorem read_f (h : Still P Good α L) (l k : n) : L .f l k = 0 := by
     exact (mul_eq_zero.1 h7).resolve_left ht
 
 /-- The forget gates do not move with the outputs before them. -/
-private theorem back_f (h : Still P Good α L) (a : Word d n) (k : n) : back L a .f k = 0 :=
+theorem back_f (h : Still P Good α L) (a : Word d n) (k : n) : back L a .f k = 0 :=
   Finset.sum_eq_zero fun l _ => mul_eq_zero_of_right _ (h.read_f l k)
 
 /-- Step 4 (ii): the arguments of the forget gates stand still at open words with `f = 2`. -/
-private theorem arg_f (h : Still P Good α L) {b : Word d n} (hb : Good b)
+theorem arg_f (h : Still P Good α L) {b : Word d n} (hb : Good b)
     (hbo : b.o = fun _ => 1) (hbf : ∀ j, b.f j = 2) (k : n) : α b .f k = 0 := by
   classical
   obtain ⟨i', ha⟩ := h.word 0 0 (fun j => if j = k then 1 else 0)
@@ -426,7 +430,7 @@ private theorem arg_f (h : Still P Good α L) {b : Word d n} (hb : Good b)
 
 /-- Step 5: at every word vector there is an open word whose arguments of `i`, `f` and `z` stand
 still, and the contents of all open words stand still. -/
-private theorem open_still (h : Still P Good α L) :
+theorem open_still (h : Still P Good α L) :
     (∀ e, ∃ b, b.e = e ∧ Good b ∧ (b.o = fun _ => 1) ∧ (∀ j, b.f j = 2) ∧
       ∀ j, α b .f j = 0 ∧ α b .i j = 0 ∧ α b .z j = 0) ∧
     ∀ a, Good a → (a.o = fun _ => 1) → ∀ k, xi α a k = 0 := by
@@ -468,14 +472,14 @@ private theorem open_still (h : Still P Good α L) :
       rw [← h6, xi, (h5 k).2.1, (h5 k).2.2, mul_zero, mul_zero, add_zero]
 
 /-- Behind any good word, nothing moves at an open word with `f = 0`. -/
-private theorem sec_closed (h : Still P Good α L) (a : Word d n) {b : Word d n} (hb : Good b)
+theorem sec_closed (h : Still P Good α L) (a : Word d n) {b : Word d n} (hb : Good b)
     (hbo : b.o = fun _ => 1) (hbf : ∀ j, b.f j = 0) : sec α L a b = 0 := by
   funext j
   rw [h.sec_open' a hbo, hbf, h.open_still.2 b hb hbo]
   simp
 
 /-- Step 6 (i): the contents of all good words stand still. -/
-private theorem xi_eq_zero (h : Still P Good α L) {b : Word d n} (hb : Good b) (k : n) :
+theorem xi_eq_zero (h : Still P Good α L) {b : Word d n} (hb : Good b) (k : n) :
     xi α b k = 0 := by
   classical
   obtain ⟨i₁, g₁⟩ := h.word 0 (fun j => if j = k then 1 else 0)
@@ -495,14 +499,14 @@ private theorem xi_eq_zero (h : Still P Good α L) {b : Word d n} (hb : Good b) 
   simpa using h3
 
 /-- Half of a value of `tanh` is a value of `tanh`. -/
-private theorem exists_tanh_half (x : ℝ) : ∃ y, Real.tanh y = 1 / 2 * Real.tanh x := by
+theorem exists_tanh_half (x : ℝ) : ∃ y, Real.tanh y = 1 / 2 * Real.tanh x := by
   have h1 : Real.tanh x < 1 := Real.tanh_lt_one x
   have h2 : -1 < Real.tanh x := Real.neg_one_lt_tanh x
   exact ⟨Real.artanh (1 / 2 * Real.tanh x), Real.tanh_artanh ⟨by linarith, by linarith⟩⟩
 
 /-- Step 6: a word `b` with the numbers `o = 1`, but `1/2` at the cell `k`, stands behind an open
 word `a` with the same motion as if nothing moved. -/
-private theorem half_eq (h : Still P Good α L) {a b : Word d n} (ha : Good a) (hb : Good b)
+theorem half_eq (h : Still P Good α L) {a b : Word d n} (ha : Good a) (hb : Good b)
     {k : n} (hk : b.o k = 1 / 2) (hj : ∀ j, j ≠ k → b.o j = 1) : sec α L a b ᵥ* P = 0 := by
   have h1 : ∀ j, ∃ y, Real.tanh y = b.o j * Real.tanh (cont₂ a b j) := by
     intro j
@@ -519,7 +523,7 @@ private theorem half_eq (h : Still P Good α L) {a b : Word d n} (ha : Good a) (
   rw [h2, h.sec_closed a g rfl fun _ => rfl, zero_vecMul]
 
 /-- The motion of the output of a second word, when all contents stand still. -/
-private theorem sec_good (h : Still P Good α L) {a b : Word d n} (ha : Good a) (hb : Good b)
+theorem sec_good (h : Still P Good α L) {a b : Word d n} (ha : Good a) (hb : Good b)
     (j : n) : sec α L a b j
       = b.o j * (1 - b.o j) * Real.tanh (cont₂ a b j) * (α b .o j + back L a .o j)
         + b.o j * (1 - Real.tanh (cont₂ a b j) ^ 2)
@@ -528,7 +532,7 @@ private theorem sec_good (h : Still P Good α L) {a b : Word d n} (ha : Good a) 
   ring
 
 /-- Step 6 (ii): the output gates do not read back the outputs. -/
-private theorem read_o (h : Still P Good α L) (l k : n) : L .o l k = 0 := by
+theorem read_o (h : Still P Good α L) (l k : n) : L .o l k = 0 := by
   classical
   have ho : ∀ j, (if j = k then 1 / 2 else 1 : ℝ) ≠ 0 := fun j => by split_ifs <;> norm_num
   have ho' : ∀ j, |(if j = k then 1 / 2 else 1 : ℝ)| ≤ 1 := fun j => by
@@ -562,7 +566,7 @@ private theorem read_o (h : Still P Good α L) (l k : n) : L .o l k = 0 := by
 
 /-- Step 6 (iii): at every word vector and every cell `k` there is a word at which the arguments of
 the forget gates and that of the output gate of `k` stand still. -/
-private theorem arg_o (h : Still P Good α L) (e : d → ℝ) (k : n) :
+theorem arg_o (h : Still P Good α L) (e : d → ℝ) (k : n) :
     ∃ b, b.e = e ∧ (∀ j, α b .f j = 0) ∧ α b .o k = 0 := by
   classical
   have ho : ∀ j, (if j = k then 1 / 2 else 1 : ℝ) ≠ 0 := fun j => by split_ifs <;> norm_num
@@ -618,7 +622,7 @@ private theorem arg_o (h : Still P Good α L) (e : d → ℝ) (k : n) :
 
 /-- **What part C gives:** no gate reads back the outputs, at every word vector there is a word at
 which no argument moves, and the contents of all good words stand still. -/
-private theorem conclusion (h : Still P Good α L) : (∀ g, L g = 0) ∧
+theorem conclusion (h : Still P Good α L) : (∀ g, L g = 0) ∧
     (∀ e, ∃ w, w.e = e ∧ α w = 0) ∧ ∀ w, Good w → ∀ j, xi α w j = 0 := by
   refine ⟨fun g => Matrix.ext fun l k => ?_, fun e => ?_, fun w hw => h.xi_eq_zero hw⟩
   · cases g with
@@ -648,25 +652,25 @@ variable {d n : Type} [Fintype d] [Fintype n]
 /-! ### Words at which the first output determines the motion of the word vector -/
 
 /-- The motion of the output of a first word `w`, when the arguments of the gates move by `a`. -/
-private noncomputable def first (w : Word d n) (a : Gate → n → ℝ) (j : n) : ℝ :=
+noncomputable def first (w : Word d n) (a : Gate → n → ℝ) (j : n) : ℝ :=
   w.o j * (1 - w.o j) * Real.tanh (w.x j) * a .o j
     + w.o j * (1 - Real.tanh (w.x j) ^ 2)
       * ((1 - w.i j) * w.x j * a .i j + (w.i j - w.x j ^ 2 / w.i j) * a .z j)
 
 /-- **A visible word:** the motion of its output, times `P`, determines the motion of the word
 vector. -/
-private def Visible (W : Matrix d (Gate × n) ℝ) (P : Matrix n d ℝ) (w : Word d n) : Prop :=
+def Visible (W : Matrix d (Gate × n) ℝ) (P : Matrix n d ℝ) (w : Word d n) : Prop :=
   ∀ u : d → ℝ, first w (fun g j => (u ᵥ* W) (g, j)) ᵥ* P = 0 → u = 0
 
 /-- The matrix of the map from the motion of the word vector to that of the output, times `P`. -/
-private noncomputable def visMat (W : Matrix d (Gate × n) ℝ) (P : Matrix n d ℝ) (o x i : n → ℝ) :
+noncomputable def visMat (W : Matrix d (Gate × n) ℝ) (P : Matrix n d ℝ) (o x i : n → ℝ) :
     Matrix d d ℝ :=
   Matrix.of fun l m => ∑ j, (o j * (1 - o j) * Real.tanh (x j) * W l (.o, j)
     + o j * (1 - Real.tanh (x j) ^ 2)
       * ((1 - i j) * x j * W l (.i, j) + (i j - x j ^ 2 / i j) * W l (.z, j))) * P j m
 
 /-- A word is visible if this matrix is invertible. -/
-private theorem visible_of_det [DecidableEq d] {W : Matrix d (Gate × n) ℝ} {P : Matrix n d ℝ}
+theorem visible_of_det [DecidableEq d] {W : Matrix d (Gate × n) ℝ} {P : Matrix n d ℝ}
     {e : d → ℝ} {i f o x : n → ℝ} (h : (visMat W P o x i).det ≠ 0) :
     Visible W P ⟨e, i, f, o, x⟩ := by
   intro u hu
@@ -680,24 +684,24 @@ private theorem visible_of_det [DecidableEq d] {W : Matrix d (Gate × n) ℝ} {P
     exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => by ring
 
 /-- The numbers `i` that make the output of a word visible, for small `t > 0`. -/
-private noncomputable def goodI (R : n → Prop) [DecidablePred R] (x : n → ℝ) (t : ℝ) (j : n) : ℝ :=
+noncomputable def goodI (R : n → Prop) [DecidablePred R] (x : n → ℝ) (t : ℝ) (j : n) : ℝ :=
   if R j then (if x j = 0 then t⁻¹ else t) else if x j = 0 then t else |x j|
 
 /-- The factor of the columns of the input gates, times `t`. -/
-private noncomputable def polyI (R : n → Prop) [DecidablePred R] (o x : n → ℝ) (t : ℝ) (j : n) :
+noncomputable def polyI (R : n → Prop) [DecidablePred R] (o x : n → ℝ) (t : ℝ) (j : n) :
     ℝ :=
   o j * (1 - Real.tanh (x j) ^ 2)
     * (if x j = 0 then 0 else if R j then t * (1 - t) * x j else t * (1 - |x j|) * x j)
 
 /-- The factor of the columns of the new contents, times `t`. -/
-private noncomputable def polyZ (R : n → Prop) [DecidablePred R] (o x : n → ℝ) (t : ℝ) (j : n) :
+noncomputable def polyZ (R : n → Prop) [DecidablePred R] (o x : n → ℝ) (t : ℝ) (j : n) :
     ℝ :=
   o j * (1 - Real.tanh (x j) ^ 2)
     * (if R j then (if x j = 0 then 1 else t ^ 2 - x j ^ 2) else if x j = 0 then t ^ 2 else 0)
 
 /-- **There are visible words** with any word vector, any numbers `f` and `o ≠ 0` and any content,
 and their numbers `i` can be varied a little. -/
-private theorem exists_visible [DecidableEq d] {W : Matrix d (Gate × n) ℝ} {P : Matrix n d ℝ}
+theorem exists_visible [DecidableEq d] {W : Matrix d (Gate × n) ℝ} {P : Matrix n d ℝ}
     {ι : d → n} (hι : P.submatrix ι id = 1)
     (hdet : (Matrix.of fun l k => W l (Gate.z, ι k)).det ≠ 0) (e : d → ℝ) (f o x : n → ℝ)
     (ho : ∀ j, o j ≠ 0) : ∃ (i : n → ℝ) (ε : ℝ), 0 < ε ∧ ∀ i' : n → ℝ, (∀ j, |i' j - i j| < ε) →
@@ -832,17 +836,17 @@ variable {d n ρ : Type} [Fintype d] [Fintype n] [Fintype ρ]
 /-! ### The normalization, row by row -/
 
 /-- The normalization of one row. -/
-private noncomputable def rowMap : Normalization → (d → ℝ) → d → ℝ
+noncomputable def rowMap : Normalization → (d → ℝ) → d → ℝ
   | .none, x => x
   | .rms ε, x => Skips.rmsRow ε x
 
 /-- A normalization acts on every row by itself. -/
-private theorem map_eq_rowMap {T : Type} (χ : Normalization) (h : Matrix T d ℝ) (t : T) :
+theorem map_eq_rowMap {T : Type} (χ : Normalization) (h : Matrix T d ℝ) (t : T) :
     χ.map h t = rowMap χ (h t) := by
   cases χ <;> rfl
 
 /-- The normalization of one row is differentiable. -/
-private theorem differentiableAt_rowMap {χ : Normalization} (hχ : χ.Pos) (x : d → ℝ) :
+theorem differentiableAt_rowMap {χ : Normalization} (hχ : χ.Pos) (x : d → ℝ) :
     DifferentiableAt ℝ (rowMap χ) x := by
   cases χ with
   | none => exact differentiableAt_id
@@ -851,7 +855,7 @@ private theorem differentiableAt_rowMap {χ : Normalization} (hχ : χ.Pos) (x :
       (fun l => analyticAt_pi_iff.1 analyticAt_id l) l).differentiableAt
 
 /-- The motion of a row under a normalization depends only on this row and its motion. -/
-private theorem fderiv_rowMap {T : Type} [Fintype T] {χ : Normalization} (hχ : χ.Pos)
+theorem fderiv_rowMap {T : Type} [Fintype T] {χ : Normalization} (hχ : χ.Pos)
     (h w : Matrix T d ℝ) (t : T) :
     fderiv ℝ (χ.map : Matrix T d ℝ → Matrix T d ℝ) h w t = fderiv ℝ (rowMap χ) (h t) (w t) := by
   have h1 : (χ.map : Matrix T d ℝ → Matrix T d ℝ) = onRows (rowMap χ) := by
@@ -860,7 +864,7 @@ private theorem fderiv_rowMap {T : Type} [Fintype T] {χ : Normalization} (hχ :
   rfl
 
 /-- The derivative of the normalization of a row is injective. -/
-private theorem injective_rowMap {χ : Normalization} (hχ : χ.Pos) (x : d → ℝ) :
+theorem injective_rowMap {χ : Normalization} (hχ : χ.Pos) (x : d → ℝ) :
     Function.Injective (fderiv ℝ (rowMap χ) x) := by
   intro u u' huu
   have h1 := injective_fderiv_map (T := Unit) hχ (Matrix.of fun _ => x)
@@ -873,13 +877,13 @@ private theorem injective_rowMap {χ : Normalization} (hχ : χ.Pos) (x : d → 
 /-! ### The equation of a flat direction on two words, with independent numbers -/
 
 /-- The directions of the weights of the layer and of the part of the network after it. -/
-private abbrev Dir (ρ : Type) [Fintype ρ] (p : Slot (Peep × n → ℝ)) (write : Slot (Matrix n d ℝ))
+abbrev Dir (ρ : Type) [Fintype ρ] (p : Slot (Peep × n → ℝ)) (write : Slot (Matrix n d ℝ))
     (skip : Slot (Matrix d d ℝ)) (r : Rest (Fin 2) d) : Type :=
   ((Matrix d (Gate × n) ℝ × Matrix ρ (Gate × n) ℝ × (Gate × n → ℝ) × p.Q) × write.Q × skip.Q) × r.U
 
 /-- **The motion of the output of the network on two tokens,** times `μ`, as a function of `μ`, of
 the hidden state and of the numbers. The first unknown is the motion of the hidden state. -/
-private noncomputable def stepMap (p : Slot (Peep × n → ℝ)) (write : Slot (Matrix n d ℝ))
+noncomputable def stepMap (p : Slot (Peep × n → ℝ)) (write : Slot (Matrix n d ℝ))
     (skip : Slot (Matrix d d ℝ)) (r : Rest (Fin 2) d) (W : Matrix d (Gate × n) ℝ)
     (K : Matrix n ρ ℝ) (P : Matrix n d ℝ) (χ : Normalization)
     (x : ℝ × Matrix (Fin 2) d ℝ × (Fin 2 × (Gate × n) → ℝ)) :
@@ -909,39 +913,39 @@ private noncomputable def stepMap (p : Slot (Peep × n → ℝ)) (write : Slot (
       RingHom.id_apply]
 
 /-- The numbers of the cells at a word. -/
-private noncomputable def num (w : Word d n) (j : n) : Gate → ℝ :=
+noncomputable def num (w : Word d n) (j : n) : Gate → ℝ :=
   gateNum (w.i j) (w.f j) (w.o j) (w.x j / w.i j)
 
 /-- The numbers of a sequence of two words. -/
-private noncomputable def nums (a : Fin 2 → Word d n) (i : Fin 2 × (Gate × n)) : ℝ :=
+noncomputable def nums (a : Fin 2 → Word d n) (i : Fin 2 × (Gate × n)) : ℝ :=
   num (a i.1) i.2.2 i.2.1
 
 /-- The words that are used: no number `i` vanishes, the numbers `o` lie in `[-1, 1]`, and they are
 visible. -/
-private structure Nice (W : Matrix d (Gate × n) ℝ) (P : Matrix n d ℝ) (w : Word d n) : Prop where
+structure Nice (W : Matrix d (Gate × n) ℝ) (P : Matrix n d ℝ) (w : Word d n) : Prop where
   i_ne : ∀ j, w.i j ≠ 0
   o_le : ∀ j, |w.o j| ≤ 1
   visible : Visible W P w
 
 /-- The motion of the arguments of the gates at a word, when its word vector moves by `δ` and the
 weights along `(Ẇ, ḃ)`. -/
-private noncomputable def argMove (χ : Normalization) (W W' : Matrix d (Gate × n) ℝ)
+noncomputable def argMove (χ : Normalization) (W W' : Matrix d (Gate × n) ℝ)
     (b' : Gate × n → ℝ) (δ : Word d n → d → ℝ) (w : Word d n) (g : Gate) (j : n) : ℝ :=
   (fderiv ℝ (rowMap χ) w.e (δ w) ᵥ* W + rowMap χ w.e ᵥ* W') (g, j) + b' (g, j)
 
 /-- The columns of a gate. -/
-private def colsOf {l : Type} (R : Matrix l (Gate × n) ℝ) (g : Gate) : Matrix l n ℝ :=
+def colsOf {l : Type} (R : Matrix l (Gate × n) ℝ) (g : Gate) : Matrix l n ℝ :=
   Matrix.of fun a j => R a (g, j)
 
 omit [Fintype d] [Fintype n] in
 /-- The content of a first word. -/
-private theorem newC_num {w : Word d n} (hw : ∀ j, w.i j ≠ 0) (c : ℝ) (j : n) :
+theorem newC_num {w : Word d n} (hw : ∀ j, w.i j ≠ 0) (c : ℝ) (j : n) :
     newC (num w j) c = w.f j * c + w.x j := by
   rw [num, newC_gateNum, mul_div_cancel₀ _ (hw j)]
 
 omit [Fintype d] [Fintype n] in
 /-- The motion of the content of a word. -/
-private theorem moveC_num {w : Word d n} (hw : ∀ j, w.i j ≠ 0) (c γ : ℝ) (a : Gate → ℝ) (j : n) :
+theorem moveC_num {w : Word d n} (hw : ∀ j, w.i j ≠ 0) (c γ : ℝ) (a : Gate → ℝ) (j : n) :
     moveC (num w j) c a (fun _ => 0) γ = w.f j * (1 - w.f j) * a .f * c + w.f j * γ
       + ((1 - w.i j) * w.x j * a .i + (w.i j - w.x j ^ 2 / w.i j) * a .z) := by
   have h1 := hw j
@@ -951,7 +955,7 @@ private theorem moveC_num {w : Word d n} (hw : ∀ j, w.i j ≠ 0) (c γ : ℝ) 
 
 omit [Fintype d] [Fintype n] in
 /-- The motion of the output of a word. -/
-private theorem moveM_num {w : Word d n} (hw : ∀ j, w.i j ≠ 0) (c γ : ℝ) (a : Gate → ℝ) (j : n) :
+theorem moveM_num {w : Word d n} (hw : ∀ j, w.i j ≠ 0) (c γ : ℝ) (a : Gate → ℝ) (j : n) :
     moveM (num w j) c a (fun _ => 0) γ
       = w.o j * (1 - w.o j) * Real.tanh (w.f j * c + w.x j) * a .o
         + w.o j * (1 - Real.tanh (w.f j * c + w.x j) ^ 2)
@@ -964,7 +968,7 @@ private theorem moveM_num {w : Word d n} (hw : ∀ j, w.i j ≠ 0) (c γ : ℝ) 
 
 omit [Fintype d] [Fintype n] in
 /-- The outputs on two words. -/
-private theorem lstmM_nums {a : Fin 2 → Word d n} (h : ∀ t j, (a t).i j ≠ 0) :
+theorem lstmM_nums {a : Fin 2 → Word d n} (h : ∀ t j, (a t).i j ≠ 0) :
     lstmM (nums a) = Matrix.of fun t => if t = 0 then out₁ (a 0) else out₂ (a 0) (a 1) := by
   refine Matrix.ext fun t j => ?_
   fin_cases t
@@ -976,11 +980,11 @@ private theorem lstmM_nums {a : Fin 2 → Word d n} (h : ∀ t j, (a t).i j ≠ 
     rfl
 
 /-- The motion of the output of the first token. -/
-private theorem cellMove_first (s₀ s₁ : Gate → ℝ) (a : Fin 2 → Gate → ℝ) (q : Peep → ℝ) :
+theorem cellMove_first (s₀ s₁ : Gate → ℝ) (a : Fin 2 → Gate → ℝ) (q : Peep → ℝ) :
     cellMove s₀ s₁ a q 0 = moveM s₀ 0 (a 0) q 0 := rfl
 
 /-- The motion of the output of the second token. -/
-private theorem cellMove_second (s₀ s₁ : Gate → ℝ) (a : Fin 2 → Gate → ℝ) (q : Peep → ℝ) :
+theorem cellMove_second (s₀ s₁ : Gate → ℝ) (a : Fin 2 → Gate → ℝ) (q : Peep → ℝ) :
     cellMove s₀ s₁ a q 1 = moveM s₁ (newC s₀ 0) (a 1) q (moveC s₀ 0 (a 0) q 0) := rfl
 
 variable {p : Slot (Peep × n → ℝ)} {write : Slot (Matrix n d ℝ)} {skip : Slot (Matrix d d ℝ)}
@@ -988,7 +992,7 @@ variable {p : Slot (Peep × n → ℝ)} {write : Slot (Matrix n d ℝ)} {skip : 
   {χ : Normalization}
 
 /-- The motion of the outputs on two words. -/
-private theorem lstmMove_nums (hp : p.lin = 0) (hχ : χ.Pos) {a : Fin 2 → Word d n}
+theorem lstmMove_nums (hp : p.lin = 0) (hχ : χ.Pos) {a : Fin 2 → Word d n}
     (h : ∀ t j, (a t).i j ≠ 0) (δ : Word d n → d → ℝ)
     (w' : Matrix d (Gate × n) ℝ × Matrix ρ (Gate × n) ℝ × (Gate × n → ℝ) × p.Q) :
     lstmMove p W K (χ.map (Matrix.of fun t => (a t).e)) (nums a)
@@ -1048,16 +1052,16 @@ private theorem lstmMove_nums (hp : p.lin = 0) (hχ : χ.Pos) {a : Fin 2 → Wor
   · exact e1 j
 
 /-- The outputs on the words `a, b`. -/
-private noncomputable def outs (a b : Word d n) : Matrix (Fin 2) n ℝ :=
+noncomputable def outs (a b : Word d n) : Matrix (Fin 2) n ℝ :=
   Matrix.of fun t => if t = 0 then out₁ a else out₂ a b
 
 /-- The motion of the outputs on the words `a, b`. -/
-private noncomputable def moves (α : Word d n → Gate → n → ℝ) (L : Gate → Matrix n n ℝ)
+noncomputable def moves (α : Word d n → Gate → n → ℝ) (L : Gate → Matrix n n ℝ)
     (a b : Word d n) : Matrix (Fin 2) n ℝ :=
   Matrix.of fun t => if t = 0 then first a (α a) else sec α L a b
 
 /-- The motion of the output of the network on two words, with independent numbers and `μ = 1`. -/
-private theorem stepMap_nums (hp : p.lin = 0) (hχ : χ.Pos) {a : Fin 2 → Word d n}
+theorem stepMap_nums (hp : p.lin = 0) (hχ : χ.Pos) {a : Fin 2 → Word d n}
     (ha : ∀ t j, (a t).i j ≠ 0) (δ : Word d n → d → ℝ) (η : Dir ρ p write skip r) :
     stepMap p write skip r W K P χ (1, Matrix.of fun t => (a t).e, nums a)
         (Matrix.of fun t => δ (a t), η)
@@ -1076,13 +1080,13 @@ private theorem stepMap_nums (hp : p.lin = 0) (hχ : χ.Pos) {a : Fin 2 → Word
 
 /-- A direction `η` that is flat, with the motions `δ` of the word vectors, on all sequences of two
 nice words. -/
-private def IsFlat (W : Matrix d (Gate × n) ℝ) (K : Matrix n ρ ℝ) (P : Matrix n d ℝ)
+def IsFlat (W : Matrix d (Gate × n) ℝ) (K : Matrix n ρ ℝ) (P : Matrix n d ℝ)
     (χ : Normalization) (δ : Word d n → d → ℝ) (η : Dir ρ p write skip r) : Prop :=
   ∀ a : Fin 2 → Word d n, (∀ t, Nice W P (a t)) → stepMap p write skip r W K P χ
     (1, Matrix.of fun t => (a t).e, nums a) (Matrix.of fun t => δ (a t), η) = 0
 
 /-- The equation of a flat direction on two words. -/
-private theorem IsFlat.eq (hp : p.lin = 0) (hχ : χ.Pos) {δ : Word d n → d → ℝ}
+theorem IsFlat.eq (hp : p.lin = 0) (hχ : χ.Pos) {δ : Word d n → d → ℝ}
     {η : Dir ρ p write skip r} (h : IsFlat W K P χ δ η) {a b : Word d n} (ha : Nice W P a)
     (hb : Nice W P b) :
     fderiv ℝ r.B (outs a b * P) (moves (argMove χ W η.1.1.1 η.1.1.2.2.1 δ)
@@ -1097,7 +1101,7 @@ private theorem IsFlat.eq (hp : p.lin = 0) (hχ : χ.Pos) {δ : Word d n → d �
 
 omit [Fintype d] [Fintype n] in
 /-- The outputs of the cells lie in `[-1, 1]`. -/
-private theorem outs_le {a b : Word d n} (ha : ∀ j, |a.o j| ≤ 1) (hb : ∀ j, |b.o j| ≤ 1)
+theorem outs_le {a b : Word d n} (ha : ∀ j, |a.o j| ≤ 1) (hb : ∀ j, |b.o j| ≤ 1)
     (t : Fin 2) (j : n) : |outs a b t j| ≤ 1 := by
   have h1 : ∀ (o x : ℝ), |o| ≤ 1 → |o * Real.tanh x| ≤ 1 := by
     intro o x ho
@@ -1108,7 +1112,7 @@ private theorem outs_le {a b : Word d n} (ha : ∀ j, |a.o j| ≤ 1) (hb : ∀ j
   · exact h1 _ _ (hb j)
 
 /-- A flat direction gives motions as in part C. -/
-private theorem IsFlat.still [DecidableEq d] (hp : p.lin = 0) (hχ : χ.Pos) {ι : d → n}
+theorem IsFlat.still [DecidableEq d] (hp : p.lin = 0) (hχ : χ.Pos) {ι : d → n}
     (hι : P.submatrix ι id = 1) (hrow : ∀ j, P j ≠ 0)
     (hdet : ∀ g : Gate, (Matrix.of fun l k => W l (g, ι k)).det ≠ 0)
     (hinj : ∀ m : Matrix (Fin 2) n ℝ, (∀ t j, |m t j| ≤ 1) →
@@ -1141,7 +1145,7 @@ private theorem IsFlat.still [DecidableEq d] (hp : p.lin = 0) (hχ : χ.Pos) {ι
 
 /-- **The weights of the gates in a flat direction:** no recurrent weight moves, and the others
 follow an affine map of the normalized word vectors. -/
-private theorem IsFlat.weights [DecidableEq d] [DecidableEq ρ] (hχ : χ.Pos) {ι : d → n}
+theorem IsFlat.weights [DecidableEq d] [DecidableEq ρ] (hχ : χ.Pos) {ι : d → n}
     (hdet : (Matrix.of fun l k => W l (Gate.f, ι k)).det ≠ 0)
     (hK : ∃ K' : Matrix ρ n ℝ, K' * K = 1) {δ : Word d n → d → ℝ} {η : Dir ρ p write skip r}
     (h : Still P (Nice W P) (argMove χ W η.1.1.1 η.1.1.2.2.1 δ) (colsOf (K * η.1.1.2.1))) :
@@ -1209,11 +1213,11 @@ private theorem IsFlat.weights [DecidableEq d] [DecidableEq ρ] (hχ : χ.Pos) {
     exact sub_eq_zero.1 h6
 
 /-- The matrix that picks the rows `ι`. -/
-private def pick [DecidableEq n] (ι : d → n) : Matrix d n ℝ := (1 : Matrix n n ℝ).submatrix ι id
+def pick [DecidableEq n] (ι : d → n) : Matrix d n ℝ := (1 : Matrix n n ℝ).submatrix ι id
 
 omit [Fintype d] in
 /-- All outputs with entries in `(-1, 1)` are those of two good words at which nothing moves. -/
-private theorem Still.exists_outs {Good : Word d n → Prop} {α : Word d n → Gate → n → ℝ}
+theorem Still.exists_outs {Good : Word d n → Prop} {α : Word d n → Gate → n → ℝ}
     {L : Gate → Matrix n n ℝ} (h : Still P Good α L) {m : Matrix (Fin 2) n ℝ}
     (hm : ∀ t j, |m t j| < 1) :
     ∃ a b, Good a ∧ Good b ∧ outs a b = m ∧ moves α L a b = 0 := by
@@ -1235,7 +1239,7 @@ private theorem Still.exists_outs {Good : Word d n → Prop} {α : Word d n → 
 
 /-- **The later weights in a flat direction:** the matrix `P` moves by `P Z'`, and `Z'` forms a pair
 with the direction of the weights after the layer. -/
-private theorem IsFlat.later [DecidableEq d] [DecidableEq n] (hp : p.lin = 0) (hχ : χ.Pos)
+theorem IsFlat.later [DecidableEq d] [DecidableEq n] (hp : p.lin = 0) (hχ : χ.Pos)
     {ι : d → n} (hι : P.submatrix ι id = 1) (hr : r.Analytic)
     (hinj : ∀ m : Matrix (Fin 2) n ℝ, (∀ t j, |m t j| ≤ 1) →
       Function.Injective (fderiv ℝ r.B (m * P)))
@@ -1311,7 +1315,7 @@ private theorem IsFlat.later [DecidableEq d] [DecidableEq n] (hp : p.lin = 0) (h
 
 /-- On a sequence of one repeated nice word, only the motion `0` of the word vector is flat with
 `η = 0`. -/
-private theorem eq_zero_of_repeat (hp : p.lin = 0) (hχ : χ.Pos)
+theorem eq_zero_of_repeat (hp : p.lin = 0) (hχ : χ.Pos)
     (hinj : ∀ m : Matrix (Fin 2) n ℝ, (∀ t j, |m t j| ≤ 1) →
       Function.Injective (fderiv ℝ r.B (m * P))) {w : Word d n} (hw : Nice W P w) {δ : d → ℝ}
     (h : stepMap p write skip r W K P χ (1, Matrix.of fun _ => w.e, nums fun _ => w)
@@ -1332,7 +1336,7 @@ private theorem eq_zero_of_repeat (hp : p.lin = 0) (hχ : χ.Pos)
 
 /-- The directions that are flat on all sequences of two nice words, with some motions of the word
 vectors. -/
-private noncomputable def flatDirs (p : Slot (Peep × n → ℝ)) (write : Slot (Matrix n d ℝ))
+noncomputable def flatDirs (p : Slot (Peep × n → ℝ)) (write : Slot (Matrix n d ℝ))
     (skip : Slot (Matrix d d ℝ)) (r : Rest (Fin 2) d) (W : Matrix d (Gate × n) ℝ)
     (K : Matrix n ρ ℝ) (P : Matrix n d ℝ) (χ : Normalization) :
     Submodule ℝ (Dir ρ p write skip r) where
@@ -1352,7 +1356,7 @@ private noncomputable def flatDirs (p : Slot (Peep × n → ℝ)) (write : Slot 
     rw [h a ha, smul_zero]
 
 /-- A space on which two linear maps are injective together, the second one with values in `S`. -/
-private theorem finrank_le_of_pair {M A B : Type*} [AddCommGroup M] [Module ℝ M]
+theorem finrank_le_of_pair {M A B : Type*} [AddCommGroup M] [Module ℝ M]
     [AddCommGroup A] [Module ℝ A] [FiniteDimensional ℝ A] [AddCommGroup B] [Module ℝ B]
     [FiniteDimensional ℝ B] {N : Submodule ℝ M} (f : M →ₗ[ℝ] A) (g : M →ₗ[ℝ] B)
     {S : Submodule ℝ B} (hS : ∀ x ∈ N, g x ∈ S) (h : ∀ x ∈ N, f x = 0 → g x = 0 → x = 0) :
@@ -1366,7 +1370,7 @@ private theorem finrank_le_of_pair {M A B : Type*} [AddCommGroup M] [Module ℝ 
 
 open Classical in
 /-- **The dimension of the flat directions with independent numbers.** -/
-private theorem finrank_flatDirs_le [DecidableEq d] [DecidableEq n] [DecidableEq ρ]
+theorem finrank_flatDirs_le [DecidableEq d] [DecidableEq n] [DecidableEq ρ]
     (hp : p.lin = 0) (hskip : skip.lin = 0) (hχ : χ.Pos) {ι : d → n}
     (hι : P.submatrix ι id = 1) (hrow : ∀ j, P j ≠ 0) (hK : ∃ K' : Matrix ρ n ℝ, K' * K = 1)
     (hdet : ∀ g : Gate, (Matrix.of fun l k => W l (g, ι k)).det ≠ 0) (hr : r.Analytic)
@@ -1457,7 +1461,7 @@ variable {d n ρ : Type} [Fintype d] [Fintype n] [Fintype ρ]
 /-! ### From independent numbers to the numbers of a table -/
 
 /-- A linear map that depends analytically on a parameter, at a vector that does so too. -/
-private theorem analyticAt_linear_flr {X V E : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+theorem analyticAt_linear_flr {X V E : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] [NormedAddCommGroup E]
     [NormedSpace ℝ E] {M : X → V →ₗ[ℝ] E} {v : X → V} {x₀ : X}
     (hM : ∀ u, AnalyticAt ℝ (fun x => M x u) x₀) (hv : AnalyticAt ℝ v x₀) :
@@ -1472,7 +1476,7 @@ private theorem analyticAt_linear_flr {X V E : Type*} [NormedAddCommGroup X] [No
       (hM (b i))
 
 /-- The motion of the output on two tokens is analytic in `μ`, the hidden state and the numbers. -/
-private theorem analyticAt_stepMap (hχ : χ.Pos) (hr : r.Analytic)
+theorem analyticAt_stepMap (hχ : χ.Pos) (hr : r.Analytic)
     (y : Matrix (Fin 2) d ℝ × Dir ρ p write skip r)
     (x₀ : ℝ × Matrix (Fin 2) d ℝ × (Fin 2 × (Gate × n) → ℝ)) :
     AnalyticAt ℝ (fun x => stepMap p write skip r W K P χ x y) x₀ := by
@@ -1499,7 +1503,7 @@ private theorem analyticAt_stepMap (hχ : χ.Pos) (hr : r.Analytic)
 
 /-- **The equations of a flat direction on all sequences of two words** of a table with the word
 vectors `x.2.1` and the numbers `x.2.2`, times `μ = x.1`. -/
-private noncomputable def wordMap (p : Slot (Peep × n → ℝ)) (write : Slot (Matrix n d ℝ))
+noncomputable def wordMap (p : Slot (Peep × n → ℝ)) (write : Slot (Matrix n d ℝ))
     (skip : Slot (Matrix d d ℝ)) (r : Rest (Fin 2) d) (W : Matrix d (Gate × n) ℝ)
     (K : Matrix n ρ ℝ) (P : Matrix n d ℝ) (χ : Normalization) (V : Type)
     (x : ℝ × Matrix V d ℝ × (V × (Gate × n) → ℝ)) :
@@ -1513,7 +1517,7 @@ private noncomputable def wordMap (p : Slot (Peep × n → ℝ)) (write : Slot (
     (x.1, x.2.1.submatrix c id, fun i => x.2.2 (c i.1, i.2))) a (y.1.submatrix c id, y.2)
 
 /-- These equations are analytic in `μ`, the table and the numbers. -/
-private theorem analyticAt_wordMap (hχ : χ.Pos) (hr : r.Analytic) {V : Type} [Fintype V]
+theorem analyticAt_wordMap (hχ : χ.Pos) (hr : r.Analytic) {V : Type} [Fintype V]
     (y : Matrix V d ℝ × Dir ρ p write skip r) (x₀ : ℝ × Matrix V d ℝ × (V × (Gate × n) → ℝ)) :
     AnalyticAt ℝ (fun x => wordMap p write skip r W K P χ V x y) x₀ := by
   classical
@@ -1531,7 +1535,7 @@ private theorem analyticAt_wordMap (hχ : χ.Pos) (hr : r.Analytic) {V : Type} [
 /-- **From a table with free numbers to one with the true numbers.** If the flat directions on all
 sequences of two words form a space of dimension at most `k` for `μ = 1`, some table and some free
 numbers, then they do so for `μ = 1/λ`, some large `λ`, some table and its true numbers. -/
-private theorem exists_table_flr (hχ : χ.Pos) (hr : r.Analytic) {c : Matrix d (Gate × n) ℝ}
+theorem exists_table_flr (hχ : χ.Pos) (hr : r.Analytic) {c : Matrix d (Gate × n) ℝ}
     {y : d → ℝ} (hy : ∀ i, 0 < (y ᵥ* c) i) (hyi : LinearIndependent ℚ (y ᵥ* c)) {V : Type}
     [Fintype V] {E₀ : Matrix V d ℝ} {ς₀ : V × (Gate × n) → ℝ} {k : ℕ}
     (hk : Module.finrank ℝ (LinearMap.ker (wordMap p write skip r W K P χ V (1, E₀, ς₀))) ≤ k) :
@@ -1575,7 +1579,7 @@ variable {d n ρ : Type} [Fintype d] [Fintype n] [Fintype ρ]
 /-! ### The motion of the output of a layer with its projection -/
 
 /-- The product of two matrices that move along curves. -/
-private theorem hasDerivAt_mul_matrix_flr {m k l : Type} [Fintype m] [Fintype k] [Fintype l]
+theorem hasDerivAt_mul_matrix_flr {m k l : Type} [Fintype m] [Fintype k] [Fintype l]
     {f : ℝ → Matrix m k ℝ} {g : ℝ → Matrix k l ℝ} {f' : Matrix m k ℝ} {g' : Matrix k l ℝ} {s : ℝ}
     (hf : HasDerivAt f f' s) (hg : HasDerivAt g g' s) :
     HasDerivAt (fun r => f r * g r) (f' * g s + f s * g') s :=
@@ -1584,19 +1588,19 @@ private theorem hasDerivAt_mul_matrix_flr {m k l : Type} [Fintype m] [Fintype k]
     fun a => hasDerivAt_pi.1 (hasDerivAt_pi.1 hg a) j
 
 /-- A point that moves along a line. -/
-private theorem hasDerivAt_line_flr {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (x x' : E) :
+theorem hasDerivAt_line_flr {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (x x' : E) :
     HasDerivAt (fun s : ℝ => x + s • x') x' 0 := by
   simpa using ((hasDerivAt_id (0 : ℝ)).smul_const x').const_add x
 
 /-- The value of a slot along a line of its trained numbers. -/
-private theorem hasDerivAt_slot_flr {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (s : Slot E)
+theorem hasDerivAt_slot_flr {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (s : Slot E)
     (x x' : s.Q) : HasDerivAt (fun r : ℝ => s.val (x + r • x')) (s.lin x') 0 := by
   simp only [Slot.val_add_smul]
   exact hasDerivAt_line_flr _ _
 
 /-- The two partial derivatives of a map of two variables add up to the derivative along a line in
 both variables. -/
-private theorem fderiv_add_fderiv_flr {E F G : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem fderiv_add_fderiv_flr {E F G : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : E → F → G} (x x' : E) (y y' : F) {g' : G}
     (hf : DifferentiableAt ℝ (fun p : E × F => f p.1 p.2) (x, y))
@@ -1619,7 +1623,7 @@ private theorem fderiv_add_fderiv_flr {E F G : Type} [NormedAddCommGroup E] [Nor
   rw [← map_add, Prod.mk_add_mk, add_zero, zero_add]
 
 /-- The layer with its skip is differentiable in its weights and the hidden state together. -/
-private theorem differentiable_cellBlock_flr {C : Cells d n ρ} {T : ℕ}
+theorem differentiable_cellBlock_flr {C : Cells d n ρ} {T : ℕ}
     (hC : AnalyticOnNhd ℝ (fun p : C.Wt × Matrix n ρ ℝ × Matrix (Fin T) d ℝ =>
       C.out T p.1 p.2.1 p.2.2) Set.univ)
     {read : Matrix n d ℝ → Matrix n ρ ℝ} (hread : Differentiable ℝ read)
@@ -1647,7 +1651,7 @@ private theorem differentiable_cellBlock_flr {C : Cells d n ρ} {T : ℕ}
 
 /-- **The motion of the output of a layer with its skip,** when its weights and the hidden state
 move together. -/
-private theorem fderiv_cellBlock_flr {C : Cells d n ρ} {T : ℕ}
+theorem fderiv_cellBlock_flr {C : Cells d n ρ} {T : ℕ}
     (hC : AnalyticOnNhd ℝ (fun p : C.Wt × Matrix n ρ ℝ × Matrix (Fin T) d ℝ =>
       C.out T p.1 p.2.1 p.2.2) Set.univ)
     {read : Matrix n d ℝ → Matrix n ρ ℝ} (hread : Differentiable ℝ read)
@@ -1679,7 +1683,7 @@ private theorem fderiv_cellBlock_flr {C : Cells d n ρ} {T : ℕ}
     (differentiable_cellBlock_flr hC hread hχ _) e3
 
 /-- A differentiable map of two variables is differentiable in the second one. -/
-private theorem differentiable_right_flr {E F G : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem differentiable_right_flr {E F G : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : E → F → G} (hf : Differentiable ℝ (fun p : E × F => f p.1 p.2)) (x : E) :
     Differentiable ℝ (f x) := fun y =>
@@ -1687,7 +1691,7 @@ private theorem differentiable_right_flr {E F G : Type} [NormedAddCommGroup E] [
     (hasFDerivAt_prodMk_right (𝕜 := ℝ) x y)).differentiableAt
 
 /-- The layer with its skip is differentiable in the hidden state. -/
-private theorem differentiable_cellBlock_out_flr {C : Cells d n ρ} {T : ℕ}
+theorem differentiable_cellBlock_out_flr {C : Cells d n ρ} {T : ℕ}
     (hC : AnalyticOnNhd ℝ (fun p : C.Wt × Matrix n ρ ℝ × Matrix (Fin T) d ℝ =>
       C.out T p.1 p.2.1 p.2.2) Set.univ)
     {read : Matrix n d ℝ → Matrix n ρ ℝ} (hread : Differentiable ℝ read)
@@ -1700,7 +1704,7 @@ private theorem differentiable_cellBlock_out_flr {C : Cells d n ρ} {T : ℕ}
 omit [Fintype n] [Fintype ρ] in
 /-- **The motion of the output of the part of the network before a block,** when the hidden state
 and all weights move. -/
-private theorem fderiv_beforeBlock_flr {b : Block d} {r : Rest (Fin 2) d} (hr : r.Analytic)
+theorem fderiv_beforeBlock_flr {b : Block d} {r : Rest (Fin 2) d} (hr : r.Analytic)
     {q q' : b.Wt} {h h' y : Matrix (Fin 2) d ℝ} (hb : DifferentiableAt ℝ (b.out 2 q) h)
     (hy : b.out 2 q h = y)
     (u : r.U) :
@@ -1726,7 +1730,7 @@ variable {d n ρ : Type} [Fintype d] [Fintype n] [Fintype ρ]
 
 /-- **The cells absorb affine maps of their inputs:** if the inputs `v` move by `v Z + a` and the
 weights by `Ẇ = -Z W`, `ḃ = -a W`, then the outputs stand still. -/
-private theorem lstm_absorbs (p : Slot (Peep × n → ℝ)) {T : ℕ} (W : Matrix d (Gate × n) ℝ)
+theorem lstm_absorbs (p : Slot (Peep × n → ℝ)) {T : ℕ} (W : Matrix d (Gate × n) ℝ)
     (R : Matrix ρ (Gate × n) ℝ) (b : Gate × n → ℝ) (q : p.Q) (K : Matrix n ρ ℝ)
     (v v' : Matrix (Fin T) d ℝ) (Z : Matrix d d ℝ) (a : d → ℝ)
     (hv : v' = v * Z + Matrix.of fun _ => a) :
@@ -1784,19 +1788,19 @@ private theorem lstm_absorbs (p : Slot (Peep × n → ℝ)) {T : ℕ} (W : Matri
 
 /-- LSTM cells are analytic for two tokens or any number of tokens, in the form that the lemmas on
 layers need. -/
-private theorem analytic_cells (p : Slot (Peep × n → ℝ)) (T : ℕ) :
+theorem analytic_cells (p : Slot (Peep × n → ℝ)) (T : ℕ) :
     AnalyticOnNhd ℝ (fun x : (lstm p : Cells d n ρ).Wt × Matrix n ρ ℝ × Matrix (Fin T) d ℝ =>
       (lstm p : Cells d n ρ).out T x.1 x.2.1 x.2.2) Set.univ := analyticOnNhd_lstm p T
 
 /-- A factor of the argument of a linear map and of a second term, taken out. -/
-private theorem map_scale_flr {E Y : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem map_scale_flr {E Y : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] {lam : ℝ} (hlam : lam ≠ 0) (L : E →L[ℝ] Y) (a b : E)
     (y : Y) : L (a + lam⁻¹ • b) + lam⁻¹ • y = lam⁻¹ • (L (lam • a + b) + y) := by
   rw [smul_add, ← map_smul, smul_add, smul_smul, inv_mul_cancel₀ hlam, one_smul]
 
 /-- **`stepMap` at the true numbers:** the motion of the output of the part of the network before
 the layer, times `μ = 1/λ`, if the weights of the cells move by `λ w'`. -/
-private theorem stepMap_true {p : Slot (Peep × n → ℝ)} (hp : p.base = 0)
+theorem stepMap_true {p : Slot (Peep × n → ℝ)} (hp : p.base = 0)
     {read : Matrix n d ℝ → Matrix n ρ ℝ} (hread : Differentiable ℝ read)
     {write : Slot (Matrix n d ℝ)} (p₀ : write.Q) {skip : Slot (Matrix d d ℝ)}
     (hskip : skip.base = 0) (hskip' : skip.lin = 0) {χ : Normalization} (hχ : χ.Pos)
@@ -1860,7 +1864,7 @@ variable {d n ρ : Type} [Fintype d] [Fintype n] [Fintype ρ]
 
 /-- **The columns of the gates:** at some input `y` all arguments are positive and linearly
 independent over the rational numbers, and for every gate the columns `ι` are a basis. -/
-private theorem exists_columns_flr [DecidableEq d] {ι : d → n} (hinj : Function.Injective ι)
+theorem exists_columns_flr [DecidableEq d] {ι : d → n} (hinj : Function.Injective ι)
     (hd : IsEmpty d → IsEmpty n) : ∃ (c : Matrix d (Gate × n) ℝ) (y : d → ℝ),
       (∀ i, 0 < (y ᵥ* c) i) ∧ LinearIndependent ℚ (y ᵥ* c) ∧
         ∀ g : Gate, (Matrix.of fun l k => halfZ c l (g, ι k)).det ≠ 0 := by
@@ -1909,7 +1913,7 @@ private theorem exists_columns_flr [DecidableEq d] {ι : d → n} (hinj : Functi
 
 /-- **The flat directions of the network on all sequences of two words** are, up to the factor `λ`
 of the weights of the cells, those of `wordMap` at the true numbers. -/
-private theorem finrank_wordPairs_flr {p : Slot (Peep × n → ℝ)} (hp : p.base = 0)
+theorem finrank_wordPairs_flr {p : Slot (Peep × n → ℝ)} (hp : p.base = 0)
     {read : Matrix n d ℝ → Matrix n ρ ℝ} (hread : Differentiable ℝ read)
     {write : Slot (Matrix n d ℝ)} (p₀ : write.Q) {skip : Slot (Matrix d d ℝ)}
     (hskip : skip.base = 0) (hskip' : skip.lin = 0) {χ : Normalization} (hχ : χ.Pos)
@@ -1959,6 +1963,10 @@ private theorem finrank_wordPairs_flr {p : Slot (Peep × n → ℝ)} (hp : p.bas
   exact h2
 
 end Final
+
+end WordLayer
+
+open WordLayer
 
 variable {d n ρ : Type} [Fintype d] [Fintype n] [Fintype ρ]
 

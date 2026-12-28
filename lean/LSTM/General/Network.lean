@@ -48,7 +48,7 @@ theorem analyticOnNhd_chainFam {b : Fin L → Block d}
 
 /-- **From the first hidden state to the embedding:** if `E` has rank `d` and the derivative of the
 output in the first hidden state is injective somewhere, the flat directions of the network are
-given by the pairs of equation (13). -/
+given by the pairs of equation (16). -/
 private theorem finrank_flatOf_chainFam_le {b : Fin L → Block d}
     (hb : ∀ ℓ T, AnalyticOnNhd ℝ (fun p : (b ℓ).Wt × Matrix (Fin T) d ℝ => (b ℓ).out T p.1 p.2)
       Set.univ) {χ : Normalization} (hχ : χ.Pos) (θ : NetParams d dIn dOut (BlockWts b))

@@ -345,7 +345,7 @@ def Named (χ : HiddenNorm L) (layers : Fin L → Layer) (skips : Fin L → Skip
       (θ'.2.1 ℓ))
     ∧ θ'.2.2 = (G (Fin.last L))⁻¹ * θ.2.2
 
-/-- **"Then the maps (3) […] preserve the function."** -/
+/-- **The maps (3) preserve the function,** and so do changes of the biases `b_i`. -/
 theorem Named.network_eq {χ : HiddenNorm L} {layers : Fin L → Layer} {skips : Fin L → Skip}
     {θ θ' : Weights d dIn dOut χ layers skips} (h : Named χ layers skips θ θ') (T : ℕ) :
     network χ layers skips T θ' = network χ layers skips T θ := by

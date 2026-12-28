@@ -9,8 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 Paper, equation (1): "An LSTM layer with `n` cells reads one row `v_t ∈ ℝ^{1×d}` at every token `t`.
 It keeps a row `c_t ∈ ℝ^{1×n}`, the content of its cells, and computes
 `i_t = σ(v_t W_i + r_{t-1} R_i + b_i)`, `f_t = σ(v_t W_f + r_{t-1} R_f + b_f)`,
-`o_t = σ(v_t W_o + r_{t-1} R_o + b_o)`, `z_t = tanh(v_t W_z + r_{t-1} R_z + b_z)`,
-`c_t = f_t ⊙ c_{t-1} + i_t ⊙ z_t`, `m_t = o_t ⊙ tanh(c_t)`, […] and `c_0 = 0`, `r_0 = 0`."
+`c_t = f_t ⊙ c_{t-1} + i_t ⊙ z_t`, `z_t = tanh(v_t W_z + r_{t-1} R_z + b_z)`,
+`o_t = σ(v_t W_o + r_{t-1} R_o + b_o)`, `m_t = o_t ⊙ tanh(c_t)`, […] and `c_0 = 0`, `r_0 = 0`."
 Appendix A: "*Peephole weights* are rows `p_i, p_f, p_o ∈ ℝ^{1×n}`. They add `c_{t-1} ⊙ p_i` to
 `e^i_t`, `c_{t-1} ⊙ p_f` to `e^f_t` and `c_t ⊙ p_o` to `e^o_t`." Equations (4) and (5) are the GRU
 layer and the sLSTM layer.

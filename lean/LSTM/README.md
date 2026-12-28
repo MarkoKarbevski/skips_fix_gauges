@@ -17,10 +17,12 @@ Build it with `lake build LSTM`, and then check the axioms of all its declaratio
   add, and **Proposition 3,** other recurrent layers.
 - `Mlstm.lean`: **Proposition 4,** the symmetries of an mLSTM layer.
 - `MainWords.lean`: **Theorem 5,** language models, and parts (a) and (c) of **Proposition 8**.
+- `MainWordsSkip.lean`: parts (b) and (c) of **Proposition 8,** a skip at the first layer.
 - `Maps.lean`: the maps (3) and the changes of the biases `b_i`, for a whole network, and that they keep
   its function.
 - `Reductions.lean`: **Appendix D,** the exact reductions with these maps.
 - `Consequences.lean`: **Section 6,** no lossless reduction goes further.
+- `Identifiable.lean`: **Section 6,** local identifiability.
 - `Numbers.lean`: the numbers of Table 2.
 - `Layers.lean`: the layers, the three kinds of skips, the networks and their numbers of parameters.
 - `Cells/Defs.lean`: LSTM, sLSTM and GRU cells, equations (1), (4) and (5), and a layer with its
@@ -33,8 +35,11 @@ Build it with `lake build LSTM`, and then check the axioms of all its declaratio
 - `Cells/Lstm.lean`, `Cells/Slstm.lean`, `Cells/Gru.lean`: the three kinds of cells: their symmetries, and
   Lemma 7 for them.
 - `Cells/Regular.lean`: layers whose derivative in the hidden state is injective everywhere.
+- `Cells/Shifts.lean`: every layer lets a common shift of all tokens through, up to its skip.
 - `Words/Defs.lean`: networks that read words, readouts with a bias, and the property of the first layer
   that Theorem 5 needs.
 - `Words/Readout.lean`, `Words/Regular.lean`, `Words/Network.lean`: Theorem 5 for any layers, if the first
   one has this property.
 - `Words/FirstLayer.lean`: an LSTM layer without a skip has this property.
+- `Words/SkipDefs.lean`, `Words/SkipLayer.lean`, `Words/SkipNetwork.lean`: the same for a first layer with
+  a skip.

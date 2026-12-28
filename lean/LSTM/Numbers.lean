@@ -105,7 +105,7 @@ theorem table2_xlstm :
   · norm_num [Rounds, abs_le]
   · norm_num [Rounds, abs_le]
 
-/-- **"In a softmax attention layer with heads of the same width `d_v` it would be `6.25`
+/-- **"[…] in a softmax attention layer with heads of the same width `d_v` it would be `6.25`
 percent":** with `H d_v = d` it has `4 d²` parameters, `2 H d_v²` of them redundant, the changes of
 basis between queries and keys and between values and outputs. -/
 theorem softmax_same_width : (100 * (2 * 8 * 512 ^ 2) / (4 * 4096 ^ 2) : ℚ) = 6.25 := by

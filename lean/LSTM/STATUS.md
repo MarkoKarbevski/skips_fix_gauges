@@ -6,7 +6,8 @@ the proofs differ from those of the paper, and what is left. It is updated with 
 [`STATEMENTS.md`](STATEMENTS.md) puts every statement of the paper beside its Lean statement.
 
 No file of the library has a `sorry`, and no declaration uses an axiom besides the three standard ones
-of Lean (`checks/Axioms.lean`). A second reader has not compared the statements with the paper yet.
+of Lean (`checks/Axioms.lean`). A second reader who did not write the statements has compared them with
+the paper, except for Proposition 8 (b).
 
 ## Proved in Lean
 
@@ -14,21 +15,22 @@ of Lean (`checks/Axioms.lean`). A second reader has not compared the statements 
   three kinds of skips in every layer.
 - **Proposition 4** (`Mlstm.lean`): the maps, the dimension of the space of their directions, and the bound
   for the functional dimension of the layer.
-- **Theorem 5,** and parts (a) and (c) of **Proposition 8** (`MainWords.lean`).
+- **Theorem 5,** and **Proposition 8,** parts (a) and (c) in `MainWords.lean` and parts (b) and (c) in
+  `MainWordsSkip.lean`.
 - **Lemma 6** is in `LinearHybrid`, and **Lemma 7** is proved for `a = 0`, cell by cell
   (`Cells/Lstm.lean`, `Cells/Slstm.lean`, `Cells/Gru.lean`).
-- **Appendix D,** the exact reductions, which fix as many entries as the theorems call redundant
-  (`Reductions.lean`), and **Section 6,** that no lossless reduction goes further (`Consequences.lean`).
+- **Appendix D,** the steps of the exact reductions, which fix as many entries as the theorems call
+  redundant (`Reductions.lean`).
+- **Section 6,** that no lossless reduction goes further (`Consequences.lean`), and local identifiability
+  (`Identifiable.lean`).
 - **The numbers of Table 2,** except for AWD-LSTM (`Numbers.lean`).
 
 ## In work
 
-- Local identifiability (Section 6).
-
-## Left
-
-- Lemma 7 with a row `a`, Proposition 8 (b) and Proposition 9.
-- The comparison of all statements with the paper by a second reader.
+- Proposition 9, tied weights.
+- Lemma 7 with its formulas and with a row `a`, for all three kinds of cells.
+- The reductions of Appendix D at the first layer and at the readout.
+- The comparison of the statement of Proposition 8 (b) with the paper by a second reader.
 
 ## The proof of Theorem 1
 

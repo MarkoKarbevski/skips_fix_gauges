@@ -527,7 +527,7 @@ theorem ae_exists_reduced (χ : HiddenNorm L) (layers : Fin L → Layer) (skips 
     exact hgf 0 hE
   · exact Entries.fixed_none _
 
-/-- **"As many as Theorem 1 and Proposition 3 call redundant":** at almost all weights the
+/-- **"[…] as many as Theorem 1 and Proposition 3 call redundant":** at almost all weights the
 functional dimension and the number of the fixed entries add up to the number of parameters. -/
 theorem funDim_add_count_reduced (hd : 1 ≤ d) (hIn : d ≤ dIn) (hOut : d ≤ dOut) (hT : 2 ≤ T)
     {layers : Fin L → Layer} (hl : ∀ ℓ, (layers ℓ).InScope d) (skips : Fin L → Skip)
