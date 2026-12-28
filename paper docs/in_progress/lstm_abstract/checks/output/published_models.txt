@@ -1,0 +1,6 @@
+Medium LSTM  LSTM layers     6,765,200   fixed there    423,150 =  6.255 %   entire model      19,775,200   redundant    423,801 =  2.1431 %
+Large LSTM   LSTM layers    36,012,000   fixed there  2,251,500 =  6.252 %   entire model      66,022,000   redundant  2,253,001 =  3.4125 %
+BIG LSTM     LSTM layers   151,060,480   fixed there  3,146,752 =  2.083 %   entire model   1,776,882,559   redundant  3,147,777 =  0.1772 %
+AWD-LSTM     LSTM layers    20,200,800   fixed there        400 =  0.002 %   entire model      24,210,800   redundant        401 =  0.0017 %
+xLSTM 7B     one mLSTM layer 67,178,512, redundant 561,152 = 0.835 %; entire model 6,865,424,896 (published: 6,865,424,896), SwiGLU width 10944; all mLSTM layers 17,956,864 = 0.2616 %
+             softmax attention with 8 heads of width 512: 4,194,304 of 67,108,864 = 6.25 %

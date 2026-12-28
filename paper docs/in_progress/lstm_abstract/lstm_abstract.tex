@@ -1,0 +1,621 @@
+\documentclass[10pt]{article}
+% Layout of the companion extended abstract: single column, 10pt Times, 5.5in x 9in text block.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements: Theorem 1, Corollary 2, ...
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\newcommand{\Par}{\mathrm{Params}}
+\newcommand{\Der}{\mathrm{D}}
+\newcommand{\Diag}{\operatorname{Diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\din}{d_{\mathrm{in}}}
+\newcommand{\dout}{d_{\mathrm{out}}}
+% Matrices of an attention head and of an mLSTM layer
+\newcommand{\Wq}{W_{\mathrm Q}}
+\newcommand{\Wk}{W_{\mathrm K}}
+\newcommand{\Wv}{W_{\mathrm V}}
+\newcommand{\Wo}{W_{\mathrm O}}
+
+% At the end of a statement: a link to its proof.
+\newcommand{\prf}[2]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil{\normalfont\small[\hyperref[#1]{Proof: App.~\ref*{#2}}]}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newcommand{\prfanchor}[1]{\phantomsection\label{#1}}
+
+\title{\Large\bfseries LSTM Cells Fix the Basis of the Hidden States\\[2pt]{\normalsize\mdseries Draft of 28 December 2026}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+LSTM networks were the standard language models before transformers, and recent models build on them again. Some parameters of a transformer can be removed without changing its function: without skip connections every hidden state can change its basis, and identity skips leave one change of basis for the whole network. Which parameters of an LSTM network are redundant? We find all of them, at any depth and generic weights. Gates and activations act on every cell separately, so a layer that writes its cells directly into the hidden state fixes the basis. With identity skips, such a network has no redundant parameter. Without normalization, its skips add $d^2$ degrees of freedom once, for hidden states of width $d$, where those of a transformer add $d^2$ per layer. A trained projection behind the cells frees the basis and restores the counts of transformers. We remove all redundant parameters explicitly, and no lossless reduction goes further.
+\end{abstract}
+\vspace{-0.6\baselineskip}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/model_graph.pdf}
+\caption{\textbf{Where a change of basis can pass.} Gray: trained matrices. Blue: rows whose basis is free. Orange: rows whose basis the cells fix. (a) $E$ is the embedding, $D$ the readout and $P$ a projection. The arcs are skips. (b) Every entry of an orange row belongs to one cell.}
+\label{fig:graph}
+\end{figure}
+\vspace{-1.0\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+LSTM networks \citep{hochreiter1997long} carry information from token to token in cells. Gates decide what a cell keeps, takes in and shows. Before transformers they were the standard neural language models \citep{jozefowicz2016exploring,merity2017regularizing}, the largest with more than a billion parameters. Recent models build on them again: xLSTM changes the cells and reaches $7$ billion parameters \citep{beck2024xlstm,beck2025xlstm}. Like transformers, deep LSTM networks are often trained with skip connections between their layers \citep{wu2016google,peters2018deep,beck2024xlstm}.
+
+In a transformer, the skip connections decide how many parameters are redundant, that is, can be removed without changing the function. Without skips, one matrix writes each hidden state and other matrices read it, so every hidden state can change its basis. Identity skips leave one change of basis for the whole network. This adds $d^2$ degrees of freedom per layer, for hidden states of width $d$ and without normalization \citep{karbevski2026skips}. Is it the same in LSTM networks?
+
+The answer depends on what writes the hidden state (\cref{fig:graph}). Gates and activations act on every cell separately, and a change of basis would mix the cells. So a layer that writes its cells directly into the hidden state fixes the basis. Large LSTM networks often have a trained projection behind the cells \citep{sak2014long,jozefowicz2016exploring,peters2018deep}. It can absorb a change of basis, like the output matrix of an attention layer. \Cref{tab:counts} shows the resulting counts. We prove them at any depth and generic weights.
+
+\begin{itemize}
+\item \textbf{Without projections, the cells fix the basis.} With identity skips no parameter is redundant. Without skips $d^2$ are, between the embedding and the first layer (\cref{thm:main}).
+\item \textbf{The skips add $d^2$ degrees of freedom once,} at any depth. With projections they add $d^2$ per layer, as in transformers (\cref{cor:gain}).
+\item \textbf{Other recurrent layers follow the same rule:} LSTM layers with peephole weights, GRU layers, and the sLSTM layers of xLSTM up to one bias per cell (\cref{prop:others}).
+\item \textbf{Language models} have a few more redundant parameters, in their word vectors and in the softmax (\cref{thm:words}).
+\item \textbf{The reductions are explicit and optimal.} They remove up to $3.4$ percent of the parameters of published language models (\cref{sec:consequences}).
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Layers} & \textbf{No skips} & \textbf{Identity skips} & \textbf{The skips add} \\
+\midrule
+LSTM without projections & $d^2$ & $0$ & $d^2$ \\
+LSTM with projections & $(L+1)\,d^2$ & $d^2$ & $L\,d^2$ \\
+Transformer & $(L+1)\,d^2$ & $d^2$ & $L\,d^2$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Redundant parameters} of networks with $L$ layers and hidden states of width $d$. Under pre-RMSNorm, $d(d-1)/2$ takes the place of $d^2$. The symmetries inside transformer layers add to the numbers in the last row \citep{karbevski2026skips}.}
+\label{tab:counts}
+\end{table}
+
+\section{LSTM networks}\label{sec:networks}
+
+\para{Layers.} An LSTM layer with $n$ cells reads one row $v_t \in \R^{1\times d}$ at every token $t$. It keeps a row $c_t \in \R^{1\times n}$, the content of its cells, and computes
+\begin{equation}\label{eq:lstm}
+\begin{aligned}
+i_t &= \sigma(v_tW_i + r_{t-1}R_i + b_i), & f_t &= \sigma(v_tW_f + r_{t-1}R_f + b_f), & c_t &= f_t\odot c_{t-1} + i_t\odot z_t,\\
+z_t &= \tanh(v_tW_z + r_{t-1}R_z + b_z), & o_t &= \sigma(v_tW_o + r_{t-1}R_o + b_o), & m_t &= o_t\odot\tanh(c_t),
+\end{aligned}
+\end{equation}
+with the sigmoid $\sigma$, the entrywise product $\odot$, and $c_0 = 0$, $r_0 = 0$. The input gate $i_t$, the forget gate $f_t$ and the output gate $o_t$ have one entry in $(0,1)$ for every cell. The matrices $W$ and $R$ and the rows $b$ are trained. The row $r_{t-1}$ is what the layer reads back from the previous token. We treat two kinds of layers.
+\begin{itemize}
+\item A \emph{plain} layer writes its cell outputs $m_t$ into the next hidden state, so $n = d$, and reads back $r_t = m_t$.
+\item A \emph{projected} layer writes $m_tP$ with a trained matrix $P \in \R^{n\times d}$, where $n \ge d$. It reads back $r_t = m_tP$, which is the recurrent projection of \citet{sak2014long}, or $r_t = m_t$.
+\end{itemize}
+
+\para{Networks.} Every hidden state $h_\ell$ has one row of width $d$ for each token. A network of $L$ layers maps $x$ to $y$ by
+\begin{equation}\label{eq:net}
+h_0 = xE, \qquad h_\ell = h_{\ell-1}A_\ell + \mathcal L_\ell\big(\chi(h_{\ell-1})\big), \qquad y = \chi(h_L)\,D,
+\end{equation}
+with a linear embedding $E$, a linear readout $D$, and the map $\mathcal L_\ell$ of layer $\ell$. The skip $A_\ell$ is zero (no skip), the identity (identity skip) or a trained matrix (learned skip). In a network without normalization $\chi$ is the identity. In a \emph{pre-RMSNorm} network it is $N$, which divides every row by its root mean square (\cref{app:setup}).
+
+\para{Counting.} The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its $\Par$ parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}. We also call it the number of degrees of freedom. The number of \emph{redundant} parameters is $\Par$ minus the functional dimension. A reduction that keeps the function can fix at most so many \citep[Proposition~7]{karbevski2026skips}.
+
+\section{The cells fix the basis}\label{sec:basis}
+
+\para{Changes of basis.} Replace a hidden state $h_\ell$ by $h_\ell G_\ell$ with an invertible matrix $G_\ell$. Every matrix $W$ that reads it can absorb the change, since $(h_\ell G_\ell)(G_\ell^{-1}W) = h_\ell W$. The embedding and a projection can write the new hidden state, with $EG_0$ and $P_\ell G_\ell$. A plain layer has no matrix behind its cells, so we set $G_\ell = I$ there. At an identity skip $G_\ell = G_{\ell-1}$. Then the maps
+\begin{equation}\label{eq:frame}
+E \mapsto EG_0, \quad W^\ell \mapsto G_{\ell-1}^{-1}W^\ell, \quad P_\ell \mapsto P_\ell G_\ell, \quad A_\ell \mapsto G_{\ell-1}^{-1}A_\ell G_\ell, \quad D \mapsto G_L^{-1}D
+\end{equation}
+preserve the function, for the four matrices $W^\ell$ of every layer and every learned skip $A_\ell$. If layer $\ell$ reads back $m_tP_\ell$, its four matrices $R^\ell$ become $G_\ell^{-1}R^\ell$. Under pre-RMSNorm the $G_\ell$ are orthogonal, and then $N(hG) = N(h)\,G$. For a hidden state between two matrices these symmetries are well known \citep{godfrey2022symmetries,zhao2023symmetries,ashkboos2024slicegpt,theus2025glmc}.
+
+\para{Which of them are left.} Identity skips join the hidden states into \emph{segments}: $h_{\ell-1}$ and $h_\ell$ belong to the same segment if layer $\ell$ has an identity skip. All hidden states of a segment share one matrix $G$. We call a segment \emph{free} if no plain layer writes into it. Only free segments have a change of basis in \eqref{eq:frame}, and nothing else is redundant.
+
+\begin{theorem}[Functional dimension of LSTM networks]\label{thm:main}
+Let every layer be a plain or a projected LSTM layer, with any of the three kinds of skips, and let $F$ be the number of free segments. For sequences of at least two tokens, $\din, \dout \ge d$ and almost all weights, the functional dimension is $\Par - F\,d^2$ without normalization and $\Par - F\,d(d-1)/2$ under pre-RMSNorm. \prf{prf:main}{app:prf-main}
+\end{theorem}
+
+Without skips every hidden state is a segment of its own. If all layers are plain, only $h_0$ is free, and if all are projected, all $L+1$ are. With identity skips there is one segment. It is free if no layer is plain. This gives \cref{tab:counts}.
+
+One can also permute the cells of a layer, and flip their signs because $\tanh$ is odd. These symmetries are finitely many, so they make no parameter redundant.
+
+\para{Idea of the proof.} Set the matrices $R$ to zero and let the matrices $W$ grow. All gates tend to $0$ or $1$ at different rates, and so their values can be treated as independent variables, like the attention weights of a transformer \citep{karbevski2026skips}. A cell can then produce the same output $m_t$ in many ways, for example with a smaller $o_t$ and a larger $c_t$. If a direction of the weights leaves the function of the network unchanged, it has to move $m_t$ in the same way in all these cases. For two tokens this is possible only if no argument of a gate moves. So the direction can only change the bases in which the layer reads and in which its projection writes.
+
+\begin{corollary}[What the skips add]\label{cor:gain}
+Let all layers be plain, or all projected. Identity skips raise the functional dimension by exactly $d^2$ without projections and by exactly $L\,d^2$ with projections. Under pre-RMSNorm they raise it by $d(d-1)/2$ and by $L\,d(d-1)/2$.
+\end{corollary}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/spectra.pdf}
+\caption{\textbf{Functional dimension at the same number of parameters.} Hidden states have width $d = 4$, plain layers $4$ cells, projected layers $6$, and there is no normalization. Curves: singular values $s_i$ of the Jacobian of the parameter-to-output map, median and range of $20$ draws. Numbers: \cref{thm:main}.}
+\label{fig:spectra}
+\end{figure}
+
+\para{One plain layer is enough.} In a network with identity skips, a single plain layer among projected ones makes $F = 0$. Its cells fix the basis of all hidden states, also of those before it.
+
+\para{Learned skips.} In a transformer without normalization, changes of basis turn learned skips into identity skips, so the two have the same number of degrees of freedom \citep{karbevski2026skips}. The same holds if all LSTM layers are projected. Without projections only $G_0$ is available, and it can reduce only the first skip. Every learned skip after the first then has $d^2$ degrees of freedom more than an identity skip.
+
+\section{Other recurrent layers}\label{sec:others}
+
+\para{Peephole weights} let the gates see the content of their own cell, with one weight for each cell and gate \citep{sak2014long}. A \emph{GRU layer} \citep{chung2014empirical} has no output gate and shows all of its content:
+\begin{equation}\label{eq:gru}
+\begin{gathered}
+u_t = \sigma(v_tW_u + m_{t-1}R_u + b_u), \qquad q_t = \sigma(v_tW_q + m_{t-1}R_q + b_q),\\
+z_t = \tanh\big(v_tW_z + (q_t\odot m_{t-1})R_z + b_z\big), \qquad m_t = (1 - u_t)\odot m_{t-1} + u_t\odot z_t .
+\end{gathered}
+\end{equation}
+It writes $m_t$ directly, so we count it as a plain layer.
+
+\para{sLSTM.} One of the two layers of xLSTM \citep{beck2024xlstm} computes the input gate with the exponential function and divides the content by a normalizer $\nu_t$:
+\begin{equation}\label{eq:slstm}
+i_t = \exp(v_tW_i + r_{t-1}R_i + b_i), \qquad \nu_t = f_t\odot\nu_{t-1} + i_t, \qquad m_t = o_t\odot(c_t/\nu_t),
+\end{equation}
+with $\nu_0 = 0$ and the other formulas of \eqref{eq:lstm}. Like an LSTM layer it can be plain or projected. We take dense matrices, where the published layers have block diagonal ones (\cref{app:setup}). A common factor of all input gates of a cell cancels in $c_t/\nu_t$, so the bias $b_i$ has no effect.
+
+\begin{proposition}[Other recurrent layers]\label{prop:others}
+Let every layer be an LSTM layer with or without peephole weights, a GRU layer or an sLSTM layer. Then \cref{thm:main} holds with $\Par - n_{\mathrm s}$ in the place of $\Par$, where $n_{\mathrm s}$ is the number of all sLSTM cells. The $n_{\mathrm s}$ additional redundant parameters are their biases $b_i$. \prf{prf:main}{app:prf-main}
+\end{proposition}
+
+\para{mLSTM.} The other layer of xLSTM is a form of linear attention, and the recurrent layers of xLSTM 7B are all of this kind \citep{beck2025xlstm}. Every head computes a query $q_t$ and a key $k_t$ in $\R^{1\times d_k}$ and a value $u_t \in \R^{1\times d_v}$ from $v_t$, with matrices $\Wq$, $\Wk$ and $\Wv$. It keeps a matrix in the place of the cells:
+\begin{equation}\label{eq:mlstm}
+C_t = f_tC_{t-1} + i_tk_t^\top u_t, \qquad \nu_t = f_t\nu_{t-1} + i_tk_t, \qquad m_t = o_t\odot\gamma\odot\overline N\Big(\frac{q_tC_t}{\max(|q_t\nu_t^\top|, 1)}\Big),
+\end{equation}
+with one forget gate $f_t$ and one input gate $i_t$ per head, output gates $o_t$ and trained gains $\gamma$ for every channel, and a normalization $\overline N$ that first subtracts the mean. A matrix $\Wo$ writes the outputs of all heads.
+
+\begin{proposition}[Symmetries of an mLSTM layer]\label{prop:mlstm}
+The following maps leave an mLSTM layer of xLSTM 7B unchanged, for each head, every invertible matrix $K$, every column $w \in \R^{d\times1}$ and every number $\lambda \ne 0$:
+\begin{itemize}[leftmargin=2em]
+\item[\textup{(i)}] $\Wq \mapsto \Wq K$ and $\Wk \mapsto \Wk K^{-\top}$;
+\item[\textup{(ii)}] $\Wv \mapsto \Wv + w\one$, with the row $\one$ of ones;
+\item[\textup{(iii)}] $\gamma_j \mapsto \lambda\gamma_j$ and $\omega \mapsto \omega/\lambda$ for the row $\omega$ of $\Wo$ that it multiplies.
+\end{itemize}
+With $H$ heads they make $H(d_k^2 + d + d_v)$ parameters redundant. \prf{prf:mlstm}{app:prf-mlstm}
+\end{proposition}
+
+In small networks we measure that nothing else is redundant (\cref{app:numerics}), but we do not prove it. The change of basis $K$ is that of a softmax attention head. It remains because the gates act on a head as a whole. The output gates act on every channel of the values, and there only the scales (iii) are left of the change of basis that a softmax head has.
+
+\section{Language models}\label{sec:lm}
+
+\para{Words.} A language model reads one word of a vocabulary at every token. The embedding $E$ is then a table with one row for each word, its \emph{word vector}. If the first layer has no skip, it alone reads the word vectors. For every invertible matrix $G$ and every row $a$, it can absorb the map $e \mapsto eG + a$ of all word vectors, with $W \mapsto G^{-1}W$ and $b \mapsto b - aG^{-1}W$ for its four matrices $W$ and biases $b$. These maps make $d^2 + d$ parameters redundant. Under pre-RMSNorm they act on the normalized word vectors, and the number is the same.
+
+\para{Softmax.} The softmax at the end does not change if the same number is added to all entries of a row. So $D \mapsto D + u\one$ preserves the function for every column $u$, and so does adding a number to all entries of a bias $b_D$ of the readout. These are $d + 1$ redundant parameters.
+
+\begin{theorem}[Language models]\label{thm:words}
+Let the layers be those of \cref{prop:others}, and let the first one be an LSTM layer without peephole weights and without a skip. Let the network read words and end with a readout with a bias and a softmax, with $\dout \ge d+1$. If the vocabulary is large enough, the number of redundant parameters is, for almost all weights,
+\[
+(F-1)\,d^2 + n_{\mathrm s} + (d^2 + d) + (d + 1)
+\qquad\text{and}\qquad
+(F-1)\,\tfrac{d(d-1)}2 + n_{\mathrm s} + (d^2 + d) + (d + 1),
+\]
+without normalization and under pre-RMSNorm. \prf{prf:words}{app:words}
+\end{theorem}
+
+\Cref{app:words} also treats a skip at the first layer and a readout that is tied to the embedding. A tied plain network without normalization has only $d + 1$ redundant parameters, because a change of basis of the word vectors would also change the readout.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & & & & \multicolumn{2}{c@{}}{\textbf{Percent of}} \\
+\cmidrule(l){6-7}
+\textbf{Model} & \textbf{Recurrent layers} & \textbf{Cells} & $d$ & \textbf{Redundant} & \textbf{these layers} & \textbf{entire model} \\
+\midrule
+Medium LSTM \citep{zaremba2014recurrent} & $2$ plain & $650$ & $650$ & $423{,}801$ & $6.25$ & $2.14$ \\
+Large LSTM \citep{zaremba2014recurrent} & $2$ plain & $1500$ & $1500$ & $2{,}253{,}001$ & $6.25$ & $3.41$ \\
+BIG LSTM \citep{jozefowicz2016exploring} & $2$ projected & $8192$ & $1024$ & $3{,}147{,}777$ & $2.08$ & $0.18$ \\
+AWD-LSTM \citep{merity2017regularizing} & $3$ plain, tied & $1150$ & $400$ & $401$ & $0.002$ & $0.002$ \\
+xLSTM 7B \citep{beck2025xlstm} & $32$ mLSTM & -- & $4096$ & $17{,}956{,}864$ & $0.84$ & $0.26$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Redundant parameters of published language models.} Only xLSTM 7B has skips, and for it we count the symmetries inside its mLSTM layers. For the last two models the numbers are counts of symmetries (\cref{app:numerics}).}
+\label{tab:models}
+\end{table}
+
+\para{Published models.} \Cref{tab:models} evaluates these formulas. In the two plain networks, one of the $16$ matrices $W$ and $R$ of the LSTM layers is redundant. Identity skips at both layers would make its $d^2$ entries count, with the same number of parameters. In xLSTM 7B, $0.84$ percent of an mLSTM layer is redundant, and in a softmax attention layer with heads of the same width $d_v$ it would be $6.25$ percent.
+
+\section{Consequences}\label{sec:consequences}
+
+\para{Exact reductions.} The maps \eqref{eq:frame} can turn matrices into the identity. In a plain network without skips, choose $G_0 = W_z$ of the first layer. Its matrix $W_z$ becomes the identity, and the hidden state enters the cells directly. In a language model the bias $b_z$ can also become zero. In a projected network without skips, the first $d$ rows of every $P_\ell$ become the identity as well. Under pre-RMSNorm these blocks become triangular. In an sLSTM layer $b_i$ is set to zero. The steps, in \cref{app:reductions}, fix as many entries as \cref{thm:main,prop:others} call redundant. In $72$ small networks the outputs then change by at most $3\cdot10^{-13}$ of the largest output.
+
+\para{No lossless reduction goes further.} By \citet[Proposition~7]{karbevski2026skips}, whose proof uses only that the outputs are analytic in the weights, no reduction that keeps the function can fix more entries. A model with fewer parameters than the functional dimension, whose outputs are locally Lipschitz in its parameters, computes the function of the network only for a set of weights of measure zero. The networks are locally identifiable at almost all weights: nearby weights with the same function differ only by the changes of basis \eqref{eq:frame} and, in sLSTM layers, by the biases $b_i$ (\cref{app:reductions}). In a plain network with identity skips there are none, and no other weights nearby have the same function.
+
+\section{Discussion}\label{sec:discussion}
+
+\para{Where a basis is free.} A hidden state can change its basis where only trained matrices write it and read it. In a transformer this holds for every hidden state, because an output matrix stands behind the heads and the hidden units. In the classical LSTM network the cells are the hidden state. \Citet{sak2014long} introduced projections to make better use of the parameters, and with them the changes of basis come back. Inside the heads of linear attention, gates for single channels remove the change of basis in the same way \citep{karbevski2026linear}.
+
+\para{Single cells.} \citet{karpathy2015visualizing} find cells of LSTM language models that count the characters of a line or turn on inside quotes. \citet{radford2017learning} find a unit that follows the sentiment of a review, and suspect that gates ``may encourage axis-aligned representations''. \Cref{thm:main} adds a fact about the parameters. In a plain network, nearby weights with the same function have their cells along the same axes. In a transformer or behind projections, the hidden states can be rotated without changing the function, and their axes carry no information about it. The theorem does not say that a single cell has a meaning.
+
+\para{Earlier results.} For recurrent networks with one layer, an activation such as $\tanh$ and no gates, \citet{albertini1993form,albertini1993discrete} prove more. At generic weights the function determines the weights up to permutations and sign flips of the units. They contrast this with linear recurrent networks, where every change of basis of the state preserves the function. Our result is local, and it holds for several layers with gates, skips and projections.
+
+\para{Scope.} All hidden states have the same width $d$, and projected layers have at least $d$ cells. \Cref{app:further} has measurements for other widths and for layers with a second projection. Some implementations can clip the entries of $m_tP$ (\cref{app:setup}). A clip acts on every channel separately, so where it is active it fixes the basis like a gate. Our proofs do not cover it. The functional dimension does not measure quality.
+
+\para{Future work.} \Citet{sak2014long} compare networks with and without projections at the same number of parameters. With our counts they can be compared at the same number of degrees of freedom. For plain networks we do not know whether the function determines all weights up to permutations and sign flips of the cells.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{Setup and scope}\label{app:setup}
+
+In the appendix a dot marks the component of a direction at a weight, such as $\dot E$ at $E$, and the derivative of a quantity along the direction.
+
+\para{Functions.} The functions $\sigma(e) = 1/(1 + e^{-e})$, $\tanh$ and $\exp$ act on every entry, and rows are divided entry by entry. RMSNorm $N$ maps a row $h \in \R^{1\times d}$ to $h/\sqrt{\norm{h}^2/d + \varepsilon}$, with a fixed constant $\varepsilon > 0$ for every normalization. So $N(hG) = N(h)\,G$ for every orthogonal $G$. The image of $N$ is the ball $\norm{v}^2 < d$, and $N$ has an analytic inverse there.
+
+\para{Layers.} We write $W_g$, $R_g$ and $b_g$ with $g \in \{i, f, o, z\}$ for the weights in \eqref{eq:lstm}, and
+\begin{equation}\label{eq:args}
+e^g_t = v_tW_g + r_{t-1}R_g + b_g
+\end{equation}
+for the arguments of the gates and of $z_t$. \emph{Peephole weights} are rows $p_i, p_f, p_o \in \R^{1\times n}$. They add $c_{t-1}\odot p_i$ to $e^i_t$, $c_{t-1}\odot p_f$ to $e^f_t$ and $c_t\odot p_o$ to $e^o_t$. In a GRU layer \eqref{eq:gru} we write $e^u_t$, $e^q_t$ and $e^z_t$ for the arguments of $u_t$, $q_t$ and $z_t$, and $m_0 = 0$.
+
+\para{Published versions.} The sLSTM layer of \citet{beck2024xlstm} divides $c_t$ and $\nu_t$ by a common number at every token to avoid overflow, which does not change $m_t$. Its forget gate is a sigmoid or an exponential function, and we treat the sigmoid. Its matrices $R_g$, and in the published blocks also $W_g$, are block diagonal, and a normalization of $m_t$ follows. We treat dense matrices without this normalization. In the mLSTM layer of xLSTM 7B the query is divided by $\sqrt{d_k}$, and the arguments $e$ of the input and forget gates pass through the soft cap $15\tanh(e/15)$. The LSTM layer of PyTorch\footnote{\texttt{torch.nn.LSTM}, \url{https://docs.pytorch.org/docs/stable/generated/torch.nn.LSTM.html}} is \eqref{eq:lstm}, with the recurrent projection if \texttt{proj\_size} is set. It stores two biases for every gate and for $z_t$. As only their sum matters, half of its biases are redundant in addition. The LSTM cell of TensorFlow\footnote{\texttt{tf.compat.v1.nn.rnn\_cell.LSTMCell}, \url{https://www.tensorflow.org/api_docs/python/tf/compat/v1/nn/rnn_cell/LSTMCell}} has options that clip the entries of $c_t$ and of $m_tP$.
+
+\para{Networks.} We write (id) for networks without normalization, $\chi(h) = h$, and (N) for pre-RMSNorm, $\chi = N$. Let $\mathfrak g$ be the space of all $d\times d$ matrices in the case (id) and of the antisymmetric ones in the case (N). Its dimension is $d^2$ and $d(d-1)/2$. We write $P = I$ and $\dot P = 0$ for a plain layer, which has no such matrix to train, and $A_\ell = 0$ for a layer without a skip. A \emph{flat} direction is one along which the output does not change to first order at any input. The functional dimension is $\Par$ minus the dimension of the space of flat directions. As the outputs are analytic in the weights, it has the same value at almost all weights, which is its largest value \citep[Appendix~F]{karbevski2026skips}.
+
+\para{Scope.} The inputs $x$ range over all of $\R^{T\times\din}$, except in \cref{app:words}. We assume $T \ge 2$, because the matrices $R$ and the forget gates act only on what earlier tokens have left, and $\din, \dout \ge d \ge 1$. The number of cells can differ from layer to layer. It is $d$ in a plain layer and at least $d$ in a projected one. The embedding and the readout have no biases, unless we say so.
+
+\section{Proofs}\label{app:proofs}
+
+\subsection{The changes of basis}\label{app:bases}
+
+Let $G_0, \dots, G_L$ be invertible matrices, orthogonal in the case (N), with $G_\ell = I$ if layer $\ell$ is plain and $G_\ell = G_{\ell-1}$ if it has an identity skip. After the maps \eqref{eq:frame} every hidden state $h_\ell$ becomes $h_\ell G_\ell$, by induction: layer $\ell$ reads $\chi(h_{\ell-1}G_{\ell-1}) = \chi(h_{\ell-1})\,G_{\ell-1}$, and it reads back $r_{t-1}G_\ell$ if $r_t = m_tP_\ell$. So the arguments of its gates and its cells stay the same. It writes $m_tP_\ell G_\ell$, and the skip passes on $h_{\ell-1}A_\ell G_\ell$. The output stays the same, because $D$ absorbs $G_L$.
+
+Now let the $G_\ell$ be close to $I$. Let $\mathcal Z$ be the space of all tuples $(Z_0, \dots, Z_L)$ of matrices in $\mathfrak g$ with $Z_\ell = 0$ if layer $\ell$ is plain and $Z_\ell = Z_{\ell-1}$ if it has an identity skip. A tuple gives the flat direction
+\begin{equation}\label{eq:directions}
+\begin{gathered}
+\dot E = EZ_0, \qquad \dot W^\ell_g = -Z_{\ell-1}W^\ell_g, \qquad \dot P_\ell = P_\ell Z_\ell,\\
+\dot R^\ell_g = -Z_\ell R^\ell_g, \qquad \dot A_\ell = A_\ell Z_\ell - Z_{\ell-1}A_\ell, \qquad \dot D = -Z_LD,
+\end{gathered}
+\end{equation}
+where $R^\ell_g$ moves only if layer $\ell$ reads back $m_tP_\ell$, and no other weight moves. The matrices $Z_\ell$ of a segment are equal, and they vanish if the segment is not free. So $\dim\mathcal Z = F\dim\mathfrak g$. A free segment starts with $h_0$ or behind a projection. For almost all weights $E$ and all $P_\ell$ have rank $d$, and then the direction \eqref{eq:directions} vanishes only for the zero tuple. The biases $b_i$ of the sLSTM layers give $n_{\mathrm s}$ more flat directions, which are independent of these. Hence the functional dimension is at most $\Par - F\dim\mathfrak g - n_{\mathrm s}$. It remains to show that there are no other flat directions.
+
+\subsection{Independent numbers}\label{app:numbers}
+
+When the weights in the argument of a sigmoid grow, the sigmoid approaches $0$ or $1$ exponentially fast, and different arguments give different rates. So an identity that holds for all inputs also holds with independent numbers in the place of the sigmoids. \citet{karbevski2026skips} use this for attention weights and hidden units. The following form is Lemma~6 of \citet{karbevski2026linear}, and we repeat its proof.
+
+\begin{lemma}[Independent numbers]\label{lem:free}
+Let $\mathcal X \subseteq \R^m$ be open and connected, and let $\rho_1, \dots, \rho_J$ be positive analytic functions on $\mathcal X$ such that no combination $\sum_jk_j\rho_j$ with integers $k_j$, not all zero, is constant. Let $\varsigma_\lambda(x) = \mathcal S\big(e^{-\lambda\rho_1(x)}, \dots, e^{-\lambda\rho_J(x)}\big)$, where $\mathcal S$ is analytic near $0$ with an analytic inverse. Let $I$ be an open interval that contains $[0, 1]$, and $\mathcal V$ a connected open set that contains $\mathcal S(0)$.\\
+\textup{(a)} Let $\Phi(\mu, x, \varsigma)$ be analytic on $I\times\mathcal X\times\mathcal V$ and not identically zero. For almost all $x \in \mathcal X$ we have $\Phi(1/\lambda, x, \varsigma_\lambda(x)) \neq 0$ for all large $\lambda$.\\
+\textup{(b)} Let $\mathcal T_\mu(x, \varsigma)$ be linear maps on a space of finite dimension that are analytic in $(\mu, x, \varsigma) \in I\times\mathcal X\times\mathcal V$. For all large $\lambda$, the common kernel of the maps $\mathcal T_{1/\lambda}(x, \varsigma_\lambda(x))$ has at most the dimension of the common kernel of the maps $\mathcal T_1(x, \varsigma)$, where $x$ and $\varsigma$ are independent.
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} For almost all $x$ the numbers $\rho_j(x)$ are linearly independent over the rational numbers, because each of the countably many combinations $\sum_jk_j\rho_j$ is analytic and not zero everywhere. Expand $\Phi(\mu, x, \mathcal S(\zeta)) = \sum_\iota\Phi_\iota(\mu, x)\,\zeta^\iota$ in powers of $\zeta \in \R^J$ near $0$, with exponents $\iota \in \mathbb N^J$. Some $\Phi_\iota$ is not identically zero, so for almost all $x$ some $\Phi_\iota(\cdot, x)$ is not identically zero near $\mu = 0$. Fix an $x$ with both properties. At $\zeta_j = e^{-\lambda\rho_j(x)}$ we have $\zeta^\iota = e^{-\lambda\rho_\iota}$ with $\rho_\iota = \sum_j\iota_j\rho_j(x)$. Different $\iota$ have different $\rho_\iota$, and finitely many $\rho_\iota$ lie below any bound. Among the $\iota$ for which $\Phi_\iota(\cdot, x)$ is not identically zero, let $\iota$ be the one with the smallest $\rho_\iota$. As $\lambda \to \infty$, $\Phi_\iota(1/\lambda, x)$ behaves like a nonzero multiple of a power of $1/\lambda$. By Cauchy's estimates for the coefficients, the sum of all other terms is $O(e^{-\lambda\rho'})$ with some $\rho' > \rho_\iota$. So $\Phi$ does not vanish for large $\lambda$.
+
+\emph{(b)} Let $U$ be a complement of the common kernel at $\mu = 1$. Finitely many points $(x^l, \varsigma^l)$ suffice to see that no nonzero element of $U$ lies in all kernels at $\mu = 1$, so the Gram determinant on $U$ of the maps $\mathcal T_\mu(x^l, \varsigma^l)$ together is an analytic function of $\mu$ and these points that is not identically zero. The functions $\rho_j(x^l)$, for all $j$ and $l$, satisfy the assumption of the lemma on $\mathcal X^M$, if there are $M$ points: a combination that is constant is constant in every $x^l$. By (a), for almost all $(x^l)$ the determinant does not vanish at $\mu = 1/\lambda$ and $\varsigma^l = \varsigma_\lambda(x^l)$, for all large $\lambda$. Then the common kernel at $\lambda$ meets $U$ only in $0$.
+\end{proof}
+
+\para{The numbers of a layer.} We use the lemma for one recurrent layer and two tokens. We choose weights with $R_g = 0$ and without peephole weights. In a GRU layer we choose $R_u = R_q = 0$ and a matrix $R_z$ without zero rows. The \emph{numbers} of an LSTM layer are the entries of $i_t$, $f_t$, $o_t$ and $z_t$. Those of a GRU layer are the entries of $u_t$, $q_t$ and $z_t$, and those of an sLSTM layer the entries of $o_t$, $z_t$, $f_2$ and $s = \exp(e^i_1 - e^i_2)$. At the chosen weights the cell outputs are functions of the numbers alone:
+\begin{equation}\label{eq:cells}
+\begin{aligned}
+&\text{LSTM:} & m_1 &= o_1\odot\tanh(i_1\odot z_1), & m_2 &= o_2\odot\tanh(f_2\odot i_1\odot z_1 + i_2\odot z_2),\\
+&\text{GRU:} & m_1 &= u_1\odot z_1, & m_2 &= (1 - u_2)\odot m_1 + u_2\odot z_2,\\
+&\text{sLSTM:} & m_1 &= o_1\odot z_1, & m_2 &= o_2\odot\big((1 - w)\odot z_1 + w\odot z_2\big),
+\end{aligned}
+\end{equation}
+with $w = 1/(1 + f_2\odot s)$.
+Along a direction, a sigmoid $\varsigma = \sigma(e)$ moves by $\varsigma(1 - \varsigma)\,\dot e$, the number $z = \tanh(e)$ by $(1 - z^2)\,\dot e$, and $s$ by $s\odot(\dot e^i_1 - \dot e^i_2)$. The arguments move by
+\begin{equation}\label{eq:edot}
+\dot e^g_t = \dot v_tW_g + v_t\dot W_g + \dot b_g + r_{t-1}\dot R_g .
+\end{equation}
+Peephole weights add $c_{t-1}\odot\dot p_i$, $c_{t-1}\odot\dot p_f$ and $c_t\odot\dot p_o$ for $g = i, f, o$. In a GRU layer the last term of $\dot e^z_2$ is $(q_2\odot m_1)\dot R_z + (\dot q_2\odot m_1 + q_2\odot\dot m_1)R_z$. Through these formulas, $m_t$ and its motion $\dot m_t$ are functions of the input $v$, of its motion $\dot v$, and of the numbers. We may insert numbers that do not belong to $v$, and then call them \emph{independent}.
+
+\para{Growing weights.} Multiply the matrices $W_g$ by $\lambda \ge 1$, let $\mu = 1/\lambda$, and write $\lambda\dot W_g$, $\lambda\dot b_g$, $\lambda\dot R_g$ and $\lambda\dot p_g$ for the components of a direction. With independent numbers, $m_t$ does not depend on $\lambda$, and $\dot m_t$ is $\lambda$ times its value at $\lambda = 1$.
+
+\para{The rates.} Let $v^\circ_1 \ne v^\circ_2$ be two rows, with $\norm{v^\circ_t}^2 < d$ in the case (N). We choose the matrices $W_g$ such that $v^\circ_tw \ne 0$ for all their columns $w$, and $(v^\circ_2 - v^\circ_1)\,w > 0$ for the columns of $W_i$ in an sLSTM layer. Let $\mathcal X$ be a small ball around the state with the rows $v^\circ_1, v^\circ_2$ in which these numbers keep their signs. There $\sigma(\lambda v_tw + b)$ is an analytic function of $e^{-\lambda|v_tw|}$ near $0$, and $\tanh(\lambda v_tw + b)$ is one of $e^{-2\lambda|v_tw|}$. Both have analytic inverses. The entries of $s$ are $e^{-\lambda(v_2 - v_1)w}$, because the biases cancel. In a GRU layer $z_2$ is such a function with coefficients that are analytic in $q_2$ and $m_1$. So the rates $\rho_j$ of the lemma are the numbers $|v_tw|$, $2|v_tw|$ and $(v_2 - v_1)w$. A combination of them with integer coefficients has the form $v_1a_1 + v_2a_2$, where the columns $a_1$ and $a_2$ are combinations of the columns $w$ with integer coefficients. If it is constant on $\mathcal X$, then $a_1 = a_2 = 0$. For almost all matrices $W_g$ no combination of their columns with integers, not all zero, vanishes. So first all coefficients in $a_2$ and then those in $a_1$ are zero, and the assumption of the lemma holds. In the case (N), $v = N(h)$ is an analytic function of $h$ with an analytic inverse, so $h$ can take the place of $v$.
+
+\subsection{One layer with independent numbers}\label{app:layer}
+
+Let both rows of a hidden state $h$ move by $\dot h_t = h_tZ + a$, with a $d\times d$ matrix $Z$ and a row $a$, where $a = 0$ in the case (N). Then $v = \chi(h)$ moves by
+\begin{equation}\label{eq:vdot}
+\dot v_t = v_tZ + a - \varphi(v_t)\,v_t, \qquad \varphi(x) = xZx^\top/d \ \text{ in the case (N)}, \quad \varphi = 0 \ \text{ in the case (id)}.
+\end{equation}
+A layer with its skip maps $h$ to $y = hA + mP$. Here $P = I$ and $\dot P = 0$ for a plain layer. Without a skip $A = 0$ and $\dot A = 0$, for an identity skip $A = I$ and $\dot A = 0$, and a learned $A$ is invertible for almost all weights. Along a direction, $y$ moves by
+\begin{equation}\label{eq:ydot}
+\dot y = \dot hA + h\dot A + \dot mP + m\dot P .
+\end{equation}
+
+\begin{lemma}[One layer]\label{lem:layer}
+Consider a layer of \cref{prop:others} with $R_g$ and peephole weights as in \cref{app:numbers} and almost all other weights. Let its numbers be independent, and let $Z$, $a$ and a direction of its weights be such that $y$ determines $\dot y$: for almost all $y$, two choices of $h$ and of the numbers with the same $y$ have the same $\dot y$. Then $Z \in \mathfrak g$, and
+\[
+\dot W_g = -ZW_g, \qquad \dot b_g = -aW_g, \qquad \dot R_g = 0
+\]
+for all $g$, no peephole weight moves, and only the bias $b_i$ of an sLSTM layer can move in any way. Moreover there is a matrix $Z'$ with
+\begin{equation}\label{eq:next}
+AZ' = ZA + \dot A \qquad\text{and}\qquad PZ' = \dot P, \qquad\text{so}\qquad \dot y_t = y_tZ' + aA .
+\end{equation}
+In particular $Z' = 0$ for a plain layer and $Z' = Z$ for an identity skip.
+\end{lemma}
+
+\begin{proof}
+\emph{One cell at a time.} We use only choices at which no entry of $\tanh(c_t)$, of $u_t$ in a GRU layer, or of $c_t/\nu_t$ in an sLSTM layer vanishes. Near them $y$ is an open map of $h$ and the numbers, because $o_t$, or $z_t$ in a GRU layer, moves every entry of $m_t$, and $P$ has rank $d$. So by continuity, two such choices with the same $y$ have the same $\dot y$ for every $y$. Fix $h$, and in a GRU layer also $q_2$. Change the other numbers of cell $j$ such that its outputs $m_{1j}$ and $m_{2j}$ stay the same. Then $y$ and $\dot y$ stay the same. The first row of $\dot y$ shows that $\dot m_{1j}$ stays the same, because row $j$ of $P$ is not zero. So the motions of the other cells stay the same, and $\dot m_{2j}$ as well. We now drop $j$.
+
+\emph{LSTM layers, first token.} Let $x = i_1z_1$, $\tau = \tanh x$ and $m = m_1 = o_1\tau$. Then
+\begin{equation}\label{eq:mdot}
+\dot m = \Big(m - \frac{m^2}\tau\Big)\,\dot e^o + \frac{m\,(1 - \tau^2)}\tau\,\dot x, \qquad \dot x = (1 - i)\,x\,\dot e^i + \Big(i - \frac{x^2}i\Big)\,\dot e^z .
+\end{equation}
+The motions $\dot e^g$ do not depend on the numbers, but with peephole weights $\dot e^o = \alpha + \pi x$ with $\pi = \dot p_o$ and a number $\alpha$. At fixed $m$ and $x$, the number $i$ takes all nonzero values, with $z = x/i$ and $o = m/\tau$. So the coefficients of $1/i$ and of $i$ in $\dot x$ vanish, which gives $\dot e^z = 0$ and $\dot e^i = 0$. What is left, $(m - m^2/\tanh x)(\alpha + \pi x)$, does not depend on $x$. As $x \to \infty$ it stays bounded only if $\pi = 0$, and then $\alpha = 0$. So $\dot e^g_1 = 0$ for $g = i, o, z$ and all $v_1$. By \eqref{eq:edot} and \eqref{eq:vdot} this is
+\begin{equation}\label{eq:degrees}
+v_1(ZW_g + \dot W_g) + (aW_g + \dot b_g) - \varphi(v_1)\,v_1W_g = 0 .
+\end{equation}
+The three terms have the degrees $1$, $0$ and $3$ in $v_1$, so each of them vanishes. As $W_g \ne 0$, $\varphi = 0$, and $Z$ is antisymmetric in the case (N). So $Z \in \mathfrak g$, $\dot v_t = v_tZ + a$, and $\dot W_g = -ZW_g$ and $\dot b_g = -aW_g$ for $g = i, o, z$.
+
+\emph{LSTM layers, second token.} Now the first token does not move, $\dot c_1 = 0$ and $\dot m_1 = 0$. Fix its numbers. Let $i, f, o, z$ be the numbers of the second token, $\hat x = iz$, $x = c_2 = fc_1 + \hat x$, $\tau = \tanh x$ and $m = m_2 = o\tau$. The first formula of \eqref{eq:mdot} holds with
+\[
+\dot x = f(1 - f)\,c_1\,\dot e^f + (1 - i)\,\hat x\,\dot e^i + \Big(i - \frac{\hat x^2}i\Big)\,\dot e^z ,
+\]
+where the $\dot e^g$ belong to the second token and do not depend on its numbers. Varying $i$ at fixed $m$, $x$ and $f$ gives $\dot e^z = \dot e^i = 0$ as before. Varying $f$ at fixed $m$ and $x$ gives $\dot e^f = 0$, and varying $x$ at fixed $m$ gives $\dot e^o = 0$. This holds for all $v$ and all numbers of the first token. So for $g \ne f$, \eqref{eq:edot} says $r_1\dot R_g = 0$, plus $c_1\odot\dot p_i$ on the left for $g = i$, and for $g = f$ it says
+\[
+v_2(ZW_f + \dot W_f) + (aW_f + \dot b_f) + r_1\dot R_f + c_1\odot\dot p_f = 0 .
+\]
+The rows $v_2$, $m_1$ and $c_1$ take independent values in open sets, and $r_1$ is $m_1$ or $m_1P$ with $P$ of rank $d$. So $\dot R_g = 0$ for all $g$, $\dot p_i = \dot p_f = 0$, $\dot W_f = -ZW_f$ and $\dot b_f = -aW_f$.
+
+\emph{GRU layers.} For the first token let $m = m_1 = u_1z_1$. Then $\dot m = (1 - u)\,m\,\dot e^u + (u - m^2/u)\,\dot e^z$, and varying $u$ at fixed $m$ gives $\dot e^z = \dot e^u = 0$. As above this gives $Z \in \mathfrak g$, $\dot W_g = -ZW_g$ and $\dot b_g = -aW_g$ for $g = u, z$, and $\dot m_1 = 0$. For the second token let $\hat x = m_2 - m_1 = u_2(z_2 - m_1)$. Then
+\[
+\dot m_2 = (1 - u)\,\hat x\,\dot e^u + \Big(u\,(1 - m_1^2) - 2m_1\hat x - \frac{\hat x^2}u\Big)\,\dot e^z .
+\]
+Varying $u$ at a fixed first token and fixed $q_2$ and $m_2$ gives $\dot e^z = \dot e^u = 0$. The second equation is $m_1\dot R_u = 0$, so $\dot R_u = 0$. The first is $(q_2\odot m_1)\dot R_z + (\dot q_2\odot m_1)R_z = 0$ with $\dot q_2 = q_2\odot(1 - q_2)\odot\dot e^q_2$. Its terms of degree two in the entries of $q_2$ give $\dot e^q_2 = 0$, because $R_z$ has no zero row, and those of degree one then give $\dot R_z = 0$. From $\dot e^q_2 = 0$ for all $v_2$ and $m_1$ we get $\dot W_q = -ZW_q$, $\dot b_q = -aW_q$ and $\dot R_q = 0$.
+
+\emph{sLSTM layers.} For the first token let $m = m_1 = o_1z_1$. Then $\dot m = (m - m^2/z)\,\dot e^o + (m/z - mz)\,\dot e^z$, and varying $z$ at fixed $m$ gives $\dot e^o = \dot e^z = 0$. For the second token let $q = c_2/\nu_2 = (1 - w)z_1 + wz_2$, $m = m_2 = o_2q$, $\hat x = q - z_1$ and $\kappa = \dot e^i_2 - \dot e^i_1$. By \eqref{eq:cells}, $w$ moves by $w(1 - w)\big(\kappa - (1 - f)\,\dot e^f\big)$, and as $z_2 = z_1 + \hat x/w$ and $z_1$ stands still,
+\[
+\dot m = \Big(m - \frac{m^2}q\Big)\,\dot e^o + \frac mq\,\dot q, \qquad \dot q = (1 - w)\,\hat x\,\big(\kappa - (1 - f)\,\dot e^f\big) + \Big(w\,(1 - z_1^2) - 2z_1\hat x - \frac{\hat x^2}w\Big)\,\dot e^z .
+\]
+The numbers $w$ and $f$ are independent. Varying them at a fixed first token and fixed $m$ and $q$ gives $\dot e^f = 0$, then $\dot e^z = 0$ and $\kappa = 0$, and varying $q$ gives $\dot e^o = 0$. For $g \ne i$ we conclude as for an LSTM layer. By \eqref{eq:edot}, $\kappa = (v_2 - v_1)(ZW_i + \dot W_i) + r_1\dot R_i$, so $\dot W_i = -ZW_i$ and $\dot R_i = 0$, and $\dot b_i$ does not occur.
+
+\emph{The write.} Now no number moves, so $\dot m = 0$ and $\dot y_t = h_t(ZA + \dot A) + aA + m_t\dot P$, while $y_t = h_tA + m_tP$. The rows $h_t$ and $m_t$ take independent values in open sets. So the linear map $(h_t, m_t) \mapsto h_t(ZA + \dot A) + m_t\dot P$ vanishes wherever $(h_t, m_t) \mapsto h_tA + m_tP$ vanishes. Hence it is the second map followed by a matrix $Z'$, which is \eqref{eq:next}.
+\end{proof}
+
+\subsection{Any number of layers (Theorem~\ref*{thm:main}, Proposition~\ref*{prop:others})}\label{app:prf-main}
+
+Let $T = 2$ and let the readout have a bias $b_D$ or not. For $k = 0, \dots, L$ let $\mathcal B_k(h)$ be the output of the network when its hidden state $h_k$ is set to $h \in \R^{2\times d}$. Let $\mathcal F_k$ be the space of the triples $(Z, a, \eta)$ of a $d\times d$ matrix $Z$, a row $a \in \R^{1\times d}$, which is zero in the case (N), and a direction $\eta$ of the weights after $h_k$, with
+\begin{equation}\label{eq:pairs}
+\Der\mathcal B_k(h)[\dot h] + \dot{\mathcal B}_k(h) = 0 \quad\text{for all } h \in \R^{2\times d}, \qquad \dot h_t = h_tZ + a ,
+\end{equation}
+where $\dot{\mathcal B}_k(h)$ is the motion of $\mathcal B_k(h)$ along $\eta$ at fixed $h$.
+
+\para{Tuples.} Let $\mathcal Z_k$ be the space of the tuples of pairs $(Z_\ell, a_\ell)$, $\ell = k, \dots, L$, where the $Z_\ell \in \mathfrak g$ satisfy the conditions of \cref{app:bases} for the layers after $h_k$, and the rows $a_\ell$ satisfy $a_\ell = a_{\ell-1}A_\ell$, with $a_L = 0$ if the readout has no bias, and all $a_\ell = 0$ in the case (N). A tuple gives a triple $(Z_k, a_k, \eta)$ in $\mathcal F_k$, where $\eta$ consists of the components \eqref{eq:directions} after $h_k$ and of $\dot b^\ell_g = -a_{\ell-1}W^\ell_g$ and $\dot b_D = -a_LD$. If all $P_\ell$ have rank $d$, the triple determines the tuple. The biases $b_i$ of the sLSTM layers after $h_k$ give further elements of $\mathcal F_k$, with $Z = 0$ and $a = 0$. We call the weights after $h_k$ \emph{good at $k$} if all matrices $P_\ell$ among them have rank $d$ and all learned $A_\ell$ among them are invertible, and\\
+(G1) the derivative $\Der\mathcal B_k(h)$ is injective for almost all $h$;\\
+(G2) $\dim\mathcal F_k$ is at most $\dim\mathcal Z_k$ plus the number of sLSTM cells after $h_k$.\\
+Then (G2) says that the tuples and the biases $b_i$ give all of $\mathcal F_k$.
+
+\para{The readout.} A readout of rank $d$ is good at $L$. Indeed (G1) holds, because $\chi$ has injective derivatives. With $v = \chi(h)$, \eqref{eq:pairs} says $v_t(ZD + \dot D) + (aD + \dot b_D) - \varphi(v_t)\,v_tD = 0$ for all $v_t$. As in \eqref{eq:degrees}, each term vanishes, so $Z \in \mathfrak g$, $\dot D = -ZD$ and $\dot b_D = -aD$. Without a bias $aD = 0$, so $a = 0$.
+
+\para{One more layer: (G2).} Let the weights after $h_{k+1}$ be good at $k+1$, and let $\mathcal B = \mathcal B_{k+1}$. We look for weights of layer $k+1$ that make the weights after $h_k$ good at $k$. Choose them as in \cref{app:numbers}, otherwise generic, and multiply the matrices $W_g$ by $\lambda$. For $(Z, a, \eta)$ let $\eta'$ be the part of $\eta$ after $h_{k+1}$. With $y = hA + mP$, \eqref{eq:pairs} says
+\begin{equation}\label{eq:chain}
+\Der\mathcal B(y)[\dot y] + \dot{\mathcal B}(y) = 0 \qquad\text{for all } h .
+\end{equation}
+With independent numbers $y$ does not depend on $\lambda$, and by \eqref{eq:ydot} $\dot y$ is a sum of a term with the factor $\lambda$ and one without. So after multiplication by $\mu$, \eqref{eq:chain} is a linear equation for $(Z, a, \eta)$ that is analytic in $\mu$, $h$ and the numbers. By \cref{lem:free}(b), for all large $\lambda$ the space $\mathcal F_k$ has at most the dimension of the space of solutions of \eqref{eq:chain} with independent numbers and $\mu = 1$. The numbers can take all real values, with $f_{2j}s_j > -1$ for the cells $j$ of an sLSTM layer, because \eqref{eq:chain} is analytic in them.
+
+Let $(Z, a, \eta)$ be such a solution. By (G1) at $k+1$, $\Der\mathcal B(y)$ is injective for almost all $y$, and then \eqref{eq:chain} determines $\dot y$ by $y$. So \cref{lem:layer} applies. It gives $\dot y_t = y_tZ' + aA$. The values of $y$ fill an open set, so \eqref{eq:chain} holds for all $y$, and $(Z', aA, \eta') \in \mathcal F_{k+1}$. By (G2) at $k+1$ this triple comes from a tuple in $\mathcal Z_{k+1}$ that starts with $(Z', aA)$, up to biases $b_i$. By \cref{lem:layer}, $(Z, a)$ in front of it gives a tuple in $\mathcal Z_k$, and $(Z, a, \eta)$ comes from this tuple, up to biases $b_i$. So (G2) holds at $k$ for all large $\lambda$.
+
+\para{One more layer: (G1).} With independent numbers and $\lambda = 1$, consider the linear map that sends a motion $\dot h$ of $h$, at fixed weights, to $\Der\mathcal B(y)[\dot y]$. It is enough that it is injective for some choice of $h$ and the numbers. Indeed, some minor of it, multiplied by a power of $\mu$, is then an analytic function that is not identically zero. By \cref{lem:free}(a) there is an $h \in \mathcal X$ at which this minor, with the true numbers, is nonzero for all large $\lambda$. For each of these $\lambda$ it is an analytic function of $h$, so it is nonzero for almost all $h$. Hence one large $\lambda$ serves (G1) and (G2). As $\Der\mathcal B(y)$ is injective for almost all $y$, it is enough that $\dot h \mapsto \dot y$ is injective for some choice of $h$ and the numbers, since then it is for almost all.
+
+If the layer has a skip, let $o_t = 0$, or $u_t = 0$ in a GRU layer, for both tokens. These numbers stand still, so $m = 0$, $\dot m = 0$ and $\dot y = \dot hA$, and $A$ is invertible. If it has no skip, note that row $t$ of $y$ depends only on the tokens up to $t$. So the map is block triangular, and it is enough that $\dot y_t \ne 0$ if only $h_t$ moves and $\dot h_t \ne 0$. Choose $o_t = \tfrac12$ and $i_t = f_t = z_t = 1$ in an LSTM layer, $o_t = \tfrac12$ and $z_t = 1$ in an sLSTM layer, and $u_t = \tfrac12$ and $z_t = 1$ in a GRU layer, in every cell. A gate or a number $z$ that is equal to $1$ stands still. So $\dot y_t$ is a nonzero multiple of $\dot v_tW_oP$, or of $\dot v_tW_u$ in a GRU layer. For almost all weights these are invertible $d\times d$ matrices, and $\chi$ has injective derivatives.
+
+\begin{proof}[Proof of \cref{thm:main,prop:others}]\prfanchor{prf:main}
+By \cref{app:bases}, $\Par - F\dim\mathfrak g - n_{\mathrm s}$ is an upper bound for the functional dimension. As the rank of the Jacobian is largest at almost all weights, it is enough to find weights at which the flat directions have at most the dimension $F\dim\mathfrak g + n_{\mathrm s}$. The first two rows of the output depend only on the first two tokens, so a flat direction for $T$ tokens is flat for two tokens, and we may assume $T = 2$.
+
+By induction there are weights after $h_0$ that are good at $0$. Let $E$ have rank $d$, and let $(\dot E, \eta)$ be a flat direction. For $x \in \R^{2\times\din}$ this says $\Der\mathcal B_0(xE)[x\dot E] + \dot{\mathcal B}_0(xE) = 0$. If $x'E = 0$, the inputs $x$ and $x + x'$ give $\Der\mathcal B_0(xE)[x'\dot E] = 0$, and by (G1) $x'\dot E = 0$. So $\dot E = EZ$ with a matrix $Z$, and $(Z, 0, \eta) \in \mathcal F_0$. By (G2) the flat directions have at most the dimension of the tuples in $\mathcal Z_0$ with $a_0 = 0$, plus $n_{\mathrm s}$. Then all $a_\ell$ vanish, and this is $F\dim\mathfrak g + n_{\mathrm s}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:gain}]
+Networks with identity skips and without skips have the same parameters. Identity skips lower $F$ from $1$ to $0$ if all layers are plain, and from $L+1$ to $1$ if all are projected.
+\end{proof}
+
+\subsection{Symmetries of an mLSTM layer (Proposition~\ref*{prop:mlstm})}\label{app:prf-mlstm}
+
+\begin{proof}[Proof of \cref{prop:mlstm}]\prfanchor{prf:mlstm}
+The gates do not read $q_t$, $k_t$ or $u_t$. Under (i) the key becomes $k_tK^{-\top}$, so $C_t$ becomes $K^{-1}C_t$ and $\nu_t$ becomes $\nu_tK^{-\top}$. Hence $(q_tK)(K^{-1}C_t) = q_tC_t$ and $(q_tK)(\nu_tK^{-\top})^\top = q_t\nu_t^\top$. Under (ii) a multiple of $\one$ is added to every value $u_t$, and so to $q_tC_t$. The normalization $\overline N$ subtracts it with the mean. Under (iii) the product of $\gamma_j$ and $\omega$ stays the same. For almost all weights $\Wq$ has rank $d_k$ and no $\gamma_j$ vanishes. So the directions of these maps are independent, $d_k^2$, $d$ and $d_v$ for each head.
+\end{proof}
+
+\section{Networks that read words}\label{app:words}
+
+\para{Setting.} The vocabulary has $n_{\mathrm{vocab}}$ words, and $\din = n_{\mathrm{vocab}}$. A sequence of words is an input $x \in \{0,1\}^{T\times n_{\mathrm{vocab}}}$ with a single $1$ in every row, at the word of this token. So the rows of $h_0 = xE$ are the word vectors of the sequence. The functional dimension is the rank of the Jacobian on the batch of all sequences of words. It can be smaller than with real inputs, because a direction can move every word vector in its own way. The first layer is an LSTM layer without peephole weights, and the other layers are those of \cref{prop:others}. The readout may have a bias $b_D$.
+
+\begin{proposition}[Networks that read words]\label{prop:words}
+If the vocabulary is large enough, with a bound that does not depend on $\dout$, then for almost all weights the number of redundant parameters is $F\dim\mathfrak g + n_{\mathrm s}$ with the following changes.\\
+\textup{(a)} If the first layer has no skip, the free segment $\{h_0\}$ contributes $d^2 + d$ in the place of $\dim\mathfrak g$.\\
+\textup{(b)} If the first layer has a skip, there are $d$ more in the case \textup{(id)}, provided that a later layer has no skip or that the readout has a bias.\\
+\textup{(c)} If the network ends with a softmax and $\dout \ge d+1$, there are $d$ more, and one more if the readout has a bias.
+\end{proposition}
+
+\Cref{thm:words} is the case of (a) and (c) with a bias in the readout. In (b) all word vectors move by the same row $a$, and with them the hidden states $h_\ell$ by $aA_1\cdots A_\ell$, until the biases of a layer without a skip or the bias of the readout absorb the change.
+
+\subsection{What has to be shown}\label{app:words-reduction}
+
+The maps described in the proposition and in \cref{sec:lm} preserve the function, and for almost all weights their directions are independent. So the numbers of the proposition are lower bounds for the number of redundant parameters. For the other direction we first simplify the network, and then follow the motion of the words.
+
+\para{Softmax.} The softmax of a row is a function of the differences between its entries and its last entry, and this function has a smooth left inverse. So on every batch, the Jacobian has the same rank as that of the network without the softmax whose readout has the columns of $D$, and the entries of $b_D$, minus the last one. This readout is generic for almost all $D$ and $b_D$. It has $d$ parameters less, or $d + 1$ with a bias. So (c) follows from (a) and (b).
+
+\para{Two tokens and $\dout = d$.} As in \cref{app:prf-main} we may assume $T = 2$. We may also assume $\dout = d$. Indeed, let $\dout > d$, and let the claim hold for the network with only the first $d$ outputs. A flat direction of the network is flat for this smaller one, so its components there are those of the proposition. None of these moves only the readout. So the rows of $\chi(h_L)$ on all sequences span $\R^{1\times d}$, together with an entry $1$ for the bias $\R^{1\times(d+1)}$, and the smaller network determines how the other columns of the readout move.
+
+\para{The weights after the first layer.} Let $\mathcal B = \mathcal B_1$ be the output as a function of $h_1$. By \cref{app:prf-main} there are weights after $h_1$ that satisfy (G2) at $1$. As $\mathcal F_1$ is the common kernel of linear maps that are analytic in the weights, almost all weights after $h_1$ do. Let $\mathcal K \subset \R^{2\times d}$ be compact. The weights after $h_1$ for which $\Der\mathcal B(h)$ is injective for all $h \in \mathcal K$ form an open set, and it is not empty. For example, let $D$ have rank $d$, and let the matrices $W_g$ and $R_g$ and the peephole weights of all layers with a skip vanish, so that $\dot y = \dot hA$ there. In a layer without a skip let $W_o$, or $W_u$ in a GRU layer, and $P$ consist of a $d\times d$ identity block and zeros, let its other matrices and the peephole weights vanish, and let the entries of $b_i$, $b_f$ and $b_z$ be $1$. Then $\dot y_t$ is $\dot v_t$ with its entries multiplied by positive numbers, plus a term with $\dot v_1$ for $t = 2$ in a GRU layer. Indeed, the contents of an LSTM or sLSTM layer are positive and do not depend on $h$, and in a GRU layer the entries of $z_t - m_{t-1}$ are positive. So there are weights after $h_1$ with (G2) at $1$ for which $\Der\mathcal B(h)$ is injective on $\mathcal K$. We fix such weights, for a set $\mathcal K$ that depends only on the first layer.
+
+\para{Words with independent numbers.} Let the first layer have $R_g = 0$ and matrices $\lambda W_g$. Every number $i$, $f$, $o$, $z$ now belongs to a word, and the rates are the numbers $|vw|$ and $2|vw|$ for all words, with $v = \chi(e)$ for the word vector $e$, and all columns $w$. As functions of the table they satisfy the assumption of \cref{lem:free}, by the argument of \cref{app:numbers}. We use part (a) with the table in the place of $x$ and a minor of the Jacobian on all sequences in the place of $\Phi$. After multiplication of some of its columns by $\mu$ it is analytic in $\mu$, in the table and in the numbers. So it is enough to find a table and independent numbers for $\lambda = 1$ at which the flat directions have at most the claimed dimension.
+
+From now on a \emph{word} is a word vector $e$ together with rows $i, f, o, z \in \R^{1\times n}$, where the entries of $o$ lie in $[-1, 1]$. Let $x = i\odot z$. For a sequence of two words $\mathsf a, \mathsf b$ we have, with the products taken entry by entry,
+\begin{equation}\label{eq:two}
+m_1 = o_{\mathsf a}\tanh(x_{\mathsf a}), \qquad m_2 = o_{\mathsf b}\tanh(c), \qquad c = f_{\mathsf b}x_{\mathsf a} + x_{\mathsf b} .
+\end{equation}
+Let $v$ move by $\dot v$ for a word, and let $\alpha^g = \dot vW_g + v\dot W_g + \dot b_g$ and $\xi = (1 - i)\,x\,\alpha^i + (i - x^2/i)\,\alpha^z$. So $\xi$ is the motion of $x$ if the word comes first. With $r_1 = m_1$ or $m_1P$ and $S = 1 - \tanh^2(c)$, the second cell output moves by
+\begin{multline}\label{eq:m2dot}
+\dot m_2 = o_{\mathsf b}(1 - o_{\mathsf b})\tanh(c)\,(\alpha^o_{\mathsf b} + r_1\dot R_o)
++ o_{\mathsf b}S\Big[f_{\mathsf b}(1 - f_{\mathsf b})\,x_{\mathsf a}\,(\alpha^f_{\mathsf b} + r_1\dot R_f) + f_{\mathsf b}\,\xi_{\mathsf a}\\
++ \xi_{\mathsf b} + (1 - i_{\mathsf b})\,x_{\mathsf b}\,(r_1\dot R_i) + \Big(i_{\mathsf b} - \frac{x_{\mathsf b}^2}{i_{\mathsf b}}\Big)(r_1\dot R_z)\Big] .
+\end{multline}
+
+\para{From words to functions.} We call a word \emph{visible} if, for fixed weights, the motion of its word vector is determined by the motion of the first row of $h_1$ when the word comes first. Let a direction be flat on all sequences of a finite set of visible words, and let $\eta$ be its component after the table. All values of $h_1$ will lie in $\mathcal K$, where $\Der\mathcal B$ is injective. So $\eta$ determines the motion of $h_1$ on every sequence, and hence the motions of the words. Therefore the space of the flat directions has the dimension of the space of their components $\eta$. This space can only shrink when words are added. Take a finite set for which its dimension is the smallest. Then more visible words do not change it. So every $\eta$ in it determines a motion $\delta$ of every visible word, and together with these motions it is flat on all sequences of two visible words. A large vocabulary can contain the finite set. So it is enough to show that the pairs $(\delta, \eta)$ that are flat on all sequences of two visible words form a space of at most the claimed dimension. Let $(\delta, \eta)$ be such a pair. As $\Der\mathcal B$ is injective on $\mathcal K$,
+\begin{equation}\label{eq:same}
+\text{two sequences with the same } h_1 \text{ have the same motion of } h_1,
+\end{equation}
+and this motion is an analytic function of $h_1$ near $\mathcal K$. In particular, if two sequences have the same $m$ and, with a skip, the same word vectors, whose motions agree, then they have the same $\dot mP$.
+
+\subsection{No skip at the first layer}\label{app:words-noskip}
+
+Now $h_1 = mP$, and $\mathcal K$ is the set of all $mP$ with entries of $m$ in $[-1, 1]$. We call a word \emph{open} if all entries of its $o$ are $1$. Then the output gates stand still.
+
+\emph{Visible words.} If only the word vector moves, $m_1P$ moves by $\dot vM$ with $M = \sum_gW_g\Diag(\kappa^g)P$, where $\kappa^i = o(1 - \tanh^2x)(1 - i)x$, $\kappa^z = o(1 - \tanh^2x)(i - x^2/i)$ and $\kappa^o = o(1 - o)\tanh x$. Fix $x$ and $o$ without zero entries. Then $\det M$ is a rational function of the entries of $i$. By the Cauchy--Binet formula its coefficient at $1/(i_1\cdots i_d)$ is a nonzero multiple of a $d\times d$ minor of $W_z$ times one of $P$. So for all $e$ and $f$ and almost all $i$ the word is visible. We only use visible words below. The values of $i$ that this excludes have measure zero, and the conclusions do not need them.
+
+\emph{Step 1.} Let $\mathsf a, \mathsf a'$ be open words with the same $x$, and let $\mathsf b$ be an open word whose $f$ is $1$ at cell $k$ and $0$ at the others. Both sequences have the same $m$. By \eqref{eq:m2dot} the two $\dot m_2$ differ only at cell $k$, by a positive multiple of the difference of $\xi_{\mathsf a}$ and $\xi_{\mathsf a'}$ there. As row $k$ of $P$ is not zero, \eqref{eq:same} shows that this difference is zero. So $\xi = X(x)$ for all open words, with a function $X$.
+
+\emph{Step 2.} Let $\mathsf b, \mathsf b'$ be open words with $f = 0$ and the same $x$ that differ only in the entry of $i$, and of $z$, at cell $k$. By Step~1 they have the same $\xi$. So by \eqref{eq:same} the last two terms of \eqref{eq:m2dot} do not depend on this entry, for every first word $\mathsf a$. As in the proof of \cref{lem:layer}, this gives $r_1\dot R_i = r_1\dot R_z = 0$. The rows $r_1$ of the open words $\mathsf a$ span their space, so $\dot R_i = \dot R_z = 0$.
+
+\emph{Step 3.} Let $\mathsf a$ be open and $s = x_{\mathsf a,k}$. Fix a row $c$, and let $\mathsf b$ be open with $f = 0$ and $x = c$, and $\mathsf b'$ open with $f$ as in Step~1 and with $x$ equal to $c$ except for the entry $c_k - s$ at cell $k$. Both sequences have the same $m$. With the rows $P_j$ of $P$, \eqref{eq:same} says
+\begin{equation}\label{eq:additive}
+S_k\,X_k(x_{\mathsf a})\,P_k = \sum_jS_j\big(X_j(x_{\mathsf b}) - X_j(x_{\mathsf b'})\big)P_j .
+\end{equation}
+The right side depends on $x_{\mathsf a}$ only through $s$. So $X_k(x)$ depends only on the entry $x_k$, for every $k$. Then the terms with $j \ne k$ vanish, and $X_k(s) = X_k(c_k) - X_k(c_k - s)$ whenever $s$, $c_k$ and $c_k - s$ are not zero. For fixed $\mathsf b'$ and varying $\mathsf a$, \eqref{eq:m2dot} shows that $X_k$ is analytic away from $0$, because the motion of $h_1$ is an analytic function of $h_1$. So its derivative is constant, and $X_k(s) = \beta_ks$ with a number $\beta_k$.
+
+\emph{Step 4.} Let $\mathsf a$ and $\mathsf b$ be open, and let $\mathsf b'$ be open with $f = 0$ and $x = c$. Both sequences have the same $m$, and by Step~3 $\dot m_2$ is $S\beta c$ for $\mathsf b'$. So \eqref{eq:same} says
+\begin{equation}\label{eq:forget}
+\sum_kS_k\,f_{\mathsf b,k}(1 - f_{\mathsf b,k})\,x_{\mathsf a,k}\,(\alpha^f_{\mathsf b} + r_1\dot R_f)_k\,P_k = 0 .
+\end{equation}
+First let only one entry $f_{\mathsf b,k}$ be different from $0$ and $1$. Then $(\alpha^f_{\mathsf b} + r_1\dot R_f)_k = 0$ for all open $\mathsf a$. The rows $r_1$ take values in an open set, so column $k$ of $\dot R_f$ is zero. Hence $\dot R_f = 0$. Now let no entry of $f_{\mathsf b}$ be $0$ or $1$. In \eqref{eq:forget} only the term of cell $k$ depends on $x_{\mathsf a,k}$, through the factor $\big(1 - \tanh^2(f_{\mathsf b,k}x_{\mathsf a,k} + x_{\mathsf b,k})\big)\,x_{\mathsf a,k}$, which is not constant. So $\alpha^f_{\mathsf b} = 0$. As $W_f$ has rank $d$, there are a matrix $Z$ and a row $a$ with $\dot v = vZ + a$ for all these words $\mathsf b$, and $\dot W_f = -ZW_f$, $\dot b_f = -aW_f$.
+
+\emph{Step 5.} Fix $e$ and $x$, and vary $i$ in the words $\mathsf b$ of Step~4. Then $\alpha^i$ and $\alpha^z$ are fixed, and $\beta x = (1 - i)\,x\,\alpha^i + (i - x^2/i)\,\alpha^z$ for all $i$. So $\alpha^z = 0$, $\alpha^i = 0$ and $\beta = 0$. As $e$ is arbitrary, $\dot W_g = -ZW_g$ and $\dot b_g = -aW_g$ for $g = i, z$. By $\beta = 0$, $\xi = 0$ for all open words.
+
+\emph{Step 6.} Let $\mathsf a$ be any visible word without zero entries in $x$. With $\mathsf b$ and $\mathsf b'$ as in Step~1 and Step~4, $\dot m_2$ is zero for $\mathsf b'$, so \eqref{eq:same} gives $\xi_{\mathsf a} = 0$. Now let $\mathsf b$ be a visible word whose $o$ and $f$ have no entries $0$ or $\pm1$, and let $\mathsf b'$ be open with $f = 0$ and $\tanh(x_{\mathsf b'}) = o_{\mathsf b}\tanh(c)$. Both sequences have the same $m$, and $\dot m_2 = 0$ for $\mathsf b'$. So
+\[
+\sum_ko_{\mathsf b,k}\Big[(1 - o_{\mathsf b,k})\tanh(c_k)\,(\alpha^o_{\mathsf b} + r_1\dot R_o)_k + S_k\,f_{\mathsf b,k}(1 - f_{\mathsf b,k})\,x_{\mathsf a,k}\,\alpha^f_{\mathsf b,k}\Big]P_k = 0 .
+\]
+Vary $x_{\mathsf a,k}$ and $o_{\mathsf a,k}$ at fixed $m_1$. For $f \ne 0$ the functions $\tanh(fs + s')$, $\big(1 - \tanh^2(fs + s')\big)s$ and $1$ of $s$ are linearly independent. So $\alpha^f_{\mathsf b} = 0$ and $\alpha^o_{\mathsf b} + r_1\dot R_o = 0$, for all $r_1$. Hence $\dot R_o = 0$ and $\alpha^o_{\mathsf b} = 0$. From $\alpha^f_{\mathsf b} = 0$ we get $\dot v = vZ + a$ for $\mathsf b$ as well, and then $\alpha^o_{\mathsf b} = 0$ gives $\dot W_o = -ZW_o$ and $\dot b_o = -aW_o$.
+
+\emph{Step 7.} For two words as $\mathsf b$ in Step~6 no number moves, so $h_1 = mP$ moves by $m\dot P$. By \eqref{eq:same} this is a function of $mP$, and as $m$ takes all values in an open set, $\dot P = PZ'$ with a matrix $Z'$, which is zero for a plain layer. The values of $h_1$ fill an open set, so $(Z', 0, \eta') \in \mathcal F_1$ for the part $\eta'$ of $\eta$ after $h_1$. Hence $\eta$ is determined by $Z$, by $a$ and by an element of $\mathcal F_1$ with $a = 0$, and with $Z' = 0$ if the first layer is plain. By (G2) the pairs $(\delta, \eta)$ form a space of dimension at most $d^2 + d + (F-1)\dim\mathfrak g + n_{\mathrm s}$. This proves (a).
+
+\subsection{A skip at the first layer}\label{app:words-skip}
+
+Now the rows of $h_1$ are $e_{\mathsf a}A + m_1P$ and $e_{\mathsf b}A + m_2P$ with an invertible matrix $A$. Let the word vectors lie in a ball $\norm{e} < \rho$ that contains all rows $e + mPA^{-1}$ with $\norm{e} < 1$ and entries of $m$ in $[-1, 1]$, and let $\mathcal K$ be the closure of the set of all values of $h_1$. We call a word \emph{closed} if $o = 0$. Closed words are visible, because $m_1 = 0$ stands still, and so are words with $i = z = o = 1$, whose numbers in $m_1$ stand still. So almost all words are visible.
+
+\emph{Step 1.} For two closed words $m$ vanishes and stands still, and the rows of $h_1$ are $e_{\mathsf a}A$ and $e_{\mathsf b}A$. By \eqref{eq:same} there is an analytic function $\Delta$ such that a row $p$ of $h_1$ moves by $\Delta(p)$ if both rows lie in the set of all $eA$ with $\norm{e} < \rho$, and $\Delta(eA) = \dot eA + e\dot A$ for every closed word. So for closed words $\dot e$ and the $\alpha^g$ depend only on $e$.
+
+\emph{Step 2.} Let $\mathsf a$ be closed, and let $\mathsf b$ have $\norm{e} < 1$, $i = z = o = 1$ and an $f$ that is $1$ at cell $k$ and $0$ at the others. Then $r_1 = 0$, and the numbers of $\mathsf b$ stand still. By \eqref{eq:m2dot} $\dot m_2$ is $S_k\xi_{\mathsf a,k}$ at cell $k$ and zero at the others. If $i_{\mathsf a}$ varies at fixed $e_{\mathsf a}$ and $x_{\mathsf a}$, then $h_1$ does not change, so $\xi_{\mathsf a}$ does not change. Hence $\alpha^i = \alpha^z = 0$ for closed words. As $W_z$ has rank $d$, there are $Z$ and $a$ with $\dot v = vZ + a$ for closed words, and $\dot W_g = -ZW_g$, $\dot b_g = -aW_g$ for $g = i, z$. Moreover $\xi = 0$ for closed words.
+
+\emph{Step 3.} Let $\mathsf b$ also have $f = 1$ at all cells. Then $c = x_{\mathsf a} + 1$, so $m_2$ takes all values with entries in $(-1, 1)$, and $\dot m_2 = 0$. Hence $\Delta(e_{\mathsf b}A + mP) = \dot e_{\mathsf b}A + e_{\mathsf b}\dot A + m\dot P$ for all these $m$, and by the case $m = 0$, $\Delta(p + mP) = \Delta(p) + m\dot P$ for $p = e_{\mathsf b}A$. As $P$ has rank $d$, the derivative of $\Delta$ is a constant matrix $Z'$ with $PZ' = \dot P$, and $\Delta(p) = pZ' + a'$ with a row $a'$. For a plain layer $Z' = 0$.
+
+\emph{Step 4.} So closed words move by $\dot e = eY + y$ with $Y = (AZ' - \dot A)A^{-1}$ and $y = a'A^{-1}$. In the case (id) this is $Y = Z$ and $y = a$, so $AZ' = ZA + \dot A$ and $a' = aA$. In the case (N) let $\theta = \big((1 - \norm{v}^2/d)/\varepsilon\big)^{1/2}$. Then $v = \theta e$ and
+\[
+\dot v = vY + \theta y - v\,\big(vYv^\top + \theta\,yv^\top\big)/d = vZ + a
+\]
+for all $v$ in a ball around $0$. The odd part in $v$ is $vY - v\,(vYv^\top)/d = vZ$. So $Z = Y$ and $vYv^\top = 0$, and $Z \in \mathfrak g$. The even part is $\theta\,\big(y - v\,(yv^\top)/d\big) = a$. Its terms of degree two in $v$ give $\norm{v}^2y + 2\,(yv^\top)\,v = 0$ for all $v$, so $y = 0$, $a = 0$ and $a' = 0$.
+
+\emph{Step 5.} Let $\mathsf a$ be closed, and let $\mathsf b$ be a visible word with $\norm{e} < 1$ whose $o$ and $f$ have no entries $0$ or $\pm1$. By Step~3 the second row $e_{\mathsf b}A + m_2P$ of $h_1$ moves by $e_{\mathsf b}AZ' + a' + m_2\dot P$. So $\dot e_{\mathsf b}A + e_{\mathsf b}\dot A + \dot m_2P = e_{\mathsf b}AZ' + a'$, and $\dot m_2P$ does not depend on $\mathsf a$. Here $r_1 = 0$ and $\xi_{\mathsf a} = 0$ in \eqref{eq:m2dot}. The functions $\tanh(fs + s')$, $\big(1 - \tanh^2(fs + s')\big)s$, $1 - \tanh^2(fs + s')$ and $1$ of $s$ are linearly independent, so varying $x_{\mathsf a,k}$ gives $\alpha^o_{\mathsf b} = \alpha^f_{\mathsf b} = \xi_{\mathsf b} = 0$. Then $\dot m_2 = 0$, and $\mathsf b$ moves like a closed word with the same $e$. So $\dot v = vZ + a$ for $\mathsf b$, and $\dot W_g = -ZW_g$ and $\dot b_g = -aW_g$ for $g = f, o$.
+
+\emph{Step 6.} Let $\mathsf a$ and $\mathsf b$ both be words as $\mathsf b$ in Step~5. All their $\alpha^g$ vanish. As before $\dot m_2P = 0$, where only the terms with $r_1$ are left in \eqref{eq:m2dot}. Vary $x_{\mathsf a,k}$ and $o_{\mathsf a,k}$ at fixed $m_1$, and then $i_{\mathsf b}$. This gives $r_1\dot R_g = 0$ for all $g$, and so $\dot R_g = 0$.
+
+\emph{Step 7.} Now the rows $p$ of $h_1$ move by $pZ' + a'$, so $(Z', a', \eta') \in \mathcal F_1$. Hence $\eta$ is determined by $(Z, a)$ and by this triple, and by Steps~3 and~4 they come from a tuple in $\mathcal Z_0$, up to the biases $b_i$. So the pairs $(\delta, \eta)$ form a space of dimension at most $\dim\mathcal Z_0 + n_{\mathrm s}$. In the case (N) this is $F\dim\mathfrak g + n_{\mathrm s}$. In the case (id) the rows $a_\ell = a_0A_1\cdots A_\ell$ are determined by $a_0$. If all layers have skips and the readout has no bias, then $a_L = 0$ implies $a_0 = 0$. Otherwise $a_0$ is arbitrary, which gives $d$ more. This proves (b), and with it \cref{prop:words}.
+
+\begin{proof}[Proof of \cref{thm:words}]\prfanchor{prf:words}
+This is \cref{prop:words}(a) and (c) for a readout with a bias. As the bound on the vocabulary does not depend on $\dout$, it also holds for a language model, where $\dout = n_{\mathrm{vocab}}$.
+\end{proof}
+
+\subsection{Tied weights}\label{app:tied}
+
+In a language model with \emph{tied weights} the readout is $D = E^\top$, so $y = \chi(h_L)E^\top + b_D$, and the table is counted once.
+
+\begin{proposition}[Tied weights]\label{prop:tied}
+Let a network of \cref{prop:words} have tied weights and end with a softmax. If the vocabulary is large enough, then for almost all weights its flat directions are those of \cref{prop:words} that satisfy $\dot D = \dot E^\top$. If all layers are plain, or all projected, and none is an sLSTM layer, the number of redundant parameters is
+\begin{center}\upshape\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & no skips & identity skips \\
+\midrule
+plain, \textup{(id)} & $d + 1$ & $d + 1$ \\
+plain, \textup{(N)} & $1$ & $1$ \\
+projected, \textup{(id)} & $L\,d^2 + d + 1$ & $d(d-1)/2 + d + 1$ \\
+projected, \textup{(N)} & $L\,d(d-1)/2 + 1$ & $d(d-1)/2 + 1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+\begin{proof}
+Split the vocabulary into two large parts. On sequences of words from the first part, consider the outputs at the words of the second part, up to a common number in every row. They are those of an untied network with a softmax, whose table and readout are independent matrices, and for almost all weights \cref{prop:words} gives its flat directions. So a flat direction moves the layers by a tuple, the word vectors of the first part by a motion as in \cref{app:words-noskip,app:words-skip}, and those of the second part by the motion of a readout, $\dot e = -eZ_L^\top + u^\top$ with a column $u$. Now exchange the two parts. The layers determine $Z_0$, $a_0$ and $Z_L$, so they are the same in both cases. Hence both formulas for $\dot e$ hold for every word, with one column $u$ for the words of each part.
+
+In the case (id) they are $eZ_0 + a_0 = -eZ_L^\top + u^\top$ for more than $d$ word vectors in general position. So $Z_0 = -Z_L^\top$ and $a_0 = u^\top$ for both parts. In the case (N) the normalized word vectors move by $vZ_0 + a_0$ if $e$ moves by $-eZ_L^\top + u^\top$. This is an equation as in Step~4 of \cref{app:words-skip}, for many generic $v$ and hence for all $v$. So $u = 0$, $a_0 = 0$, and $Z_0 = -Z_L^\top$ is antisymmetric. Conversely, these directions are flat, together with the motion of $b_D$ by $-a_LD$ and by a common number.
+
+It remains to count them. The common number gives $1$, and $a_0$ gives $d$ in the case (id). If the layers are plain, $Z_L = 0$, so $Z_0 = 0$ and all $Z_\ell$ vanish. If they are projected without skips, $Z_1, \dots, Z_L \in \mathfrak g$ are arbitrary and determine $Z_0$. With identity skips all $Z_\ell$ are equal to one matrix $Z = -Z^\top$.
+\end{proof}
+
+\section{Reductions that reach the bound}\label{app:reductions}
+
+\para{The steps.} In every free segment take the matrix that writes its first hidden state. This is $E$ or a projection $P_\ell$. Let $B$ be its first $d$ rows, an invertible matrix for almost all weights. In the case (id) use \eqref{eq:frame} with $G = B^{-1}$ for this segment. The first $d$ rows become the identity. In the case (N) let $B^\top = QU$ with an orthogonal matrix $Q$ and an upper triangular matrix $U$, and use $G = Q$. The first $d$ rows become $U^\top$, which is lower triangular. No step changes a block that an earlier one has reduced, because different segments start with different matrices. Finally set the biases $b_i$ of the sLSTM layers to zero. Together the steps fix $F\dim\mathfrak g + n_{\mathrm s}$ entries, as many as \cref{thm:main,prop:others} call redundant.
+
+\para{The first layer.} If the first layer has no skip, one can reduce one of its matrices in the place of $E$. Let $W'$ and $b'$ be the first $d$ columns of $W_z$ and the first $d$ entries of $b_z$. In the case (id), $G_0 = W'$ turns these columns into the identity. For a network that reads words, the map $e \mapsto eW' + b'$ of all word vectors also makes $b' = 0$. If the layer is plain, the word vector then enters the cells without a matrix and without a bias. Under pre-RMSNorm the same map acts on the normalized word vectors $v$, up to a factor: $v \mapsto (vW' + b')/\tau$ turns $W'$ into $\tau I$ and $b'$ into $0$, where $\tau$ is so large that all new vectors lie in the ball $\norm{v}^2 < d$. So one number $\tau$ is left there.
+
+\para{The readout.} In front of a softmax, subtract the last column of $D$ and the last entry of $b_D$ from all the others and from themselves. The last output is then constant.
+
+\para{Local identifiability.} By \citet[Appendix~F]{karbevski2026skips}, near almost all weights $\theta$ the weights with the function of $\theta$ form a submanifold whose dimension is $\Par$ minus the functional dimension. The maps \eqref{eq:frame} near the identity and the changes of the biases $b_i$ already give a submanifold of this dimension. So no other weights near $\theta$ have the same function.
+
+\section{Further results}\label{app:further}
+
+The counts of this section are upper bounds from symmetries. They agree with the rank of the Jacobian of small networks (\cref{app:numerics}). We do not prove that nothing else is redundant.
+
+\para{A second projection.} \citet{sak2014long} also propose a layer that writes $d = r + p$ channels and reads back only the first $r$ of them. A change of basis at its output has to map these $r$ channels to combinations of themselves. So $G$ is block triangular, and a free segment that such a layer writes contributes $r^2 + rp + p^2$ in the place of $d^2$.
+
+\para{Other widths.} Let a network without skips have plain layers of any widths, and hidden states $h_0$ of width $d$. The change of basis at $h_0$ makes $d^2$ parameters redundant. We measure the same number if the widths of consecutive hidden states differ (\cref{tab:numerics}). The layers of AWD-LSTM have $1150$, $1150$ and $400$ cells and read word vectors of width $400$ \citep{merity2017regularizing}. With tied weights and a bias in the readout, its symmetries are the shift of all word vectors and the common number in the bias.
+
+\section{Numerical checks}\label{app:numerics}
+
+We measured the functional dimension of small networks and compared it with the formulas (\cref{tab:numerics}).
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llccr@{}}
+\toprule
+\textbf{Networks} & \textbf{Formula} & \textbf{Layers} & \textbf{Parameters} & \textbf{Agree} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Proven counts}}\\
+\quad LSTM layers, all kinds of skips & \cref{thm:main,prop:others} & $2$ to $4$ & $174$ to $399$ & $34$ of $34$ \\
+\quad GRU and sLSTM layers & \cref{prop:others} & $2$ & $153$ to $275$ & $14$ of $14$ \\
+\quad two tokens, smallest widths & \cref{thm:main,prop:others} & $2$ to $3$ & $23$ to $399$ & $32$ of $32$ \\
+\quad networks that read words & \cref{prop:words} & $2$ & $207$ to $323$ & $72$ of $72$ \\
+\quad networks with tied weights & \cref{prop:tied} & $2$ & $195$ to $284$ & $16$ of $16$ \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{Counts of symmetries}}\\
+\quad mLSTM layers & \cref{prop:mlstm} & $1$ to $2$ & $74$ to $161$ & $16$ of $16$ \\
+\quad two projections & \cref{app:further} & $2$ & $211$ to $243$ & $3$ of $3$ \\
+\quad plain layers of other widths & \cref{app:further} & $2$ to $3$ & $115$ to $326$ & $6$ of $6$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Measured and predicted functional dimension.} The last column counts the networks for which the two numbers are equal. All but those with two projections are measured without normalization and under pre-RMSNorm.}
+\label{tab:numerics}
+\end{table}
+
+\para{Setting.} The hidden states have width $2$ or $3$, and $1$ to $3$ in the third and the last row of the table. The first row contains plain layers, both kinds of projected layers with $3$ or $4$ cells, layers with peephole weights, and mixtures of them, without skips, with identity skips, with learned skips, and with different kinds of skips in one network. Sequences have three tokens, two in the third row and four for mLSTM layers. The networks on words have a vocabulary of $9$ words, and end with or without a softmax and with or without a bias in the readout. Six of the $16$ networks with mLSTM layers leave out the normalization $\overline N$, the gains $\gamma$ or the soft cap, and their symmetries change accordingly.
+
+RMSNorm has $\varepsilon = 0.1$. The mLSTM layers have $0.07$ in $\overline N$, and the soft cap $3\tanh(e/3)$. Weights and inputs are independent normal numbers, and learned skips are centered at $I$. We compute the exact Jacobian in double precision on batches with at least four times as many outputs as parameters, divide its columns by their norms, and take as the rank the place of the largest gap between consecutive singular values. The rank on a batch is at most the functional dimension. In all $193$ networks of the table it is the predicted number.
+
+\para{\Cref{fig:spectra}.} Every network maps sequences of four tokens, $x \in \R^{4\times6}$, to $y \in \R^{4\times6}$, and has $768$ parameters. It has a linear embedding $E \in \R^{6\times4}$, hidden states of width $4$, a linear readout $D \in \R^{4\times6}$ and no normalization. The plain networks have five layers of $4$ cells with $144$ parameters each. The projected ones have three layers of $6$ cells with recurrent projections to width $4$, with $240$ parameters each. The batches have $129$ sequences. We draw weights and inputs $20$ times and do not rescale the columns of the Jacobian. In all $80$ draws the largest gap is at the predicted number.
+
+\para{Reductions.} We applied the reductions of \cref{app:reductions}, and those of \cref{prop:mlstm}, to $72$ of these networks. In all of them they fix as many entries as the formulas predict, and the outputs change by at most $3\cdot10^{-13}$ of the largest output.
+
+\para{\Cref{tab:models}.} We evaluate the formulas at the sizes that the papers state, with one bias per gate and a bias in the readout. Medium and Large LSTM have a vocabulary of $10{,}000$ words, and $19.8$M and $66.0$M parameters. BIG LSTM has recurrent projections, $793{,}471$ words and $1.78$B parameters. AWD-LSTM has $24.2$M for $10{,}000$ words. The percentages of the recurrent layers count the parameters that the reductions remove there. For xLSTM 7B we have $H = 8$, $d_k = 256$ and $d_v = 512$, so $561{,}152$ of the $67{,}178{,}512$ parameters of a layer are redundant. Our count of all its parameters is $6{,}865{,}424{,}896$, the published number. Its outputs pass through a function of the form $30\tanh(y/30)$ before the softmax, so the softmax gives no redundant parameters there.
+
+\end{document}

@@ -1,0 +1,4 @@
+Plain, no skips            Params 768, 129 sequences, predicted functional dimension 752, largest gap there in 20 of 20 draws, s_r >= 3.5e-10, s_(r+1) <= 5.5e-17
+Plain, identity skips      Params 768, 129 sequences, predicted functional dimension 768, largest gap there in 20 of 20 draws, s_r >= 2.9e-06, s_(r+1) <= 1.0e-17
+Projected, no skips        Params 768, 129 sequences, predicted functional dimension 704, largest gap there in 20 of 20 draws, s_r >= 3.6e-07, s_(r+1) <= 2.6e-16
+Projected, identity skips  Params 768, 129 sequences, predicted functional dimension 752, largest gap there in 20 of 20 draws, s_r >= 1.6e-06, s_(r+1) <= 1.2e-16

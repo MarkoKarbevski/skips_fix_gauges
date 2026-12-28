@@ -1,0 +1,143 @@
+
+Words: plain, no skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+plain, no skips                                            none     207         195          195   1.6e-04  1.1e-16
+plain, no skips                                            RMS      207         195          195   1.2e-04  1.1e-16
+plain, no skips, readout bias                              none     211         199          199   2.6e-04  1.3e-16
+plain, no skips, readout bias                              RMS      211         199          199   5.4e-04  1.7e-16
+plain, no skips, softmax                                   none     207         192          192   8.0e-06  2.1e-16
+plain, no skips, softmax                                   RMS      207         192          192   7.6e-04  2.5e-16
+plain, no skips, softmax and readout bias                  none     211         195          195   8.0e-04  2.3e-16
+plain, no skips, softmax and readout bias                  RMS      211         195          195   5.8e-04  2.6e-16
+8 of 8 agree
+
+Words: recurrent projection, no skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+recurrent projection, no skips                             none     287         257          257   5.1e-04  1.6e-16
+recurrent projection, no skips                             RMS      287         269          269   7.3e-05  1.4e-16
+recurrent projection, no skips, readout bias               none     291         261          261   1.2e-04  1.6e-16
+recurrent projection, no skips, readout bias               RMS      291         273          273   3.4e-04  1.9e-16
+recurrent projection, no skips, softmax                    none     287         254          254   2.7e-04  2.9e-16
+recurrent projection, no skips, softmax                    RMS      287         266          266   7.7e-05  3.5e-16
+recurrent projection, no skips, softmax and readout bias   none     291         257          257   2.5e-04  3.5e-16
+recurrent projection, no skips, softmax and readout bias   RMS      291         269          269   5.1e-05  2.4e-16
+8 of 8 agree
+
+Words: projection of the output, no skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+projection of the output, no skips                         none     319         289          289   1.7e-04  1.1e-16
+projection of the output, no skips                         RMS      319         301          301   2.9e-05  7.5e-17
+projection of the output, no skips, readout bias           none     323         293          293   3.1e-04  1.1e-16
+projection of the output, no skips, readout bias           RMS      323         305          305   6.3e-06  1.9e-16
+projection of the output, no skips, softmax                none     319         286          286   3.7e-05  3.9e-16
+projection of the output, no skips, softmax                RMS      319         298          298   4.0e-05  2.7e-16
+projection of the output, no skips, softmax and readout bias none     323         289          289   3.7e-05  2.9e-16
+projection of the output, no skips, softmax and readout bias RMS      323         301          301   4.0e-05  3.4e-16
+8 of 8 agree
+
+Words: plain, identity skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+plain, identity skips                                      none     207         207          207   7.6e-04  full rank
+plain, identity skips                                      RMS      207         207          207   1.1e-04  full rank
+plain, identity skips, readout bias                        none     211         208          208   3.1e-03  1.1e-16
+plain, identity skips, readout bias                        RMS      211         211          211   1.5e-03  full rank
+plain, identity skips, softmax                             none     207         204          204   8.8e-06  1.8e-16
+plain, identity skips, softmax                             RMS      207         204          204   9.8e-04  1.4e-16
+plain, identity skips, softmax and readout bias            none     211         204          204   8.1e-04  2.7e-16
+plain, identity skips, softmax and readout bias            RMS      211         207          207   1.4e-03  2.8e-16
+8 of 8 agree
+
+Words: recurrent projection, identity skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+recurrent projection, identity skips                       none     287         278          278   8.6e-04  1.4e-16
+recurrent projection, identity skips                       RMS      287         284          284   4.5e-04  1.1e-16
+recurrent projection, identity skips, readout bias         none     291         279          279   8.6e-04  1.5e-16
+recurrent projection, identity skips, readout bias         RMS      291         288          288   9.7e-04  1.0e-16
+recurrent projection, identity skips, softmax              none     287         275          275   1.0e-03  2.2e-16
+recurrent projection, identity skips, softmax              RMS      287         281          281   7.0e-05  1.7e-16
+recurrent projection, identity skips, softmax and readout bias none     291         275          275   8.8e-04  2.0e-16
+recurrent projection, identity skips, softmax and readout bias RMS      291         284          284   7.3e-05  2.0e-16
+8 of 8 agree
+
+Words: plain, learned skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+plain, learned skips                                       none     225         216          216   2.3e-05  1.5e-16
+plain, learned skips                                       RMS      225         222          222   1.7e-05  1.0e-16
+plain, learned skips, readout bias                         none     229         217          217   3.6e-04  1.9e-16
+plain, learned skips, readout bias                         RMS      229         226          226   1.1e-04  9.1e-17
+plain, learned skips, softmax                              none     225         213          213   9.6e-06  2.3e-16
+plain, learned skips, softmax                              RMS      225         219          219   2.8e-05  2.6e-16
+plain, learned skips, softmax and readout bias             none     229         213          213   4.6e-04  2.2e-16
+plain, learned skips, softmax and readout bias             RMS      229         222          222   4.2e-05  2.0e-16
+8 of 8 agree
+
+Words: recurrent projection, learned skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+recurrent projection, learned skips                        none     305         278          278   6.3e-04  2.9e-16
+recurrent projection, learned skips                        RMS      305         296          296   2.6e-04  1.8e-16
+recurrent projection, learned skips, readout bias          none     309         279          279   4.4e-04  2.8e-16
+recurrent projection, learned skips, readout bias          RMS      309         300          300   4.4e-04  1.8e-16
+recurrent projection, learned skips, softmax               none     305         275          275   5.3e-04  2.9e-16
+recurrent projection, learned skips, softmax               RMS      305         293          293   3.1e-05  2.2e-16
+recurrent projection, learned skips, softmax and readout bias none     309         275          275   7.2e-04  3.1e-16
+recurrent projection, learned skips, softmax and readout bias RMS      309         296          296   8.3e-05  1.9e-16
+8 of 8 agree
+
+Words: projected, skip at the second layer only
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+projected, skip at the second layer only                   none     287         266          266   4.5e-04  1.3e-16
+projected, skip at the second layer only                   RMS      287         272          272   9.1e-05  1.2e-16
+projected, skip at the second layer only, readout bias     none     291         270          270   1.3e-04  1.6e-16
+projected, skip at the second layer only, readout bias     RMS      291         276          276   6.4e-04  2.0e-16
+projected, skip at the second layer only, softmax          none     287         263          263   7.8e-04  2.5e-16
+projected, skip at the second layer only, softmax          RMS      287         269          269   7.4e-05  3.8e-16
+projected, skip at the second layer only, softmax and readout bias none     291         266          266   2.8e-04  3.3e-16
+projected, skip at the second layer only, softmax and readout bias RMS      291         272          272   2.1e-04  3.4e-16
+8 of 8 agree
+
+Words: projected, skip at the first layer only
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+projected, skip at the first layer only                    none     287         266          266   6.7e-04  1.3e-16
+projected, skip at the first layer only                    RMS      287         281          281   3.1e-04  1.2e-16
+projected, skip at the first layer only, readout bias      none     291         270          270   2.1e-04  1.4e-16
+projected, skip at the first layer only, readout bias      RMS      291         285          285   4.8e-04  1.2e-16
+projected, skip at the first layer only, softmax           none     287         263          263   3.5e-04  4.6e-16
+projected, skip at the first layer only, softmax           RMS      287         278          278   2.8e-05  2.5e-16
+projected, skip at the first layer only, softmax and readout bias none     291         266          266   4.4e-04  4.6e-16
+projected, skip at the first layer only, softmax and readout bias RMS      291         281          281   5.3e-05  2.3e-16
+8 of 8 agree
+
+Words, tied weights: plain, no skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+plain, no skips, tied, softmax                             none     195         192          192   1.4e-04  7.0e-17
+plain, no skips, tied, softmax                             RMS      195         195          195   6.4e-05  full rank
+plain, no skips, tied, softmax and bias                    none     204         200          200   1.2e-04  1.2e-16
+plain, no skips, tied, softmax and bias                    RMS      204         203          203   5.1e-04  1.5e-16
+4 of 4 agree
+
+Words, tied weights: recurrent projection, no skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+recurrent projection, no skips, tied, softmax              none     275         254          254   2.5e-04  1.3e-16
+recurrent projection, no skips, tied, softmax              RMS      275         269          269   1.9e-05  9.8e-17
+recurrent projection, no skips, tied, softmax and bias     none     284         262          262   6.8e-05  1.1e-16
+recurrent projection, no skips, tied, softmax and bias     RMS      284         277          277   2.7e-04  1.1e-16
+4 of 4 agree
+
+Words, tied weights: plain, identity skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+plain, identity skips, tied, softmax                       none     195         195          195   5.1e-04  full rank
+plain, identity skips, tied, softmax                       RMS      195         195          195   9.6e-05  full rank
+plain, identity skips, tied, softmax and bias              none     204         200          200   1.8e-03  1.2e-16
+plain, identity skips, tied, softmax and bias              RMS      204         203          203   6.8e-04  9.0e-17
+4 of 4 agree
+
+Words, tied weights: recurrent projection, identity skips
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+recurrent projection, identity skips, tied, softmax        none     275         272          272   5.4e-04  8.5e-17
+recurrent projection, identity skips, tied, softmax        RMS      275         272          272   1.2e-04  8.2e-17
+recurrent projection, identity skips, tied, softmax and bias none     284         277          277   4.4e-04  1.2e-16
+recurrent projection, identity skips, tied, softmax and bias RMS      284         280          280   9.1e-04  1.5e-16
+4 of 4 agree
+
+all networks: 88 of 88 agree; Params from 195 to 323; smallest gap s_r/s_(r+1) = 3.3e+10; smallest s_r = 6.3e-06; largest s_(r+1) = 4.6e-16
+74 s

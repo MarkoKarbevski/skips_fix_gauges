@@ -1,0 +1,136 @@
+
+Stacks of LSTM layers, three tokens
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+plain, no skips                                            none     279         270          270   2.4e-05  7.9e-17
+plain, no skips                                            RMS      279         276          276   1.8e-04  8.4e-17
+plain, identity skips                                      none     279         279          279   7.9e-03  full rank
+plain, identity skips                                      RMS      279         279          279   3.5e-03  full rank
+plain, learned skips                                       none     306         297          297   5.3e-04  1.1e-16
+plain, learned skips                                       RMS      306         303          303   1.4e-04  7.8e-17
+recurrent projection, no skips                             none     399         363          363   3.0e-04  1.4e-16
+recurrent projection, no skips                             RMS      399         387          387   3.3e-05  6.7e-17
+recurrent projection, identity skips                       none     399         390          390   4.7e-03  1.3e-16
+recurrent projection, identity skips                       RMS      399         396          396   9.1e-04  5.1e-17
+recurrent projection, learned skips                        none     293         266          266   2.6e-03  1.5e-16
+recurrent projection, learned skips                        RMS      293         284          284   2.5e-04  9.8e-17
+projection of the output, no skips                         none     307         280          280   5.9e-04  1.1e-16
+projection of the output, no skips                         RMS      307         298          298   2.9e-04  9.0e-17
+projection of the output, identity skips                   none     307         298          298   1.1e-02  1.2e-16
+projection of the output, identity skips                   RMS      307         304          304   2.8e-03  5.7e-17
+projection of the output, learned skips                    none     325         298          298   1.1e-02  2.3e-16
+projection of the output, learned skips                    RMS      325         316          316   1.7e-04  8.2e-17
+one plain layer among projected ones, identity skips       none     375         375          375   3.8e-03  full rank
+one plain layer among projected ones, identity skips       RMS      375         375          375   9.3e-04  full rank
+the same without skips                                     none     375         348          348   1.6e-06  7.0e-17
+the same without skips                                     RMS      375         366          366   3.2e-05  5.7e-17
+skip at the second layer only, projected                   none     275         257          257   4.2e-04  1.2e-16
+skip at the second layer only, projected                   RMS      275         269          269   3.5e-04  5.1e-17
+skip at the second layer only, plain                       none     195         186          186   1.1e-03  1.4e-16
+skip at the second layer only, plain                       RMS      195         192          192   6.6e-04  7.9e-17
+skips from the third layer on, plain                       none     174         170          170   1.5e-07  5.1e-17
+skips from the third layer on, plain                       RMS      174         173          173   1.3e-05  3.9e-17
+learned, no and identity skip, projected                   none     216         204          204   1.3e-04  1.2e-16
+learned, no and identity skip, projected                   RMS      216         213          213   3.8e-05  5.9e-17
+peepholes, plain, no skips                                 none     213         204          204   1.9e-04  1.3e-16
+peepholes, plain, no skips                                 RMS      213         210          210   3.7e-04  7.3e-17
+peepholes, projected, identity skips                       none     299         290          290   6.5e-03  1.1e-16
+peepholes, projected, identity skips                       RMS      299         296          296   1.1e-03  1.0e-16
+34 of 34 agree
+
+GRU and sLSTM layers, three tokens
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+GRU, no skips                                              none     153         144          144   1.5e-03  1.3e-16
+GRU, no skips                                              RMS      153         150          150   1.1e-03  1.2e-16
+GRU, identity skips                                        none     153         153          153   6.4e-03  full rank
+GRU, identity skips                                        RMS      153         153          153   2.8e-03  full rank
+GRU and projected LSTM, identity skips                     none     214         214          214   3.3e-03  full rank
+GRU and projected LSTM, identity skips                     RMS      214         214          214   1.6e-03  full rank
+sLSTM, no skips                                            none     195         180          180   7.3e-03  1.7e-16
+sLSTM, no skips                                            RMS      195         186          186   2.0e-04  1.1e-16
+sLSTM, identity skips                                      none     195         189          189   2.1e-03  1.0e-17
+sLSTM, identity skips                                      RMS      195         189          189   4.1e-03  1.1e-17
+sLSTM with recurrent projection, identity skips            none     275         258          258   7.7e-04  1.0e-16
+sLSTM with recurrent projection, identity skips            RMS      275         264          264   5.3e-04  8.4e-17
+sLSTM with recurrent projection, no skips                  none     275         240          240   2.5e-03  1.8e-16
+sLSTM with recurrent projection, no skips                  RMS      275         258          258   2.2e-04  7.7e-17
+14 of 14 agree
+
+Edges of the scope: two tokens and the smallest widths
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+width 1, plain                                             none      29          28           28   2.1e-12  7.6e-17
+width 1, plain                                             RMS       29          29           29   2.3e-10  full rank
+width 1, plain, identity skips                             none      29          29           29   1.3e-03  full rank
+width 1, plain, identity skips                             RMS       29          29           29   2.7e-05  full rank
+width 1, one projected cell                                none      31          28           28   1.7e-04  1.2e-16
+width 1, one projected cell                                RMS       31          31           31   6.8e-08  full rank
+width 1, one projected cell, identity skips                none      31          30           30   4.7e-03  1.1e-16
+width 1, one projected cell, identity skips                RMS       31          31           31   1.2e-07  full rank
+width 2, plain                                             none      94          90           90   2.1e-04  6.7e-17
+width 2, plain                                             RMS       94          93           93   3.9e-04  8.5e-17
+width 2, plain, identity skips                             none      94          94           94   5.5e-03  full rank
+width 2, plain, identity skips                             RMS       94          94           94   3.0e-03  full rank
+as many projected cells as channels                        none     102          90           90   6.5e-04  8.4e-17
+as many projected cells as channels                        RMS      102          99           99   6.2e-05  5.8e-17
+the same, identity skips                                   none     102          98           98   3.3e-03  5.8e-17
+the same, identity skips                                   RMS      102         101          101   7.9e-04  7.0e-17
+GRU, width 1                                               none      23          23           23   1.5e-03  full rank
+GRU, width 1                                               RMS       23          23           23   1.4e-04  full rank
+sLSTM, width 1                                             none      29          27           27   6.0e-03  1.0e-17
+sLSTM, width 1                                             RMS       29          27           27   3.3e-04  1.0e-17
+20 of 20 agree
+
+Two tokens
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+plain, no skips                                            none     279         270          270   4.5e-06  7.7e-17
+plain, no skips                                            RMS      279         276          276   1.5e-04  7.9e-17
+plain, identity skips                                      none     279         279          279   8.6e-03  full rank
+plain, identity skips                                      RMS      279         279          279   2.9e-03  full rank
+recurrent projection, no skips                             none     399         363          363   3.4e-05  8.2e-17
+recurrent projection, no skips                             RMS      399         387          387   1.6e-04  9.0e-17
+recurrent projection, identity skips                       none     399         390          390   3.3e-03  1.0e-16
+recurrent projection, identity skips                       RMS      399         396          396   8.6e-04  5.0e-17
+projection of the output, no skips                         none     307         280          280   7.6e-04  1.7e-16
+projection of the output, no skips                         RMS      307         298          298   2.1e-04  1.1e-16
+projection of the output, identity skips                   none     307         298          298   6.3e-03  1.5e-16
+projection of the output, identity skips                   RMS      307         304          304   1.7e-04  6.9e-17
+12 of 12 agree
+
+mLSTM layers, four tokens (counts of symmetries)
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+mLSTM, no normalization, no cap                            none      74          57           57   4.2e-03  3.1e-16
+mLSTM, no normalization, no cap                            RMS       74          63           63   2.9e-03  9.8e-17
+mLSTM, no normalization, soft cap                          none      74          58           58   5.2e-03  1.2e-16
+mLSTM, no normalization, soft cap                          RMS       74          64           64   1.3e-03  1.5e-16
+mLSTM, normalized heads, no cap                            none      74          57           57   4.5e-03  4.6e-16
+mLSTM, normalized heads, no cap                            RMS       74          63           63   4.1e-04  9.4e-17
+mLSTM of xLSTM 7B                                          none      77          58           58   3.1e-03  1.8e-16
+mLSTM of xLSTM 7B                                          RMS       77          64           64   7.0e-04  7.3e-17
+mLSTM of xLSTM 7B, two heads                               none     127          98           98   3.7e-03  1.7e-16
+mLSTM of xLSTM 7B, two heads                               RMS      127         104          104   1.5e-03  1.3e-16
+mLSTM of xLSTM 7B, two layers                              none     127          98           98   1.1e-03  1.7e-16
+mLSTM of xLSTM 7B, two layers                              RMS      127         104          104   3.1e-04  9.0e-17
+mLSTM of xLSTM 7B, no skips                                none     127          80           80   4.6e-04  1.3e-16
+mLSTM of xLSTM 7B, no skips                                RMS      127          98           98   1.8e-06  2.3e-16
+mLSTM and sLSTM, identity skips                            none     161         148          148   4.8e-03  2.4e-16
+mLSTM and sLSTM, identity skips                            RMS      161         148          148   1.3e-03  1.9e-16
+16 of 16 agree
+
+Two projections (counts of symmetries)
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+two projections, 1 and 2 channels, no skips                none     211         188          188   6.3e-04  1.0e-16
+the same, identity skips                                   none     211         204          204   8.8e-03  1.6e-16
+two projections, 2 and 1 channels, no skips                none     243         220          220   6.6e-04  1.1e-16
+3 of 3 agree
+
+Skipless plain stacks of other widths (counts of symmetries)
+network                                                    norm  Params measured fd predicted fd   s_r      s_(r+1)
+widths 2, 4, 4, 2                                          none     326         322          322   1.2e-05  3.8e-17
+widths 2, 4, 4, 2                                          RMS      326         325          325   4.3e-05  2.9e-17
+widths 3, 3, 1                                             none     123         114          114   3.8e-04  1.6e-16
+widths 3, 3, 1                                             RMS      123         120          120   1.4e-03  1.2e-16
+widths 1, 3, 2                                             none     115         114          114   2.6e-04  4.8e-17
+widths 1, 3, 2                                             RMS      115         115          115   5.7e-06  full rank
+6 of 6 agree
+
+all networks: 105 of 105 agree; Params from 23 to 399; smallest gap s_r/s_(r+1) = 2.7e+04; smallest s_r = 2.1e-12; largest s_(r+1) = 4.6e-16
+103 s

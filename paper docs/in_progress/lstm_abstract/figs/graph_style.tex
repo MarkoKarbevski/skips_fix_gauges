@@ -1,0 +1,20 @@
+% Style of the computation graph.  Unit: mm.
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{free}{HTML}{2B5FC1}      % hidden states with a free basis
+\definecolor{fixed}{HTML}{C4420F}     % the basis is fixed by the cells
+\tikzset{x=1mm,y=1mm,font=\footnotesize,
+  bx/.style={draw=black!65,line width=.5pt,rounded corners=.6mm,inner sep=0pt,minimum height=4.6mm,anchor=west},
+  tr/.style={bx,fill=black!14},                     % trained matrices
+  fn/.style={bx,fill=white},                        % fixed functions
+  op/.style={circle,draw=black!65,line width=.5pt,fill=white,inner sep=0pt,minimum size=3.2mm},
+  w/.style={line width=.8pt,-{Stealth[length=1.7mm,width=1.45mm]}},
+  wl/.style={line width=.8pt},
+  io/.style={black!70}, fr/.style={free}, fx/.style={fixed,line width=1.15pt},
+  lab/.style={inner sep=.4mm,font=\footnotesize}, pan/.style={font=\bfseries\small,inner sep=0pt,anchor=north west},
+  sm/.style={font=\scriptsize,inner sep=.3mm,text=black!75}}
+\newcommand{\plus}[1]{\draw[line width=.55pt,black!80] ($(#1)+(-.9,0)$)--++(1.8,0) ($(#1)+(0,-.9)$)--++(0,1.8);}
+\newcommand{\dott}[1]{\fill[black!80] (#1) circle (.42mm);}

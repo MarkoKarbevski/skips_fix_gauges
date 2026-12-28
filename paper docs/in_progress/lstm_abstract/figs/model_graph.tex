@@ -1,0 +1,55 @@
+\documentclass[10pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,-68.8) rectangle (139.7,8.6);
+% ------------------------------------------------------------------ (a) the two networks
+\node[pan] at (0,8.4) {a\hspace{2mm}{\mdseries\footnotesize Networks with identity skips}};
+% \net{y}{color of the hidden states}{0: plain, 1: projected}
+\newcommand{\layerbox}[4]{% start, y, wire style, projected
+  \draw[#3,wl] (#1,#2)--(#1+5,#2); \fill[#3] (#1+1.6,#2) circle (.5mm);
+  \node[bx,fill=black!4,minimum width=13mm] (b) at (#1+5,#2) {LSTM};
+  \ifnum#4=1 \draw[fx] (#1+18,#2)--(#1+21,#2); \node[tr,minimum width=5mm] (p) at (#1+21,#2) {$P$}; \draw[#3,wl] (#1+26,#2)--(#1+29.4,#2);
+  \else \draw[#3,wl] (#1+18,#2)--(#1+29.4,#2); \fi
+  \node[op] (s) at (#1+31,#2) {}; \plus{s}
+  \draw[#3,w,rounded corners=1.2mm] (#1+1.6,#2)--(#1+1.6,#2+4.4)-|(s);}
+\newcommand{\net}[4]{% y, wire style, projected, name
+  \node[sm,anchor=west,align=left] at (0,#1) {#4};
+  \node[lab] (x) at (20.6,#1) {$x$}; \node[tr,minimum width=5.4mm] (E) at (24.4,#1) {$E$}; \draw[w,io] (x)--(E);
+  \layerbox{29.8}{#1}{#2}{#3} \layerbox{62.4}{#1}{#2}{#3}
+  \draw[#2,wl] (95,#1)--(99.6,#1); \node[lab] at (102.6,#1) {$\cdots$}; \draw[#2,wl] (105.6,#1)--(110.4,#1);
+  \node[tr,minimum width=5.4mm] (D) at (110.4,#1) {$D$}; \node[lab] (y) at (121.4,#1) {$y$}; \draw[w,io] (D)--(y);}
+\net{-1.6}{fx}{0}{without\\[-.5mm]projections}
+\net{-14}{fr}{1}{with\\[-.5mm]projections}
+\node[sm,anchor=west,text=fixed] at (124.6,-1.6) {basis fixed};
+\node[sm,anchor=west,text=free] at (124.6,-14) {one basis free};
+% ------------------------------------------------------------------ (b) one layer
+\def\yb{-26.8}
+\draw[black!35,line width=.5pt,rounded corners=1.2mm] (.1,-68.6) rectangle (139.6,-20.8);
+\node[pan] at (1.6,-22.2) {b\hspace{2mm}{\mdseries\footnotesize An LSTM layer with a recurrent projection}};
+\begin{scope}[shift={(0,\yb)}]
+\def\yf{-7} \def\yi{-14.4} \def\yz{-21.8} \def\yo{-29.2} \def\ym{-18.1}
+\node[lab] (v) at (3.4,\ym) {$v_t$};
+\draw[wl,fr] (v)--(9,\ym) (9,\yf)--(9,\yo);
+\foreach \n/\y/\s in {f/\yf/f,i/\yi/i,z/\yz/z,o/\yo/o}
+  {\node[tr,minimum width=30mm] (W\n) at (12.6,\y) {$v_tW_{\s} + r_{t-1}R_{\s} + b_{\s}$}; \draw[w,fr] (9,\y)--(W\n);}
+\foreach \n/\y in {f/\yf,i/\yi,o/\yo} {\node[fn,minimum width=5mm] (s\n) at (47,\y) {$\sigma$}; \draw[fx] (W\n)--(s\n);}
+\node[fn,minimum width=8mm] (sz) at (47,\yz) {$\tanh$}; \draw[fx] (Wz)--(sz);
+\node[op] (oi) at (66,\ym) {}; \dott{oi}
+\draw[w,fx,rounded corners=1mm] (si)--node[pos=.42,above,lab,text=black]{$i_t$}(66,\yi)--(oi);
+\draw[w,fx,rounded corners=1mm] (sz)--node[pos=.36,above,lab,text=black]{$z_t$}(66,\yz)--(oi);
+\node[op] (of) at (77,\yf) {}; \dott{of} \draw[w,fx] (sf)--node[pos=.18,above,lab,text=black]{$f_t$}(of);
+\node[op] (pl) at (77,\ym) {}; \plus{pl} \draw[w,fx] (oi)--(pl); \draw[w,fx] (of)--(pl);
+\draw[w,fx,rounded corners=1mm] (87.6,\ym)--(87.6,-1.8)-|(of); \node[sm,anchor=west] at (88.2,-4.4) {$c_{t-1}$, from the previous token};
+\node[fn,minimum width=8mm] (th) at (92,\ym) {$\tanh$}; \draw[fx] (pl)--node[pos=.36,above,lab,text=black]{$c_t$}(th);
+\node[op] (oo) at (106.4,\ym) {}; \dott{oo} \draw[w,fx] (th)--(oo);
+\draw[w,fx,rounded corners=1mm] (so)--node[pos=.075,above,lab,text=black]{$o_t$}(106.4,\yo)--(oo);
+\node[tr,minimum width=6mm] (P) at (116.4,\ym) {$P$}; \draw[fx] (oo)--node[above,lab,text=black]{$m_t$}(P);
+\draw[w,fr] (P)--node[pos=.62,above,lab,text=black]{$m_tP$}(139.4,\ym);
+\fill[fr] (126.2,\ym) circle (.5mm);
+\draw[wl,fr,rounded corners=1mm] (126.2,\ym)--(126.2,-37.6)--(27.6,-37.6)--(27.6,-34.8);
+\draw[w,fr] (27.6,-35.2)--(27.6,-31.6);
+\node[sm,anchor=west] at (29,-35.6) {$r_{t-1}$, from the previous token};
+\end{scope}
+\end{tikzpicture}
+\end{document}
