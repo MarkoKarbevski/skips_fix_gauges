@@ -16,6 +16,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
 from matplotlib.patches import Patch
 from matplotlib.lines import Line2D
 from matplotlib.legend_handler import HandlerTuple
@@ -28,13 +29,16 @@ import os
 same = 7 if os.environ.get("TEST") else 9                # a test run has fewer sequences and draws
 assert dl[:same] == [d, H, dh, L, T, p, q, B, DRAWS][:same] and PL == P + L * d * d, (dl, P)
 blue, orange, aqua, ink, muted, grid = "#2a78d6", "#eb6834", "#1baf7a", "#0b0b0b", "#52514e", "#e4e3df"
-c_skip, c_one, c_head, c_add = "#2a78d6", "#8a8984", "#7b52c7", "#1baf7a"
-a_skip, a_one, a_head, a_add = 0.16, 0.30, 0.18, 0.20
+# the fills of the strips: opaque, and apart in lightness as well as in hue, so that they can be told apart in print
+# and without colour vision; the redundant learned skip parameters are hatched
+c_skip, c_one, c_head, c_add = "#c9dcf7", "#a2a19d", "#c4abea", "#84d8b5"
+a_skip, a_one, a_head, a_add = 1.0, 1.0, 1.0, 1.0
+c_hatch_bg, c_hatch_line = "#f2faf7", "#149a6a"
 plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "TeX Gyre Termes",
                                                             "Liberation Serif", "DejaVu Serif"],
                      "mathtext.fontset": "stix", "font.size": 8, "axes.edgecolor": muted, "axes.labelcolor": ink,
-                     "xtick.color": muted, "ytick.color": muted, "axes.linewidth": 0.6, "hatch.linewidth": 0.6,
-                     "hatch.color": "#1baf7a"})
+                     "xtick.color": muted, "ytick.color": muted, "axes.linewidth": 0.6, "hatch.linewidth": 0.7,
+                     "hatch.color": "#149a6a"})
 heads = 2 * n_attn * H * dh * dh
 W_IN, H_IN = 6.5, 4.9                                  # inches; the key with its formulas needs the width
 fig, axes = plt.subplots(2, 1, figsize=(W_IN, H_IN))
@@ -71,6 +75,7 @@ for ax, norm in zip(axes, ("none", "rms1e-5")):
     assert low[-1][1] == P and up[-1][1] == PL and all(b - a == n for a, b, _, n in low + up)
     assert sum(s[3] for s in low) == P - r0 and sum(s[3] for s in up) == PL - r0
     style = {"skip": (c_skip, a_skip), "add": (c_add, a_add), "one": (c_one, a_one), "head": (c_head, a_head)}
+    ground = {"skip": c_skip, "add": c_add, "one": c_one, "head": c_head, "hatch": c_hatch_bg}    # what a number stands on
     f_split = (Y_SPLIT - Y_LO) / (Y_HI - Y_LO)               # the height of the split, as a fraction of the axis
     tr = ax.get_xaxis_transform()
     for row, f0, f1, y_num in (([s for s in up if s in low], 0.0, 1.0, Y_SPLIT),
@@ -78,13 +83,17 @@ for ax, norm in zip(axes, ("none", "rms1e-5")):
                                ([s for s in low if s not in up], 0.0, f_split, Y_DOWN)):
         for x0, x1, kind, n in row:
             if kind == "hatch":
-                ax.axvspan(x0 + 0.5, x1 + 0.5, f0, f1, facecolor=(0.106, 0.686, 0.478, 0.06),
-                           edgecolor=(0.106, 0.686, 0.478, 0.55), hatch="////", lw=0, zorder=1)
+                ax.axvspan(x0 + 0.5, x1 + 0.5, f0, f1, facecolor=c_hatch_bg, edgecolor=c_hatch_line, hatch="////", lw=0,
+                           zorder=1)
             else:
                 ax.axvspan(x0 + 0.5, x1 + 0.5, f0, f1, color=style[kind][0], alpha=style[kind][1], lw=0, zorder=1)
             ax.plot([x0 + 0.5, x0 + 0.5], [f0, f1], transform=tr, color="white", lw=0.8, zorder=2)
-            ax.text((x0 + x1) / 2 + 0.5, 10.0 ** y_num, f"{n}", ha="center", va="center", color=ink, fontsize=8.5,
-                    fontweight="bold", zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.85))
+            # the number stands on the strip itself. In a wide strip an outline in the colour of the strip keeps it clear of
+            # the hatching; a strip about as wide as a digit gets none, a smaller number, and a small shift off the drop
+            narrow = x1 - x0 < 10
+            ax.text((x0 + x1) / 2 + 0.5 + (0.5 if narrow else 0.0), 10.0 ** y_num, f"{n}", ha="center", va="center",
+                    color=ink, fontsize=7.5 if narrow else 8.5, fontweight="bold", zorder=5,
+                    path_effects=[] if narrow else [pe.withStroke(linewidth=1.8, foreground=ground[kind])])
     x_split = min(s[0] for s in up + low if not (s in up and s in low))          # from here on the two rows differ
     ax.plot([x_split + 0.5, PL + 0.5], [f_split, f_split], transform=tr, color="white", lw=1.6, zorder=2)
     # past P the lower row is empty: the networks without learned skips have no parameters there
@@ -100,10 +109,8 @@ for ax, norm in zip(axes, ("none", "rms1e-5")):
     f_one, f_L = f"${m_one}$", rf"${LY} \times {m_one}$"                                # one; one per layer
     f_add = rf"${LY} \times {DM}({DM} + 1)/2$"                                          # what learned skips add
     f_heads = r"$\#\mathrm{Heads} \times 2\,d_{\mathrm{head}}^{\,2}$"
-    f_dof = rf"$\mathrm{{Params}} - {L * one} - {one} - {heads}$"                       # minus the three symmetries below
     assert r0 == P - L * one - one - heads and heads == (n_attn * H) * 2 * dh * dh
-    rows = [("none", None, None, r0, f_dof, "degrees of freedom without skips", None, orange),
-            ("solid", c_skip, a_skip, L * one, f_L, "changes of basis, broken by identity skips", None, ink),
+    rows = [("solid", c_skip, a_skip, L * one, f_L, "changes of basis, broken by identity skips", None, ink),
             ("solid", c_one, a_one, one, f_one, "one global change of basis", None, ink),
             ("solid", c_head, a_head, heads, f_heads, "head symmetries", None, ink)]
     if add:
@@ -145,22 +152,20 @@ u = PL / 240
 x_sw, x_num, x_txt = 6 * u, 21 * u, 23.5 * u
 for ax, rows in keys:
     inv, line = ax.transData.inverted(), 0
-    for i, (kind, c, a, num, formula, words, words2, col) in enumerate(rows):
+    for kind, c, a, num, formula, words, words2, col in rows:
         y = 10.0 ** (y_top - line * step)
         ylo, yhi = 10.0 ** (y_top - line * step - 0.38), 10.0 ** (y_top - line * step + 0.52)
         if kind == "solid":
             ax.fill_between([x_sw, x_sw + 6 * u], ylo, yhi, color=c, alpha=a, lw=0, zorder=5)
         elif kind == "hatch":
-            ax.fill_between([x_sw, x_sw + 6 * u], ylo, yhi, facecolor=(0.106, 0.686, 0.478, 0.06),
-                            edgecolor=(0.106, 0.686, 0.478, 0.55), hatch="////", lw=0, zorder=5)
-        weight = "bold" if i == 0 else "normal"
+            ax.fill_between([x_sw, x_sw + 6 * u], ylo, yhi, facecolor=c_hatch_bg, edgecolor=c_hatch_line, hatch="////", lw=0,
+                            zorder=5)
         checks.append((ax, ax.text(x_num, y, f"{num}", ha="right", va="baseline", color=col, fontsize=FS,
                                    fontweight="bold", zorder=6)))
         tf = ax.text(x_txt, y, "= " + formula, ha="left", va="baseline", color=col, fontsize=FS, zorder=6)
         checks.append((ax, tf))
         x_words = inv.transform((tf.get_window_extent(rend).x1 + GAP * fig.dpi / 72, 0))[0]
-        checks.append((ax, ax.text(x_words, y, words, ha="left", va="baseline", color=col, fontsize=FS,
-                                   fontweight=weight, zorder=6)))
+        checks.append((ax, ax.text(x_words, y, words, ha="left", va="baseline", color=col, fontsize=FS, zorder=6)))
         if words2:
             line += 1
             checks.append((ax, ax.text(x_words, 10.0 ** (y_top - line * step), words2, ha="left", va="baseline",
