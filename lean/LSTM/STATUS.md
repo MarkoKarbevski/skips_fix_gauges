@@ -28,7 +28,7 @@ second reader who did not write them.
 - **Section 6:** no lossless reduction goes further (`Consequences.lean`), also for language models
   (`ConsequencesWords.lean`), and the networks of Theorem 1 and Proposition 3 are locally identifiable
   (`Identifiable.lean`).
-- **The numbers of Table 2,** except for AWD-LSTM (`Numbers.lean`).
+- **The numbers of Table 2** in its first three rows and for xLSTM 7B (`Numbers.lean`).
 
 What is not stated in Lean is listed at the end of [`STATEMENTS.md`](STATEMENTS.md).
 

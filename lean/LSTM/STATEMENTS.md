@@ -66,7 +66,7 @@ Jacobian of the outputs over all finite batches of inputs, and for networks that
 | a model with fewer parameters than the functional dimension computes the function of the network only for a set of weights of measure zero | `no_smaller_model`; for language models `no_smaller_model_words` | `Consequences.lean`; `ConsequencesWords.lean` |
 | at almost all weights, nearby weights with the same function differ only by the changes of basis (3) and by the biases `b_i` of sLSTM layers | `ae_identifiable` | `Identifiable.lean` |
 | in a plain network with identity skips no other weights nearby have the same function | `ae_isolated_plain` | `Identifiable.lean` |
-| Table 2, from the sizes that the papers state; the number of all parameters of xLSTM 7B is the published one | `table2_medium`, `table2_large`, `table2_big`, `table2_xlstm`; the last sentence of Section 5 `softmax_same_width` | `Numbers.lean` |
+| Table 2, the first three rows and xLSTM 7B, from the sizes that the papers state; the number of all parameters of xLSTM 7B is the published one | `table2_medium`, `table2_large`, `table2_big`, `table2_xlstm`; the last sentence of Section 5 `softmax_same_width` | `Numbers.lean` |
 | "For every vocabulary of more than `d` words the formula is a lower bound for the number of redundant parameters" (Appendix F), for any layers behind a first layer without a skip, and without the softmax | `ae_funDimWords_wordRead_le` | `Words/Network.lean` |
 
 ## Where the Lean statements differ from the paper
@@ -106,9 +106,9 @@ In another form:
 - **Proposition 9** is stated as counts: the table, and the numbers for any layers of Proposition 8, either
   with a first layer without a skip and any skips behind it, or with identity skips at all layers and a bias
   in the readout.
-- **Table 2** evaluates the formulas of Theorem 5 and Proposition 4 at the sizes of the models. Neither
-  the paper nor Lean has an explicit number of words from which on Theorem 5 holds. The comparison with a
-  softmax attention layer in Section 5 is arithmetic only.
+- **Table 2:** its first three rows and the row of xLSTM 7B evaluate the formulas of Theorem 5 and
+  Proposition 4. Neither the paper nor Lean has an explicit number of words from which on Theorem 5
+  holds. The comparison with a softmax attention layer in Section 5 is arithmetic only.
 - **Under pre-RMSNorm** the first `d` rows of `E` and of the matrices `P_ℓ` become lower triangular, and only
   their zeros count as fixed entries. The matrix `W'` of the first layer becomes upper triangular.
 - **Section 6.** Local identifiability is stated for the networks of Theorem 1 and Proposition 3. For
@@ -120,4 +120,6 @@ Not stated in Lean:
   Lean has the counts that follow from it in the cases above.
 - That the reduction under pre-RMSNorm for networks that read words "fixes one entry less".
 - What Appendix E says on other widths and a second projection, whose counts are measured and not proved
-  in the paper either, the row of AWD-LSTM in Table 2, and the numerical checks of Appendix F.
+  in the paper either, and the numerical checks of Appendix F.
+- The rows of GNMT, AWD-LSTM, ELMo and the speech recognizer in Table 2. They count symmetries of networks
+  with other widths or with parts that this library does not have.

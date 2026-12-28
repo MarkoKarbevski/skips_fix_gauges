@@ -28,7 +28,7 @@ Build it with `lake build LSTM`, and then check the axioms of all its declaratio
 - `Consequences.lean`, `ConsequencesWords.lean`: **Section 6,** no lossless reduction goes further, for the
   networks of Theorem 1 and Proposition 3 and for language models.
 - `Identifiable.lean`: **Section 6,** local identifiability.
-- `Numbers.lean`: the numbers of Table 2.
+- `Numbers.lean`: the numbers of Table 2 for Medium, Large and BIG LSTM and for xLSTM 7B.
 - `Layers.lean`: the layers, the three kinds of skips, the networks and their numbers of parameters.
 - `Cells/Defs.lean`: LSTM, sLSTM and GRU cells, equations (1), (4) and (5), and a layer with its
   normalization and its skip.

@@ -5,19 +5,22 @@ import LSTM.Mlstm
 /-!
 # The numbers of the paper
 
-Paper, **Table 2** (Redundant parameters of published language models): the formulas of Theorem 5
-and Proposition 4 "at the sizes that the papers state, with one bias per gate and a bias in the
-readout. Medium and Large LSTM have a vocabulary of `10,000` words, and `19.8M` and `66.0M`
-parameters. BIG LSTM has recurrent projections, `793,471` words and `1.78B` parameters. […] The
-percentages of the recurrent layers count the parameters that the reductions remove there. For xLSTM
-7B we have `H = 8`, `d_k = 256` and `d_v = 512`, so `561,152` of the `67,178,512` parameters of a
-layer are redundant." (Appendix F). The three LSTM networks have no skips and no normalization.
+Paper, **Table 2** (Redundant parameters of published networks), the first three rows and the row of
+xLSTM 7B: the formulas of Theorem 5 and Proposition 4 "at the sizes that the papers state, with one
+bias per gate and a bias in the readout. Medium and Large LSTM have a vocabulary of `10,000` words,
+and `19.8M` and `66.0M` parameters. BIG LSTM has recurrent projections, `793,471` words and `1.78B`
+parameters. […] The percentages of the recurrent layers count the parameters that the reductions
+remove there. For xLSTM 7B we have `H = 8`, `d_k = 256` and `d_v = 512`, so `561,152` of the
+`67,178,512` parameters of a layer are redundant." (Appendix F). The three LSTM networks have no
+skips and no normalization.
 
-The number of all parameters of xLSTM 7B is the published one, and is not derived here. AWD-LSTM has
-layers of different widths, which this library does not have.
+The number of all parameters of xLSTM 7B is the published one, and is not derived here. The other
+rows count symmetries of networks that this library does not have: GNMT, ELMo and the speech
+recognizer have further parts beside their LSTM layers, and the layers of AWD-LSTM have different
+widths.
 
 * `redundant`: the number of redundant parameters in Theorem 5.
-* `table2_medium`, `table2_large`, `table2_big`, `table2_xlstm`: the rows of Table 2.
+* `table2_medium`, `table2_large`, `table2_big`, `table2_xlstm`: these rows of Table 2.
 * `softmax_same_width`: "in a softmax attention layer with heads of the same width `d_v` it would be
   `6.25` percent."
 -/
