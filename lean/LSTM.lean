@@ -12,6 +12,7 @@ import LSTM.Cells.Regular
 import LSTM.Cells.Shifts
 import LSTM.Layers
 import LSTM.Main
+import LSTM.OneLayer
 import LSTM.Maps
 import LSTM.Reductions
 import LSTM.Consequences
@@ -25,6 +26,10 @@ import LSTM.Words.FirstLayer
 import LSTM.Words.SkipDefs
 import LSTM.Words.SkipLayer
 import LSTM.Words.SkipNetwork
+import LSTM.Words.Tied
 import LSTM.MainWords
 import LSTM.MainWordsSkip
+import LSTM.MainTied
 import LSTM.Numbers
+import LSTM.ReductionsWords
+import LSTM.ConsequencesWords

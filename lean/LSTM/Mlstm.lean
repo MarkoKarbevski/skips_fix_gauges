@@ -14,8 +14,11 @@ place of the cells, with `C_0 = 0` and `ν_0 = 0`: `C_t = f_t C_{t-1} + i_t k_t�
 `ν_t = f_t ν_{t-1} + i_t k_t`, `m_t = o_t ⊙ γ ⊙ N̄(q_t C_t / max(|q_t ν_tᵀ|, 1))`, with one forget
 gate `f_t` and one input gate `i_t` per head, output gates `o_t` and trained gains `γ` for every
 channel, and a normalization `N̄` that first subtracts the mean. A matrix `W_O` writes the outputs
-of all heads." Appendix A: "In the mLSTM layer of xLSTM 7B the query is divided by `√d_k`, and the
-arguments `e` of the input and forget gates pass through the soft cap `15 tanh(e/15)`."
+of all heads." Appendix A: "In the mLSTM layer of xLSTM 7B the input gates are exponential
+functions, and the forget and output gates are sigmoids. We take biases only for the input and
+forget gates, which gives the published number of parameters (Appendix F). The query is divided by
+`√d_k`, and the arguments `e` of the input and forget gates pass through the soft cap
+`15 tanh(e/15)`."
 
 **Proposition 4** (Symmetries of an mLSTM layer): "The following maps leave an mLSTM layer of xLSTM
 7B unchanged, for each head, every invertible matrix `K`, every column `w ∈ ℝ^{d × 1}` and every

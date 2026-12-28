@@ -18,10 +18,15 @@ Build it with `lake build LSTM`, and then check the axioms of all its declaratio
 - `Mlstm.lean`: **Proposition 4,** the symmetries of an mLSTM layer.
 - `MainWords.lean`: **Theorem 5,** language models, and parts (a) and (c) of **Proposition 8**.
 - `MainWordsSkip.lean`: parts (b) and (c) of **Proposition 8,** a skip at the first layer.
+- `MainTied.lean`: **Proposition 9,** tied weights.
+- `OneLayer.lean`: **Lemma 7,** one layer with independent numbers.
 - `Maps.lean`: the maps (3) and the changes of the biases `b_i`, for a whole network, and that they keep
   its function.
 - `Reductions.lean`: **Appendix D,** the exact reductions with these maps.
-- `Consequences.lean`: **Section 6,** no lossless reduction goes further.
+- `ReductionsWords.lean`: **Appendix D,** the reductions at the first layer and at the readout, and those of
+  a language model.
+- `Consequences.lean`, `ConsequencesWords.lean`: **Section 6,** no lossless reduction goes further, for the
+  networks of Theorem 1 and Proposition 3 and for language models.
 - `Identifiable.lean`: **Section 6,** local identifiability.
 - `Numbers.lean`: the numbers of Table 2.
 - `Layers.lean`: the layers, the three kinds of skips, the networks and their numbers of parameters.
@@ -43,3 +48,4 @@ Build it with `lake build LSTM`, and then check the axioms of all its declaratio
 - `Words/FirstLayer.lean`: an LSTM layer without a skip has this property.
 - `Words/SkipDefs.lean`, `Words/SkipLayer.lean`, `Words/SkipNetwork.lean`: the same for a first layer with
   a skip.
+- `Words/Tied.lean`: Proposition 9 for any layers, if the first one has one of these properties.

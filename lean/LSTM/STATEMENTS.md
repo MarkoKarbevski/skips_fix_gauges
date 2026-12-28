@@ -5,7 +5,7 @@ the numbers of the draft of 28 December 2026. All files are in the folder `LSTM/
 the namespace `LSTM`, unless the table says otherwise. "Proved" in this file means: `lake build LSTM`
 passes with no `sorry`, and the check of the axioms (`checks/Axioms.lean`) shows only the three standard
 axioms of Lean. All statements below have been compared with the paper by a second reader who did not
-write them, except for Proposition 8 (b).
+write them.
 
 "For almost all weights" is `∀ᵐ θ ∂μ`, for any additive Haar measure `μ` on the space of all weights.
 For the weights of one layer it is sometimes `Generically`: the statement holds where some analytic
@@ -26,9 +26,11 @@ Jacobian of the outputs over all finite batches of inputs, and for networks that
 | Proposition 4, the count | `generically_mlstm_symmetries`; for the functional dimension of the layer `ae_funDimOf_mlstm_le` | `Mlstm.lean` |
 | **Theorem 5** | `funDimWords_languageModel_none`, `funDimWords_languageModel_rms` | `MainWords.lean` |
 | **Lemma 6** (Independent numbers) | (a) `LinearHybrid.freeNumbers`; (b) `LinearHybrid.finrank_iInf_ker_le_of_freeNumbers` | `LinearHybrid/General/FreeNumbers.lean` |
-| **Lemma 7** (One layer), for `a = 0` | for the cells `exists_lstm_form`, `exists_slstm_form`, `exists_gru_form`, in the form of the field `CellForm.rigid`; for the layer with its skip the step `cellBlock_passes` | `Cells/Lstm.lean`, `Cells/Slstm.lean`, `Cells/Gru.lean`; `Cells/Form.lean` |
+| **Lemma 7** (One layer) | the statement `FreeCells.OneLayer`; for the three kinds of layers `lstm_oneLayer`, `gru_oneLayer`, `slstm_oneLayer`; the last sentence `oneLayer_next` | `OneLayer.lean` |
+| Lemma 7 in the form that Theorem 1 and Proposition 3 use | for the cells `exists_lstm_form`, `exists_slstm_form`, `exists_gru_form`, the field `CellForm.rigid`; for the layer with its skip the step `cellBlock_passes` | `Cells/Lstm.lean`, `Cells/Slstm.lean`, `Cells/Gru.lean`; `Cells/Form.lean` |
 | **Proposition 8** (a) and (c) | `exists_funDimWords`; for any layers if the first one has the property `Block.ReadsWords` `exists_ae_funDimWords_wordRead` | `MainWords.lean`; `Words/Network.lean` |
 | **Proposition 8** (b) and (c) | `exists_funDimWords_skip`; for any layers if the first one has the property `Block.ReadsWordsSkip` `exists_ae_funDimWords_wordRead_skip` | `MainWordsSkip.lean`; `Words/SkipNetwork.lean` |
+| **Proposition 9** (Tied weights) | the table `exists_funDimWords_tied_table`; the counts for other layers `exists_funDimWords_tied` if the first layer has no skip, and `exists_funDimWords_tied_identity` if all layers have identity skips | `MainTied.lean`; for any layers with the properties above `Words/Tied.lean` |
 
 ## Definitions and equations
 
@@ -46,6 +48,8 @@ Jacobian of the outputs over all finite batches of inputs, and for networks that
 | (3) the changes of basis, with the changes of the biases `b_i`; they keep the function | `Named`, for one layer `Layer.Change`; `Named.network_eq` | `Maps.lean` |
 | (6) the mLSTM layer of xLSTM 7B | `mlstm`; its number of parameters `finrank_mlstmWts` | `Mlstm.lean` |
 | networks that read words; the readout with a bias; the softmax | `wordNetwork`; `ReadParams`, `readFam`; `languageModel` | `MainWords.lean`; `Words/Defs.lean` |
+| tied weights | `tie`, `tiedFam`; `TiedWeights`, `tiedModel`, `numTiedParams` | `Words/Tied.lean`; `MainTied.lean` |
+| (9), (10) and (12), a layer with independent numbers and its motion | `FreeCells`, for the three kinds of cells `freeLstm`, `freeGru`, `freeSlstm`; `FreeCells.layerOut`, `FreeCells.layerMove`. At the true numbers they are the outputs of the cells and their derivative: `freeLstm_extends`, `freeGru_extends`, `freeSlstm_extends` | `OneLayer.lean` |
 | (G1) and (G2) | `LinearHybrid.Rest.Regular`; `LinearHybrid.Rest.pairs`, `Block.Passes` | `LinearHybrid/General/Chained.lean`; `General/Blocks.lean` |
 
 ## Section 6 and Appendix D
@@ -54,11 +58,16 @@ Jacobian of the outputs over all finite batches of inputs, and for networks that
 |---|---|---|
 | the reductions with the maps (3) and the biases `b_i` | `ae_exists_reduced` | `Reductions.lean` |
 | "Together the steps fix `F dim 𝔤 + n_s` entries, as many as Theorem 1 and Proposition 3 call redundant" | the entries `reducedEntries`; their number `count_reducedEntries`; they are independent `distinct_reducedEntries`; with the functional dimension they add up to all parameters `funDim_add_count_reduced` | `Reductions.lean` |
-| no reduction that keeps the function can fix more entries | `no_further_reduction` | `Consequences.lean` |
-| a model with fewer parameters than the functional dimension computes the function of the network only for a set of weights of measure zero | `no_smaller_model` | `Consequences.lean` |
+| the first layer: "`G_0 = W'` turns these columns into the identity"; under pre-RMSNorm they become triangular (Section 6) | `exists_content_eq_one`; `exists_content_triangular` | `ReductionsWords.lean` |
+| the first layer of a network that reads words: `W' = I` and `b' = 0`, and under pre-RMSNorm `W' = τ I` and `b' = 0` | `exists_content_words_none`, `exists_content_words_rms` | `ReductionsWords.lean` |
+| the readout in front of a softmax | `languageModel_subtract` | `ReductionsWords.lean` |
+| "In a language model without normalization, the steps […] together fix as many entries as Theorem 5 calls redundant" | the entries `languageModelEntries`, with their values `fixed_languageModelEntries`; the reduction `ae_exists_reduced_languageModel`; their number `count_languageModelEntries`; they are independent `distinct_languageModelEntries`; with the functional dimension they add up to all parameters `exists_funDimWords_add_count` | `ReductionsWords.lean` |
+| no reduction that keeps the function can fix more entries | `no_further_reduction`; for language models `no_further_reduction_words` | `Consequences.lean`; `ConsequencesWords.lean` |
+| a model with fewer parameters than the functional dimension computes the function of the network only for a set of weights of measure zero | `no_smaller_model`; for language models `no_smaller_model_words` | `Consequences.lean`; `ConsequencesWords.lean` |
 | at almost all weights, nearby weights with the same function differ only by the changes of basis (3) and by the biases `b_i` of sLSTM layers | `ae_identifiable` | `Identifiable.lean` |
 | in a plain network with identity skips no other weights nearby have the same function | `ae_isolated_plain` | `Identifiable.lean` |
 | Table 2, from the sizes that the papers state; the number of all parameters of xLSTM 7B is the published one | `table2_medium`, `table2_large`, `table2_big`, `table2_xlstm`; the last sentence of Section 5 `softmax_same_width` | `Numbers.lean` |
+| "For every vocabulary of more than `d` words the formula is a lower bound for the number of redundant parameters" (Appendix F), for any layers behind a first layer without a skip, and without the softmax | `ae_funDimWords_wordRead_le` | `Words/Network.lean` |
 
 ## Where the Lean statements differ from the paper
 
@@ -73,6 +82,10 @@ More general:
   outputs are locally Lipschitz for each input separately.
 - The reductions of Appendix D need neither `T ≥ 2` nor positive constants `ε`.
 - In Lemma 6 the sets `I` and `𝒱` need not be open.
+- In Lemma 7 the skip and the motions `Ȧ` and `Ṗ` can be any matrices, and the matrix through which a cell
+  reads back need not be the identity or `P`.
+- In the readout in front of a softmax any column can be subtracted, and the first layer of Appendix D can
+  be of any kind.
 
 In another form:
 
@@ -82,22 +95,29 @@ In another form:
   almost all weights the velocities of the curves of weights that these maps give form a space of the
   dimension `H (d_k² + d + d_v)`, and that the outputs stay the same along these curves, for every input.
   It needs `d_v ≥ 1`. Where the maximum in equation (6) makes the output not differentiable, the Jacobian
-  in Lean is zero. The input gates are exponential functions, the forget gates sigmoids, both with biases
-  and with the soft cap, and the output gates sigmoids without biases, as in xLSTM 7B. The normalization
-  can have any real constant.
+  in Lean is zero. The normalization can have any real constant.
 - **Theorem 5.** The embedding of the words is a table, and the readout is a matrix with one more row for
   the bias.
-- **Lemma 7** is a property of the cells. It says that some weights, numbers and maps of directions have
-  it, and the formulas for `Ẇ_g`, `ḃ_g` and `Ṙ_g` and the matrix `Z'` stand in the definitions and in the
-  proofs. Only its case `a = 0` is stated, which Theorem 1, Proposition 3 and Theorem 5 use.
+- **Lemma 7.** That `y` determines `ẏ` is written with a function `g`: `ẏ = g(y)` for almost all hidden
+  states and numbers. "Almost all other weights" stands for these conditions: the matrices `W_g` and `P`
+  have rank `d`, `P` has no zero row, the rows that are read back fill their space, and in a GRU layer
+  `R_z` has no zero row. In the form that the proofs of the theorems use, the lemma is a property of the
+  cells, for `a = 0`.
+- **Proposition 9** is stated as counts: the table, and the numbers for any layers of Proposition 8, either
+  with a first layer without a skip and any skips behind it, or with identity skips at all layers and a bias
+  in the readout.
 - **Table 2** evaluates the formulas of Theorem 5 and Proposition 4 at the sizes of the models. Neither
-  the paper nor Lean has an explicit number of words from which on Theorem 5 holds.
-- **Under pre-RMSNorm** the triangular matrices of Appendix D are lower triangular, and only their zeros
-  count as fixed entries.
+  the paper nor Lean has an explicit number of words from which on Theorem 5 holds. The comparison with a
+  softmax attention layer in Section 5 is arithmetic only.
+- **Under pre-RMSNorm** the first `d` rows of `E` and of the matrices `P_ℓ` become lower triangular, and only
+  their zeros count as fixed entries. The matrix `W'` of the first layer becomes upper triangular.
+- **Section 6.** Local identifiability is stated for the networks of Theorem 1 and Proposition 3. For
+  language models the function is the output on all sequences of words.
 
 Not stated in Lean:
 
-- Proposition 9, tied weights.
-- The reductions of Appendix D at the first layer and at the readout.
+- The first sentence of Proposition 9, that the flat directions are those of Proposition 8 with `Ḋ = Ėᵀ`.
+  Lean has the counts that follow from it in the cases above.
+- That the reduction under pre-RMSNorm for networks that read words "fixes one entry less".
 - What Appendix E says on other widths and a second projection, whose counts are measured and not proved
   in the paper either, the row of AWD-LSTM in Table 2, and the numerical checks of Appendix F.

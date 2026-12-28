@@ -6,8 +6,8 @@ the proofs differ from those of the paper, and what is left. It is updated with 
 [`STATEMENTS.md`](STATEMENTS.md) puts every statement of the paper beside its Lean statement.
 
 No file of the library has a `sorry`, and no declaration uses an axiom besides the three standard ones
-of Lean (`checks/Axioms.lean`). A second reader who did not write the statements has compared them with
-the paper, except for Proposition 8 (b).
+of Lean (`checks/Axioms.lean`). All definitions and statements have been compared with the paper by a
+second reader who did not write them.
 
 ## Proved in Lean
 
@@ -15,22 +15,22 @@ the paper, except for Proposition 8 (b).
   three kinds of skips in every layer.
 - **Proposition 4** (`Mlstm.lean`): the maps, the dimension of the space of their directions, and the bound
   for the functional dimension of the layer.
-- **Theorem 5,** and **Proposition 8,** parts (a) and (c) in `MainWords.lean` and parts (b) and (c) in
+- **Theorem 5 and Proposition 8:** parts (a) and (c) in `MainWords.lean`, parts (b) and (c) in
   `MainWordsSkip.lean`.
-- **Lemma 6** is in `LinearHybrid`, and **Lemma 7** is proved for `a = 0`, cell by cell
-  (`Cells/Lstm.lean`, `Cells/Slstm.lean`, `Cells/Gru.lean`).
-- **Appendix D,** the steps of the exact reductions, which fix as many entries as the theorems call
-  redundant (`Reductions.lean`).
-- **Section 6,** that no lossless reduction goes further (`Consequences.lean`), and local identifiability
+- **Proposition 9:** its table, and the counts for more general layers (`MainTied.lean`).
+- **Lemma 6** is in `LinearHybrid`. **Lemma 7** is proved in the form of the paper, with its formulas and
+  with a row `a`, for the three kinds of cells (`OneLayer.lean`). The proofs of the theorems use it for
+  `a = 0`, as a property of the cells (`Cells/Lstm.lean`, `Cells/Slstm.lean`, `Cells/Gru.lean`).
+- **Appendix D:** the steps of the exact reductions, which fix as many entries as Theorem 1 and
+  Proposition 3 call redundant (`Reductions.lean`), and the reductions at the first layer and at the
+  readout. For language models without normalization they fix as many entries as Theorem 5 calls redundant
+  (`ReductionsWords.lean`).
+- **Section 6:** no lossless reduction goes further (`Consequences.lean`), also for language models
+  (`ConsequencesWords.lean`), and the networks of Theorem 1 and Proposition 3 are locally identifiable
   (`Identifiable.lean`).
 - **The numbers of Table 2,** except for AWD-LSTM (`Numbers.lean`).
 
-## In work
-
-- Proposition 9, tied weights.
-- Lemma 7 with its formulas and with a row `a`, for all three kinds of cells.
-- The reductions of Appendix D at the first layer and at the readout.
-- The comparison of the statement of Proposition 8 (b) with the paper by a second reader.
+What is not stated in Lean is listed at the end of [`STATEMENTS.md`](STATEMENTS.md).
 
 ## The proof of Theorem 1
 
@@ -60,6 +60,17 @@ statement. They follow Appendix B.3 with shorter computations.
 3. *sLSTM cells, second token.* With `f_2 = 0` the second token behaves like a first one. Then `f_2 = 1` and
    `f_2 = 2`, with `z_2 = 0`, give the motions of the arguments of the other two gates.
 
+## The proof of Lemma 7
+
+`OneLayer.lean` writes the outputs of the cells as functions of independent numbers, equation (9), and
+their motion with the formulas (10) and (12). At the true numbers these are the outputs of the cells and
+their derivative (`freeLstm_extends`, `freeGru_extends`, `freeSlstm_extends`), which checks the formulas.
+
+The proof first passes from almost all hidden states and numbers to all of them. The numbers of one gate
+move `y` in every direction. So close to any two points with the same `y` there are two such points in a
+given set of full measure, and the rest is continuity. One argument for abstract cells then treats the row
+`a` and the write, and the algebra of Appendix B.3 is done for one cell at a time.
+
 ## The proof of Theorem 5
 
 The proof is that of Appendix C. One property of the first layer stands in the middle.
@@ -71,12 +82,31 @@ The proof is that of Appendix C. One property of the first layer stands in the m
 > plus that of the pairs `(Z', η')` of `r`, or of the `η'` with `(0, η')` for a plain layer.
 
 `Words/Network.lean` derives Theorem 5 from this property and from what Theorem 1 uses of the later layers.
-`Words/FirstLayer.lean` proves the property for an LSTM layer without a skip, following Appendix C.2. Three
+`Words/FirstLayer.lean` proves the property for an LSTM layer without a skip, following Appendix C.2. Two
 points are simpler than in the paper.
 
-1. *Step 3.* That the motion `X_k(s)` of the content is a multiple of `s` is not needed. The rule
-   `X_k(s) + X_k(t) = X_k(s + t)` is enough, so no analytic functions of the content occur.
-2. *Steps 4 to 6* use only words whose forget gates are `0`, `1` or `2`, and output gates `1` or, at one cell,
-   `1/2`, in the place of independent functions.
-3. *Visible words.* For every content `x` some values of the input gates make a word visible, by an explicit
+1. *Step 6* uses only words with output gates `1` or, at one cell, `1/2`, in the place of independent
+   functions.
+2. *Visible words.* For every content `x` some values of the input gates make a word visible, by an explicit
    choice.
+
+## The proof of Proposition 8 (b)
+
+Every layer lets a common shift of all tokens through, up to its skip (`Block.HasShifts`). This gives the
+`d` more flat directions if a layer without a skip or the bias of the readout absorbs the shift. If nothing
+absorbs it, `Words/SkipNetwork.lean` compares the network with the one that has a bias in the readout.
+
+The first layer has a property like `ReadsWords` (`Block.ReadsWordsSkip`), and `Words/SkipLayer.lean` proves
+it for an LSTM layer with a skip, following Appendix C.3. Besides closed words it uses only words with the
+content `1`: those with `i = z = 1` and output gates `0` or `1`, whose numbers stand still if they come
+first, and words close to them. So Steps 5 and 6 need no independent functions.
+
+## The proof of Proposition 9
+
+`Words/Tied.lean` starts from the exact space of the flat directions of a network with a readout of its
+own. At generic weights they are given by tuples (`SymData`), as many as the counts of Proposition 8. One
+argument then gives both cases of Proposition 9. The vocabulary is split into three parts `A`, `B` and
+`C`. On sequences of words of `A` and `B` the outputs at the words of `C` are those of a network with a
+readout of its own, and the same holds for `A` and `C` with the outputs at `B`. The common words `A` show
+that the two tuples belong together, and the words of `C` that the affine map of the word vectors is the
+one that the readout undoes.

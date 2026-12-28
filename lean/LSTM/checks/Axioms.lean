@@ -56,6 +56,17 @@ run_cmd do
 #print axioms LSTM.exists_funDimWords
 -- Proposition 8 (b) and (c)
 #print axioms LSTM.exists_funDimWords_skip
+-- Proposition 9
+#print axioms LSTM.exists_funDimWords_tied
+#print axioms LSTM.exists_funDimWords_tied_identity
+#print axioms LSTM.exists_funDimWords_tied_table
+-- Lemma 7
+#print axioms LSTM.freeLstm_extends
+#print axioms LSTM.freeGru_extends
+#print axioms LSTM.freeSlstm_extends
+#print axioms LSTM.lstm_oneLayer
+#print axioms LSTM.gru_oneLayer
+#print axioms LSTM.slstm_oneLayer
 -- the maps (3) keep the function
 #print axioms LSTM.Named.network_eq
 -- Appendix D, the exact reductions
@@ -63,9 +74,21 @@ run_cmd do
 #print axioms LSTM.distinct_reducedEntries
 #print axioms LSTM.ae_exists_reduced
 #print axioms LSTM.funDim_add_count_reduced
+#print axioms LSTM.exists_content_eq_one
+#print axioms LSTM.exists_content_triangular
+#print axioms LSTM.exists_content_words_none
+#print axioms LSTM.exists_content_words_rms
+#print axioms LSTM.languageModel_subtract
+#print axioms LSTM.count_languageModelEntries
+#print axioms LSTM.distinct_languageModelEntries
+#print axioms LSTM.ae_exists_reduced_languageModel
+#print axioms LSTM.exists_funDimWords_add_count
 -- Section 6, no lossless reduction goes further
 #print axioms LSTM.no_further_reduction
 #print axioms LSTM.no_smaller_model
+#print axioms LSTM.exists_funDimWords_languageModel
+#print axioms LSTM.no_further_reduction_words
+#print axioms LSTM.no_smaller_model_words
 -- Section 6, local identifiability
 #print axioms LSTM.ae_identifiable
 #print axioms LSTM.ae_isolated_plain
