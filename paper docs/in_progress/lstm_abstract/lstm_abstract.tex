@@ -83,7 +83,7 @@ The answer depends on what writes the hidden state (\cref{fig:graph}). Gates and
 \item \textbf{The skips add $d^2$ degrees of freedom once,} at any depth. With projections they add $d^2$ per layer, as in transformers (\cref{cor:gain}).
 \item \textbf{Other recurrent layers follow the same rule:} LSTM layers with peephole weights, GRU layers, and the sLSTM layers of xLSTM up to one bias per cell (\cref{prop:others}).
 \item \textbf{Language models} have a few more redundant parameters, in their word vectors and in the softmax (\cref{thm:words}).
-\item \textbf{The reductions are explicit and optimal.} They remove up to $3.4$ percent of the parameters of published language models (\cref{sec:consequences}).
+\item \textbf{The reductions are explicit and optimal} (\cref{sec:consequences}). They remove up to $3.4$ percent of the parameters of published networks (\cref{tab:models}).
 \item \textbf{The theorems are formalized in Lean~4} with Mathlib (\cref{app:lean}).
 \end{itemize}
 
@@ -220,25 +220,29 @@ without normalization and under pre-RMSNorm. \prf{prf:words}{app:words}
 
 \begin{table}[t]
 \centering\footnotesize
-\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{4pt}\newcommand{\z}{\phantom{0}}% aligns the decimal points
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
  & & & & & \multicolumn{2}{c@{}}{\textbf{Percent of}} \\
 \cmidrule(l){6-7}
 \textbf{Model} & \textbf{Recurrent layers} & \textbf{Cells} & $d$ & \textbf{Redundant} & \textbf{these layers} & \textbf{entire model} \\
 \midrule
-Medium LSTM \citep{zaremba2014recurrent} & $2$ plain & $650$ & $650$ & $423{,}801$ & $6.25$ & $2.14$ \\
-Large LSTM \citep{zaremba2014recurrent} & $2$ plain & $1500$ & $1500$ & $2{,}253{,}001$ & $6.25$ & $3.41$ \\
-BIG LSTM \citep{jozefowicz2016exploring} & $2$ projected & $8192$ & $1024$ & $3{,}147{,}777$ & $2.08$ & $0.18$ \\
+Medium LSTM \citep{zaremba2014recurrent} & $2$ plain & $650$ & $650$ & $423{,}801$ & $6.25\z$ & $2.14\z$ \\
+Large LSTM \citep{zaremba2014recurrent} & $2$ plain & $1500$ & $1500$ & $2{,}253{,}001$ & $6.25\z$ & $3.41\z$ \\
+BIG LSTM \citep{jozefowicz2016exploring} & $2$ projected & $8192$ & $1024$ & $3{,}147{,}777$ & $2.08\z$ & $0.18\z$ \\
+\midrule
+GNMT \citep{wu2016google} & $17$ plain, skips & $1024$ & $1024$ & $2{,}097{,}152$ & $1.2\z\z$ & $0.7\z\z$ \\
 AWD-LSTM \citep{merity2017regularizing} & $3$ plain, tied & $1150$ & $400$ & $401$ & $0.002$ & $0.002$ \\
-xLSTM 7B \citep{beck2025xlstm} & $32$ mLSTM & -- & $4096$ & $17{,}956{,}864$ & $0.84$ & $0.26$ \\
+ELMo \citep{peters2018deep} & $4$ projected, skips & $4096$ & $512$ & $525{,}313$ & $0.69\z$ & $0.10\z$ \\
+Speech recognizer \citep{he2018streaming} & $10$ projected & $2048$ & $640$ & $4{,}096{,}641$ & $3.5\z\z$ & $3.4\z\z$ \\
+xLSTM 7B \citep{beck2025xlstm} & $32$ mLSTM, skips & -- & $4096$ & $17{,}956{,}864$ & $0.84\z$ & $0.26\z$ \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Redundant parameters of published language models.} Only xLSTM 7B has skips, and for it we count the symmetries inside its mLSTM layers. For the last two models the numbers are counts of symmetries (\cref{app:numerics}).}
+\caption{\textbf{Redundant parameters of published networks.} The first three numbers are those of \cref{thm:words}. Below the line we count symmetries, for xLSTM 7B those inside its mLSTM layers (\cref{app:numerics}).}
 \label{tab:models}
 \end{table}
 
-\para{Published models.} \Cref{tab:models} evaluates these formulas. In the two plain networks, one of the $16$ matrices $W$ and $R$ of the LSTM layers is redundant. Identity skips at both layers would make its $d^2$ entries count, with the same number of parameters. In xLSTM 7B, $0.84$ percent of an mLSTM layer is redundant, and in a softmax attention layer with heads of the same width $d_v$ it would be $6.25$ percent.
+\para{Published networks.} \Cref{tab:models} evaluates these formulas for three language models and counts the symmetries of five other networks. In Medium and Large LSTM, one of the $16$ matrices $W$ and $R$ of the LSTM layers is redundant. Identity skips at both layers would make its $d^2$ entries count, with the same number of parameters. The speech recognizer, which runs on phones, has ten projected layers without skips, and the output of each of them can change its basis. The layers of GNMT, a translation system of Google, are plain, so only the word vectors of its two languages can change their bases. In xLSTM 7B, $0.84$ percent of an mLSTM layer is redundant, and in a softmax attention layer with heads of the same width $d_v$ it would be $6.25$ percent.
 
 \section{Consequences}\label{sec:consequences}
 
@@ -619,12 +623,19 @@ RMSNorm has $\varepsilon = 0.1$. The mLSTM layers have $0.07$ in $\overline N$, 
 
 \para{\Cref{tab:models}.} We evaluate the formulas at the sizes that the papers state, with one bias per gate and a bias in the readout. Medium and Large LSTM have a vocabulary of $10{,}000$ words, and $19.8$M and $66.0$M parameters. BIG LSTM has recurrent projections, $793{,}471$ words and $1.78$B parameters. AWD-LSTM has $24.2$M for $10{,}000$ words. The proof of \cref{thm:words} gives no explicit bound for the vocabulary. For every vocabulary of more than $d$ words the formula is a lower bound for the number of redundant parameters, because the maps of \cref{sec:basis,sec:lm} preserve the function and their directions are independent for almost all weights. The percentages of the recurrent layers count the parameters that the reductions remove there. For xLSTM 7B we have $H = 8$, $d_k = 256$ and $d_v = 512$, so $561{,}152$ of the $67{,}178{,}512$ parameters of a layer are redundant. With $50{,}304$ rows in the embedding and in the readout, our count of all its parameters is $6{,}865{,}424{,}896$, the published number. Its outputs pass through a function of the form $30\tanh(y/30)$ before the softmax, so the softmax gives no redundant parameters there.
 
+\para{GNMT, ELMo and the speech recognizer} have LSTM layers of \cref{sec:networks} and parts that \cref{thm:words} does not cover. We count the changes of basis \eqref{eq:frame} and the maps of \cref{sec:lm} that preserve their functions. In $8$ small networks with these architectures, without layer normalization, the rank of the Jacobian agrees with such counts. Where a paper leaves a size open, we name our choice and give one decimal in \cref{tab:models}.
+\begin{itemize}
+\item \emph{GNMT} \citep{wu2016google} has an encoder and a decoder with eight plain layers each. The lowest layer of the encoder consists of two LSTM layers, one for each direction, which makes $17$ LSTM layers in all. Skips start at the third layer from the bottom. We take one table of word vectors for each language. Both can change their basis, so $2d^2$ parameters are redundant. The published formulas have no biases, so they do not absorb a shift of the word vectors. They clip the logits, so the softmax gives no redundant parameters. The paper does not state the number of all parameters. We count $281$M with $32{,}000$ words for each language, if every decoder layer reads the attention context beside its input.
+\item \emph{ELMo} \citep{peters2018deep} joins two language models, one for each direction, which share the word vectors and the softmax. Each has two projected layers, the second one with a skip. The word vectors have one change of basis. The hidden states behind the layers have another one, which is the same in both directions because one readout reads them all. With the shift of the word vectors and the softmax, $2d^2 + 2d + 1$ parameters are redundant. The paper leaves open the biases, the vocabulary and some sizes of the network that computes the word vectors from characters. We take them from the published code\footnote{\url{https://github.com/allenai/bilm-tf}}, with $793{,}471$ words, and count $500.7$M parameters. The code also clips the entries of $m_tP$, which we leave out.
+\item \emph{The speech recognizer} \citep{he2018streaming} has eight projected layers for the sound and two for the text that it has written so far. A hidden layer joins the two outputs in front of a softmax. No layer has a skip, so every output has its own change of basis. With the softmax, $10d^2 + d + 1$ parameters are redundant. Behind the second layer two rows are joined to one, and the next layer absorbs the same change of basis in both. The layer normalization acts inside the cells, where the maps \eqref{eq:frame} change nothing. It has symmetries of its own \citep{ba2016layer}, which we do not count. The paper gives $120$M parameters and does not say how the text enters. With vectors of width $128$ for its $4096$ word pieces we count $120.4$M, and the percentage of the recurrent layers uses this width.
+\end{itemize}
+
 \section{Formalization in Lean}\label{app:lean}
 
 {\emergencystretch=2em The numbered statements of this paper are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}, \cref{prop:tied} in the form of its counts. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library is the folder \texttt{LSTM} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}, and it builds on the libraries of \citet{karbevski2026skips,karbevski2026latent,karbevski2026linear}. Its file \texttt{STATEMENTS.md} puts each statement of the paper beside its Lean name and says where the two differ in form or generality.\par}
 
 \para{The proofs} follow the appendices, with some shorter steps. For example, \cref{app:layer} compares the coefficients of a number in an identity, and Lean compares the values of the identity at $1$, $-1$ and $2$.
 
-\para{Beyond the numbered statements,} the library proves most claims of \cref{sec:consequences,app:reductions}. The reductions keep the function. They fix as many entries as \cref{thm:main,prop:others} call redundant, and for language models without normalization as many as \cref{thm:words}. No reduction can fix more, and smaller models compute the same function only on a set of weights of measure zero, also for language models. The networks of \cref{thm:main,prop:others} are locally identifiable. The library also contains the arithmetic of \cref{tab:models}, except for AWD-LSTM. \Cref{app:further} and the numerical checks are not formalized.
+\para{Beyond the numbered statements,} the library proves most claims of \cref{sec:consequences,app:reductions}. The reductions keep the function. They fix as many entries as \cref{thm:main,prop:others} call redundant, and for language models without normalization as many as \cref{thm:words}. No reduction can fix more, and smaller models compute the same function only on a set of weights of measure zero, also for language models. The networks of \cref{thm:main,prop:others} are locally identifiable. The library also contains the arithmetic of the first three rows of \cref{tab:models} and of xLSTM 7B. \Cref{app:further} and the numerical checks are not formalized.
 
 \end{document}
