@@ -35,3 +35,9 @@ name = "Diffusion"
 # It imports `SkipsLean`; nothing in `SkipsLean` imports it. Build it with `lake build NanoRecord`.
 [[lean_lib]]
 name = "NanoRecord"
+
+# The paper on recurrent networks (`paper docs/in_progress/lstm_abstract`).
+# It imports `SkipsLean`, `HyperLatent` and `LinearHybrid`; none of them imports it. Build it with
+# `lake build LSTM`.
+[[lean_lib]]
+name = "LSTM"
