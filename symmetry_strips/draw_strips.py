@@ -120,8 +120,8 @@ for ax, norm in zip(axes, ("none", "rms1e-5")):
                  "the skips can be set to $I$" if not add else "the skips can be made triangular", ink))
     keys.append((ax, rows))
     title = "no normalization" if norm == "none" else r"pre-RMSNorm, $\varepsilon = 10^{-5}$"
-    ax.set_title(f"embedding, MLP, attention, MLP, attention, unembedding; {title}", fontsize=8.5, color=ink,
-                 loc="left", pad=3)
+    order = r" $\rightarrow$ ".join(("embedding", "MLP", "attention", "MLP", "attention", "unembedding"))    # in the order of the network
+    ax.set_title(f"{order}; {title}", fontsize=8.5, color=ink, loc="left", pad=3)
     ax.set_xlim(1, PL + 0.5)
     ax.set_ylim(10.0 ** Y_LO, 10.0 ** Y_HI)
     ax.set_yticks([1e-15, 1e-10, 1e-5, 1])

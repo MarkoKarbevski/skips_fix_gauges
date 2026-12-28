@@ -33,5 +33,5 @@ python3 mixed_spectra.py mixed_spectra.npz
 python3 learned_mixed_spectra.py learned_mixed_spectra.npz
 python3 draw_strips.py mixed_spectra.npz learned_mixed_spectra.npz strips_mlp_attention_learned.pdf
 python3 post_image.py strips_mlp_attention_learned.png strips_mlp_attention_learned_with_caption.png \
-  'Embedding, GELU MLP, attention, GELU MLP, attention, unembedding; $d_{\mathrm{model}} = 4$, 2 heads per attention, $d_{\mathrm{head}} = 2$. 432 parameters, 496 with learned skips.' 15
+  'Embedding $\rightarrow$ GELU MLP $\rightarrow$ attention $\rightarrow$ GELU MLP $\rightarrow$ attention $\rightarrow$ unembedding; $d_{\mathrm{model}} = 4$, 2 heads per attention, $d_{\mathrm{head}} = 2$. 432 parameters, 496 with learned skips.' 13.5
 ```
