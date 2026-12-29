@@ -1,0 +1,8 @@
+tutorial (C, H, O, Cu): 417,952 parameters, 310,080 redundant = 74.2 % {'embedding of the elements': 230400, 'two linear maps at the end': 0, 'weights without effect': 78848, 'scales': 832}
+size S: 616,352 parameters, 1,568 redundant = 0.3 % {'embedding of the elements': 1024, 'two linear maps at the end': 0, 'weights without effect': 0, 'scales': 544}
+size M: 3,189,664 parameters, 3,872 redundant = 0.1 % {'embedding of the elements': 1024, 'two linear maps at the end': 0, 'weights without effect': 0, 'scales': 2848}
+size L: 6,836,128 parameters, 8,608 redundant = 0.1 % {'embedding of the elements': 1024, 'two linear maps at the end': 0, 'weights without effect': 0, 'scales': 7584}
+size XL: 32,136,288 parameters, 20,064 redundant = 0.1 % {'embedding of the elements': 1024, 'two linear maps at the end': 0, 'weights without effect': 0, 'scales': 19040}
+size M, 2 elements: 3,186,880 parameters, 2,522,912 redundant = 79.2 % {'embedding of the elements': 2520064, 'two linear maps at the end': 0, 'weights without effect': 0, 'scales': 2848}
+size L, 2 elements: 6,833,344 parameters, 5,169,568 redundant = 75.7 % {'embedding of the elements': 5161984, 'two linear maps at the end': 0, 'weights without effect': 0, 'scales': 7584}
+size L, 5 elements: 6,833,440 parameters, 4,653,472 redundant = 68.1 % {'embedding of the elements': 4645888, 'two linear maps at the end': 0, 'weights without effect': 0, 'scales': 7584}

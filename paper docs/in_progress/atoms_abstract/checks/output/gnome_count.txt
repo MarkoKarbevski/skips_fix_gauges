@@ -1,0 +1,1 @@
+94 elements: 16,195,864 parameters, 4,438,128 redundant = 27.4 % {'map in front of the first messages': 16384, 'first self-connection': 2674112, 'two linear maps at the end': 1936, 'weights without effect': 1740800, 'scales': 4896}

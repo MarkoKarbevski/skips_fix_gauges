@@ -1,0 +1,4 @@
+SevenNet-0: 842,440 parameters, 38,144 redundant = 4.5 % {'embedding of the elements': 25120, 'two linear maps at the end': 8128, 'weights without effect': 0, 'scales': 4896}
+SevenNet-0 with a matrix for every element: 13,728,456 parameters, 2,561,280 redundant = 18.7 % {'map in front of the first messages': 16384, 'first self-connection': 2531872, 'two linear maps at the end': 8128, 'weights without effect': 0, 'scales': 4896}
+default settings, 3 elements: 74,872 parameters, 17,168 redundant = 22.9 % {'map in front of the first messages': 1024, 'first self-connection': 5952, 'two linear maps at the end': 496, 'weights without effect': 9216, 'scales': 480}
+example of the package, 3 elements: 121,976 parameters, 11,472 redundant = 9.4 % {'map in front of the first messages': 1024, 'first self-connection': 8928, 'two linear maps at the end': 496, 'weights without effect': 0, 'scales': 1024}

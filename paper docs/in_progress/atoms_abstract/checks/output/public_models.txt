@@ -1,0 +1,32 @@
+reasons: {'A': 'matrices for every element, first layer', 'B': 'last hidden state', 'C': 'repeated products', 'D': 'outputs without effect', 'E': 'few elements, many features', 'F': 'free bases and scales'}
+MACE-MP, 256 channels             89 elements  15,847,440 parameters  13,187,840 redundant  83.2 %   2,659,600 left  A 36.7  B 34.9  C 10.4  D  0.0  E  0.0  F  1.3  released
+MACE-MP-0a small                  89 elements   3,847,696 parameters   3,116,160 redundant  81.0 %     731,536 left  A 37.6  B 33.6  C  8.9  D  0.0  E  0.0  F  0.9  released
+MACE-MP-0a medium                 89 elements   4,688,656 parameters   3,612,032 redundant  77.0 %   1,076,624 left  A 30.9  B 27.6  C 17.5  D  0.0  E  0.0  F  1.1  released
+NequIP tutorial                    4 elements     417,952 parameters     310,080 redundant  74.2 %     107,872 left  A  0.0  B  0.0  C  0.0  D 18.9  E 55.1  F  0.2  random
+MACE-MP-0a large                  89 elements   5,725,072 parameters   4,233,344 redundant  73.9 %   1,491,728 left  A 25.3  B 22.6  C 24.9  D  0.0  E  0.0  F  1.2  released
+NequIP paper, aspirin              3 elements   3,190,488 parameters   1,305,936 redundant  40.9 %   1,884,552 left  A  1.5  B  0.0  C  0.0  D 38.9  E  0.0  F  0.5  random
+MACE paper, acetylacetone          3 elements   2,803,984 parameters     943,872 redundant  33.7 %   1,860,112 left  A  7.0  B  8.9  C  3.4  D  0.0  E  4.7  F  9.7  random
+NequIP paper, formate on copper    4 elements     759,448 parameters     239,760 redundant  31.6 %     519,688 left  A  1.6  B  0.1  C  0.0  D 29.3  E  0.0  F  0.7  random
+NequIP paper, LiPS                 3 elements     709,240 parameters     221,424 redundant  31.2 %     487,816 left  A  1.3  B  0.1  C  0.0  D 29.2  E  0.0  F  0.7  random
+NequIP paper, water                2 elements     659,032 parameters     203,088 redundant  30.8 %     455,944 left  A  0.9  B  0.1  C  0.0  D 29.1  E  0.0  F  0.8  random
+Allegro tutorial                   3 elements      62,400 parameters      18,912 redundant  30.3 %      43,488 left  A  0.0  B  0.0  C  0.0  D  0.0  E  3.6  F 26.7  random
+MACE-MH-1                         89 elements   6,439,878 parameters   1,869,276 redundant  29.0 %   4,570,602 left  A  0.0  B  7.4  C  0.6  D  0.0  E 12.4  F  8.7  released
+MACE-MP-0b2 large                 89 elements  10,099,360 parameters   2,897,152 redundant  28.7 %   7,202,208 left  A  0.0  B 12.8  C 14.1  D  0.0  E  0.0  F  1.8  released
+GNoME                             94 elements  16,195,864 parameters   4,438,128 redundant  27.4 %  11,757,736 left  A 16.5  B  0.0  C  0.0  D 10.7  E  0.0  F  0.1  random
+MACE-OFF23 medium                 10 elements   1,428,368 parameters     374,784 redundant  26.2 %   1,053,584 left  A  0.0  B 11.2  C  6.5  D  0.0  E  0.0  F  8.6  released
+MACE-OFF23 large                  10 elements   4,707,312 parameters   1,213,856 redundant  25.8 %   3,493,456 left  A  0.0  B 11.0  C  5.9  D  0.0  E  0.0  F  8.9  released
+MACE-OFF23 small                  10 elements     694,320 parameters     175,488 redundant  25.3 %     518,832 left  A  0.0  B 12.4  C  4.1  D  0.0  E  0.0  F  8.7  released
+MACE-MP-0b medium                 89 elements   9,063,184 parameters   2,275,840 redundant  25.1 %   6,787,344 left  A  0.0  B 14.3  C  9.1  D  0.0  E  0.0  F  1.8  released
+MACE-MP-0b3 medium                89 elements   9,063,204 parameters   2,275,840 redundant  25.1 %   6,787,364 left  A  0.0  B 14.3  C  9.1  D  0.0  E  0.0  F  1.8  released
+MACE-MPA-0 medium                 89 elements   9,063,204 parameters   2,275,840 redundant  25.1 %   6,787,364 left  A  0.0  B 14.3  C  9.1  D  0.0  E  0.0  F  1.8  released
+MACE-OMAT-0 medium                89 elements   9,063,204 parameters   2,275,840 redundant  25.1 %   6,787,364 left  A  0.0  B 14.3  C  9.1  D  0.0  E  0.0  F  1.8  released
+MACE-MP-0b small                  89 elements   8,222,224 parameters   1,779,968 redundant  21.6 %   6,442,256 left  A  0.0  B 15.7  C  4.2  D  0.0  E  0.0  F  1.8  released
+MACE-OMAT-0 small                 89 elements   8,222,244 parameters   1,779,968 redundant  21.6 %   6,442,276 left  A  0.0  B 15.7  C  4.2  D  0.0  E  0.0  F  1.8  released
+Allegro-OAM-M                     89 elements   7,165,516 parameters     560,064 redundant   7.8 %   6,605,452 left  A  0.0  B  0.0  C  0.0  D  0.0  E  0.0  F  7.8  random
+Allegro-OAM-S                     89 elements   1,396,940 parameters      84,160 redundant   6.0 %   1,312,780 left  A  0.0  B  0.0  C  0.0  D  0.0  E  0.0  F  6.0  random
+SevenNet-0                        89 elements     842,440 parameters      38,144 redundant   4.5 %     804,296 left  A  0.0  B  1.0  C  0.0  D  0.0  E  3.0  F  0.6  released
+Allegro-OAM-L                     89 elements  12,706,444 parameters     560,704 redundant   4.4 %  12,145,740 left  A  0.0  B  0.0  C  0.0  D  0.0  E  0.0  F  4.4  random
+NequIP-OAM-S                      89 elements     616,352 parameters       1,568 redundant   0.3 %     614,784 left  A  0.0  B  0.0  C  0.0  D  0.0  E  0.0  F  0.3  random
+NequIP-OAM-L                      89 elements   6,836,128 parameters       8,608 redundant   0.1 %   6,827,520 left  A  0.0  B  0.0  C  0.0  D  0.0  E  0.0  F  0.1  random
+NequIP-OAM-M                      89 elements   3,189,664 parameters       3,872 redundant   0.1 %   3,185,792 left  A  0.0  B  0.0  C  0.0  D  0.0  E  0.0  F  0.1  random
+NequIP-OAM-XL                     89 elements  32,136,288 parameters      20,064 redundant   0.1 %  32,116,224 left  A  0.0  B  0.0  C  0.0  D  0.0  E  0.0  F  0.1  counted

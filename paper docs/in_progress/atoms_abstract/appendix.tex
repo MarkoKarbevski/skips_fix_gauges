@@ -1,0 +1,222 @@
+\section{The network in detail}\label{app:setup}
+
+All features of degree $l$ are $(2l + 1)\times c$ matrices, with a row for every component and a column for every channel. A rotation of the atoms acts on the rows, from the left. A trained matrix acts on the channels, from the right. We write $\diag(x)$ for the diagonal matrix of a row $x$.
+
+\para{Messages.} Let $r_{ij}$ be the position of atom $j$ relative to atom $i$, and let $Y^b$ be the spherical harmonics of degree $b \le 3$ of its direction. A \emph{path} $p = (a, b, l)$ couples a state of degree $a$ with $Y^b$ to a message of degree $l \le 3$, where $a + b + l$ is even. Layer $t$ computes
+\begin{equation}\label{eq:messages}
+A_i^{l} = \sum_{p = (a, b, l)}\Big(\sum_j\big[\,h_j^{(t-1),a}\,U_t^{a},\; Y^b(r_{ij})\big]^{l}\,\diag\!\big(\rho_t(|r_{ij}|)\,Q_t^{p}\big)\Big)\,W_t^{p}, \qquad l = 0, \dots, 3,
+\end{equation}
+where $[\cdot,\cdot]^l$ is the coupling to degree $l$, for each channel on its own. The matrices $U_t^a$ and $W_t^p$ are $c\times c$. The row $\rho_t(|r|) \in \R^{1\times J}$ is the last hidden layer of a small network that reads the distance, with $J = 64$, and $Q_t^p$ is $J\times c$. We leave out a constant factor. The state $h^{(0)} = e_z$ has degree $0$. So layer 1 has one path for every $l$. Layer 2 has $P_L = 4$, $10$ and $17$ paths for $L = 0$, $1$ and $2$.
+
+\para{Products.} In layer 1 the output has the degrees $l \le L$, in layer 2 only $l = 0$. In both,
+\begin{equation}\label{eq:products}
+B_i^{l} = \sum_{\eta}\Pi_\eta^l(A_i)\,\diag\!\big(w_\eta^l(z)\big) .
+\end{equation}
+The product $\Pi_\eta^l$ couples one, two or three features of $A_i$ in the same channel to degree $l$. The row $w_\eta^l(z)$ has $c$ weights for every element $z$.
+
+\para{States.} The states are $h_i^{(1),l} = B_i^{(1),l}M_1^l$ for $1 \le l \le L$, and
+\[
+h_i^{(1),0} = B_i^{(1),0}M_1^0 + e_zS_1(z), \qquad h_i^{(2)} = B_i^{(2)}M_2 + h_i^{(1),0}S_2(z) .
+\]
+Their energy is \eqref{eq:readout}, with $h_i^{(1),0}$ in the first term. The hidden layers of the small network, $E$, $U_t^a$, $Q_t^p$, $W_t^p$, $w_\eta^l$, $M_1^l$, $M_2$, $S_t(z)$, $r$, $R$ and $v$ are all parameters. For MACE-MP-0a medium these are the $4{,}688{,}656$ numbers of the released file.
+
+\section{Proof of Theorem~\ref*{thm:main}}\label{app:proof}
+
+\begin{lemma}[A formula is enough]\label{lem:formula}
+Let $f(\theta)$ be the outputs of a network with $P$ parameters $\theta$. Let $\rho$ be a smooth map between parameters, defined near almost every $\theta$, with $f(\rho(\theta)) = f(\theta)$. If near almost every $\theta$ there are $k$ entries of $\rho(\theta)$ that stay constant, then at least $k$ parameters are redundant for almost all $\theta$.
+\end{lemma}
+
+\begin{proof}
+The derivative of $f = f\circ\rho$ at $\theta$ is the derivative of $f$ at $\rho(\theta)$ times the derivative of $\rho$ at $\theta$. The second one has $k$ rows of zeros. So the Jacobian of $f$ at $\theta$ has rank at most $P - k$, for every set of inputs.
+\end{proof}
+
+\begin{lemma}[Independent products]\label{lem:products}
+Of the products $\Pi_\eta^l$ of the public code, at most $13$ are linearly independent for $l = 0$, at most $16$ for $l = 1$ and at most $20$ for $l = 2$.
+\end{lemma}
+
+\begin{proof}
+A product of $\nu$ features is a homogeneous polynomial of degree $\nu$ in $A_i$, which commutes with rotations and with the reflection $r \mapsto -r$. Let $V$ be the sum of the representations of degree $0$ to $3$, each with the parity $(-1)^l$. The number of linearly independent polynomials of this kind is the multiplicity of the degree $l$ in the symmetric power $\mathrm{Sym}^\nu V$. The characters give this multiplicity in whole numbers (\cref{tab:products}). The sums over $\nu$ are $13$, $16$ and $20$.
+\end{proof}
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}lccccr@{}}
+\toprule
+\textbf{Output} & \textbf{1 factor} & \textbf{2 factors} & \textbf{3 factors} & \textbf{Sum} & \textbf{Redundant} \\
+\midrule
+degree $0$ & $1 \to 1$ & $4 \to 4$ & $23 \to 8$ & $28 \to 13$ & $15$ \\
+degree $1$ & $1 \to 1$ & $6 \to 3$ & $51 \to 12$ & $58 \to 16$ & $42$ \\
+degree $2$ & $1 \to 1$ & $7 \to 5$ & $65 \to 14$ & $73 \to 20$ & $53$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Weights for one element and one channel,} in the code and for independent products. The option \texttt{use\_reduced\_cg} of the public code gives the second numbers.}
+\label{tab:products}
+\end{table}
+
+The products of the code reach these numbers, which we checked with its coupling coefficients. Layer 1 has outputs of degree $0$ to $L$ and layer 2 of degree $0$. So the redundant weights for every element and channel are $p_0 = 15 + 15 = 30$, $p_1 = p_0 + 42 = 72$ and $p_2 = p_1 + 53 = 125$.
+
+\begin{proof}[Proof of \cref{thm:main}]\prfanchor{prf:main}
+We define $\rho$ in six steps. Each step keeps the energies of all atoms. ``The largest entry'' means the largest one in absolute value. For almost all weights it is unique and not zero, and its place is constant near these weights. We also use that $U_2^0$ is invertible, which holds for almost all weights.
+\begin{enumerate}
+\item \emph{Embedding.} Let $s_z = e_zS_1(z)$. Replace $E$ by $EU_1$ and $U_1$ by $I$.
+\item \emph{Last hidden state.} Replace $M_2$ by $[M_2R\;\;0]$, $S_2(z)$ by $[S_2(z)R\;\;0]$, and $R$ by the matrix with $I$ in its first $q$ rows and zeros below.
+\item \emph{Products.} For every $l$ and every number of factors, choose a largest set of linearly independent products. Write the others as $\Pi_{\eta'}^l = \sum_\eta C_{\eta\eta'}\Pi_\eta^l$. Add $C_{\eta\eta'}w_{\eta'}^l(z)$ to $w_\eta^l(z)$, and set $w_{\eta'}^l(z)$ to zero.
+\item \emph{State between the layers.} Take $h^{(1),l}U_2^l$ as the new state for $l \le L$. So replace $M_1^l$ by $M_1^lU_2^l$, $s_z$ by $s_zU_2^0$, $S_2(z)$ by $(U_2^0)^{-1}S_2(z)$, $r$ by $(U_2^0)^{-1}r$, and $U_2^l$ by $I$. For $l \ge 1$ only $U_2^l$ reads the state.
+\item \emph{Factors.} Go through the network from the input to the output. Divide each of these by its largest entry, and multiply the weights that read this channel by it: the columns of $E$; the columns of $Q_1^p$; the columns of $W_1^p$; for every $l \le L$ and channel the weights $w^l$ of layer 1, for all elements; the columns of $M_1^l$; the columns of $Q_2^p$; for every $l$ and channel the column over all $W_2^p$ with $p = (a, b, l)$; for every channel the weights $w^0$ of layer 2. A product of $\nu$ features takes up the factors of all its features. For the weights $w$, take the largest entry among the products with three factors.
+\item \emph{First skip.} Let $k$ be the place of the largest entry of $e_z$. Replace $S_1(z)$ by the matrix with the row $s_z/e_{z,k}$ in place $k$ and zeros elsewhere.
+\end{enumerate}
+In step 5, $s_z$ is divided by the same factors as the columns of $M_1^0$. All steps are smooth near almost every $\theta$. It remains to count the constant entries of $\rho(\theta)$. Step 6 gives $Zc(c - 1)$ zeros. Step 2 gives $(Z + 1)\,c\,(c - q)$ zeros and the $cq$ entries of $R$, together $Zc(c - q) + c^2$. Step 3 gives $Zc\,p_L$ zeros by \cref{lem:products}. Steps 1 and 4 give $1 + (L + 1)$ identity matrices with $c^2$ entries each. Step 5 gives a $1$ for every division. These are $c$ times
+\[
+1 + 4 + 4 + (L + 1) + (L + 1) + P_L + 4 + 1 = 16 + 2L + P_L = s_L .
+\]
+The divisions touch only entries that the other steps leave free. So all counted entries are different, and \cref{lem:formula} gives the claim.
+\end{proof}
+
+\section{Later MACE models}\label{app:later}
+
+\begin{proposition}[Matrices on the messages]\label{prop:message}
+Let layer 1 have no skip. Let its messages $A_i^l$ be multiplied by trained matrices $T^l(z) \in \R^{c\times c}$ for every element and $l = 0, \dots, 3$, before the products. Then for almost all weights at least
+\[
+Zc\,(c - q + p_L) + (L + 7)\,c^2 + (s_L + 4Z - 4)\,c
+\]
+parameters are redundant.
+\end{proposition}
+
+\begin{proof}
+We take over steps 2 to 5 of the proof above and step 1 for $E$ and $U_1$. In addition we replace $T^l(z)$ by $W_1^lT^l(z)$ and the four matrices $W_1^l$ by $I$. In step 5 the columns of $T^l(z)$ take the place of the columns of $W_1^l$. These are $4Zc$ divisions where we had $4c$. The first skip is missing. The sum of the constant entries is the claimed number.
+\end{proof}
+
+MACE-OFF23 and MACE-MP-0b have this form. In MACE-MP-0b2, MACE-MP-0b3, MACE-MPA-0 and MACE-OMAT-0 the messages of both layers are also divided by a trained density. This does not change the count. For MACE-MPA-0 medium, with $L = 1$, it is $2{,}275{,}840$ of $9{,}063{,}204$ parameters.
+
+\para{MACE-MH-1.} This model has $512$ channels in its states and $128$ in its messages, gates in the messages, and six readouts for six kinds of training data. Its redundant parameters have these reasons.
+\begin{itemize}
+\item The last hidden state has $512$ channels, and the six readouts have $6\cdot16$ units: $475{,}136$ parameters.
+\item Between the layers, $230$ columns read the $512$ scalar channels, and $128$ columns read the $512$ vector channels: $549{,}386$ parameters.
+\item The embeddings have $512$ features and the first messages $128$ channels, for $89$ elements. There are five embeddings, one for the states and four for the networks that read the distance: $796{,}268$ parameters.
+\item Repeated products are only $36{,}864$ parameters, because their weights do not depend on the element.
+\item The other $11{,}622$ are factors, constants that a normalization takes out, and weights that the choice of a readout switches off.
+\end{itemize}
+These counts use rule \eqref{eq:rule} below. They add up to $1{,}869{,}276$ of $6{,}439{,}878$ parameters.
+
+\section{NequIP, SevenNet and Allegro}\label{app:nequip}
+
+A layer of NequIP computes messages as in \eqref{eq:messages}, adds a skip $h_i S(z)$, and applies a gate. The gate sends scalars through an activation and multiplies vectors and tensors by activated scalars. It fixes the basis of the scalars, and of the other features up to factors. Four rules give our counts.
+
+\para{A product of two matrices.} Let $h$ channels be written by an $m\times h$ matrix and read by an $h\times b$ matrix only. The product has rank at most $\min(m, h, b) = k$, and the matrices of rank $k$ have $k\,(m + b - k)$ degrees of freedom. So
+\begin{equation}\label{eq:rule}
+h\,(m + b) - k\,(m + b - k), \qquad k = \min(m, h, b),
+\end{equation}
+parameters are redundant. For $m, b \ge h$ this is $h^2$, the free basis. We use it for the embeddings of the elements, for two matrices after each other at the end, and for the scalar features of Allegro. An embedding with $h$ features for $m = Z$ elements is read by all matrices that depend on it. In NequIP these are the first layer and the skips of all layers, which are linear functions of the embedding.
+
+\para{A matrix for every element.} In the first public code, $S(z)$ is a trained matrix for every element, as in MACE. In layer 1 this makes $Z\,(c - 1)\,m$ parameters redundant for $c$ channels in front of the skip and $m$ behind it.
+
+\para{Outputs that nothing reads.} We go from the energy back through the layers and mark the features that reach it. All weights that lead only to other features are redundant.
+
+\para{Factors.} One factor is redundant for every channel of every matrix $U_t^a$, for every path and channel, and for every channel of a vector or tensor behind a gate. Allegro multiplies embeddings of the two elements with functions of the distance, channel by channel, and has two factors for each of these channels.
+
+\section{Few elements}\label{app:few}
+
+\begin{proposition}[Few elements]\label{prop:few}
+Let the networks of \cref{thm:main} or \cref{prop:message} have $c \ge ZJ$ channels, where $J$ is the width of the last hidden layer of the small network in \eqref{eq:messages}. Then for almost all weights at least
+\[
+c\,(Z - 1) + 4c\,(J - 1) + 4\,(c - ZJ)\,K
+\]
+more parameters are redundant, with $K = c$ in \cref{thm:main} and $K = Zc$ in \cref{prop:message}.
+\end{proposition}
+
+\begin{proof}
+After step 1 the weights $E$, $Q_1^l$ and $W_1^l$ act only through
+\[
+X^l_{(z, s), m} = \sum_k E_{zk}\,(Q_1^l)_{sk}\,(W_1^l)_{km}, \qquad z \le Z, \; s \le J,
+\]
+with $T^l$ in the place of $W_1^l$ for \cref{prop:message}. We number the first $ZJ$ channels by the pairs $(z, s)$. We set $E_{zk} = 1$ and $(Q_1^l)_{sk} = 1$ for $k = (z, s)$, all other entries of $E$ and $Q_1^l$ to zero, row $(z, s)$ of $W_1^l$ to row $(z, s)$ of $X^l$, and its other rows to zero. Then $Zc + 4Jc + 4(c - ZJ)K$ entries are constant. The first proof had $c + 4c$ ones in $E$ and $Q_1^l$. Step 6 works with $k = (z, 1)$.
+\end{proof}
+
+The MACE network of \citet{batatia2022mace} for acetylacetone has $3$ elements and $256 \ge 3\cdot64$ channels. The proposition adds $130{,}560$ redundant parameters, which makes $943{,}872$ of $2{,}803{,}984$. For $(Z - 1)J < c < ZJ$ there are fewer further free moves, and small networks agree with a count in the scripts. For the other public MACE models this count gives none.
+
+\section{Numerical checks}\label{app:numerics}
+
+\para{Nothing else is redundant in small networks.} We built $37$ small networks from the public codes, with random weights (\cref{tab:numerics}). Their inputs are random groups of six atoms, and there are at least twice as many energies as parameters. We computed the Jacobian by automatic differentiation in double precision and divided its columns by their norms. The number of redundant parameters is the counted one in all of them. The singular values below the rank are at most $5\cdot10^{-16}$ of the largest one, and those above are at least $5\cdot10^{-12}$.
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}lcrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Rank of the Jacobian}} & \multicolumn{2}{c}{\textbf{Formula, random weights}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Networks} & \textbf{Parameters} & \textbf{As counted} & \textbf{Correct} & \textbf{Change} \\
+\midrule
+MACE, both designs & $776$ to $2{,}225$ & $11$ of $11$ & $19$ of $19$ & $6\cdot10^{-14}$ \\
+MACE with gates (MH-1) & $391$ to $557$ & $4$ of $4$ & $6$ of $6$ & $9\cdot10^{-15}$ \\
+NequIP, current code & $175$ to $491$ & $6$ of $6$ & $9$ of $9$ & $7\cdot10^{-15}$ \\
+NequIP, first code, and GNoME & $210$ to $414$ & $4$ of $4$ & $8$ of $8$ & $3\cdot10^{-15}$ \\
+SevenNet & $211$ to $832$ & $6$ of $6$ & $8$ of $8$ & $2\cdot10^{-15}$ \\
+Allegro & $206$ to $360$ & $6$ of $6$ & $11$ of $11$ & $3\cdot10^{-13}$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Small networks and networks with random weights.} ``Correct'' means that the formula fixes the counted number of entries. ``Change'' is the largest change of an energy, relative to the largest energy.}
+\label{tab:numerics}
+\end{table}
+
+\para{The formulas on random weights.} We applied the explicit formulas to $61$ networks, up to the full size of public models. Every time they fix the counted number of entries to $0$ or $1$.
+
+\para{Released weights.} We read the numbers of the released files without running code from them, and put them into networks built from the public codes. The test structures are Si, Cu, W, NaCl, MgO, GaAs, CsPbI$_3$, SrTiO$_3$, TiO$_2$, Fe$_2$O$_3$ and LiFePO$_4$ with $5$ to $48$ atoms, and for MACE-OFF23 eleven molecules with $3$ to $12$ atoms. Every atom is displaced at random with standard deviation $0.05$~\AA{}. Everything is computed in double precision. For MACE-MH-1 we compared all six readouts, on the crystals and molecules with at most $16$ atoms.
+
+\para{\Cref{fig:elements}b.} We choose an orthonormal basis of $\R^{c}$ whose first vector is the direction of $e_z$. In this basis one row of $S_1(z)$ has an effect, and $c - 1$ rows have none. The public code draws the entries of $S_1(z)$ from the standard normal distribution, which does not depend on the basis. For the small, medium and large model, the entries without effect have the standard deviations $1.08$, $1.03$ and $1.08$, and those with an effect $7.9$, $5.5$ and $8.6$.
+
+\para{Scripts.} The scripts and their outputs are in the folder \texttt{checks} beside this paper in the repository \url{https://github.com/MarkoKarbevski/skips_fix_gauges}.
+
+\section{All models}\label{app:models}
+
+\Cref{tab:models} lists the counts behind \cref{fig:models}. Where we have the released weights, the sizes are those of the files. We build the other networks from the settings in the papers or in the public codes. Where a number of parameters is published, ours agrees with it. The exception is GNoME: the public NequIP code gives $16.20$ million parameters, and \citet{park2024sevennet} report $16.24$ million.
+
+\begin{table}[h]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.04}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\textbf{Model} & \textbf{Elements} & \textbf{Parameters} & \textbf{Redundant} & \textbf{Share} & \textbf{Left} & \textbf{Removed from} \\
+\midrule
+MACE-MP, 256 channels & $89$ & $15{,}847{,}440$ & $13{,}187{,}840$ & $83.2$\% & $2{,}659{,}600$ & released weights \\
+MACE-MP-0a small & $89$ & $3{,}847{,}696$ & $3{,}116{,}160$ & $81.0$\% & $731{,}536$ & released weights \\
+MACE-MP-0a medium & $89$ & $4{,}688{,}656$ & $3{,}612{,}032$ & $77.0$\% & $1{,}076{,}624$ & released weights \\
+MACE-MP-0a large & $89$ & $5{,}725{,}072$ & $4{,}233{,}344$ & $73.9$\% & $1{,}491{,}728$ & released weights \\
+MACE-MP-0b small & $89$ & $8{,}222{,}224$ & $1{,}779{,}968$ & $21.6$\% & $6{,}442{,}256$ & released weights \\
+MACE-MP-0b medium & $89$ & $9{,}063{,}184$ & $2{,}275{,}840$ & $25.1$\% & $6{,}787{,}344$ & released weights \\
+MACE-MP-0b2 large & $89$ & $10{,}099{,}360$ & $2{,}897{,}152$ & $28.7$\% & $7{,}202{,}208$ & released weights \\
+MACE-MP-0b3 medium & $89$ & $9{,}063{,}204$ & $2{,}275{,}840$ & $25.1$\% & $6{,}787{,}364$ & released weights \\
+MACE-MPA-0 medium & $89$ & $9{,}063{,}204$ & $2{,}275{,}840$ & $25.1$\% & $6{,}787{,}364$ & released weights \\
+MACE-OMAT-0 small & $89$ & $8{,}222{,}244$ & $1{,}779{,}968$ & $21.6$\% & $6{,}442{,}276$ & released weights \\
+MACE-OMAT-0 medium & $89$ & $9{,}063{,}204$ & $2{,}275{,}840$ & $25.1$\% & $6{,}787{,}364$ & released weights \\
+MACE-MH-1 & $89$ & $6{,}439{,}878$ & $1{,}869{,}276$ & $29.0$\% & $4{,}570{,}602$ & released weights \\
+MACE-OFF23 small & $10$ & $694{,}320$ & $175{,}488$ & $25.3$\% & $518{,}832$ & released weights \\
+MACE-OFF23 medium & $10$ & $1{,}428{,}368$ & $374{,}784$ & $26.2$\% & $1{,}053{,}584$ & released weights \\
+MACE-OFF23 large & $10$ & $4{,}707{,}312$ & $1{,}213{,}856$ & $25.8$\% & $3{,}493{,}456$ & released weights \\
+MACE paper, acetylacetone & $3$ & $2{,}803{,}984$ & $943{,}872$ & $33.7$\% & $1{,}860{,}112$ & random weights \\
+\addlinespace[2pt]
+NequIP paper, aspirin & $3$ & $3{,}190{,}488$ & $1{,}305{,}936$ & $40.9$\% & $1{,}884{,}552$ & random weights \\
+NequIP paper, water & $2$ & $659{,}032$ & $203{,}088$ & $30.8$\% & $455{,}944$ & random weights \\
+NequIP paper, formate on copper & $4$ & $759{,}448$ & $239{,}760$ & $31.6$\% & $519{,}688$ & random weights \\
+NequIP paper, LiPS & $3$ & $709{,}240$ & $221{,}424$ & $31.2$\% & $487{,}816$ & random weights \\
+GNoME & $94$ & $16{,}195{,}864$ & $4{,}438{,}128$ & $27.4$\% & $11{,}757{,}736$ & random weights \\
+NequIP tutorial & $4$ & $417{,}952$ & $310{,}080$ & $74.2$\% & $107{,}872$ & random weights \\
+NequIP-OAM-S & $89$ & $616{,}352$ & $1{,}568$ & $0.3$\% & $614{,}784$ & random weights \\
+NequIP-OAM-M & $89$ & $3{,}189{,}664$ & $3{,}872$ & $0.1$\% & $3{,}185{,}792$ & random weights \\
+NequIP-OAM-L & $89$ & $6{,}836{,}128$ & $8{,}608$ & $0.1$\% & $6{,}827{,}520$ & random weights \\
+NequIP-OAM-XL & $89$ & $32{,}136{,}288$ & $20{,}064$ & $0.1$\% & $32{,}116{,}224$ & counted \\
+\addlinespace[2pt]
+SevenNet-0 & $89$ & $842{,}440$ & $38{,}144$ & $4.5$\% & $804{,}296$ & released weights \\
+\addlinespace[2pt]
+Allegro tutorial & $3$ & $62{,}400$ & $18{,}912$ & $30.3$\% & $43{,}488$ & random weights \\
+Allegro-OAM-S & $89$ & $1{,}396{,}940$ & $84{,}160$ & $6.0$\% & $1{,}312{,}780$ & random weights \\
+Allegro-OAM-M & $89$ & $7{,}165{,}516$ & $560{,}064$ & $7.8$\% & $6{,}605{,}452$ & random weights \\
+Allegro-OAM-L & $89$ & $12{,}706{,}444$ & $560{,}704$ & $4.4$\% & $12{,}145{,}740$ & random weights \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Redundant parameters of public force fields.} The last column says on which weights we applied the formula. ``Counted'': we only evaluated the count.}
+\label{tab:models}
+\end{table}
+
+MACE-MP with $256$ channels is the file that the public MACE code loads as the large model of MACE-MP. The tutorial networks are the examples of the public codes, for C, H, O and Cu (NequIP) and for C, H and O (Allegro).

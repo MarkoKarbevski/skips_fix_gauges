@@ -1,0 +1,13 @@
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+skip                  3 elements, 3 channels, readout 2, L = 0, radial (3,), 3 functions:   776 parameters,  384 redundant,  384 expected, singular values 1e-07 | 2e-16   10 s
+skip                  3 elements, 3 channels, readout 2, L = 1, radial (3,), 3 functions:  1424 parameters,  795 redundant,  795 expected, singular values 1e-06 | 1e-16   32 s
+skip                  3 elements, 3 channels, readout 2, L = 2, radial (3,), 3 functions:  2225 parameters, 1308 redundant, 1308 expected, singular values 2e-07 | 2e-16   86 s
+skip                  4 elements, 3 channels, readout 1, L = 0, radial (4,), 4 functions:   999 parameters,  495 redundant,  495 expected, singular values 2e-07 | 1e-16   21 s
+message               3 elements, 3 channels, readout 2, L = 0, radial (3,), 3 functions:   857 parameters,  426 redundant,  426 expected, singular values 1e-06 | 2e-16   14 s
+message with density, 3 elements, 3 channels, readout 2, L = 0, radial (3,), 3 functions:   863 parameters,  426 redundant,  426 expected, singular values 1e-06 | 3e-16   13 s
+message with density, 3 elements, 3 channels, readout 2, L = 1, radial (3,), 3 functions:  1511 parameters,  837 redundant,  837 expected, singular values 5e-06 | 3e-16   34 s
+message with density, 4 elements, 3 channels, readout 2, L = 0, radial (4,), 4 functions:  1119 parameters,  531 redundant,  531 expected, singular values 2e-07 | 3e-16   16 s
+skip                  2 elements, 4 channels, readout 2, L = 0, radial (3, 2), 3 functions:   820 parameters,  428 redundant,  428 expected, singular values 9e-09 | 1e-16   11 s
+skip                  2 elements, 4 channels, readout 2, L = 0, radial (3, 3), 3 functions:   858 parameters,  412 redundant,  412 expected, singular values 1e-09 | 3e-16   11 s
+message               2 elements, 5 channels, readout 2, L = 0, radial (3, 2), 3 functions:  1247 parameters,  690 redundant,  690 expected, singular values 3e-08 | 5e-16   20 s
+11 of 11 networks have the expected number of redundant parameters

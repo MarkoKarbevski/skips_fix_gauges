@@ -1,0 +1,12 @@
+{'Z': 3, 'layers': 2, 'lmax': 1, 'scalars': 4, 'tensors': 2, 'bessel': 4}: 284 parameters, 90 fixed to 0 or 1, 90 expected, relative change of the energies 7e-16 
+{'Z': 2, 'layers': 1, 'lmax': 1, 'scalars': 4, 'tensors': 3, 'bessel': 4}: 206 parameters, 71 fixed to 0 or 1, 71 expected, relative change of the energies 7e-16 
+{'Z': 3, 'layers': 2, 'lmax': 1, 'scalars': 3, 'tensors': 2, 'embed': 4, 'width': 4, 'bessel': 4, 'parity': False}: 233 parameters, 62 fixed to 0 or 1, 62 expected, relative change of the energies 7e-16 
+{'Z': 2, 'layers': 2, 'lmax': 1, 'scalars': 4, 'tensors': 2, 'bessel': 2, 'embed': 8}: 304 parameters, 122 fixed to 0 or 1, 122 expected, relative change of the energies 4e-16 
+{'Z': 2, 'layers': 2, 'lmax': 2, 'scalars': 4, 'tensors': 2, 'spline': (4, 3)}: 360 parameters, 106 fixed to 0 or 1, 106 expected, relative change of the energies 3e-15 
+{'Z': 2, 'layers': 3, 'lmax': 1, 'scalars': 3, 'tensors': 2, 'spline': (4, 3), 'width': 4}: 345 parameters, 82 fixed to 0 or 1, 82 expected, relative change of the energies 7e-16 
+{'Z': 3, 'layers': 3, 'lmax': 2, 'scalars': 6, 'tensors': 3, 'width': 8, 'readout': 3, 'bessel': 4}: 1,104 parameters, 261 fixed to 0 or 1, 261 expected, relative change of the energies 6e-16 
+tutorial: {'Z': 3, 'layers': 2, 'lmax': 1, 'scalars': 64, 'tensors': 32}: 62,400 parameters, 18,912 fixed to 0 or 1, 18,912 expected, relative change of the energies 2e-15 
+size S: {'Z': 89, 'layers': 3, 'lmax': 2, 'scalars': 128, 'tensors': 64, 'width': 512, 'bessel': 12, 'embed': 512, 'first': 512, 'readout': 128, 'parity': False}: 1,396,928 parameters, 84,160 fixed to 0 or 1, 84,160 expected, relative change of the energies 1e-14 
+size L: {'Z': 89, 'layers': 5, 'lmax': 3, 'scalars': 256, 'tensors': 64, 'width': 1024, 'depth': 2, 'bessel': 12, 'embed': 512, 'first': 512, 'readout': 128, 'parity': False}: 12,706,432 parameters, 560,704 fixed to 0 or 1, 560,704 expected, relative change of the energies 3e-13 
+size M: {'Z': 89, 'layers': 5, 'lmax': 2, 'scalars': 256, 'tensors': 64, 'width': 1024, 'bessel': 12, 'embed': 512, 'first': 512, 'readout': 128, 'parity': False}: 7,165,504 parameters, 560,064 fixed to 0 or 1, 560,064 expected, relative change of the energies 1e-13 
+11 of 11 reductions keep the function and fix the expected number of entries

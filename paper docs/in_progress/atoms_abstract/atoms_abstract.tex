@@ -1,0 +1,209 @@
+\documentclass[10pt]{article}
+% Layout of the companion extended abstract: single column, 10pt Times, 5.5in x 9in text block.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements: Theorem 1, Corollary 2, ...
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+
+% At the end of a statement: a link to its proof.
+\newcommand{\prf}[2]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil{\normalfont\small[\hyperref[#1]{Proof: App.~\ref*{#2}}]}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newcommand{\prfanchor}[1]{\phantomsection\label{#1}}
+
+% A page that holds only a table starts at the top.
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\title{\Large\bfseries Most Parameters of the Force Field\\ MACE-MP-0a Are Redundant\\[2pt]{\normalsize\mdseries Draft of 29 December 2026}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+Neural force fields compute the energy of atoms and the forces between them. They are compared by their errors and by their numbers of parameters. How many of these parameters does the function need? Here we show that at least $74$ to $81$ percent of the parameters of MACE-MP-0a, a force field for $89$ elements, are redundant: formulas remove them, and the function stays the same. Three choices of the design cause almost all of this. The first skip connection stores a matrix for every element where a row is enough. The last hidden state has $128$ channels, and $16$ units read it. The same product of features gets several weights. We remove the redundant parameters of $16$ released models, and energies, forces and stresses stay the same up to rounding. In later MACE models $22$ to $29$ percent are redundant, and in NequIP networks $0.1$ to $74$ percent. All three choices can be avoided without losing a function.
+\end{abstract}
+\vspace{-0.6\baselineskip}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/mace.pdf}
+\caption{\textbf{Three places hold more than $98$ percent of the redundant parameters.} Top: the network, with $128$ channels and $89$ elements. Bottom: what is stored at these places, and what is enough. M: million.}
+\label{fig:mace}
+\end{figure}
+\vspace{-1.0\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+MACE \citep{batatia2022mace} is a graph neural network that computes the energy of a group of atoms. The forces follow as derivatives. MACE-MP-0 \citep{batatia2023foundation} is a series of such networks, trained on $1.5$ million structures of inorganic materials. One set of weights serves $89$ elements, and it simulates solids, liquids and chemical reactions without further training. MACE-MP-0a is the first release, with a small, a medium and a large model.
+
+Such networks are compared by their errors and by their numbers of parameters \citep[e.g.][]{batatia2022mace,park2024sevennet,miklaucic2025facet}. Many parameters belong to one element only, so their number grows with the number of elements. How many parameters does the function need? We call parameters \emph{redundant} if they can be removed without changing the function of the network.
+
+\begin{itemize}
+\item \textbf{Most of MACE-MP-0a is redundant.} We prove that this holds for at least $81$, $77$ and $74$ percent of the parameters of the small, medium and large model (\cref{thm:main}).
+\item \textbf{Three places hold almost all redundant parameters:} the first skip, the last hidden state, and products that get several weights (\cref{fig:mace}).
+\item \textbf{Formulas remove these parameters.} In $16$ released models the energies, forces and stresses stay the same up to rounding (\cref{sec:remove}).
+\item \textbf{Many of them still look untrained.} In the medium model $1.4$ million numbers still have nearly the distribution of the random numbers at the start (\cref{fig:elements}b).
+\item \textbf{Other force fields} have between $0.1$ and $74$ percent, and the number of elements often decides (\cref{fig:models,fig:elements}).
+\end{itemize}
+
+\section{MACE}\label{sec:mace}
+
+\para{Hidden states.} After layer $t$, atom $i$ has a hidden state $h_i^{(t)}$. It holds scalars, vectors and higher tensors, which turn with the atoms. We call them features of degree $0$, $1$, $2$ and so on. Every degree has $c$ channels. A trained matrix mixes the channels of one degree, and it acts from the right. The states between the layers go up to degree $L$, with $L = 0$, $1$ and $2$ in the small, medium and large model.
+
+\para{Layers.} For $Z$ elements there is an embedding $E \in \R^{Z\times c}$. An atom of element $z$ starts with row $z$ of it, $h_i^{(0)} = e_z$. Two layers follow,
+\begin{equation}\label{eq:layer}
+h_i^{(t)} = B_i^{(t)}M_t + h_i^{(t-1)}S_t(z), \qquad t = 1, 2.
+\end{equation}
+The features $B_i^{(t)}$ describe the surroundings of atom $i$. The layer adds up messages from the neighbors, and multiplies up to three features of the sum. $B_i^{(t)}$ is a sum of such products, with a trained weight for every product, element and channel. The second term is a skip connection with a trained matrix $S_t(z) \in \R^{c\times c}$ for every element.
+
+\para{Energy.} The energy of atom $i$ is read from the features of degree $0$,
+\begin{equation}\label{eq:readout}
+h_i^{(1)}r + \mathrm{SiLU}\big(h_i^{(2)}R\big)\,v, \qquad r \in \R^{c\times1}, \;\; R \in \R^{c\times q}, \;\; v \in \R^{q\times1},
+\end{equation}
+with $q$ hidden units behind the last layer. MACE-MP-0a has $Z = 89$, $c = 128$ and $q = 16$. \Cref{app:setup} describes the messages and the products.
+
+\para{Counting.} The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}. Our outputs are the energies of the atoms. The number of redundant parameters is the number of parameters minus this rank.
+
+\section{Where the redundant parameters are}\label{sec:where}
+
+\para{A. The first skip.} In layer 1 the skip multiplies $e_z$ by $S_1(z)$. Both depend only on the element. So the skip adds one fixed row of $c$ numbers for every element. The matrix $S_1(z)$ has $c^2$ entries, and $c^2 - c$ of them are redundant.
+
+\para{B. The last hidden state.} Only the matrix $R$ reads $h^{(2)}$, and $R$ has $q = 16$ columns. So $M_2$ and $S_2(z)$ matter only through $M_2R$ and $S_2(z)R$, which have $16$ columns. The code stores $128$.
+
+\para{C. Repeated products.} The code gives a weight to every way of multiplying up to three features and coupling them to an output of a given degree. For a scalar output there are $28$ ways. The order of the factors does not change a product, and only $13$ of the $28$ are linearly independent. For vectors these numbers are $58$ and $16$, and for degree $2$ they are $73$ and $20$.
+
+\para{Bases and factors.} Where only matrices write and read a hidden state, its basis is free. This makes $c^2$ parameters redundant for the embedding, and $c^2$ for every degree of $h^{(1)}$. A single channel can also be multiplied by a number if the next weights divide by it.
+
+\begin{theorem}[MACE-MP-0a]\label{thm:main}
+Let a network \eqref{eq:layer}, \eqref{eq:readout} with the messages and products of \cref{app:setup} have $q \le c$ and $L \le 2$. For almost all weights, at least the parameters of \cref{tab:counts} are redundant. \prf{prf:main}{app:proof}
+\end{theorem}
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Place} & \textbf{Redundant parameters} & \textbf{Small} & \textbf{Medium} & \textbf{Large} \\
+\midrule
+A. First skip & $Zc\,(c - 1)$ & $1{,}446{,}784$ & $1{,}446{,}784$ & $1{,}446{,}784$ \\
+B. Last hidden state & $Zc\,(c - q) + c^2$ & $1{,}292{,}288$ & $1{,}292{,}288$ & $1{,}292{,}288$ \\
+C. Repeated products & $Zc\,p_L$ & $341{,}760$ & $820{,}224$ & $1{,}424{,}000$ \\
+Bases & $(L + 2)\,c^2$ & $32{,}768$ & $49{,}152$ & $65{,}536$ \\
+Factors & $s_L\,c$ & $2{,}560$ & $3{,}584$ & $4{,}736$ \\
+\midrule
+Redundant & & $3{,}116{,}160$ & $3{,}612{,}032$ & $4{,}233{,}344$ \\
+All parameters & & $3{,}847{,}696$ & $4{,}688{,}656$ & $5{,}725{,}072$ \\
+\textbf{Share} & & $\mathbf{81.0}$\textbf{\%} & $\mathbf{77.0}$\textbf{\%} & $\mathbf{73.9}$\textbf{\%} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Redundant parameters of MACE-MP-0a.} Here $Z = 89$, $c = 128$ and $q = 16$. For $L = 0$, $1$, $2$ (small, medium, large) the constants are $p_L = 30$, $72$, $125$ and $s_L = 20$, $28$, $37$. All counts are proven to be redundant (\cref{thm:main}).}
+\label{tab:counts}
+\end{table}
+
+We do not prove that there are no others. In $11$ small MACE networks with random weights we measured the rank of the Jacobian, and it leaves exactly the counted parameters redundant (\cref{app:numerics}). With few elements and many channels there are more (\cref{app:few}).
+
+\section{Removing them}\label{sec:remove}
+
+\para{The formula.} These steps fix the redundant parameters to $0$ or $1$ and keep the energy of every atom.
+\begin{enumerate}
+\item Replace $M_2$ and $S_2(z)$ by $M_2R$ and $S_2(z)R$. This leaves $q$ channels, and $R$ becomes the identity.
+\item Write each product as a combination of the independent ones, and add up the weights.
+\item Where one matrix writes a state and the next one reads it, multiply the two. One of them becomes the identity.
+\item Divide the weights that write a channel by the largest one, and multiply the weights that read it.
+\item Replace $S_1(z)$ by a matrix that is zero except for one row and gives the same row $e_zS_1(z)$.
+\end{enumerate}
+Of the $4{,}688{,}656$ numbers of the medium model, $1{,}076{,}624$ are left.
+
+\para{Released models.} We applied the formula to the weights of $15$ released MACE models and of SevenNet-0 (\cref{app:models}). We compared energies, forces and stresses before and after, for crystals or molecules with displaced atoms, in double precision. The largest change is $2\cdot10^{-12}$ in units of eV and \AA{}.
+
+\para{Many of them still look untrained.} In the first skip only the combination $e_zS_1(z)$ gets a gradient. In the medium model these are $11{,}392$ of $1{,}458{,}176$ numbers. The other $1{,}446{,}784$ are $31$ percent of the whole model. After the training they still have nearly the distribution of the random numbers at the start, with standard deviation $1.03$ in place of $1$ (\cref{fig:elements}b).
+
+\para{The design can avoid them.} Three changes keep every function of the network and avoid more than $98$ percent of the redundant parameters of the medium model:
+\begin{itemize}
+\item add a trained row for every element in place of the first skip;
+\item let layer 2 write only the $q$ channels that are read;
+\item give weights only to independent products. The public code has an option for this, which is off by default.
+\end{itemize}
+With its default settings, the public code still builds the design of the medium model\footnote{Version 0.3.18 of \url{https://github.com/ACEsuit/mace}, December 2026.}. For $10$ elements half of its parameters are then redundant.
+
+\section{Other force fields}\label{sec:others}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/models.pdf}
+\caption{\textbf{Redundant parameters of public force fields, by reason.} ``Tutorial'' is the example of the public code, and ``aspirin'' a network of the NequIP paper. The numbers are lower bounds. \Cref{app:models} has all models and the sources of their sizes.}
+\label{fig:models}
+\end{figure}
+
+We counted the redundant parameters of related networks in the same way (\cref{fig:models}).
+
+\para{Later MACE models.} MACE-OFF23 \citep{kovacs2025maceoff}, MACE-MP-0b, MACE-MPA-0 and MACE-OMAT-0 have no skip in layer 1. Their matrices for every element act on the messages of layer 1. For $89$ elements almost all entries matter there. The last hidden state and the repeated products are the same as before. So $22$ to $29$ percent of the parameters are redundant. MACE-MH-1 \citep{batatia2025cross} has few weights for single elements. It embeds $89$ elements in $512$ channels, and only few columns read its hidden states. This makes $29$ percent redundant.
+
+\para{NequIP.} NequIP \citep{batzner2022nequip} has similar layers without products of several features. Two other reasons appear.
+\begin{itemize}
+\item \emph{Outputs that nothing reads.} In the first public code the last layer also computes vectors and tensors, and the energy uses only its scalars. For aspirin, $39$ percent of the parameters lead to such outputs.
+\item \emph{More features than elements.} The current code computes the matrices of the skips from an embedding of the element. It stores one matrix for every feature of the embedding. In the tutorial $32$ features meet $4$ elements, and then only $4$ combinations of these matrices occur. This makes $55$ percent of the parameters redundant.
+\end{itemize}
+For $89$ elements the current code has almost no redundant parameters (\cref{fig:elements}a).
+
+\para{SevenNet and Allegro.} SevenNet-0 \citep{park2024sevennet} goes back to the NequIP network of GNoME \citep{merchant2023scaling}. Its authors replaced the matrices for every element by one matrix, and removed the outputs that nothing reads. The share falls from $27$ to $5$ percent. In Allegro \citep{musaelian2023allegro} most redundant parameters are bases of scalar features.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/elements.pdf}
+\caption{\textbf{Elements and training.} (a) Redundant share for the settings of four models, if they are built for fewer elements. (b) MACE-MP-0a medium: the entries of the first skip that have no effect and those that have one. Dashed: the distribution at the start.}
+\label{fig:elements}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+
+\para{Comparing numbers of parameters.} MACE-MP-0a medium has $5.6$ times as many parameters as SevenNet-0, for the same elements and training data. Without the redundant ones it has $1.3$ times as many. In a comparison of the MACE paper, the NequIP network has $14$ percent more parameters than MACE. Without the redundant ones it has $1$ percent more. \Citet{kavanagh2026nequip} note that the number of parameters often does not follow the capacity of a model. A count without the redundant ones removes one reason for this.
+
+\para{Were these parameters known?} In part. The atomic cluster expansion, on which MACE builds, orders the factors of its products and removes dependent ones numerically \citep{dusson2022ace}. The option of the MACE code does the same. \Citet{kovacs2023evaluation} leave out the first skip because the first state depends only on the element. This lets them fix the energy of isolated atoms. A comment in the first NequIP code says that the unread outputs should not be created. The last two matrices of SevenNet-0 can be merged, as \citet{miklaucic2025facet} do. We add the counts, the proofs, and the reduction of released models. We found no earlier mention of the last hidden state of MACE.
+
+\para{Pictures of a free basis.} \Citet{kavanagh2026nequip} show maps of the elements from the embeddings that their models learned. Only matrices read these embeddings, so their basis is free. So the energies do not determine the distances between the elements in such a map.
+
+\para{Compression.} Pruning removes channels of trained MACE models that matter little, and then trains again \citep{wang2026pruning}. The smaller network has another function. Our formula can come first, because it costs no accuracy.
+
+\para{Scope.} Our counts are lower bounds for almost all weights. That nothing else is redundant is measured on $37$ small networks. We did not measure speed. In MACE-OMAT-0 medium the tensor products of the messages take $55$ percent of a force evaluation \citep{soulas2026turbomace}, and our formula does not shorten them. We trained no network in the reduced form, and redundant parameters can help the training.
+
+\para{Future work.} We have not looked at force fields with attention or with other tensor products. We also do not know whether a network in the reduced form trains as well.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{appendix}
+
+\end{document}

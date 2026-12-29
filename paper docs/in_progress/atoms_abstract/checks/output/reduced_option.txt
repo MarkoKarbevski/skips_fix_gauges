@@ -1,0 +1,7 @@
+cuequivariance 0.14.1
+use_reduced_cg False degree 0: 23 + 4 + 1 = 28 weights
+use_reduced_cg False degree 1: 51 + 6 + 1 = 58 weights
+use_reduced_cg False degree 2: 65 + 7 + 1 = 73 weights
+use_reduced_cg True  degree 0: 8 + 4 + 1 = 13 weights
+use_reduced_cg True  degree 1: 12 + 3 + 1 = 16 weights
+use_reduced_cg True  degree 2: 14 + 5 + 1 = 20 weights

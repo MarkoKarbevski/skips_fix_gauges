@@ -1,0 +1,25 @@
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+      constant of the file taken: radial_embedding.distance_transform.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: pair_repulsion_fn.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: interactions.0.linear_res.output_mask, largest difference to the public code 1.0e+00
+      constant of the file taken: interactions.1.linear_res.output_mask, largest difference to the public code 1.0e+00
+MACE-MH-1: 6,439,878 parameters, 1,869,276 fixed to 0 or 1 = 29.0 % (as many as counted, all exactly 0 or 1) {'last hidden state': '475,136', 'hidden scalars between the layers': '287,242', 'hidden vectors between the layers': '262,144', 'embedding of the elements': '396,160', 'embeddings for the radial networks': '400,108', 'shifts in front of the normalizations': '260', 'dependent coupling paths': '36,864', 'readout weights that the choice of a head switches off': '480', 'scales': '10,882'}
+      head matpes_r2scan, MgO: -8.0146 eV per atom, largest force 1.53 eV/A
+      head matpes_r2scan, CH3CONH2: -6.0644 eV per atom, largest force 6.13 eV/A
+      head matpes_r2scan: largest changes: energy per atom 7e-15 eV, force 1e-14 eV/A, stress 2e-16 eV/A^3
+      head mp_pbe_refit_add, MgO: -5.9224 eV per atom, largest force 1.52 eV/A
+      head mp_pbe_refit_add, CH3CONH2: -5.6871 eV per atom, largest force 5.93 eV/A
+      head mp_pbe_refit_add: largest changes: energy per atom 2e-15 eV, force 1e-14 eV/A, stress 3e-16 eV/A^3
+      head spice_wB97M, MgO: -1026.8742 eV per atom, largest force 1.51 eV/A
+      head spice_wB97M, CH3CONH2: -632.9037 eV per atom, largest force 6.11 eV/A
+      head spice_wB97M: largest changes: energy per atom 4e-15 eV, force 1e-14 eV/A, stress 3e-16 eV/A^3
+      head oc20_usemppbe, MgO: -5.5197 eV per atom, largest force 1.51 eV/A
+      head oc20_usemppbe, CH3CONH2: -5.5596 eV per atom, largest force 5.64 eV/A
+      head oc20_usemppbe: largest changes: energy per atom 3e-15 eV, force 1e-14 eV/A, stress 2e-16 eV/A^3
+      head omol, MgO: -3748.3859 eV per atom, largest force 1.52 eV/A
+      head omol, CH3CONH2: -632.4844 eV per atom, largest force 6.16 eV/A
+      head omol: largest changes: energy per atom 0e+00 eV, force 1e-14 eV/A, stress 2e-16 eV/A^3
+      head omat_pbe, MgO: -5.8825 eV per atom, largest force 1.55 eV/A
+      head omat_pbe, CH3CONH2: -5.6868 eV per atom, largest force 5.93 eV/A
+      head omat_pbe: largest changes: energy per atom 4e-15 eV, force 1e-14 eV/A, stress 2e-16 eV/A^3
+      largest changes: energy per atom 7e-15 eV, force 1e-14 eV/A, stress 3e-16 eV/A^3

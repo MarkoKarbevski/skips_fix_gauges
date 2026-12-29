@@ -1,0 +1,9 @@
+{'Z': 3, 'layers': 2, 'lmax': 1, 'features': 3, 'last': 2, 'parity': False, 'radial': (1, 5), 'bessel': 4}: 418 parameters, 218 fixed to 0 or 1, 218 expected, relative change of the energies 4e-16 
+{'Z': 2, 'layers': 3, 'lmax': 1, 'features': 3, 'last': 2, 'parity': True, 'radial': (1, 5), 'bessel': 4}: 771 parameters, 404 fixed to 0 or 1, 404 expected, relative change of the energies 5e-16 
+{'Z': 2, 'layers': 4, 'lmax': 2, 'features': 2, 'last': 1, 'parity': True, 'radial': (1, 5), 'bessel': 4}: 1,585 parameters, 863 fixed to 0 or 1, 863 expected, relative change of the energies 4e-16 
+aspirin: {'Z': 3, 'layers': 5, 'lmax': 3, 'features': 64, 'last': 16, 'parity': True, 'radial': (3, 64), 'bessel': 8}: 3,190,488 parameters, 1,305,936 fixed to 0 or 1, 1,305,936 expected, relative change of the energies 2e-15 
+water: {'Z': 2, 'layers': 6, 'lmax': 2, 'features': 32}: 659,032 parameters, 203,088 fixed to 0 or 1, 203,088 expected, relative change of the energies 3e-15 
+formate on copper: {'Z': 4, 'layers': 6, 'lmax': 2, 'features': 32}: 759,448 parameters, 239,760 fixed to 0 or 1, 239,760 expected, relative change of the energies 1e-15 
+LiPS: {'Z': 3, 'layers': 6, 'lmax': 2, 'features': 32}: 709,240 parameters, 221,424 fixed to 0 or 1, 221,424 expected, relative change of the energies 1e-15 
+GNoME: {'Z': 94}: 16,195,864 parameters, 4,438,128 fixed to 0 or 1, 4,438,128 expected, relative change of the energies 3e-15 
+8 of 8 reductions keep the function and fix the expected number of entries

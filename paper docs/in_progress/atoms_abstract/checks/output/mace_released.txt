@@ -1,0 +1,217 @@
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+MACE-MP-0a small: 3,847,696 parameters, 3,116,160 fixed to 0 or 1 = 81.0 % (as many as counted, all exactly 0 or 1), 0 s
+      {'first skip': '1,446,784', 'map in front of the first messages': '16,384', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '16,384', 'dependent coupling paths': '341,760', 'scales': '2,560'}
+      Si             8 atoms,    -5.3279 eV per atom, largest force   1.58 eV/A, changes 2e-14 2e-14 6e-16
+      Cu            32 atoms,    -4.0724 eV per atom, largest force   0.87 eV/A, changes 7e-15 4e-15 1e-15
+      W             16 atoms,   -12.7929 eV per atom, largest force   1.47 eV/A, changes 4e-14 8e-15 2e-15
+      NaCl           8 atoms,    -3.3695 eV per atom, largest force   0.31 eV/A, changes 0e+00 2e-15 8e-17
+      MgO            8 atoms,    -5.9301 eV per atom, largest force   1.49 eV/A, changes 4e-15 3e-14 2e-15
+      GaAs           8 atoms,    -4.1316 eV per atom, largest force   1.49 eV/A, changes 3e-14 2e-14 2e-16
+      CsPbI3         5 atoms,    -2.8294 eV per atom, largest force   0.32 eV/A, changes 5e-15 5e-15 4e-16
+      SrTiO3        40 atoms,    -7.9897 eV per atom, largest force   2.61 eV/A, changes 2e-15 4e-14 1e-15
+      TiO2 rutile   48 atoms,    -8.8931 eV per atom, largest force   3.06 eV/A, changes 4e-15 4e-14 1e-15
+      Fe2O3         30 atoms,    -6.5803 eV per atom, largest force   2.18 eV/A, changes 1e-14 7e-14 3e-15
+      LiFePO4       28 atoms,    -6.7565 eV per atom, largest force   6.98 eV/A, changes 5e-15 7e-14 1e-15
+      largest changes: energy per atom 4e-14 eV, force 7e-14 eV/A, stress 3e-15 eV/A^3
+      first skip: the unseen part has 84 % of the norm, standard deviation of its entries 1.079, kurtosis 3.06
+MACE-MP-0a medium: 4,688,656 parameters, 3,612,032 fixed to 0 or 1 = 77.0 % (as many as counted, all exactly 0 or 1), 0 s
+      {'first skip': '1,446,784', 'map in front of the first messages': '16,384', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '32,768', 'dependent coupling paths': '820,224', 'scales': '3,584'}
+      Si             8 atoms,    -5.3025 eV per atom, largest force   1.48 eV/A, changes 1e-14 3e-14 8e-16
+      Cu            32 atoms,    -4.0643 eV per atom, largest force   0.94 eV/A, changes 0e+00 6e-15 5e-17
+      W             16 atoms,   -12.7044 eV per atom, largest force   1.06 eV/A, changes 2e-14 1e-14 3e-15
+      NaCl           8 atoms,    -3.3721 eV per atom, largest force   0.27 eV/A, changes 5e-15 1e-15 1e-16
+      MgO            8 atoms,    -5.9309 eV per atom, largest force   1.24 eV/A, changes 9e-16 1e-14 1e-15
+      GaAs           8 atoms,    -4.1184 eV per atom, largest force   1.16 eV/A, changes 5e-15 6e-15 6e-17
+      CsPbI3         5 atoms,    -2.8245 eV per atom, largest force   0.28 eV/A, changes 2e-14 4e-15 4e-16
+      SrTiO3        40 atoms,    -7.9910 eV per atom, largest force   2.53 eV/A, changes 7e-15 2e-14 2e-15
+      TiO2 rutile   48 atoms,    -8.8943 eV per atom, largest force   2.47 eV/A, changes 1e-14 2e-14 1e-15
+      Fe2O3         30 atoms,    -6.5689 eV per atom, largest force   1.94 eV/A, changes 9e-15 2e-14 1e-15
+      LiFePO4       28 atoms,    -6.7557 eV per atom, largest force   7.08 eV/A, changes 5e-15 2e-14 7e-16
+      largest changes: energy per atom 2e-14 eV, force 3e-14 eV/A, stress 3e-15 eV/A^3
+      first skip: the unseen part has 90 % of the norm, standard deviation of its entries 1.027, kurtosis 3.00
+MACE-MP-0a large: 5,725,072 parameters, 4,233,344 fixed to 0 or 1 = 73.9 % (as many as counted, all exactly 0 or 1), 1 s
+      {'first skip': '1,446,784', 'map in front of the first messages': '16,384', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '49,152', 'dependent coupling paths': '1,424,000', 'scales': '4,736'}
+      Si             8 atoms,    -5.2505 eV per atom, largest force   1.23 eV/A, changes 2e-14 6e-15 4e-16
+      Cu            32 atoms,    -4.0692 eV per atom, largest force   1.03 eV/A, changes 4e-15 3e-15 8e-16
+      W             16 atoms,   -12.6931 eV per atom, largest force   1.43 eV/A, changes 0e+00 7e-15 3e-17
+      NaCl           8 atoms,    -3.3676 eV per atom, largest force   0.27 eV/A, changes 4e-16 1e-15 7e-17
+      MgO            8 atoms,    -5.9290 eV per atom, largest force   1.51 eV/A, changes 6e-15 4e-15 4e-16
+      GaAs           8 atoms,    -4.0636 eV per atom, largest force   1.20 eV/A, changes 3e-15 2e-15 2e-16
+      CsPbI3         5 atoms,    -2.8313 eV per atom, largest force   0.26 eV/A, changes 7e-15 8e-16 2e-16
+      SrTiO3        40 atoms,    -7.9841 eV per atom, largest force   2.51 eV/A, changes 9e-15 1e-14 8e-16
+      TiO2 rutile   48 atoms,    -8.8905 eV per atom, largest force   3.13 eV/A, changes 4e-15 3e-14 4e-16
+      Fe2O3         30 atoms,    -6.5521 eV per atom, largest force   2.13 eV/A, changes 9e-16 1e-14 3e-16
+      LiFePO4       28 atoms,    -6.7519 eV per atom, largest force   6.73 eV/A, changes 5e-15 2e-14 2e-16
+      largest changes: energy per atom 2e-14 eV, force 3e-14 eV/A, stress 8e-16 eV/A^3
+      first skip: the unseen part has 82 % of the norm, standard deviation of its entries 1.083, kurtosis 3.07
+MACE-MP, 256 channels: 15,847,440 parameters, 13,187,840 fixed to 0 or 1 = 83.2 % (as many as counted, all exactly 0 or 1), 1 s
+      {'first skip': '5,809,920', 'map in front of the first messages': '65,536', 'last skip': '5,468,160', 'last map and readout': '65,536', 'hidden state between the layers': '131,072', 'dependent coupling paths': '1,640,448', 'scales': '7,168'}
+      Si             8 atoms,    -5.3296 eV per atom, largest force   1.26 eV/A, changes 1e-13 5e-14 2e-15
+      Cu            32 atoms,    -4.0767 eV per atom, largest force   1.05 eV/A, changes 2e-13 5e-14 3e-14
+      W             16 atoms,   -12.8879 eV per atom, largest force   1.27 eV/A, changes 2e-12 2e-13 1e-13
+      NaCl           8 atoms,    -3.3689 eV per atom, largest force   0.28 eV/A, changes 2e-13 4e-14 7e-15
+      MgO            8 atoms,    -5.9308 eV per atom, largest force   1.31 eV/A, changes 1e-13 1e-13 2e-14
+      GaAs           8 atoms,    -4.1019 eV per atom, largest force   1.14 eV/A, changes 2e-15 4e-14 5e-15
+      CsPbI3         5 atoms,    -2.3632 eV per atom, largest force   2.99 eV/A, changes 2e-13 9e-13 2e-14
+      SrTiO3        40 atoms,    -7.9847 eV per atom, largest force   2.54 eV/A, changes 0e+00 2e-13 9e-15
+      TiO2 rutile   48 atoms,    -8.8923 eV per atom, largest force   2.97 eV/A, changes 1e-14 3e-13 2e-14
+      Fe2O3         30 atoms,    -6.5787 eV per atom, largest force   2.28 eV/A, changes 1e-13 1e-13 3e-14
+      LiFePO4       28 atoms,    -6.7555 eV per atom, largest force   7.10 eV/A, changes 6e-14 8e-13 2e-14
+      largest changes: energy per atom 2e-12 eV, force 9e-13 eV/A, stress 1e-13 eV/A^3
+      first skip: the unseen part has 88 % of the norm, standard deviation of its entries 1.236, kurtosis 3.66
+MACE-OFF23 small: 694,320 parameters, 175,488 fixed to 0 or 1 = 25.3 % (as many as counted, all exactly 0 or 1), 0 s
+      {'map in front of the first messages': '9,216', 'basis of the first messages': '36,864', 'last skip': '76,800', 'last map and readout': '9,216', 'hidden state between the layers': '9,216', 'dependent coupling paths': '28,800', 'scales': '5,376'}
+      H2O            3 atoms,  -693.5914 eV per atom, largest force   3.98 eV/A, changes 0e+00 1e-13 0e+00
+      CH3CH2OH       9 atoms,  -468.9161 eV per atom, largest force   6.62 eV/A, changes 0e+00 1e-13 0e+00
+      C6H6          12 atoms,  -526.8478 eV per atom, largest force  10.95 eV/A, changes 0e+00 1e-13 0e+00
+      CH3CONH2       9 atoms,  -632.9078 eV per atom, largest force   6.11 eV/A, changes 0e+00 5e-14 0e+00
+      CH3COOH        8 atoms,  -779.5969 eV per atom, largest force   5.56 eV/A, changes 0e+00 7e-14 0e+00
+      C5H5N         11 atoms,  -614.4689 eV per atom, largest force  11.26 eV/A, changes 0e+00 1e-13 0e+00
+      CH3SCH3        9 atoms, -1445.4805 eV per atom, largest force   7.83 eV/A, changes 0e+00 1e-13 0e+00
+      CH3CH2Cl       8 atoms, -1835.1164 eV per atom, largest force   5.57 eV/A, changes 0e+00 7e-14 0e+00
+      PH3            4 atoms, -2334.4855 eV per atom, largest force   3.64 eV/A, changes 0e+00 1e-13 0e+00
+      CF4            5 atoms, -2382.3224 eV per atom, largest force   6.40 eV/A, changes 0e+00 7e-14 0e+00
+      C2H6SO        10 atoms, -1505.7308 eV per atom, largest force   3.41 eV/A, changes 0e+00 1e-13 0e+00
+      largest changes: energy per atom 0e+00 eV, force 1e-13 eV/A, stress 0e+00 eV/A^3
+MACE-OFF23 medium: 1,428,368 parameters, 374,784 fixed to 0 or 1 = 26.2 % (as many as counted, all exactly 0 or 1), 0 s
+      {'map in front of the first messages': '16,384', 'basis of the first messages': '65,536', 'last skip': '143,360', 'last map and readout': '16,384', 'hidden state between the layers': '32,768', 'dependent coupling paths': '92,160', 'scales': '8,192'}
+      H2O            3 atoms,  -693.5916 eV per atom, largest force   3.96 eV/A, changes 0e+00 4e-13 0e+00
+      CH3CH2OH       9 atoms,  -468.9166 eV per atom, largest force   6.62 eV/A, changes 0e+00 2e-12 0e+00
+      C6H6          12 atoms,  -526.8476 eV per atom, largest force  11.06 eV/A, changes 0e+00 1e-12 0e+00
+      CH3CONH2       9 atoms,  -632.9076 eV per atom, largest force   6.08 eV/A, changes 0e+00 1e-12 0e+00
+      CH3COOH        8 atoms,  -779.5972 eV per atom, largest force   5.54 eV/A, changes 0e+00 1e-12 0e+00
+      C5H5N         11 atoms,  -614.4682 eV per atom, largest force  11.29 eV/A, changes 1e-13 1e-12 0e+00
+      CH3SCH3        9 atoms, -1445.4821 eV per atom, largest force   7.78 eV/A, changes 0e+00 1e-12 0e+00
+      CH3CH2Cl       8 atoms, -1835.1152 eV per atom, largest force   5.63 eV/A, changes 0e+00 7e-13 0e+00
+      PH3            4 atoms, -2334.4679 eV per atom, largest force   4.71 eV/A, changes 0e+00 8e-13 0e+00
+      CF4            5 atoms, -2382.3235 eV per atom, largest force   6.36 eV/A, changes 0e+00 1e-12 0e+00
+      C2H6SO        10 atoms, -1505.7328 eV per atom, largest force   3.43 eV/A, changes 0e+00 1e-12 0e+00
+      largest changes: energy per atom 1e-13 eV, force 2e-12 eV/A, stress 0e+00 eV/A^3
+MACE-OFF23 large: 4,707,312 parameters, 1,213,856 fixed to 0 or 1 = 25.8 % (as many as counted, all exactly 0 or 1), 1 s
+      {'map in front of the first messages': '50,176', 'basis of the first messages': '200,704', 'last skip': '465,920', 'last map and readout': '50,176', 'hidden state between the layers': '150,528', 'dependent coupling paths': '280,000', 'scales': '16,352'}
+      H2O            3 atoms,  -693.5920 eV per atom, largest force   3.97 eV/A, changes 0e+00 7e-14 0e+00
+      CH3CH2OH       9 atoms,  -468.9169 eV per atom, largest force   6.62 eV/A, changes 0e+00 9e-14 0e+00
+      C6H6          12 atoms,  -526.8471 eV per atom, largest force  11.15 eV/A, changes 1e-13 2e-13 0e+00
+      CH3CONH2       9 atoms,  -632.9078 eV per atom, largest force   6.07 eV/A, changes 0e+00 7e-14 0e+00
+      CH3COOH        8 atoms,  -779.5969 eV per atom, largest force   5.62 eV/A, changes 0e+00 2e-13 0e+00
+      C5H5N         11 atoms,  -614.4679 eV per atom, largest force  11.39 eV/A, changes 0e+00 2e-13 0e+00
+      CH3SCH3        9 atoms, -1445.4819 eV per atom, largest force   7.79 eV/A, changes 0e+00 6e-14 0e+00
+      CH3CH2Cl       8 atoms, -1835.1152 eV per atom, largest force   5.65 eV/A, changes 0e+00 3e-14 0e+00
+      PH3            4 atoms, -2334.3747 eV per atom, largest force   3.31 eV/A, changes 0e+00 8e-14 0e+00
+      CF4            5 atoms, -2382.3245 eV per atom, largest force   6.37 eV/A, changes 0e+00 1e-13 0e+00
+      C2H6SO        10 atoms, -1505.7361 eV per atom, largest force   3.40 eV/A, changes 0e+00 1e-13 0e+00
+      largest changes: energy per atom 1e-13 eV, force 2e-13 eV/A, stress 0e+00 eV/A^3
+      constant of the file taken: radial_embedding.distance_transform.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: pair_repulsion_fn.covalent_radii, largest difference to the public code 1.8e+00
+MACE-OMAT-0 small: 8,222,244 parameters, 1,779,968 fixed to 0 or 1 = 21.6 % (as many as counted, all exactly 0 or 1), 0 s
+      {'map in front of the first messages': '16,384', 'basis of the first messages': '65,536', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '16,384', 'dependent coupling paths': '341,760', 'scales': '47,616'}
+      Si             8 atoms,    -5.3531 eV per atom, largest force   2.28 eV/A, changes 2e-14 3e-14 6e-16
+      Cu            32 atoms,    -3.7225 eV per atom, largest force   1.07 eV/A, changes 4e-16 4e-15 8e-16
+      W             16 atoms,   -12.8529 eV per atom, largest force   2.11 eV/A, changes 4e-14 1e-14 5e-15
+      NaCl           8 atoms,    -3.3734 eV per atom, largest force   0.30 eV/A, changes 4e-15 2e-15 8e-16
+      MgO            8 atoms,    -5.8721 eV per atom, largest force   1.55 eV/A, changes 2e-14 4e-15 1e-15
+      GaAs           8 atoms,    -4.0632 eV per atom, largest force   1.71 eV/A, changes 2e-14 1e-14 2e-15
+      CsPbI3         5 atoms,    -2.7824 eV per atom, largest force   0.29 eV/A, changes 3e-14 5e-15 2e-16
+      SrTiO3        40 atoms,    -7.9561 eV per atom, largest force   2.56 eV/A, changes 8e-15 3e-14 5e-16
+      TiO2 rutile   48 atoms,    -8.8458 eV per atom, largest force   3.32 eV/A, changes 7e-15 3e-14 2e-15
+      Fe2O3         30 atoms,    -6.5131 eV per atom, largest force   2.48 eV/A, changes 1e-14 5e-14 2e-15
+      LiFePO4       28 atoms,    -6.7174 eV per atom, largest force   6.93 eV/A, changes 4e-15 5e-14 9e-16
+      largest changes: energy per atom 4e-14 eV, force 5e-14 eV/A, stress 5e-15 eV/A^3
+      constant of the file taken: radial_embedding.distance_transform.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: pair_repulsion_fn.covalent_radii, largest difference to the public code 1.8e+00
+MACE-MPA-0 medium: 9,063,204 parameters, 2,275,840 fixed to 0 or 1 = 25.1 % (as many as counted, all exactly 0 or 1), 0 s
+      {'map in front of the first messages': '16,384', 'basis of the first messages': '65,536', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '32,768', 'dependent coupling paths': '820,224', 'scales': '48,640'}
+      Si             8 atoms,    -5.3617 eV per atom, largest force   1.98 eV/A, changes 2e-13 1e-13 1e-14
+      Cu            32 atoms,    -4.0759 eV per atom, largest force   1.07 eV/A, changes 6e-14 4e-14 6e-16
+      W             16 atoms,   -12.8751 eV per atom, largest force   2.21 eV/A, changes 6e-13 5e-13 3e-14
+      NaCl           8 atoms,    -3.3752 eV per atom, largest force   0.28 eV/A, changes 8e-14 5e-14 3e-15
+      MgO            8 atoms,    -5.9299 eV per atom, largest force   1.53 eV/A, changes 2e-14 4e-14 9e-16
+      GaAs           8 atoms,    -4.1253 eV per atom, largest force   1.62 eV/A, changes 4e-15 8e-14 2e-15
+      CsPbI3         5 atoms,    -2.8254 eV per atom, largest force   0.27 eV/A, changes 8e-14 6e-14 1e-15
+      SrTiO3        40 atoms,    -7.9899 eV per atom, largest force   2.60 eV/A, changes 9e-16 2e-13 2e-14
+      TiO2 rutile   48 atoms,    -8.8941 eV per atom, largest force   3.40 eV/A, changes 5e-15 3e-13 3e-14
+      Fe2O3         30 atoms,    -6.5503 eV per atom, largest force   1.92 eV/A, changes 2e-14 3e-13 5e-14
+      LiFePO4       28 atoms,    -6.7536 eV per atom, largest force   6.97 eV/A, changes 5e-14 4e-13 2e-14
+      largest changes: energy per atom 6e-13 eV, force 5e-13 eV/A, stress 5e-14 eV/A^3
+      constant of the file taken: radial_embedding.distance_transform.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: pair_repulsion_fn.covalent_radii, largest difference to the public code 1.8e+00
+MACE-OMAT-0 medium: 9,063,204 parameters, 2,275,840 fixed to 0 or 1 = 25.1 % (as many as counted, all exactly 0 or 1), 0 s
+      {'map in front of the first messages': '16,384', 'basis of the first messages': '65,536', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '32,768', 'dependent coupling paths': '820,224', 'scales': '48,640'}
+      Si             8 atoms,    -5.3663 eV per atom, largest force   2.24 eV/A, changes 5e-14 1e-14 7e-16
+      Cu            32 atoms,    -3.7194 eV per atom, largest force   1.06 eV/A, changes 2e-14 2e-15 8e-17
+      W             16 atoms,   -12.8850 eV per atom, largest force   2.11 eV/A, changes 6e-14 3e-14 4e-15
+      NaCl           8 atoms,    -3.3733 eV per atom, largest force   0.30 eV/A, changes 2e-14 1e-15 2e-16
+      MgO            8 atoms,    -5.8825 eV per atom, largest force   1.56 eV/A, changes 2e-14 3e-15 2e-15
+      GaAs           8 atoms,    -4.0583 eV per atom, largest force   1.69 eV/A, changes 4e-14 4e-15 5e-16
+      CsPbI3         5 atoms,    -2.7863 eV per atom, largest force   0.28 eV/A, changes 4e-14 9e-15 1e-16
+      SrTiO3        40 atoms,    -7.9599 eV per atom, largest force   2.58 eV/A, changes 1e-14 3e-14 1e-15
+      TiO2 rutile   48 atoms,    -8.8553 eV per atom, largest force   3.27 eV/A, changes 1e-14 3e-14 6e-16
+      Fe2O3         30 atoms,    -6.4819 eV per atom, largest force   2.41 eV/A, changes 9e-16 4e-14 2e-15
+      LiFePO4       28 atoms,    -6.7157 eV per atom, largest force   6.93 eV/A, changes 3e-15 4e-14 1e-15
+      largest changes: energy per atom 6e-14 eV, force 4e-14 eV/A, stress 4e-15 eV/A^3
+      constant of the file taken: radial_embedding.distance_transform.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: pair_repulsion_fn.covalent_radii, largest difference to the public code 1.8e+00
+MACE-MP-0b small: 8,222,224 parameters, 1,779,968 fixed to 0 or 1 = 21.6 % (as many as counted, all exactly 0 or 1), 0 s
+      {'map in front of the first messages': '16,384', 'basis of the first messages': '65,536', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '16,384', 'dependent coupling paths': '341,760', 'scales': '47,616'}
+      Si             8 atoms,    -5.2687 eV per atom, largest force   1.53 eV/A, changes 6e-15 8e-15 6e-16
+      Cu            32 atoms,    -4.0775 eV per atom, largest force   1.07 eV/A, changes 1e-14 6e-15 2e-15
+      W             16 atoms,   -12.4537 eV per atom, largest force   1.01 eV/A, changes 1e-14 2e-14 4e-15
+      NaCl           8 atoms,    -3.3711 eV per atom, largest force   0.30 eV/A, changes 5e-15 2e-15 5e-16
+      MgO            8 atoms,    -5.9234 eV per atom, largest force   1.54 eV/A, changes 4e-15 1e-14 2e-15
+      GaAs           8 atoms,    -4.0456 eV per atom, largest force   1.13 eV/A, changes 2e-15 2e-14 4e-16
+      CsPbI3         5 atoms,    -2.8283 eV per atom, largest force   0.36 eV/A, changes 2e-14 5e-15 8e-16
+      SrTiO3        40 atoms,    -7.9858 eV per atom, largest force   2.47 eV/A, changes 1e-14 4e-14 2e-15
+      TiO2 rutile   48 atoms,    -8.8877 eV per atom, largest force   3.31 eV/A, changes 2e-14 5e-14 2e-16
+      Fe2O3         30 atoms,    -6.5639 eV per atom, largest force   2.15 eV/A, changes 4e-15 4e-14 3e-15
+      LiFePO4       28 atoms,    -6.7519 eV per atom, largest force   6.86 eV/A, changes 8e-15 4e-14 3e-15
+      largest changes: energy per atom 2e-14 eV, force 5e-14 eV/A, stress 4e-15 eV/A^3
+      constant of the file taken: radial_embedding.distance_transform.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: pair_repulsion_fn.covalent_radii, largest difference to the public code 1.8e+00
+MACE-MP-0b medium: 9,063,184 parameters, 2,275,840 fixed to 0 or 1 = 25.1 % (as many as counted, all exactly 0 or 1), 0 s
+      {'map in front of the first messages': '16,384', 'basis of the first messages': '65,536', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '32,768', 'dependent coupling paths': '820,224', 'scales': '48,640'}
+      Si             8 atoms,    -5.2614 eV per atom, largest force   1.30 eV/A, changes 3e-14 1e-14 1e-15
+      Cu            32 atoms,    -4.0805 eV per atom, largest force   1.02 eV/A, changes 2e-14 1e-14 2e-15
+      W             16 atoms,   -12.5315 eV per atom, largest force   1.31 eV/A, changes 4e-14 3e-14 3e-15
+      NaCl           8 atoms,    -3.3676 eV per atom, largest force   0.29 eV/A, changes 4e-14 3e-15 1e-15
+      MgO            8 atoms,    -5.9281 eV per atom, largest force   1.53 eV/A, changes 4e-15 4e-15 2e-16
+      GaAs           8 atoms,    -4.1035 eV per atom, largest force   1.48 eV/A, changes 3e-14 4e-14 3e-16
+      CsPbI3         5 atoms,    -2.8198 eV per atom, largest force   0.31 eV/A, changes 2e-14 1e-14 8e-16
+      SrTiO3        40 atoms,    -7.9874 eV per atom, largest force   2.50 eV/A, changes 2e-15 2e-14 1e-15
+      TiO2 rutile   48 atoms,    -8.8963 eV per atom, largest force   3.33 eV/A, changes 5e-15 4e-14 3e-15
+      Fe2O3         30 atoms,    -6.5522 eV per atom, largest force   1.87 eV/A, changes 4e-15 5e-14 2e-15
+      LiFePO4       28 atoms,    -6.7544 eV per atom, largest force   6.83 eV/A, changes 3e-15 2e-14 2e-16
+      largest changes: energy per atom 4e-14 eV, force 5e-14 eV/A, stress 3e-15 eV/A^3
+      constant of the file taken: radial_embedding.distance_transform.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: pair_repulsion_fn.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: products.0.symmetric_contractions.contractions.1.U_matrix_3, largest difference to the public code 8.9e-01
+      constant of the file taken: products.0.symmetric_contractions.contractions.2.U_matrix_3, largest difference to the public code 1.2e+00
+MACE-MP-0b2 large: 10,099,360 parameters, 2,897,152 fixed to 0 or 1 = 28.7 % (as many as counted, all exactly 0 or 1), 1 s
+      {'map in front of the first messages': '16,384', 'basis of the first messages': '65,536', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '49,152', 'dependent coupling paths': '1,424,000', 'scales': '49,792'}
+      Si             8 atoms,    -5.3363 eV per atom, largest force   2.05 eV/A, changes 3e-14 5e-14 5e-15
+      Cu            32 atoms,    -4.0648 eV per atom, largest force   1.05 eV/A, changes 4e-14 8e-15 5e-15
+      W             16 atoms,   -12.6219 eV per atom, largest force   0.98 eV/A, changes 6e-14 5e-14 3e-15
+      NaCl           8 atoms,    -3.3697 eV per atom, largest force   0.30 eV/A, changes 4e-14 9e-15 2e-15
+      MgO            8 atoms,    -5.9234 eV per atom, largest force   1.51 eV/A, changes 3e-14 2e-14 9e-16
+      GaAs           8 atoms,    -4.1231 eV per atom, largest force   1.57 eV/A, changes 1e-14 2e-14 4e-15
+      CsPbI3         5 atoms,    -2.8081 eV per atom, largest force   0.38 eV/A, changes 1e-14 1e-14 2e-15
+      SrTiO3        40 atoms,    -7.9847 eV per atom, largest force   2.59 eV/A, changes 2e-14 2e-14 2e-16
+      TiO2 rutile   48 atoms,    -8.8817 eV per atom, largest force   3.50 eV/A, changes 1e-14 4e-14 3e-15
+      Fe2O3         30 atoms,    -6.5651 eV per atom, largest force   2.16 eV/A, changes 2e-14 7e-14 1e-15
+      LiFePO4       28 atoms,    -6.7535 eV per atom, largest force   6.84 eV/A, changes 1e-14 4e-14 5e-15
+      largest changes: energy per atom 6e-14 eV, force 7e-14 eV/A, stress 5e-15 eV/A^3
+      constant of the file taken: radial_embedding.distance_transform.covalent_radii, largest difference to the public code 1.8e+00
+      constant of the file taken: pair_repulsion_fn.covalent_radii, largest difference to the public code 1.8e+00
+MACE-MP-0b3 medium: 9,063,204 parameters, 2,275,840 fixed to 0 or 1 = 25.1 % (as many as counted, all exactly 0 or 1), 1 s
+      {'map in front of the first messages': '16,384', 'basis of the first messages': '65,536', 'last skip': '1,275,904', 'last map and readout': '16,384', 'hidden state between the layers': '32,768', 'dependent coupling paths': '820,224', 'scales': '48,640'}
+      Si             8 atoms,    -5.3262 eV per atom, largest force   1.86 eV/A, changes 9e-16 4e-15 8e-17
+      Cu            32 atoms,    -4.0651 eV per atom, largest force   1.08 eV/A, changes 4e-15 9e-16 9e-17
+      W             16 atoms,   -12.6300 eV per atom, largest force   1.54 eV/A, changes 4e-15 3e-15 2e-16
+      NaCl           8 atoms,    -3.3687 eV per atom, largest force   0.32 eV/A, changes 4e-15 5e-16 2e-17
+      MgO            8 atoms,    -5.9227 eV per atom, largest force   1.49 eV/A, changes 0e+00 1e-15 2e-16
+      GaAs           8 atoms,    -4.1153 eV per atom, largest force   1.51 eV/A, changes 3e-15 2e-15 5e-17
+      CsPbI3         5 atoms,    -2.8219 eV per atom, largest force   0.28 eV/A, changes 5e-15 2e-15 4e-17
+      SrTiO3        40 atoms,    -7.9802 eV per atom, largest force   2.56 eV/A, changes 9e-16 4e-15 2e-16
+      TiO2 rutile   48 atoms,    -8.8951 eV per atom, largest force   3.35 eV/A, changes 0e+00 6e-15 2e-16
+      Fe2O3         30 atoms,    -6.5580 eV per atom, largest force   2.14 eV/A, changes 0e+00 4e-15 1e-16
+      LiFePO4       28 atoms,    -6.7507 eV per atom, largest force   6.94 eV/A, changes 0e+00 5e-15 7e-17
+      largest changes: energy per atom 5e-15 eV, force 6e-15 eV/A, stress 2e-16 eV/A^3

@@ -1,0 +1,27 @@
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+MACE-MP-0a medium: 1 elements, 509712 parameters, 173952 redundant
+MACE-MP-0a medium: 2 elements, 557200 parameters, 181120 redundant
+MACE-MP-0a medium: 3 elements, 604688 parameters, 188544 redundant
+MACE-MP-0a medium: 4 elements, 652176 parameters, 228352 redundant
+MACE-MP-0a medium: 5 elements, 699664 parameters, 268160 redundant
+MACE-MP-0a medium: 7 elements, 794640 parameters, 347776 redundant
+MACE-MP-0a medium: 10 elements, 937104 parameters, 467200 redundant
+MACE-MP-0a medium: 15 elements, 1174544 parameters, 666240 redundant
+MACE-MP-0a medium: 20 elements, 1411984 parameters, 865280 redundant
+MACE-MP-0a medium: 30 elements, 1886864 parameters, 1263360 redundant
+MACE-MP-0a medium: 45 elements, 2599184 parameters, 1860480 redundant
+MACE-MP-0a medium: 60 elements, 3311504 parameters, 2457600 redundant
+MACE-MP-0a medium: 89 elements, 4688656 parameters, 3612032 redundant
+MACE-MPA-0 medium: 1 elements, 558884 parameters, 223232 redundant
+MACE-MPA-0 medium: 2 elements, 655524 parameters, 214656 redundant
+MACE-MPA-0 medium: 3 elements, 752164 parameters, 206336 redundant
+MACE-MPA-0 medium: 4 elements, 848804 parameters, 230400 redundant
+MACE-MPA-0 medium: 5 elements, 945444 parameters, 254464 redundant
+MACE-MPA-0 medium: 7 elements, 1138724 parameters, 302592 redundant
+MACE-MPA-0 medium: 10 elements, 1428644 parameters, 374784 redundant
+MACE-MPA-0 medium: 15 elements, 1911844 parameters, 495104 redundant
+MACE-MPA-0 medium: 20 elements, 2395044 parameters, 615424 redundant
+MACE-MPA-0 medium: 30 elements, 3361444 parameters, 856064 redundant
+MACE-MPA-0 medium: 45 elements, 4811044 parameters, 1217024 redundant
+MACE-MPA-0 medium: 60 elements, 6260644 parameters, 1577984 redundant
+MACE-MPA-0 medium: 89 elements, 9063204 parameters, 2275840 redundant

@@ -1,0 +1,11 @@
+{'Z': 3, 'layers': 2, 'lmax': 1, 'scalars': 4, 'tensors': 2, 'bessel': 4}: 284 parameters, 90 redundant, 90 expected {'scalar features': 64, 'scales': 18, 'embedding of the elements': 8}, singular values 2e-07 | 3e-16  1 s
+{'Z': 2, 'layers': 1, 'lmax': 1, 'scalars': 4, 'tensors': 3, 'bessel': 4}: 206 parameters, 71 redundant, 71 expected {'scalar features': 48, 'scales': 15, 'embedding of the elements': 8}, singular values 2e-06 | 4e-16  0 s
+{'Z': 3, 'layers': 2, 'lmax': 1, 'scalars': 3, 'tensors': 2, 'embed': 4, 'width': 4, 'bessel': 4, 'parity': False}: 233 parameters, 62 redundant, 62 expected {'scalar features': 36, 'scales': 18, 'embedding of the elements': 8}, singular values 7e-06 | 2e-16  1 s
+{'Z': 2, 'layers': 2, 'lmax': 1, 'scalars': 4, 'tensors': 2, 'bessel': 2, 'embed': 8}: 304 parameters, 122 redundant, 122 expected {'scalar features': 64, 'scales': 18, 'embedding of the elements': 40}, singular values 3e-07 | 2e-16  1 s
+{'Z': 2, 'layers': 2, 'lmax': 2, 'scalars': 4, 'tensors': 2, 'spline': (4, 3)}: 360 parameters, 106 redundant, 106 expected {'scalar features': 64, 'scales': 26, 'embedding of the elements': 16}, singular values 2e-07 | 8e-17  1 s
+{'Z': 2, 'layers': 3, 'lmax': 1, 'scalars': 3, 'tensors': 2, 'spline': (4, 3), 'width': 4}: 345 parameters, 82 redundant, 82 expected {'scalar features': 45, 'scales': 28, 'embedding of the elements': 9}, singular values 1e-07 | 2e-16  1 s
+6 of 6 networks have the expected number of redundant parameters
+tutorial (C, H, O): 62,400 parameters, 18,912 redundant = 30.3 % {'scalar features': 16384, 'scales': 288, 'embedding of the elements': 2240}
+Allegro-OAM-S: 1,396,940 parameters, 84,160 redundant = 6.0 % {'scalar features': 81920, 'scales': 1216, 'embedding of the elements': 1024}
+Allegro-OAM-M: 7,165,516 parameters, 560,064 redundant = 7.8 % {'scalar features': 557056, 'scales': 1984, 'embedding of the elements': 1024}
+Allegro-OAM-L: 12,706,444 parameters, 560,704 redundant = 4.4 % {'scalar features': 557056, 'scales': 2624, 'embedding of the elements': 1024}

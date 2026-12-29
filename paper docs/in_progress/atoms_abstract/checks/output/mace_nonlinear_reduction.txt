@@ -1,0 +1,8 @@
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+{'Z': 2, 'h': 3, 'e': 2, 'q': 2, 'L': 0, 'heads': 1, 'radial': (3,), 'bessel': 3, 'lmax': 1, 'correlation': 2, 'density': 3}: 391 parameters, 166 fixed to 0 or 1, 166 expected, change of energies 1e-15, of forces 5e-15 
+{'Z': 2, 'h': 3, 'e': 2, 'q': 1, 'L': 1, 'heads': 2, 'radial': (3, 3), 'bessel': 3, 'lmax': 1, 'correlation': 2, 'density': 3}: 496 parameters, 197 fixed to 0 or 1, 197 expected, change of energies 2e-15, of forces 6e-15 
+{'Z': 2, 'h': 4, 'e': 1, 'q': 1, 'L': 1, 'heads': 1, 'radial': (3,), 'bessel': 3, 'lmax': 1, 'correlation': 3, 'density': 3}: 557 parameters, 291 fixed to 0 or 1, 291 expected, change of energies 5e-15, of forces 5e-15 
+{'Z': 2, 'h': 3, 'e': 3, 'q': 2, 'L': 0, 'heads': 1, 'radial': (3,), 'bessel': 3, 'lmax': 2, 'correlation': 2, 'density': 3}: 545 parameters, 200 fixed to 0 or 1, 200 expected, change of energies 9e-16, of forces 4e-15 
+{'Z': 3, 'h': 16, 'e': 5, 'q': 2, 'L': 1, 'heads': 2, 'radial': (6, 6), 'bessel': 4, 'lmax': 3, 'correlation': 3, 'density': 6}: 9,848 parameters, 3,853 fixed to 0 or 1, 3,853 expected, change of energies 9e-16, of forces 4e-15 
+{'Z': 5, 'h': 12, 'e': 8, 'q': 3, 'L': 2, 'heads': 3, 'radial': (8, 8), 'bessel': 5, 'lmax': 3, 'correlation': 3, 'density': 8}: 11,977 parameters, 3,718 fixed to 0 or 1, 3,718 expected, change of energies 9e-15, of forces 4e-15 
+6 of 6 reductions keep the function and fix the expected number of entries
