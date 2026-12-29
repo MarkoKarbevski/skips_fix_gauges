@@ -1,0 +1,5 @@
+MNIST, fully connected, 87 units                              84,313 parameters (as published),   7,831 redundant,  9.29 %
+CIFAR-10, one resolution, 81 channels                        172,218 parameters (as published),  37,993 redundant, 22.06 %
+CIFAR-10, one resolution, 200 channels                       853,612 parameters (as published), 212,804 redundant, 24.93 %
+CIFAR-10, three resolutions, (16, 32, 60) channels           170,194 parameters (as published),  49,850 redundant, 29.29 %
+CIFAR-10, three resolutions, (64, 128, 128) channels       1,014,546 parameters (as published), 238,602 redundant, 23.52 %

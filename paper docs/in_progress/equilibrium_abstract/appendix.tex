@@ -1,0 +1,194 @@
+\section{Setup}\label{app:setup}
+
+\para{Where the equilibrium exists.} All vectors are rows, and $\norm\cdot$ is the operator norm. We consider these sets of weights.
+\begin{itemize}
+\item \emph{No skip and learned skips:} $\norm A + \norm U\norm W < 1$, with $A = 0$ without a skip. The derivative of $\tanh$ is at most $1$, so the step is a contraction in $z$ for every input. It has exactly one fixed point. The set is connected, because $A$ and $U$ can be scaled to zero inside it.
+\item \emph{Identity skip:} Let $m > d$, and split the hidden units into the first $d$ and the others, $U = [U_1\;U_2]$, $V = [V_1\;V_2]$, $b = [b_1\;b_2]$ and $W = [W_1; W_2]$. If $U_1$ and $W_1$ are invertible, the free moves of the basis, the origin and the factor bring the weights to the \emph{normal form}
+\begin{equation}\label{eq:normal}
+U_1 = I, \qquad b_1 = 0, \qquad W_1 = -I .
+\end{equation}
+The equation is then \eqref{eq:artanh}. Let $\mathcal F$ be the set of normal forms with
+\[
+\kappa = \max_j\Big(|c_j| + \sum_k|(W_2)_{kj}|\Big) < 1 \qquad\text{and}\qquad \norm{U_2}\norm{W_2} < 1 - \kappa^2 .
+\]
+The argument of $\artanh$ in \eqref{eq:artanh} stays in $[-\kappa, \kappa]$, where the derivative of $\artanh$ is at most $1/(1 - \kappa^2)$. So the right side of \eqref{eq:artanh} is a contraction in $z$, and there is exactly one equilibrium for every input. The set $\mathcal F$ is connected, because $c$ and $W_2$ can be scaled to zero inside it. We consider all weights that the free moves bring to $\mathcal F$.
+\end{itemize}
+By the implicit function theorem, the equilibrium and the output are analytic functions of the weights and the input on these sets.
+
+\para{Flat directions.} A direction of the weights is \emph{flat} if the output does not change to first order at any input. The flat directions form a linear space. Its dimension is the number of redundant parameters, because the rank of the Jacobian on a large enough batch of inputs is the number of parameters minus this dimension.
+
+\begin{lemma}[One point is enough]\label{lem:point}
+Let the output be an analytic function of the weights and the input on a connected open set of weights. If the flat directions at one point of the set have dimension at most $k$, then they have dimension at most $k$ at almost all points.
+\end{lemma}
+
+\begin{proof}
+At this point the Jacobian on some batch has a nonzero minor whose size is the number of parameters minus $k$. The minor is an analytic function of the weights, so it is nonzero almost everywhere.
+\end{proof}
+
+The free moves of \cref{sec:one} give flat directions at all weights. For almost all weights they are independent. So \cref{thm:main} follows if for each of the three skips we find one point without further flat directions.
+
+\section{Proof of Theorem~\ref*{thm:main}}\label{app:proof}
+
+\subsection{No skip, and learned skips}\label{app:noskip}
+
+Take the activations $a = \sigma(zU + xV + b)$ of the hidden units as the state. Without a skip $z = aW + c$, and therefore
+\begin{equation}\label{eq:units}
+a = \sigma(aB + x V + \beta), \quad y = aC + \varepsilon, \qquad B = WU, \;\; \beta = b + cU, \;\; C = WD, \;\; \varepsilon = cD + e .
+\end{equation}
+
+\begin{lemma}\label{lem:units}
+Let $\din \ge 2$, let any two columns of $V$ be linearly independent, let no row of $C$ be zero, and let $\beta$ be generic. At $B = 0$ a direction $(\dot B, \dot V, \dot\beta, \dot C, \dot\varepsilon)$ is flat only if it is zero.
+\end{lemma}
+
+\begin{proof}
+At $B = 0$ we have $a_k = \tanh(xv_k + \beta_k)$ with the columns $v_k$ of $V$. The output $y_\nu$ moves by
+\begin{equation}\label{eq:move}
+\dot y_\nu = \sum_k(1 - a_k^2)\Big(\sum_la_l\dot B_{lk} + x\dot v_k + \dot\beta_k\Big)C_{k\nu} + \sum_ka_k\dot C_{k\nu} + \dot\varepsilon_\nu .
+\end{equation}
+Let this be zero for all real $x$. Then it is zero for complex $x$ as well. The function $a_k$ has a simple pole on each of the parallel hyperplanes
+\[
+E_k^n = \{x : xv_k + \beta_k = i\pi(n + \tfrac12)\}, \qquad n \in \mathbb Z,
+\]
+and $1 - a_k^2$ has a pole of order two there. For generic $\beta$ no three hyperplanes of different units meet in a set of codimension two. At a generic point of $E_k^n$ only $a_k$ is singular. The pole of order three in \eqref{eq:move} gives $\dot B_{kk}C_{k\nu} = 0$ for all $\nu$, so $\dot B_{kk} = 0$. The pole of order two then gives
+\[
+\sum_{l\ne k}a_l\dot B_{lk} + x\dot v_k + \dot\beta_k = 0 \quad\text{on } E_k^n .
+\]
+On $E_k^n$ the function $a_l$ has a pole at $E_k^n \cap E_l^{n'}$, which is not empty, because $v_k$ and $v_l$ are independent and $\din \ge 2$. So $\dot B_{lk} = 0$. The function $x\dot v_k + \dot\beta_k$ is left. It vanishes on all $E_k^n$, which are different parallel hyperplanes, so $\dot v_k = 0$ and $\dot\beta_k = 0$. Now the simple poles of $\sum_ka_k\dot C_{k\nu}$ give $\dot C = 0$, and then $\dot\varepsilon = 0$.
+\end{proof}
+
+\emph{No skip.} Being injective on a finite batch is an open condition. So the conclusion of \cref{lem:units} holds for all small $B$ as well. Take $U = tU_0$ with generic $U_0$, $V$, $b$, $W$, $c$, $D$ and a small $t \ne 0$. By \cref{lem:units} a flat direction of these weights has $\dot V = 0$ and does not move $B$, $\beta$, $C$ and $\varepsilon$:
+\[
+\dot WU + W\dot U = 0, \qquad \dot WD + W\dot D = 0, \qquad \dot b + \dot cU + c\,\dot U = 0, \qquad \dot cD + c\,\dot D + \dot e = 0 .
+\]
+As $m \ge d$, the matrix $W$ has a left inverse and $[U\;D]$ has a right inverse. The first two equations give $\dot W[U\;D] = -W[\dot U\;\dot D]$. So $\dot W = W\dot G$ for a $d\times d$ matrix $\dot G$, and then $[\dot U\;\dot D] = -\dot G[U\;D]$. Here $\dot G$ and $\dot c$ are arbitrary, and they determine the rest. So the flat directions have dimension $d^2 + d$, which is the number of the free moves.
+
+\emph{Learned skips.} The equation $z = zA + aW + c$ gives $z = (aW + c)(I - A)^{-1}$. So the network is the one without a skip and with the weights $W(I - A)^{-1}$ and $c\,(I - A)^{-1}$. At $A = 0$ and generic other weights, the degrees of freedom are at least those of the network without a skip. The learned skip has $d^2$ more parameters, so the flat directions have dimension at most $2d^2 + d$. This is the number of the free moves.
+
+\subsection{Identity skips}\label{app:identity}
+
+The free moves of the basis, the origin and the factor act on the weights without fixed points, and every weight in our set has exactly one normal form. So the flat directions at such a weight have dimension $2d^2 + d$ plus the dimension of the flat directions inside $\mathcal F$ at its normal form. Inside $\mathcal F$ the weights are $U_2$, $V$, $b_2$, $W_2$, $c$, $D$ and $e$. The move $z \mapsto z + xR$ with $RD = 0$ acts there by $V_1 \mapsto V_1 - R$ and $V_2 \mapsto V_2 - RU_2$. This gives $p = \din\max(d - \dout, 0)$ flat directions for almost all $D$. By \cref{lem:point} it remains to find one point of $\mathcal F$ without others.
+
+We take $U_2 = 0$ and generic other weights. There are $m - d \ge 2$ hidden units in the second group. From now on we count only these by $k$ and $l$, and write $b_k$ and $W_{kj}$ for their weights, $v_k$ for the columns of $V_2$ and $u_j$ for the columns of $V_1$. Then \eqref{eq:artanh} says
+\begin{equation}\label{eq:explicit}
+z_j = \artanh(q_j) - xu_j, \qquad q_j = c_j + \sum_ka_kW_{kj}, \qquad a_k = \tanh(xv_k + b_k) .
+\end{equation}
+Differentiate $\tanh(z_j + xu_j) = q_j$ along a flat direction inside $\mathcal F$. This gives $\dot z_j = F_j/(1 - q_j^2) - x\dot u_j$ with
+\begin{equation}\label{eq:F}
+F_j = \dot c_j + \sum_ka_k\dot W_{kj} + \sum_kW_{kj}(1 - a_k^2)\Big(\sum_iz_i\dot U_{ik} + x\dot v_k + \dot b_k\Big) ,
+\end{equation}
+where $\dot U_{ik}$ belongs to $U_2$. As the output $y_\nu = \sum_jz_jD_{j\nu} + e_\nu$ does not move,
+\begin{equation}\label{eq:flat}
+\sum_jD_{j\nu}\Big(\frac{F_j}{1 - q_j^2} - x\dot u_j\Big) + \sum_jz_j\dot D_{j\nu} + \dot e_\nu = 0 .
+\end{equation}
+
+\para{Complex inputs.} The functions $a_k$ and $q_j$ are meromorphic in $x$, with poles on the hyperplanes $E_k^n$ of \cref{lem:units}, now for the units of the second group. The functions $z_j$ can be continued along every path that avoids these hyperplanes and the sets $\{q_j = \pm1\}$. Equation \eqref{eq:flat} stays true along such a path.
+
+Fix two units $k \ne l$ and a point $x_0 \in E_k^n \cap E_l^{n'}$ on no other hyperplane. Near $x_0$ the functions $\zeta = 1/a_k$ and $\eta = 1/a_l$ are analytic, and they are two coordinates of a coordinate system that vanish at $x_0$. Let $\omega_j$ be the part of $q_j$ without $a_k$ and $a_l$, which is analytic near $x_0$. Then $q_j = \omega_j + W_{kj}/\zeta + W_{lj}/\eta$, and $q_j = \pm1$ is the equation
+\begin{equation}\label{eq:branch}
+f_j^\pm = W_{kj}\,\eta + W_{lj}\,\zeta + (\omega_j \mp 1)\,\zeta\eta = 0 .
+\end{equation}
+These are smooth hypersurfaces through $x_0$. For generic weights they are different for different $j$ and for the two signs, and $q_j \mp 1$ has a simple zero on them. So a function that is analytic near $x_0$ and vanishes on $\{f_j^+ = 0\}$ and on $\{f_j^- = 0\}$ is a multiple of $f_j^+f_j^-$. This gives the rule that we use three times:
+\begin{equation}\label{eq:rule}
+\text{it has no linear part, and its quadratic part is a multiple of } (W_{kj}\,\eta + W_{lj}\,\zeta)^2 .
+\end{equation}
+
+\para{The state.} Let $x$ go once around the hypersurface $\{f_j^+ = 0\}$ near a generic point of it. The functions $a_k$ return to their values. The state $z_j$ changes by $i\pi$ or $-i\pi$, and the other $z_i$ return. The difference of \eqref{eq:flat} after and before is
+\begin{equation}\label{eq:loop}
+\sum_{j'}\frac{D_{j'\nu}}{1 - q_{j'}^2}\,H_{jj'} + \dot D_{j\nu} = 0, \qquad H_{jj'} = \sum_kW_{kj'}(1 - a_k^2)\,\dot U_{jk} ,
+\end{equation}
+up to the factor $\pm i\pi$. This holds everywhere, because the functions are meromorphic. Fix $j'$ and take $\nu$ with $D_{j'\nu} \ne 0$. On $\{q_{j'} = \pm1\}$ only the term with $j'$ has a pole. So $H_{jj'}$ vanishes there. The function $\zeta^2\eta^2H_{jj'}$ is analytic near $x_0$, and its quadratic part is $-W_{kj'}\dot U_{jk}\,\eta^2 - W_{lj'}\dot U_{jl}\,\zeta^2$. This has no term $\zeta\eta$. By \eqref{eq:rule}, with $j'$ in the place of $j$, it is zero, so $\dot U_{jk} = \dot U_{jl} = 0$. As $j$, $k$ and $l$ are arbitrary, $\dot U_2 = 0$, and \eqref{eq:loop} gives $\dot D = 0$.
+
+\para{The inputs of the hidden units.} Let $\Lambda_k(x) = x\dot v_k + \dot b_k$. Now $F_j = \dot c_j + \sum_ka_k\dot W_{kj} + \sum_kW_{kj}(1 - a_k^2)\Lambda_k$, and \eqref{eq:flat} has no pole on $\{q_j = \pm1\}$ only if $F_j$ vanishes there. The quadratic part of $\zeta^2\eta^2F_j$ is $-W_{kj}\Lambda_k(x_0)\,\eta^2 - W_{lj}\Lambda_l(x_0)\,\zeta^2$. By \eqref{eq:rule} it is zero, so $\Lambda_k(x_0) = 0$. Hence the affine function $\Lambda_k$ vanishes on $E_k^n \cap E_l^{n'}$ for all $n$ and $n'$. These are parallel subspaces, one for every point of a grid in the plane with the coordinates $xv_k$ and $xv_l$. So $\Lambda_k = 0$, and $\dot v_k = 0$, $\dot b_k = 0$.
+
+\para{The output weights.} Now $F_j = \dot c_j + \sum_ka_k\dot W_{kj}$. The linear part of $\zeta\eta F_j$ is $\dot W_{kj}\,\eta + \dot W_{lj}\,\zeta$. By \eqref{eq:rule} it is zero. So $\dot W_2 = 0$, and $F_j = \dot c_j$ vanishes on $\{q_j = 1\}$, which gives $\dot c_j = 0$.
+
+\para{The rest.} Equation \eqref{eq:flat} now says $-x\dot V_1D + \dot e = 0$. So $\dot e = 0$ and $\dot V_1D = 0$. This is the move $z \mapsto z + xR$ with $R = -\dot V_1$. There are no other flat directions.
+
+\begin{proof}[Proof of \cref{thm:main}]\prfanchor{prf:main}
+\Cref{app:noskip} gives a point for no skip and one for learned skips, and \cref{app:identity} gives one for identity skips. At these points the flat directions have the dimensions of \cref{tab:counts}. By \cref{lem:point} they are at most this large at almost all weights, and the free moves show that they are at least this large.
+\end{proof}
+
+For $m = d + 1$ there is only one hidden unit in the second group, and the argument at two hyperplanes is not possible. We leave this case out.
+
+\section{Gates}\label{app:gru}
+
+\begin{proof}[Proof of \cref{thm:gru}]\prfanchor{prf:gru}
+At equilibrium $h = \tanh((\rho\odot h)\,U + xV + b)$, because $0 < \gamma < 1$. So $h$ lies in the cube $[-1, 1]^d$. On the cube, with $\rho$ and $\rho'$ for two states $h$ and $h'$,
+\[
+\norm{\rho\odot h - \rho'\odot h'} \le \norm{\rho\odot(h - h')} + \norm{(\rho - \rho')\odot h'} \le \big(1 + \tfrac14\norm{U_\rho}\big)\,\norm{h - h'},
+\]
+because the logistic function has derivative at most $\frac14$. So the right side is a contraction, and there is exactly one equilibrium. The set of these weights is connected, because $U$ can be scaled to zero. The update gate does not enter, so its $d\,(d + \din + 1)$ parameters give flat directions. By \cref{lem:point} it is enough to find one point at which the other parameters $U$, $V$, $b$, $U_\rho$, $V_\rho$, $b_\rho$, $D$ and $e$ have no flat direction.
+
+Take $U = tU_0$ with a small $t \ne 0$, take $U_\rho = 0$, and generic other weights. The motion of the output along a direction is
+\[
+L_t(\dot U, \dot V, \dot b, \dot D, \dot e) + t\,L'_t(\dot U_\rho, \dot V_\rho, \dot b_\rho),
+\]
+because the reset gate enters only through $(\rho\odot h)\,U$. Here $L_t$ and $L'_t$ are continuous in $t$. So it is enough that $L_0 + L'_0$ is injective. At $t = 0$ the state is $a_j = \tanh(xv_j + b_j)$ and the reset gate is $\rho_i = \mathrm{sig}(xv^\rho_i + b^\rho_i)$, with the columns $v_j$ of $V$ and $v^\rho_i$ of $V_\rho$. The sum is
+\begin{align*}
+&\sum_jD_{j\nu}(1 - a_j^2)\Big(\sum_i\rho_ia_i\dot U_{ij} + x\dot v_j + \dot b_j\Big) + \sum_ja_j\dot D_{j\nu} + \dot e_\nu \\
+&\qquad + \sum_i\rho_i(1 - \rho_i)\,a_i\Big(\sum_la_l(\dot U_\rho)_{li} + x\dot v^\rho_i + \dot b^\rho_i\Big)\sum_jD_{j\nu}(1 - a_j^2)(U_0)_{ij} .
+\end{align*}
+Let it vanish for all $x$ and $\nu$. The function $\rho_i$ has simple poles on the hyperplanes $E^\rho_{i,n} = \{xv^\rho_i + b^\rho_i = i\pi(2n + 1)\}$, and $\rho_i(1 - \rho_i)$ has poles of order two there. The last sum is not zero on $E^\rho_{i,n}$ for some $\nu$, because it has poles at the hyperplanes of the $a_j$. So the pole of order two gives $\sum_la_l(\dot U_\rho)_{li} + x\dot v^\rho_i + \dot b^\rho_i = 0$ on $E^\rho_{i,n}$. As in \cref{lem:units}, the poles of $a_l$ give $\dot U_\rho = 0$, and then $\dot v^\rho_i = 0$ and $\dot b^\rho_i = 0$. The simple pole of $\rho_i$ now gives $\sum_jD_{j\nu}(1 - a_j^2)\,\dot U_{ij} = 0$ on $E^\rho_{i,n}$, and the poles of $a_j$ give $\dot U = 0$. What is left is \eqref{eq:move} with $\dot B = 0$, and the proof of \cref{lem:units} shows that $\dot V$, $\dot b$, $\dot D$ and $\dot e$ are zero.
+\end{proof}
+
+The same argument with the gate works for every layer. The step $z \mapsto (1 - \gamma)\odot z + \gamma\odot g(z, x)$ has the equilibria of $z \mapsto g(z, x)$, for every gate $\gamma(z, x)$ with entries between $0$ and $1$. With a gate around an MLP layer we measure the parameters of the gate and $d^2 + d$ more, as without a skip. With two such layers after each other the gates matter. We then measure $2d$ redundant parameters, a factor and an origin for every entry of the state.
+
+\section{Further cases}\label{app:further}
+
+\para{The activation writes the state.} Let $z = \tanh(zW + xV + b)$ and $y = zD + e$ with $\norm W < 1$. This is \eqref{eq:units} with $B = W$ and $C = D$. By \cref{lem:units,lem:point} no parameter is redundant, for almost all weights. If $W = (1 - \mu)I - A^\top A + B - B^\top$ with trained square matrices $A$ and $B$, then $d^2$ parameters are redundant. For an orthogonal $Q$ the matrix $QA$ gives the same $W$, and so does $B$ plus a symmetric matrix. These are $d(d-1)/2 + d(d+1)/2$ directions. With ReLU there are $2d$ more. One is a positive factor for every unit. The other is its own weight $W_{kk} < 1$: the unit solves $z_k = \max(z_kW_{kk} + r_k, 0)$, so $z_k = \max(r_k, 0)/(1 - W_{kk})$, and $W_{kk}$ can be zero after a division of the other incoming weights by $1 - W_{kk}$.
+
+\para{Convolutional monotone networks.} The public code of \citet{winston2020monotone} uses $3\times3$ convolutions for $A$ and $B$ with $n$ channels, with their norms divided out and a trained factor for each. It has ReLU, and a border of zeros around the state. The turns of $A$ and the symmetric part of $B$ give $5n^2$ redundant parameters. The two norms and one factor for the whole state give $3$ more. With $r$ resolutions we get the sum of $5n^2$ over the resolutions, and $3r$. There the last matrix also reads the border of the state, which is always zero. These are $21{,}600$ and $46{,}080$ parameters in the last two rows of \cref{tab:published}. The softmax adds the weights of one output. The seven small networks have one resolution with $1$ to $3$ channels, or two resolutions with $1$ or $2$ channels.
+
+\para{More layers per step.} Without skips and with learned skips, each of the $S$ hidden states of a step has its own basis and its own origin. With identity skips they share one basis, and each has its own origin. The move $z \mapsto z + xR$ acts on all of them at once. Our attention layers have no biases, so a state that it reads has no free origin. Its heads of width $d_h$ make $2d_h^2$ parameters redundant for each head, as in transformers.
+
+\para{RMSNorm behind every layer.} Without skips, each of the $S$ states has a free rotation, and the matrices $W$ and biases $c$ in front of each normalization have a free factor. This makes $S\,d(d-1)/2 + S$ parameters redundant. With identity skips there is one rotation for all states. For $S = 1$ there is a factor of $W$ and $c$ as well, because the equation only says that $g(z, x)$ is a multiple of $z$. So for $S = 1$ the two numbers are equal.
+
+\para{Skips with a factor.} A skip $\alpha z$ with $\alpha \ne 1$ gives the equation $z = g(z, x)/(1 - \alpha)$. The $d^2$ parameters of $M$ are then degrees of freedom. In the networks of \cref{fig:spectra} their singular values have the median $7\cdot10^{-6}$ for $1 - \alpha = 0.01$ and $7\cdot10^{-8}$ for $1 - \alpha = 0.0001$. So they shrink with $1 - \alpha$.
+
+\section{Numerical checks}\label{app:numerics}
+
+We measured the functional dimension of $110$ small networks and compared it with the formulas (\cref{tab:numerics}). In all of them the numbers agree.
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llcr@{}}
+\toprule
+\textbf{Networks} & \textbf{Formula} & \textbf{Parameters} & \textbf{Agree} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{One layer per step}}\\
+\quad tanh, three skips, $d = 1$ to $4$ & \cref{thm:main} & $18$ to $126$ & $27$ of $27$ \\
+\quad the same without biases & $d$ fewer & $37$ to $81$ & $6$ of $6$ \\
+\quad sigmoid, softplus, GELU, SiLU & \cref{thm:main} & $88$ to $97$ & $12$ of $12$ \\
+\quad ReLU & $m$ more & $88$ to $97$ & $2$ of $2$ \\
+\quad attention, alone or beside an MLP & \cref{app:further} & $137$ to $190$ & $7$ of $7$ \\
+\quad gate around an MLP & \cref{app:gru} & $43$ to $130$ & $3$ of $3$ \\
+\quad GRU & \cref{thm:gru} & $14$ to $168$ & $6$ of $6$ \\
+\quad LSTM & none & $54$ to $104$ & $2$ of $2$ \\
+\quad the activation writes the state & \cref{app:further} & $36$ to $93$ & $8$ of $8$ \\
+\addlinespace[2pt]
+\multicolumn{4}{@{}l}{\emph{Two or three layers per step}}\\
+\quad MLPs, three skips & \cref{tab:counts} & $105$ to $172$ & $12$ of $12$ \\
+\quad attention, then an MLP & \cref{app:further} & $173$ to $199$ & $6$ of $6$ \\
+\quad gated MLPs & \cref{app:gru} & $83$ to $202$ & $2$ of $2$ \\
+\quad two GRUs & none & $78$ to $152$ & $2$ of $2$ \\
+\addlinespace[2pt]
+RMSNorm behind every layer & \cref{app:further} & $97$ to $209$ & $6$ of $6$ \\
+$3$, $5$ or $8$ steps from $z = 0$ & $d^2$ & $88$ to $97$ & $9$ of $9$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Measured and predicted numbers of redundant parameters.} The last column counts the networks for which the two numbers are equal.}
+\label{tab:numerics}
+\end{table}
+
+\para{Setting.} The weights are random. For identity skips we draw a normal form \eqref{eq:normal} and apply random free moves. Inputs are normal numbers. We find the equilibria with Newton's method up to rounding, and compute the exact derivative with the implicit function theorem in double precision. We use at least twice as many outputs as parameters, divide the columns of the Jacobian by their norms, and count the singular values above $10^{-11}$ of the largest one. The networks with ReLU get $3000$ to $6000$ inputs, because some patterns of active units are rare.
+
+\para{\Cref{fig:spectra}.} The networks have $d = 4$, $12$ hidden units, $4$ inputs and $4$ outputs. They have $180$ parameters, and $196$ with a learned skip. We use $140$ inputs and show singular values relative to the largest one at the equilibrium. The distance between the state and the equilibrium has the median $0.13$ after $2$ steps and $9\cdot10^{-12}$ after $16$ steps, relative to the size of the state.
+
+\para{Reductions.} We applied the formula of \cref{sec:remove} to $39$ networks with $18$ to $177$ parameters, $d = 1$ to $5$, all three skips and four activations. The number of fixed entries is the predicted one in all of them.
+
+\para{The trained network.} We train for $10$ epochs with Adam, a learning rate from $10^{-3}$ to zero along a cosine, batches of $128$ images, gradients clipped at norm $1$, and a penalty of $10^{-3}$ on the squared state. The penalty keeps the equilibria away from infinity. Newton's method finds an equilibrium for every test image. The fixed entries are $2d^2 + d = 2080$ entries of $U$, $W$ and $b$, then $784 \cdot 23$ entries of $V$, because the softmax has nine degrees of freedom, and $33$ entries of the last output.
+
+\para{\Cref{tab:published}.} The numbers of parameters follow from the public code\footnote{\url{https://github.com/locuslab/monotone_op_net}} and are the published ones. On the released weights of the first network we make $A$ and $B$ triangular and set the last output to zero, which are $7657$ entries. Then we remove the two free parameters of every ReLU unit. For the second step $W$ is stored as a matrix. The logarithms of the probabilities change by at most $4\cdot10^{-15}$ of the largest one.
+
+\para{Scripts.} The scripts and their outputs are in the folder \texttt{checks} beside this paper in the repository \url{https://github.com/MarkoKarbevski/skips_fix_gauges}.

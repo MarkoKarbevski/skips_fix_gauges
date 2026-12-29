@@ -1,0 +1,51 @@
+epoch 1: 94.89 % of the test images right, largest rest of an equilibrium 3e-06 (training 1e-05), 12 s
+epoch 2: 96.22 % of the test images right, largest rest of an equilibrium 6e-06 (training 1e-05), 14 s
+epoch 3: 96.16 % of the test images right, largest rest of an equilibrium 7e-06 (training 1e-05), 13 s
+epoch 4: 96.66 % of the test images right, largest rest of an equilibrium 6e-06 (training 1e-05), 13 s
+epoch 5: 97.12 % of the test images right, largest rest of an equilibrium 1e-05 (training 1e-05), 12 s
+epoch 6: 97.64 % of the test images right, largest rest of an equilibrium 6e-06 (training 1e-05), 12 s
+epoch 7: 97.82 % of the test images right, largest rest of an equilibrium 6e-06 (training 1e-05), 12 s
+epoch 8: 97.86 % of the test images right, largest rest of an equilibrium 3e-06 (training 1e-05), 12 s
+epoch 9: 98.15 % of the test images right, largest rest of an equilibrium 7e-06 (training 1e-05), 12 s
+epoch 10: 98.11 % of the test images right, largest rest of an equilibrium 6e-06 (training 1e-05), 11 s
+{
+ "parameters": 109034,
+ "double": {
+  "fixed": 20145,
+  "fixed by matrix": {
+   "U": 1024,
+   "V": 18032,
+   "b": 32,
+   "c": 0,
+   "D": 32,
+   "e": 1,
+   "W": 1024
+  },
+  "share": 0.18475888255039713,
+  "largest rest of an equilibrium": 2.878466174428515e-14,
+  "new equilibrium against the formula": 1.3789849906162734e-15,
+  "change of the log-probabilities": 2.550682227376625e-15,
+  "same digit": 10000,
+  "right before": 9811,
+  "right after": 9811
+ },
+ "single": {
+  "fixed": 20145,
+  "fixed by matrix": {
+   "U": 1024,
+   "V": 18032,
+   "b": 32,
+   "c": 0,
+   "D": 32,
+   "e": 1,
+   "W": 1024
+  },
+  "share": 0.18475888255039713,
+  "largest rest of an equilibrium": 1.0354328878747765e-05,
+  "new equilibrium against the formula": 7.047619305922126e-07,
+  "change of the log-probabilities": 1.4135609944787575e-06,
+  "same digit": 10000,
+  "right before": 9811,
+  "right after": 9811
+ }
+}

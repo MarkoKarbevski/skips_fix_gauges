@@ -1,0 +1,8 @@
+one resolution, 1 channels, 6 x 6                                                60 parameters,   8 redundant,   8 expected, singular values 2e-02 | 2e-16  
+one resolution, 2 channels, 6 x 6                                               151 parameters,  23 redundant,  23 expected, singular values 4e-03 | 9e-17  
+one resolution, 3 channels, 6 x 6                                               278 parameters,  48 redundant,  48 expected, singular values 4e-03 | 8e-17  
+one resolution, 2 channels, 6 x 6, softmax                                      151 parameters,  42 redundant,  42 expected, singular values 3e-03 | 9e-17  
+resolutions (10, 6) with (1, 2) channels                                        342 parameters, 151 redundant, 151 expected, singular values 1e-02 | 2e-16  
+resolutions (10, 6) with (2, 2) channels                                        424 parameters, 166 redundant, 166 expected, singular values 1e-02 | 1e-16  
+resolutions (10, 6) with (2, 2) channels, softmax                               424 parameters, 199 redundant, 199 expected, singular values 1e-02 | 1e-16  
+7 of 7 networks have the expected number of redundant parameters

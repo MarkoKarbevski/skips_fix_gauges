@@ -1,0 +1,233 @@
+\documentclass[10pt]{article}
+% Layout of the companion extended abstract: single column, 10pt Times, 5.5in x 9in text block.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{matrix,positioning}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements: Theorem 1, Corollary 2, ...
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\din}{d_{\mathrm{in}}}
+\newcommand{\dout}{d_{\mathrm{out}}}
+\DeclareMathOperator{\artanh}{artanh}
+\DeclareMathOperator{\rank}{rank}
+
+% At the end of a statement: a link to its proof.
+\newcommand{\prf}[2]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil{\normalfont\small[\hyperref[#1]{Proof: App.~\ref*{#2}}]}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newcommand{\prfanchor}[1]{\phantomsection\label{#1}}
+
+\definecolor{fixc}{RGB}{214,226,243}
+\tikzset{
+  entb/.style={matrix of math nodes, nodes in empty cells, inner sep=0pt, column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+              nodes={draw=black!45, minimum width=5.6mm, minimum height=4.3mm, anchor=center, inner sep=0pt, font=\scriptsize}},
+  fx/.style={fill=fixc}
+}
+
+\title{\Large\bfseries In One-Layer Equilibrium Networks,\\ Skip Connections Cancel\\[2pt]{\normalsize\mdseries Draft of 29 December 2026}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+An equilibrium network repeats the same layers until its hidden state stops changing, so the state solves an equation. In networks of finite depth and width $d$, identity skip connections remove changes of basis and add $d^2$ degrees of freedom per layer. What do they do at equilibrium? Here we show that with one layer per step the skip cancels in the equation. An identity skip then costs at least $d^2$ degrees of freedom, because the equation can be multiplied by any invertible matrix. A learned skip matrix adds $d^2$ parameters and no degree of freedom. In a gated recurrent unit the update gate cancels, a third of its parameters. We prove these counts. With two or three layers per step, identity skips help again in all networks that we measured. All redundant parameters can be removed: a network trained on MNIST loses 18 percent of its parameters and keeps its outputs.
+\end{abstract}
+\vspace{-0.6\baselineskip}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/cell.pdf}
+\caption{\textbf{With one layer per step, the skip cancels.} (a) An equilibrium network with one layer $g$, input $x$, state $z$ and output $y$. (b) The equation of the equilibrium. (c) Degrees of freedom that identity skips add, for at least $d$ outputs.}
+\label{fig:cell}
+\end{figure}
+\vspace{-1.0\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+Equilibrium networks \citep{bai2019deep} repeat the same layers until the hidden state stops changing (\cref{fig:cell}a). The state is then the solution of an equation, and any solver may look for it. Such networks have been used for language \citep{bai2019deep}, images \citep{bai2020multiscale,winston2020monotone} and optical flow \citep{bai2022deep}. Looped transformers that stop at a fixed point solve reasoning puzzles \citep{movahedi2026fixed}.
+
+Many of these networks have skip connections, like other deep networks. For a network of finite depth we know what skips do to the parameters. Where only matrices write and read a hidden state, its basis is free. For width $d$ this makes $d^2$ parameters \emph{redundant}: they can be removed without changing the function of the network. Identity skips tie the bases of the hidden states together. Without normalization they add $d^2$ degrees of freedom per layer \citep{karbevski2026skips}.
+
+What do skips do at equilibrium? Let every step apply one layer $g$ with an identity skip. At equilibrium $z = z + g(z, x)$, so the state cancels and $g(z, x) = 0$ is left (\cref{fig:cell}b). This equation keeps its solutions when it is multiplied by an invertible matrix. So $d^2$ more parameters are redundant. The skip takes away what it gives to a deep network (\cref{fig:cell}c).
+
+\begin{itemize}
+\item \textbf{One layer per step.} An identity skip makes at least $d^2$ more parameters redundant. A learned skip matrix is redundant itself (\cref{thm:main}).
+\item \textbf{Gates cancel as well.} At equilibrium a GRU does not depend on its update gate, which is a third of its parameters (\cref{thm:gru}).
+\item \textbf{More layers per step.} Only the outermost skip cancels, and identity skips help as in deep networks (\cref{tab:counts}).
+\item \textbf{After finitely many steps} the same parameters still act, but weakly (\cref{fig:spectra}b).
+\item \textbf{The redundant parameters can be removed explicitly.} We do this for a network that we trained and for a released one (\cref{sec:remove}).
+\end{itemize}
+
+\section{Equilibrium networks}\label{sec:networks}
+
+\para{One layer per step.} States and inputs are rows, $z \in \R^{1\times d}$ and $x \in \R^{1\times\din}$. The layer is an MLP with $m$ hidden units,
+\begin{equation}\label{eq:layer}
+g(z, x) = \sigma(zU + xV + b)\,W + c, \qquad \sigma = \tanh,
+\end{equation}
+with $U \in \R^{d\times m}$, $V \in \R^{\din\times m}$, $W \in \R^{m\times d}$ and biases $b$ and $c$. One step maps the state $z$ to
+\begin{equation}\label{eq:step}
+g(z, x) \;\;\text{(no skip)}, \qquad zA + g(z, x) \;\;\text{(learned skip)}, \qquad z + g(z, x) \;\;\text{(identity skip)},
+\end{equation}
+with a trained matrix $A \in \R^{d\times d}$. An \emph{equilibrium} is a state that the step does not change. The output is $y = zD + e$ with $D \in \R^{d\times\dout}$. We consider weights for which every input has exactly one equilibrium. Without a skip, $\norm U\norm W < 1$ is enough. \Cref{app:setup} describes these sets of weights.
+
+\para{Counting.} The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}. We also call it the number of degrees of freedom. The number of redundant parameters is the number of parameters minus this rank.
+
+\section{One layer per step}\label{sec:one}
+
+\para{Free moves.} These changes of the parameters keep the output at equilibrium.
+\begin{itemize}
+\item \emph{A basis.} Replace $z$ by $zG$ for an invertible $G$. Then $U \mapsto G^{-1}U$, $D \mapsto G^{-1}D$, $W \mapsto WG$, $c \mapsto cG$ and $A \mapsto G^{-1}AG$. This makes $d^2$ parameters redundant, as in a deep network.
+\item \emph{An origin.} Replace $z$ by $z + s$. The biases $b$, $c$ and $e$ follow. This makes $d$ parameters redundant.
+\item \emph{A factor of the equation.} With an identity skip the equation is $g(z, x) = 0$, and $W \mapsto WM$, $c \mapsto cM$ keeps its solutions for every invertible $M$. With a learned skip, $A \mapsto I - (I - A)M$ follows. This makes $d^2$ parameters redundant. Without a skip only $M = I$ is possible.
+\item \emph{The input.} With an identity skip, replace $z$ by $z + xR$ and $V$ by $V - RU$. The output does not see it if $RD = 0$. This makes $p = \din\max(d - \dout, 0)$ parameters redundant.
+\end{itemize}
+
+\begin{theorem}[One layer per step]\label{thm:main}
+Let $\din \ge 2$ and $m \ge d + 2$. For almost all weights in the sets of \cref{app:setup}, the numbers of redundant parameters are exactly those in the first three rows of \cref{tab:counts}. \prf{prf:main}{app:proof}
+\end{theorem}
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lllc@{}}
+\toprule
+\textbf{One step} & \textbf{Skip} & \textbf{Redundant parameters} & \textbf{Status} \\
+\midrule
+One MLP layer & none & $d^2 + d$ & proven (\cref{thm:main}) \\
+ & learned, $d^2$ parameters & $2d^2 + d$ & proven (\cref{thm:main}) \\
+ & identity & $2d^2 + d + p$ & proven (\cref{thm:main}) \\
+\midrule
+GRU & update gate & $d\,(d + \din + 1)$ & proven (\cref{thm:gru}) \\
+\midrule
+$S \ge 2$ MLP layers & none & $S\,(d^2 + d)$ & measured \\
+ & learned, $S\,d^2$ parameters & $S\,(d^2 + d)$ & measured \\
+ & identity & $d^2 + S\,d + p$ & measured \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Redundant parameters at equilibrium,} for width $d$ and $p = \din\max(d - \dout, 0)$. ``Measured'' means that the free moves make at least so many parameters redundant, and that $12$ small networks have no others (\cref{app:numerics}).}
+\label{tab:counts}
+\end{table}
+
+So an identity skip costs $d^2 + p$ degrees of freedom. One can see where they go. Choose the free moves such that the first $d$ hidden units are $\tanh(z + xV_1)$ and write with the matrix $-I$. Call the weights of the other units $U_2$, $V_2$, $b_2$ and $W_2$. Then the equation says
+\begin{equation}\label{eq:artanh}
+z = \artanh\!\big(c + \sigma(zU_2 + xV_2 + b_2)\,W_2\big) - xV_1 .
+\end{equation}
+So $d$ hidden units only bring the state back. The other $m - d$ units form a network without a skip.
+
+A learned skip gives the same functions as no skip: multiply $W$ and $c$ by $(I - A)^{-1}$, and set $A = 0$. This holds as well for a skip $\alpha z$ with a number $\alpha \ne 1$.
+
+\para{Idea of the proof.} The output is an analytic function of the weights and the input. So it is enough to find one set of weights without further free moves. We take weights for which the equilibrium can be written down: a tiny $U$ without a skip, and \eqref{eq:artanh} with $U_2 = 0$ for the identity skip. Then we let the input be complex. Every hidden unit $\tanh(xv + b)$ has poles on its own family of hyperplanes, and the output can stay the same only if nothing moves at these poles. With the identity skip the state is an $\artanh$. It changes by $\pm i\pi$ when the input goes around a point where the argument is $\pm1$. This separates the motion of the state from the motion of the hidden units.
+
+Networks with sigmoid, softplus, GELU and SiLU have the same numbers in our measurements. A ReLU adds one redundant factor for every hidden unit (\cref{app:numerics}).
+
+\section{Gates}\label{sec:gates}
+
+A gated recurrent unit \citep[GRU;][]{cho2014learning} keeps a part of its state $h \in \R^{1\times d}$ through a gate. One step is
+\begin{equation}\label{eq:gru}
+h \mapsto (1 - \gamma)\odot h + \gamma\odot\tanh\big((\rho\odot h)\,U + xV + b\big),
+\end{equation}
+with the update gate $\gamma = \mathrm{sig}(hU_\gamma + xV_\gamma + b_\gamma)$, the reset gate $\rho = \mathrm{sig}(hU_\rho + xV_\rho + b_\rho)$ and the logistic function $\mathrm{sig}$. At equilibrium $\gamma\odot(\tanh(\cdots) - h) = 0$. As $\gamma > 0$, the gate cancels, and $h = \tanh((\rho\odot h)\,U + xV + b)$ is left.
+
+\begin{theorem}[GRU at equilibrium]\label{thm:gru}
+Let $\din \ge 2$ and $\norm U\,(1 + \frac14\norm{U_\rho}) < 1$. Then every input has exactly one equilibrium. For almost all such weights the redundant parameters are exactly those of the update gate. These are $d\,(d + \din + 1)$ parameters, a third of the cell. \prf{prf:gru}{app:gru}
+\end{theorem}
+
+\Citet{bai2022deep} describe their estimator of optical flow with such a cell, with convolutions as matrices. Their public code applies two GRUs after each other in one step. Then both gates matter: we find no redundant parameter in small networks of this kind. An LSTM has none either in our measurements.
+
+\section{More layers per step, and finitely many steps}\label{sec:more}
+
+\para{More layers.} Let one step apply $S \ge 2$ MLP layers with identity skips, $z_1 = z + g_1(z, x)$, $z_2 = z_1 + g_2(z_1, x)$ and so on. At equilibrium the sum $g_1(z, x) + g_2(z_1, x) + \cdots$ is zero. It cannot be multiplied by a matrix $M$, because the second layer reads $z + g_1(z, x)$. The skips still tie the bases of the $S$ hidden states together, which removes $(S - 1)\,d^2$ redundant parameters. Learned skips add $S\,d^2$ parameters, and all of them are degrees of freedom. The same happens when an attention layer and an MLP follow each other. An attention layer and an MLP side by side count as one layer, and an identity skip around both cancels (\cref{app:further}).
+
+\para{Normalization.} With RMSNorm behind the only layer, the step is $z \mapsto N(z + g(z, x))$. This skip does not cancel, and the number of redundant parameters is the same with and without it (\cref{app:further}). With RMSNorm in front of the only layer and an identity skip, the equation is $g(N(z), x) = 0$. These are $d$ equations for the direction of $z$, which has $d - 1$ free numbers. So for almost all weights, almost no input has an equilibrium. In looped pre-norm transformers with more layers per step, \citet{movahedi2026fixed} see growing states, and they scale the skips by factors below $1$. Such skips do not cancel.
+
+\para{Finitely many steps.} After $T$ steps from $z = 0$ the network is a deep network with shared weights. Only the $d^2$ parameters of the basis are then redundant in our measurements. The others act through the distance from the equilibrium, and their singular values sink with it (\cref{fig:spectra}b). In this example their median is $4\cdot10^{-4}$ after $2$ steps and $3\cdot10^{-13}$ after $16$ steps.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/spectra.pdf}
+\caption{\textbf{The skip costs $d^2 = 16$ degrees of freedom at equilibrium.} Singular values of the Jacobian for networks with $d = 4$, medians of $20$ random networks. (a) Bands: range. Numbers: functional dimension. (b) Steps from $z = 0$. At equilibrium $20$ more singular values vanish.}
+\label{fig:spectra}
+\end{figure}
+
+\section{Removing the redundant parameters}\label{sec:remove}
+
+\para{The formula.} Choose $d$ hidden units, put them first, and write $U = [U_1\;U_2]$ and $W = [W_1; W_2]$ for the two groups of units. With an identity skip, multiply $W$ and $c$ by $-W_1^{-1}$. Then take $zU_1 + b_1$ as the new state. For $d = 2$ and $m = 5$ the parameters of the five hidden units become
+\begin{center}
+\begin{tikzpicture}
+\matrix[entb] (A) {\ast & \ast & \ast & \ast & \ast \\ \ast & \ast & \ast & \ast & \ast \\ \ast & \ast & \ast & \ast & \ast \\ \ast & \ast & \ast & \ast & \ast \\ \ast & \ast & \ast & \ast & \ast \\};
+\matrix[entb, right=24mm of A] (B) {|[fx]| 1 & |[fx]| 0 & \ast & \ast & \ast \\ |[fx]| 0 & |[fx]| 1 & \ast & \ast & \ast \\ |[fx]| 0 & |[fx]| 0 & \ast & \ast & \ast \\ |[fx]| {-1} & |[fx]| 0 & \ast & \ast & \ast \\ |[fx]| 0 & |[fx]| {-1} & \ast & \ast & \ast \\};
+\foreach \m in {A,B}{\node[left=1mm of \m-1-1, yshift=-2.1mm, font=\scriptsize] {$U$}; \node[left=1mm of \m-3-1, font=\scriptsize] {$b$}; \node[left=1mm of \m-4-1, yshift=-2.1mm, font=\scriptsize] {$W^\top$};}
+\draw[->, thick] ([xshift=4mm]A.east) -- ([xshift=-10mm]B.west);
+\end{tikzpicture}
+\end{center}
+with one column for each unit. The shaded entries need no storage. These are the $2d^2 + d = 10$ entries of \cref{thm:main}. If $d > \dout$, the move $z \mapsto z + xR$ also makes $d - \dout$ columns of $V$ zero. Without a skip only $U$ and $b$ get fixed entries. In $39$ small networks the outputs change by at most $10^{-15}$ of the largest one. The Jacobian in the other entries has full rank, so nothing that is left is redundant.
+
+\para{A trained network.} We trained a network with one layer and an identity skip on MNIST, with $d = 32$, $m = 128$ and a softmax. It has $109{,}034$ parameters and gets $98.1$ percent of the test images right. We remove $20{,}145$ parameters, or $18.5$ percent. The equilibria of the smaller network, computed from scratch, give the same digit on all $10{,}000$ test images. The logarithms of the probabilities change by at most $3\cdot10^{-15}$ of the largest one in double precision, and by $2\cdot10^{-6}$ in single precision.
+
+\para{Monotone networks.} In the networks of \citet{winston2020monotone} the activation writes the state, $z = \sigma(zW + xV + b)$. A tanh then fixes the basis, and no parameter is redundant (\cref{app:further}). To guarantee an equilibrium they set $W = (1 - \mu)I - A^\top A + B - B^\top$ with $\mu > 0$ and two trained square matrices $A$ and $B$. They note that this form has more parameters than needed, and that triangular $A$ and $B$ would do. \Cref{tab:published} counts the surplus. On their released network for MNIST we removed all $7{,}831$ redundant parameters, and all $10{,}000$ test images keep their digit.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Network} & \textbf{Parameters} & \textbf{Redundant} & \textbf{Share} \\
+\midrule
+MNIST, fully connected, $87$ units & $84{,}313$ & $7{,}831$ & $9.3$\% \\
+CIFAR-10, one resolution, $81$ channels & $172{,}218$ & $37{,}993$ & $22.1$\% \\
+CIFAR-10, one resolution, $200$ channels & $853{,}612$ & $212{,}804$ & $24.9$\% \\
+CIFAR-10, three resolutions, up to $60$ channels & $170{,}194$ & $49{,}850$ & $29.3$\% \\
+CIFAR-10, three resolutions, up to $128$ channels & $1{,}014{,}546$ & $238{,}602$ & $23.5$\% \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Redundant parameters of the monotone networks} of \citet{winston2020monotone}, with their softmax. The last four use convolutions. For them we count free moves, and $7$ small networks of the same form have no other redundant parameters. The last two also have weights for pixels that are always zero (\cref{app:further}).}
+\label{tab:published}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+
+\para{The skip belongs to the solver.} With one layer per step, a skip or a gate changes the path to the equilibrium and leaves the equilibrium in place. \Citet{cho2014learning} compare the update gate with a leaky integrator. Damping by a factor is a standard tool of solvers, because it keeps the fixed points \citep{movahedi2026fixed}. A solver can do this without trained parameters. Without the skip, the same number of parameters has at least $d^2$ more degrees of freedom.
+
+\para{Earlier results.} \citet{elghaoui2021implicit} study the rule $z = \sigma(zW + xV)$. They note that the state can be permuted, and rescaled when $\sigma$ is positively homogeneous. They ask for representations of smallest size. Our counts hold for the parameters of a given architecture, and they explain what its skips do.
+
+\para{Scope.} The theorems treat almost all weights in sets where the equilibrium is unique, a linear readout, and layers that all read the input. For attention, convolutions, and more layers per step we have measurements. The functional dimension does not measure quality, and redundant parameters can help the training.
+
+\para{Future work.} We do not prove that nothing else is redundant when a step has more than one layer. We also do not know how a solver with its own damping compares with a trained skip or gate.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{appendix}
+
+\end{document}
