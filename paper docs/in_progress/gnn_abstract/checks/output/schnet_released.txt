@@ -1,0 +1,15 @@
+trained models of the authors for QM9: parameters | redundant | largest change of an output, divided by the largest output
+   dipole_moment                455,809 | 54,272 = 11.9 % | 2e-13
+   electronic_spatial_extent    455,809 | 54,272 = 11.9 % | 9e-14
+   energy_U                     455,809 | 54,272 = 11.9 % | 8e-13
+   energy_U0                    455,809 | 54,272 = 11.9 % | 4e-13
+      400 molecules of QM9: mean absolute error 5.2 meV before and 5.2 meV after, median 3.3 meV; largest change of an energy 2e-12 eV
+      rows of the table for elements that QM9 does not contain: standard deviation 1.003; start of the training: 1
+   enthalpy_H                   455,809 | 54,272 = 11.9 % | 3e-13
+   free_energy                  455,809 | 54,272 = 11.9 % | 4e-14
+   gap                          455,809 | 54,272 = 11.9 % | 9e-13
+   heat_capacity                455,809 | 54,272 = 11.9 % | 1e-13
+   homo                         455,809 | 54,272 = 11.9 % | 2e-13
+   isotropic_polarizability     455,809 | 54,272 = 11.9 % | 3e-14
+   lumo                         455,809 | 54,272 = 11.9 % | 3e-14
+   zpve                         455,809 | 54,272 = 11.9 % | 6e-14

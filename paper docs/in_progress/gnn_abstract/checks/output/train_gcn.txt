@@ -1,0 +1,8 @@
+citeseer: 10 trained networks, 1000 test nodes, 59,344 parameters, 14 s
+   accuracy of the GCN             71.0 +- 0.5 %
+   table of 2950 x 5 = 14,750 numbers: accuracy 71.0 +- 0.5 %, largest change of a probability 6e-16
+   linear model: accuracy 71.0 +- 0.5 %, same class as the GCN at 99.99 % of the 3327 nodes (least 99.97 %); change of a probability: mean 1e-05, largest 4e-03
+cora: 10 trained networks, 1000 test nodes, 23,040 parameters, 9 s
+   accuracy of the GCN             81.2 +- 0.6 %
+   table of 2554 x 6 = 15,324 numbers: accuracy 81.2 +- 0.6 %, largest change of a probability 7e-16
+   linear model: accuracy 81.3 +- 0.6 %, same class as the GCN at 99.53 % of the 2708 nodes (least 99.26 %); change of a probability: mean 2e-03, largest 8e-02

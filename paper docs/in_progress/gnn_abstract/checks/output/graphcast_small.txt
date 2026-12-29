@@ -1,0 +1,4 @@
+d = 4, 3 steps: 1132 parameters, rank 819 (7e-10 | 6e-17): 313 redundant, counted 90 + 223 = 313, fixed by the reduction 313, change of the outputs 3e-15   ok   18 s
+d = 4, 4 steps: 1276 parameters, rank 945 (1e-10 | 3e-16): 331 redundant, counted 90 + 241 = 331, fixed by the reduction 331, change of the outputs 7e-14   ok   25 s
+d = 5, 3 steps: 1644 parameters, rank 1231 (2e-12 | 1e-16): 413 redundant, counted 127 + 286 = 413, fixed by the reduction 413, change of the outputs 7e-15   ok   31 s
+d = 6, 3 steps: 2248 parameters, rank 1724 (2e-12 | 5e-17): 524 redundant, counted 170 + 354 = 524, fixed by the reduction 524, change of the outputs 1e-15   ok   46 s

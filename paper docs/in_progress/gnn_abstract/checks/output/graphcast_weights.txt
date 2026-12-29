@@ -1,0 +1,7 @@
+sum of the step sizes 150.003, weight decay multiplies by 3.056e-07
+M0.w0      241152 numbers: standard deviation 1.237e-08, start x decay 1.235e-08;  largest 2.808e-08, start x decay 2.808e-08
+Mx.w0      262144 numbers: standard deviation 1.187e-08, start x decay 1.188e-08;  largest 2.702e-08, start x decay 2.701e-08
+Mx.w1      262144 numbers: standard deviation 1.190e-08, start x decay 1.188e-08;  largest 2.702e-08, start x decay 2.701e-08
+Mout.w1    116224 numbers: standard deviation 1.188e-08, start x decay 1.188e-08;  largest 2.702e-08, start x decay 2.701e-08
+never: 881664 numbers, median 8.73e-09, histogram of log10 from -12 in steps of 0.25: 89 83 121 247 418 799 1325 2379 4149 7479 13320 23299 41757 73017 125946 200693 250401 136142 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+act: 35493888 numbers, median 9.28e-03, histogram of log10 from -12 in steps of 0.25: 0 0 0 0 0 0 0 0 2 0 2 5 7 11 16 24 32 62 93 199 377 677 1125 2028 3438 5718 10242 17879 31339 55009 98088 169471 279389 433013 645491 1016559 1689287 2861199 4617056 6802834 8084607 5960772 2229703 413786 53150 8743 2055 321 49 30 0 0

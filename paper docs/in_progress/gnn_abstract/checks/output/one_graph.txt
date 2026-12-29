@@ -1,0 +1,25 @@
+
+texas: 183 nodes, 279 edges, 1703 features, 5 classes; 27,328 parameters of the GCN with 16 hidden units, 732 output numbers
+   182 different directions of the nonzero rows of S X, of rank 173 (1e-03 | 8e-17);  rank S P = 173 (5e-03 | 4e-16);  rank S S X = 173 (2e-05 | 8e-17)
+   bound 692: at least 26,636 redundant = 97.5 %;  linear model 692 of 8,515 parameters
+   measured, units active on 80 % of the rows: rank 692 (2e-01 | 0e+00), 0 directions with fewer than 4 active units: 26,636 redundant = 97.5 %   0 s
+
+cornell: 183 nodes, 277 edges, 1703 features, 5 classes; 27,328 parameters of the GCN with 16 hidden units, 732 output numbers
+   181 different directions of the nonzero rows of S X, of rank 175 (2e-04 | 7e-17);  rank S P = 175 (1e-03 | 9e-17);  rank S S X = 175 (7e-07 | 8e-17)
+   bound 700: at least 26,628 redundant = 97.4 %;  linear model 700 of 8,515 parameters
+   measured, units active on 80 % of the rows: rank 700 (3e-01 | 0e+00), 0 directions with fewer than 4 active units: 26,628 redundant = 97.4 %   0 s
+
+wisconsin: 251 nodes, 450 edges, 1703 features, 5 classes; 27,328 parameters of the GCN with 16 hidden units, 1,004 output numbers
+   246 different directions of the nonzero rows of S X, of rank 238 (2e-04 | 8e-17);  rank S P = 240 (1e-03 | 9e-17);  rank S S X = 238 (8e-07 | 9e-17)
+   bound 960: at least 26,368 redundant = 96.5 %;  linear model 952 of 8,515 parameters
+   measured, units active on 80 % of the rows: rank 960 (2e-02 | 0e+00), 0 directions with fewer than 4 active units: 26,368 redundant = 96.5 %   1 s
+
+citeseer: 3327 nodes, 4552 edges, 3703 features, 6 classes; 59,344 parameters of the GCN with 16 hidden units, 16,635 output numbers
+   2985 different directions of the nonzero rows of S X, of rank 2937 (1e-05 | 8e-17);  rank S P = 2950 (2e-04 | 5e-16);  rank S S X = 2937 (2e-08 | 4e-16)
+   bound 14,750: at least 44,594 redundant = 75.1 %;  linear model 14,685 of 22,218 parameters
+   measured, units active on 80 % of the rows: rank 14,750 (6e-04 | 0e+00), 0 directions with fewer than 5 active units: 44,594 redundant = 75.1 %   331 s
+
+cora: 2708 nodes, 5278 edges, 1433 features, 7 classes; 23,040 parameters of the GCN with 16 hidden units, 16,248 output numbers
+   2575 different directions of the nonzero rows of S X, of rank 1431 (2e-03 | 4e-16);  rank S P = 2554 (3e-05 | 2e-16);  rank S S X = 1431 (5e-04 | 4e-16)
+   bound 15,324: at least 7,716 redundant = 33.5 %;  linear model 8,586 of 10,031 parameters
+   measured, units active on 80 % of the rows: rank 15,324 (2e-03 | 0e+00), 0 directions with fewer than 6 active units: 7,716 redundant = 33.5 %   323 s

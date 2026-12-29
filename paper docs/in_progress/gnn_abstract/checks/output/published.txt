@@ -1,0 +1,27 @@
+used on many graphs                                                                        parameters  redundant   share   change by the reduction
+GCN        Cora sizes: 1,433 features, 16 hidden units, 7 classes                              23,040        32    0.1 %   7e-16   0 s
+GAT        protein graphs: heads 4 x 256, 4 x 256, 6 x 121                                  2,901,150     1,643    0.1 %   4e-16   0 s
+GIN        molecules (MUTAG): 4 layers with 64 units                                           31,192     1,808    5.8 %   1e-15   0 s
+MPNN       molecules (QM9): states of 50 numbers, edge networks with 4 layers of 50           359,106     5,600    1.6 %   4e-12   0 s
+GraphSAGE  posts on Reddit: 602 features, 2 x 128 units per layer, 41 classes                 230,185    16,770    7.3 %   6e-16   0 s
+SchNet     molecules (QM9): 128 features, 6 interactions, table of 100 elements, 5 used       455,809    54,272   11.9 %   3e-13   0 s
+EGNN       molecules (QM9): 128 features, 7 layers, 5 elements                                745,224    82,816   11.1 %   3e-14   0 s
+GraphCast  weather: 512 features, 16 steps on the mesh, 474 inputs, 227 outputs            36,727,238 1,849,362    5.0 %   of these 1,146,595 never act = 3.1 %
+
+used on one graph                       parameters | numbers in the output, nodes x (classes - 1) | redundant at least
+   GCN, 16 units          Cora             23,040 |      16,248 |         6,792 = 29.5 %
+   GAT, 8 heads x 8       Cora             92,391 |      16,248 |        76,143 = 82.4 %
+   APPNP, 64 units        Cora             92,160 |      16,248 |        75,912 = 82.4 %
+   GCNII, 64 layers x 64  Cora            354,375 |      16,248 |       338,127 = 95.4 %
+   GCN, 16 units          Citeseer         59,344 |      16,635 |        42,709 = 72.0 %
+   GAT, 8 heads x 8       Citeseer        237,604 |      16,635 |       220,969 = 93.0 %
+   APPNP, 64 units        Citeseer        237,376 |      16,635 |       220,741 = 93.0 %
+   GCNII, 32 layers x 256 Citeseer      3,046,918 |      16,635 |     3,030,283 = 99.5 %
+   GCN, 16 units          Pubmed            8,048 |      39,434 | no statement
+   GAT, 8 heads x 8       Pubmed           33,832 |      39,434 | no statement
+   APPNP, 64 units        Pubmed           32,192 |      39,434 | no statement
+   GCNII, 16 layers x 256 Pubmed        1,177,603 |      39,434 |     1,138,169 = 96.7 %
+   R-GCN, 16 units        AIFB         12,068,784 |      24,855 |    12,043,929 = 99.8 %
+   R-GCN, 16 units, 30 bases MUTAG        11,352,900 |      23,644 |    11,329,256 = 99.8 %
+   R-GCN, 16 units, 40 bases BGS         213,678,640 |     333,845 |   213,344,795 = 99.8 %
+   R-GCN, 10 units, 40 bases AM          666,731,360 |  16,667,640 |   650,063,720 = 97.5 %

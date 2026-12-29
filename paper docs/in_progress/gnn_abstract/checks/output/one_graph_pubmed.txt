@@ -1,0 +1,4 @@
+
+pubmed: 19717 nodes, 44324 edges, 500 features, 3 classes; 8,048 parameters of the GCN with 16 hidden units, 39,434 output numbers
+   rank S S X = 500 (1e-02 | 0e+00);  linear model 1,000 of 1,500 parameters
+   measured: rank 8,016 (7e-04 | 2e-09): 32 redundant = 0.4 %, on all graphs 32   38 s

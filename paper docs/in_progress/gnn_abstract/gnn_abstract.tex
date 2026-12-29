@@ -1,0 +1,222 @@
+\documentclass[10pt]{article}
+% Layout of the companion extended abstract: single column, 10pt Times, 5.5in x 9in text block.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements: Theorem 1, Corollary 2, ...
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+
+% At the end of a statement: a link to its proof.
+\newcommand{\prf}[2]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil{\normalfont\small[\hyperref[#1]{Proof: App.~\ref*{#2}}]}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newcommand{\prfanchor}[1]{\phantomsection\label{#1}}
+
+% A page that holds only a table starts at the top.
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\title{\Large\bfseries Graph Neural Networks Have Few Redundant Parameters,\\ Except on a Single Graph\\[2pt]{\normalsize\mdseries Draft of 29 December 2026}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+Graph neural networks classify papers, predict the energies of molecules and forecast the weather. They are compared by their accuracy and by their numbers of parameters. How many of these parameters does the function need? Here we show that only $0.1$ to $12$ percent are redundant in eight well-known networks that are used on many graphs. The reasons are free bases of hidden states, inputs with few different values, and parameters that never act. In the weather model GraphCast $1.1$ million parameters never act. With random numbers in their place, a real forecast stays the same in every bit. On a single graph, a network is only a table with a row for every node. There up to $99.8$ percent are redundant, and on one citation graph the classical graph convolutional network is almost a linear model. Networks can now be compared by the parameters that their functions need.
+\end{abstract}
+\vspace{-0.6\baselineskip}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/shares.pdf}
+\caption{\textbf{Redundant parameters of well-known graph networks, by reason.} They can be removed without changing the function. Gray: the task or graph, and the number of parameters (k: thousand, M: million). The shares are lower bounds.}
+\label{fig:shares}
+\end{figure}
+\vspace{-1.0\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+A graph neural network computes a state for every node of a graph. In every layer, a node receives messages from its neighbors and updates its state. Such networks classify the papers of a citation network \citep{kipf2017gcn,velickovic2018gat}, predict energies of molecules \citep{gilmer2017mpnn,schutt2017schnet} and forecast the weather \citep{lam2023graphcast}.
+
+They are compared by their accuracy and by their numbers of parameters. How many parameters does the function need? We call parameters \emph{redundant} if they can be removed without changing the function of the network. This depends on the graphs that the network sees. A network for molecules sees many graphs. For a citation network there is often only one graph. The network learns the classes of some nodes there, and predicts the others.
+
+\begin{itemize}
+\item \textbf{On many graphs, few parameters are redundant:} $0.1$ to $12$ percent in eight well-known networks (\cref{fig:shares}).
+\item \textbf{There are three reasons:} free bases and scales, few different inputs, and parameters that never act (\cref{sec:reasons}).
+\item \textbf{In GraphCast, $1.1$ million parameters never act.} They still look like the random numbers of the start, shrunk by weight decay (\cref{sec:graphcast}).
+\item \textbf{On one graph, often most parameters are redundant,} up to $99.8$ percent. There the graph convolutional network is a table, and on some graphs it is a linear model (\cref{sec:one}).
+\item \textbf{Formulas remove the redundant parameters.} In released GraphCast and SchNet models the outputs stay the same up to rounding.
+\end{itemize}
+
+\section{What can be redundant}\label{sec:reasons}
+
+\para{Counting.} The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}. We also call it the number of degrees of freedom. The number of redundant parameters is the number of parameters minus this rank. An input is a graph with numbers at its nodes and edges, the \emph{features}.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{Between the two matrices} & \textbf{What is free} & \textbf{Redundant} \\
+\midrule
+nothing, or a sum or mean over neighbors & the basis & $d^2$ \\
+a normalization to length $1$ & a rotation and one scale & $d\,(d-1)/2 + 1$ \\
+batch normalization with gains and offsets, then ReLU & three numbers for every unit & $3d$ \\
+ReLU & one scale for every unit & $d$ \\
+ELU, SiLU or a gate & nothing & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{What is free between two matrices.} One matrix writes a state of $d$ numbers, and one matrix reads it.}
+\label{tab:free}
+\end{table}
+
+\para{A free basis or scale.} Let a matrix $W$ write a state $h = xW$, and let only the matrix $R$ read it, as $hR$. Then $WG$ and $G^{-1}R$ give the same function for every invertible matrix $G$. A sum or mean over neighbors does not change this, because it treats all numbers of a state in the same way. What else stands between the two matrices decides how much is free (\cref{tab:free}). If the state passes through identity skip connections, all layers share one basis. Then it is free only once in the whole network.
+
+\para{Few different inputs.} In a network for molecules, an atom starts with a row of $d$ numbers that depends only on its element. For the elements H, C, N, O and F these are five rows. A matrix with $d$ rows and $d$ columns that reads them matters only through five products. These are $5d$ numbers, and the matrix stores $d^2$. A single graph is the extreme case, because the whole network sees only one input there (\cref{sec:one}).
+
+\para{Parameters that never act.} Some parameters multiply numbers that are always zero. Others compute a state that nobody reads.
+
+\section{Networks for many graphs}\label{sec:many}
+
+We count the redundant parameters of eight networks: GCN \citep{kipf2017gcn}, GraphSAGE \citep{hamilton2017graphsage}, GAT \citep{velickovic2018gat}, GIN \citep{xu2019gin}, MPNN \citep{gilmer2017mpnn}, SchNet \citep{schutt2017schnet}, EGNN \citep{satorras2021egnn} and GraphCast \citep{lam2023graphcast}. We take the layers from the public codes, and the sizes from the publications and codes (\cref{app:networks}).
+
+\begin{theorem}[Many graphs]\label{thm:many}
+For almost all weights, at least the parameters of \cref{tab:many} are redundant. \prf{prf:many}{app:networks}
+\end{theorem}
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+\textbf{Network} & \textbf{Redundant} & \textbf{Where they are} \\
+\midrule
+SchNet & $54{,}272$ & five elements $15{,}744$; rows for other elements $12{,}160$; basis and scales $26{,}368$ \\
+EGNN & $82{,}816$ & five elements $49{,}024$; bases and biases $33{,}792$ \\
+GraphSAGE & $16{,}770$ & rotations of the last state $16{,}256$; scales and softmax $514$ \\
+GIN & $1{,}808$ & batch normalizations with ReLU $1{,}536$; biases and softmax $272$ \\
+GraphCast & $1{,}849{,}362$ & never act $1{,}146{,}595$; rotations $651{,}525$; scales and offsets $51{,}242$ \\
+MPNN & $5{,}600$ & basis of the messages $5{,}000$; scales of ReLU units $600$ \\
+GAT & $1{,}643$ & biases that are added to each other $1{,}643$ \\
+GCN & $32$ & scales of ReLU units $16$; softmax $16$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Where the redundant parameters are.} The networks have the sizes of \cref{fig:shares}. All these parameters are proven to be redundant (\cref{thm:many}).}
+\label{tab:many}
+\end{table}
+
+We do not prove that there are no others. In $31$ small networks with random weights we measured the rank of the Jacobian, and it leaves exactly the counted parameters redundant (\cref{app:numerics}).
+
+\para{Molecules.} SchNet and EGNN have the largest shares, mainly because their atoms start with only five different rows. SchNet takes these rows from a table with $100$ rows, and the data set QM9 \citep{ramakrishnan2014qm9} never uses $95$ of them. We removed the redundant parameters from the $12$ trained models for QM9 that the authors of SchNet published\footnote{\url{http://www.quantum-machine.org/datasets/trained_schnet_models.zip}}. For $400$ molecules the energies change by at most $2\cdot10^{-12}$ eV. Their mean error stays at $5.2$ meV.
+
+\para{Normalizations.} GraphSAGE scales every last state to length $1$. A rotation keeps the length, so rotations are free there. GIN has a batch normalization in front of every ReLU. This leaves three redundant numbers for each of its $512$ units.
+
+\para{Almost nothing.} In GAT, the activation ELU and the softmax of the attention leave nothing free. Its redundant parameters are biases that are added to each other. In a GCN, every hidden unit has one free scale. The softmax at the end does not see a common shift of all classes.
+
+\section{GraphCast}\label{sec:graphcast}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/graphcast.pdf}
+\caption{\textbf{In GraphCast, $1.1$ million parameters never act (gold).} (a) The network, with the numbers of these parameters (M: million). (b) The absolute values of the numbers in the released file. Both histograms have the same area.}
+\label{fig:graphcast}
+\end{figure}
+
+\para{The network.} GraphCast computes the weather of the whole globe six hours later. It brings the weather from a fine grid to a coarser mesh, sends messages on the mesh in $16$ steps, and brings the result back to the grid (\cref{fig:graphcast}a). Every state has $512$ numbers.
+
+\para{Three parts never act.}
+\begin{itemize}
+\item \emph{Zeros.} The nodes of the grid and of the mesh have $474$ inputs each. A node of the mesh has only the three numbers of its place, and the code adds $471$ zeros. So $471$ rows of a matrix multiply zeros.
+\item \emph{A last update of the mesh.} The decoder has weights for it, but the forecast does not use the result. The paper says that the mesh nodes ``won't play any role from this point on''.
+\item \emph{Output layers for the mesh.} Nobody reads their results, and the public code does not build them.
+\end{itemize}
+Together these are $1{,}146{,}595$ of $36{,}727{,}238$ parameters. The paper reports $36.7$ million, which fits only if all of them are counted.
+
+\para{They still look like the random start.} No gradient reaches these weights, so only the weight decay changes them. Over the published training schedule it multiplies them by $3.1\cdot10^{-7}$. The random numbers of the start times this factor agree with the numbers in the file: the standard deviations and the largest values differ by less than $0.2$ percent (\cref{fig:graphcast}b).
+
+\para{A forecast with random numbers.} In the smallest released model we replaced these weights by standard normal random numbers. Then we ran the authors' code on the real weather of 1 January 2022. The forecast is the same in every bit.
+
+\para{Bases and scales.} Another $702{,}767$ parameters are redundant because of free rotations, scales and offsets at the layer normalizations (\cref{app:graphcast}). We removed all redundant parameters from the three released models, $3.7$ to $4.4$ percent of the numbers in the files. In the forecast above, the temperatures then change by at most $6\cdot10^{-5}$ K, because the code computes in 32 bit. The error of this forecast is $0.5$ K.
+
+\section{Networks for one graph}\label{sec:one}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/one_graph.pdf}
+\caption{\textbf{On one graph, a GCN is a table.} (a) The matrices of a GCN for the papers of Citeseer, and a table with the same outputs. (b) Degrees of freedom of the linear model of \cref{thm:one}, in percent of those of the GCN with $16$ hidden units.}
+\label{fig:one}
+\end{figure}
+
+Many benchmarks consist of one graph. The function of a network is then the list of its outputs on this graph.
+
+Let the graph have $n$ nodes with $F$ features each, and $C$ classes. The $C$ probabilities of a node add up to $1$, so there are $n(C - 1)$ free output numbers. Let $X \in \R^{n\times F}$ hold the features. A GCN with $h$ hidden units computes the class probabilities
+\begin{equation}\label{eq:gcn}
+\mathrm{softmax}\big(S\,\mathrm{ReLU}(SXW_0)\,W_1\big), \qquad W_0 \in \R^{F\times h}, \;\; W_1 \in \R^{h\times C} .
+\end{equation}
+The matrix $S \in \R^{n\times n}$ takes weighted sums over every node and its neighbors. Row $v$ of $SX$ holds the sums for node $v$. Two nodes have the same \emph{direction} if their rows are positive multiples of each other. Let the nonzero rows have $m$ different directions. We write $SX = PQ$, where the rows of $Q \in \R^{m\times F}$ are the directions, and $P \in \R^{n\times m}$ gives every node its multiple of one of them.
+
+\begin{theorem}[One graph]\label{thm:one}
+Let a network compute the probabilities of $C$ classes for the $n$ nodes of one graph.
+\begin{enumerate}
+\item It has at most $n(C - 1)$ degrees of freedom. With $N$ parameters, at least $N - n(C-1)$ are redundant.
+\item The GCN \eqref{eq:gcn} has the outputs $\mathrm{softmax}(SPY)$ with a table $Y \in \R^{m\times C}$. So it has at most $(C - 1)\rank(SP)$ degrees of freedom, for every $h$.
+\item Let $X$ have no negative entries, and let $h \ge C$. Then every linear model $\mathrm{softmax}(S^2XW)$ with $W \in \R^{F\times C}$ has the outputs of a GCN \eqref{eq:gcn}. The linear model has $(C - 1)\rank(S^2X)$ degrees of freedom. If $\rank(S^2X) = \rank(SP)$, every GCN \eqref{eq:gcn} has the outputs of a linear model. \prf{prf:one}{app:one}
+\end{enumerate}
+\end{theorem}
+
+\para{A GCN is a table.} The graph Citeseer has $3{,}327$ papers, $3{,}703$ words as features and $6$ classes. A GCN with $16$ hidden units has $59{,}344$ parameters there. By \cref{thm:one} a table with $2{,}950\cdot5 = 14{,}750$ numbers gives the same outputs (\cref{fig:one}a). The measured rank of the Jacobian is the same number. So $75$ percent of the parameters are redundant. For the graph Cora it is $33$ percent. The graph Pubmed has many nodes and only $500$ features. There $32$ of $8{,}048$ parameters are redundant, as many as on many graphs.
+
+\para{Larger networks.} The first part of \cref{thm:one} holds for every network. For Citeseer, GAT has $237{,}604$ parameters and GCNII \citep{chen2020gcnii} $3.0$ million, for $16{,}635$ free output numbers. For the knowledge graph AIFB, the R-GCN \citep{schlichtkrull2018rgcn} has $12.1$ million parameters and $24{,}855$ free output numbers. So at least $93$ to $99.8$ percent are redundant in these networks (\cref{tab:one}).
+
+\para{Almost a linear model.} If a graph has more features than nodes, a linear model can already fit almost every table. On Texas and Cornell, two graphs of web pages \citep{pei2020geomgcn}, the two ranks of \cref{thm:one} are equal. There every GCN \eqref{eq:gcn} is a linear model. On Citeseer the linear model has $99.6$ percent of the degrees of freedom of the GCN (\cref{fig:one}b). We trained ten GCNs on Citeseer and ten on Cora, and replaced each by the linear model that fits its table best. The class stays the same for $99.99$ percent of the papers of Citeseer and for $99.5$ percent of Cora. The accuracy stays at $71.0$ percent on Citeseer, and goes from $81.2$ to $81.3$ percent on Cora.
+
+\Citet{wu2019sgc} trained such linear models directly. On Citeseer they are slightly more accurate than GCNs, which the authors explain by fewer parameters and less overfitting. By \cref{thm:one} the functions of these linear models are also functions of GCNs, and the degrees of freedom are almost the same there. So the difference comes from the training.
+
+\section{Discussion}\label{sec:discussion}
+
+\para{Comparing numbers of parameters.} On many graphs, the published numbers are close to the degrees of freedom. On one graph they can be far away. On Cora the GCNII has $354{,}375$ parameters, and no network has more than $16{,}248$ degrees of freedom. Above this size, more parameters do not give more degrees of freedom.
+
+\para{The design can avoid them.} The following changes keep every function of the networks. A network for few elements can store its first matrices as one row for every element. GraphCast can leave out the inputs that are always zero and the last layers of the mesh. Where biases are added to each other, one is enough.
+
+\para{Were these parameters known?} In part. The free scale of a ReLU unit is well known \citep{rolnick2020reverse,buithimai2020functional}. \Citet{wu2019sgc} remove the activations of GCNs, and then merge the matrices. On one fixed graph, \citet{shirzad2026memory} replace a part of graph transformers by the numbers that it computes, and the outputs stay the same. \Citet{degraeve2022rgcn} leave all weights of R-GCNs random, and compete with trained ones on several knowledge graphs. \Citet{huang2021correct} combine linear models or small networks with label propagation. On nine graphs they come close to the best graph networks or outperform them, with $75$ to $99$ percent fewer parameters. The code of GraphCast says that it adds the zeros, and its paper says that the mesh nodes play no role at the end. We found no earlier mention of the parameters that belong to them. We add the counts, the proofs and the reduction of released models.
+
+\para{Scope.} Our counts are lower bounds. That nothing else is redundant is measured, on small networks and for the GCN on six graphs. The counts describe the functions of a network. Redundant parameters can still help the training. If a network that was trained on one graph is used on another one, the counts for many graphs hold. We left out graph transformers.
+
+\para{Future work.} We have not trained networks without the redundant parameters. For most networks on one graph we only know a lower bound.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{appendix}
+
+\end{document}

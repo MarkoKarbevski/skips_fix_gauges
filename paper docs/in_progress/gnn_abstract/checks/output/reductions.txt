@@ -1,0 +1,29 @@
+small networks: parameters, fixed entries, count, largest change of an output
+   gcn                                 32      8      8   6e-16  ok
+   gcn      F=4 h=6 C=4                48     12     12   4e-16  ok
+   sage                               131     30     30   5e-16  ok
+   sage     d=3                        87     20     20   6e-16  ok
+   sage     softmaxed=False           131     21     21   5e-16  ok
+   gat                                 81      7      7   2e-15  ok
+   gat      H=3 d=2                    83      8      8   4e-16  ok
+   gat_ppi                            210     15     15   4e-16  ok
+   gat_ppi  H=3 d=2 Hout=3            243     21     21   4e-16  ok
+   gin                                202     94     94   3e-15  ok
+   gin      layers=2 h=5              182     78     78   1e-15  ok
+   ggnn                               226     32     32   3e-15  ok
+   ggnn     d=3 bonds=3               149     18     18   4e-15  ok
+   mpnn                               363     27     27   1e-15  ok
+   mpnn     e=5                       399     31     31   6e-15  ok
+   mpnn     h=4                       373     28     28   1e-15  ok
+   rgcn                                80     20     20   5e-16  ok
+   rgcn     B=3 relations=7           126     34     34   3e-15  ok
+   schnet                             225     60     60   3e-14  ok
+   schnet   T=3                       325     68     68   4e-15  ok
+   schnet   d=6 rows=2                433    114    114   5e-15  ok
+   schnet   d=5 types=3 rows=4        325     85     85   2e-15  ok
+   egnn                               335     84     84   9e-16  ok
+   egnn     T=3                       456     88     88   4e-15  ok
+   egnn     T=3 d=5                   674    135    135   3e-14  ok
+   gcnii                               87     13     13   7e-16  ok
+   gcnii    d=5 L=4                   148     16     16   5e-16  ok
+all as counted

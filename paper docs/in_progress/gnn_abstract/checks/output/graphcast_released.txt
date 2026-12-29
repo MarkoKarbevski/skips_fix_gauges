@@ -1,0 +1,35 @@
+parameters: in the file | never act | basis | all redundant    change: largest difference of an output number divided by the largest output number
+full         36,464,582 | 883,939 | 702,767 (counted 702,767) | 1,586,706 = 4.4 %    change 5e-12, after rounding to 32 bit 2e-07; every fixed entry is 0 or 1   21 s
+             with both layers that turn mesh nodes into numbers: 36,727,238 parameters, 1,146,595 never act, 1,849,362 redundant = 5.0 %
+             M0.w0, inputs that are zero      241,152 numbers, largest 2.8e-08
+             Mout.b1                              227 numbers, largest 0.0e+00
+             Mout.w1                          116,224 numbers, largest 2.7e-08
+             Mx.offset                            512 numbers, largest 0.0e+00
+             Mx.scale                             512 numbers, largest 1.0e+00
+             Mx.b0                                512 numbers, largest 0.0e+00
+             Mx.w0                            262,144 numbers, largest 2.7e-08
+             Mx.b1                                512 numbers, largest 0.0e+00
+             Mx.w1                            262,144 numbers, largest 2.7e-08
+             the matrices that act: median 9.3e-03, largest 2.7e+00
+operational  36,019,878 | 661,587 | 702,767 (counted 702,767) | 1,364,354 = 3.8 %    change 4e-12, after rounding to 32 bit 1e-07; every fixed entry is 0 or 1   18 s
+             with both layers that turn mesh nodes into numbers: 36,282,534 parameters, 924,243 never act, 1,627,010 redundant = 4.5 %
+             M0.w0, inputs that are zero       92,672 numbers, largest 4.4e-08
+             Mout.b1                               83 numbers, largest 0.0e+00
+             Mout.w1                           42,496 numbers, largest 2.6e-08
+             Mx.offset                            512 numbers, largest 0.0e+00
+             Mx.scale                             512 numbers, largest 1.0e+00
+             Mx.b0                                512 numbers, largest 0.0e+00
+             Mx.w0                            262,144 numbers, largest 2.6e-08
+             Mx.b1                                512 numbers, largest 0.0e+00
+             Mx.w1                            262,144 numbers, largest 2.6e-08
+             the matrices that act: median 9.2e-03, largest 2.9e+00
+small        35,979,347 | 620,032 | 702,767 (counted 702,767) | 1,322,799 = 3.7 %    change 1e-11, after rounding to 32 bit 1e-07; every fixed entry is 0 or 1   19 s
+             with both layers that turn mesh nodes into numbers: 36,284,582 parameters, 925,267 never act, 1,628,034 redundant = 4.5 %
+             M0.w0, inputs that are zero       93,696 numbers, largest 4.5e-08
+             Mx.offset                            512 numbers, largest 0.0e+00
+             Mx.scale                             512 numbers, largest 1.0e+00
+             Mx.b0                                512 numbers, largest 0.0e+00
+             Mx.w0                            262,144 numbers, largest 2.7e-08
+             Mx.b1                                512 numbers, largest 0.0e+00
+             Mx.w1                            262,144 numbers, largest 2.7e-08
+             the matrices that act: median 1.1e-02, largest 2.5e+00

@@ -1,0 +1,291 @@
+\section{The networks for many graphs}\label{app:networks}
+
+States and features are rows, and matrices act from the right. Node $v$ has the features $x_v$. We write $[a, b]$ for two rows side by side, $\sigma$ for the sigmoid function, and $\circ$ for the product entry by entry. The letters for weights belong to one network each. ``The largest entry'' means the largest one in absolute value. For almost all weights the largest entries below are unique and not zero.
+
+\begin{lemma}[A formula is enough]\label{lem:formula}
+Let $f(\theta)$ be the outputs of a network with $N$ parameters $\theta$. Let $\rho$ be a smooth map between parameters, defined near almost every $\theta$, with $f(\rho(\theta)) = f(\theta)$. If near almost every $\theta$ there are $k$ entries of $\rho(\theta)$ that stay constant, then at least $k$ parameters are redundant for almost all $\theta$.
+\end{lemma}
+
+\begin{proof}
+The derivative of $f = f\circ\rho$ at $\theta$ is the derivative of $f$ at $\rho(\theta)$ times the derivative of $\rho$ at $\theta$. The second one has $k$ rows of zeros. So the Jacobian of $f$ at $\theta$ has rank at most $N - k$, for every set of inputs.
+\end{proof}
+
+We use four moves. None of them changes the outputs.
+\begin{itemize}
+\item \emph{Basis.} If only matrices write and read a state, multiply those that write it by an invertible matrix $G$ from the right, and those that read it by $G^{-1}$ from the left. We choose $G$ such that a square block becomes the identity $I$.
+\item \emph{Unit.} Divide the weights that write a ReLU unit, and its bias, by the absolute value of the largest of these weights. Multiply the weights that read the unit by it. One weight becomes $1$ or $-1$.
+\item \emph{Softmax.} Subtract the last column of the last matrix from all its columns, and the last bias from all biases. The last column and the last bias become $0$.
+\item \emph{Biases.} If several biases are added to each other, one of them takes the sum, and the others become $0$.
+\end{itemize}
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrll@{}}
+\toprule
+\textbf{Network} & \textbf{Parameters} & \textbf{Redundant} & \textbf{Sizes} \\
+\midrule
+GCN & $23{,}040$ & $2h$ & $F = 1433$, $h = 16$, $C = 7$ \\
+GraphSAGE & $230{,}185$ & $d^2 + 3d + 2$ & $F = 602$, $d = 128$, $C = 41$ \\
+GAT & $2{,}901{,}150$ & $2H + H' + Hd + (H' - 1)\,C$ & $F = 50$, $H = 4$, $d = 256$, $H' = 6$, $C = 121$ \\
+GIN & $31{,}192$ & $7hL + LC + F + 1$ & $F = 7$, $h = 64$, $L = 4$, $C = 2$ \\
+MPNN & $359{,}106$ & $2d^2 + 2Le + h$ & $d = 50$, $L = 4$, $e = 50$, $h = 200$ \\
+SchNet & $455{,}809$ & $\tfrac52d^2 + (2T + 2 + Z - 2E)\,d$ & $d = 128$, $T = 6$, $Z = 100$, $E = 5$ \\
+EGNN & $745{,}224$ & $5d^2 + (T + 5 + (p - 4)E)\,d$ & $d = 128$, $T = 7$, $E = 5$, $p = 3$ \\
+GraphCast & $36{,}727{,}238$ & \cref{app:graphcast} & $d = 512$, $474$ inputs, $227$ outputs, $16$ steps \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The counts as formulas.} The letters are explained in the text of each network.}
+\label{tab:formulas}
+\end{table}
+
+\begin{proof}[Proof of \cref{thm:many}]\prfanchor{prf:many}
+For every network we apply the moves in the order of the text. All steps are smooth near almost all weights. They fix the stated numbers of entries to $0$, $1$ or $-1$. These are different entries, so \cref{lem:formula} gives the claim. We take the sizes of the publications for GCN (on Cora), GraphSAGE (on Reddit), GAT (on protein graphs), EGNN and GraphCast. For GIN and MPNN we take the default sizes of the public codes, and for SchNet those of the trained models. \Cref{app:graphcast} has the proof for GraphCast.
+
+\para{GCN.} This is \eqref{eq:gcn}. \emph{Softmax} on $W_1$ gives $h$ zeros, and there are $h$ \emph{units}.
+
+\para{GraphSAGE.} Let $\bar x_v$ be the mean of the features of the neighbors, and $\bar h_v$ the mean of their states. The network computes
+\[
+h_v = \mathrm{ReLU}\big([x_vA_1, \;\bar x_vB_1]\big), \quad\; g_v = [h_vA_2, \;\bar h_vB_2], \qquad \mathrm{softmax}\big(g_vU/|g_v| + u\big),
+\]
+where $A_1, B_1, A_2, B_2$ have $d$ columns each. \emph{Softmax} gives $2d + 1$ zeros, and there are $2d$ \emph{units}. For an orthogonal matrix $G$, replace $A_2$ by $A_2G$ and the first $d$ rows of $U$ by $G^{-1}$ times these rows. The length $|g_v|$ stays the same. We choose $G$ such that the first $d$ rows of $A_2G$ form a lower triangular matrix. This gives $d(d-1)/2$ zeros, and $B_2$ gives as many. At last we divide $A_2$ and $B_2$ by the absolute value of the first entry of $A_2$, which becomes $1$ or $-1$.
+
+\para{GAT.} A head reads the states $s_w$ and computes
+\[
+y_v = s_vW, \quad\;\; \sum_{w}\alpha_{vw}\,y_w + b, \quad\;\; \alpha_{vw} \propto \exp\big(\mathrm{LeakyReLU}(y_vl + \lambda + y_wr + \mu)\big),
+\]
+where $w$ runs over $v$ and its neighbors, and $\sum_w\alpha_{vw} = 1$. The first layer has $H$ heads with $d$ numbers. So has the second, and each of these heads also adds $s_vU + u$. Both layers end with ELU. The last layer takes the mean of $H'$ heads with $C$ numbers, and a sigmoid. \emph{Biases}: $\lambda + \mu$ in each of $2H + H'$ heads, $b + u$ in the second layer ($Hd$ numbers), and $b$ in the last layer ($(H' - 1)\,C$ numbers).
+
+\para{GIN.} The first state is $x_v$. Each of $L$ layers takes the sum over a node and its neighbors, and applies two maps $s \mapsto \mathrm{ReLU}\big((sW + b - \mu)/\varsigma\circ\gamma + \beta\big)$ to $h$ units each. The rows $\mu$ and $\varsigma$ are the stored means and standard deviations of the batch normalization, and $\gamma$ and $\beta$ its trained gains and offsets. The output is $\mathrm{softmax}\big(\sum_{l=0}^{L}s^{(l)}U_l + u_l\big)$, where $s^{(l)}$ is the sum of the states after layer $l$ over all nodes. Multiply every column of $W$ by its gain, and replace $b$ by $\mu + (b - \mu)\circ\gamma + \beta\circ\varsigma$. Then $\gamma = 1$ and $\beta = 0$, which fixes $4hL$ entries. There are $2hL$ \emph{units}, with $b - \mu$ as the bias. \emph{Biases} gives $LC$ zeros among the $u_l$, and \emph{softmax} $F + hL + 1$ zeros in the $U_l$ and $u_0$.
+
+\para{MPNN.} Two networks with $L$ layers of $e$ ReLU units turn the type and the length of an edge into matrices $A_{vw}, B_{vw} \in \R^{d\times d}$. A node receives $m_v = \sum_w[h_wA_{vw}, \;h_wB_{vw}] + b$, and a gated unit updates its state,
+\begin{gather*}
+z = \sigma(m_vW_z + h_vV_z), \qquad r = \sigma(m_vW_r + h_vV_r), \\
+h_v \leftarrow (1 - z)\circ h_v + z\circ\tanh\big(m_vW_h + (r\circ h_v)V_h\big).
+\end{gather*}
+Only $W_z$, $W_r$ and $W_h$ read $m_v$. \emph{Basis} for the first $d$ numbers of $m_v$ makes the first $d$ rows of $W_z$ the identity, and changes the last layer of the first network. The other $d$ numbers give the same. There are $2Le$ \emph{units} in the two networks and $h$ in the last layer of the readout.
+
+\para{SchNet.} An atom of element $z$ starts with row $z$ of a table $M \in \R^{Z\times d}$. The data have $E$ elements. Each of $T$ interactions computes, with the shifted softplus $s$,
+\begin{gather*}
+c_v = \sum_{w\ne v}(h_wW_t)\circ\varphi_t(r_{vw}), \qquad \varphi_t(r) = s\big(\psi(r)P_t + p_t\big)P'_t + p'_t, \\
+h_v \leftarrow h_v + s(c_vB_t + b_t)B'_t + b'_t .
+\end{gather*}
+Here $\psi(r)$ are functions of the distance $r_{vw}$ between two atoms, and all states have $d$ numbers. The readout is $\sum_vs(h_vR + \varrho)R' + \varrho'$ with $d/2$ units.
+\begin{enumerate}
+\item The rows of $M$ for other elements become $0$: $(Z - E)\,d$ zeros.
+\item Every number of $c_v$ has three factors: a column of $W_t$, a column of $P'_t$ with its entry of $p'_t$, and a row of $B_t$. The first entries of the last two become $1$: $2dT$ ones.
+\item \emph{Basis} for the states: $W_2$ becomes $I$, which are $d^2$ entries.
+\item Add $b'_1$ to the rows of $M$, and set it to $0$. The first interaction sees $W_1$ only through $E$ rows of $MW_1$. So $W_1$ can have zeros in its last $d - E$ rows. This gives $d + (d - E)\,d$ zeros.
+\item Only $R$ reads the last interaction. So $b'_T$ moves into $\varrho$. Let $R_1$ be the first $d/2$ rows of $R$. Replace $B'_T$ by $[B'_TRR_1^{-1}, \;0]$. This gives $d + d^2/2$ zeros.
+\end{enumerate}
+
+\para{EGNN.} The data have $E$ elements. The features $c_v$ of an atom are its element, as a row with a single $1$, times the powers $0, \dots, p - 1$ of its charge. These are $Ep$ numbers. The network computes $h_v = c_vM + \mu$, then $T$ layers with the activation $s = \mathrm{SiLU}$,
+\begin{gather*}
+m_{vw} = s\big(s([h_v, h_w, r_{vw}^2]A_t + a_t)A'_t + a'_t\big), \qquad g_v = \sum_{w\ne v}m_{vw}\,\sigma(m_{vw}e_t + \varepsilon_t), \\
+h_v \leftarrow h_v + s\big([h_v, g_v]B_t + b_t\big)B'_t + b'_t,
+\end{gather*}
+and at last $s\big(\sum_v\big(s(h_vD + \delta)D' + \delta'\big)R + \varrho\big)R' + \varrho'$.
+\begin{enumerate}
+\item \emph{Basis} for the states: the first $d$ rows of $A_2$ become $I$. \emph{Basis} for the sum over the atoms: $R$ becomes $I$. These are $2d^2$ entries.
+\item Every layer that reads a state has a bias, so all $b'_t$ become $0$: $Td$ zeros.
+\item In the same way we shift the states such that the first element starts with $0$. Then $\mu = 0$, and $M$ needs one row for each of the other $E - 1$ elements. This gives $(Ep + 1 - (E - 1))\,d$ zeros.
+\item The first layer now sees $E - 1$ rows that are not zero. Three blocks of $d$ rows in $A_1$ and $B_1$ read them. Each can have zeros in all but $E - 1$ rows. This gives $3\,(d - E + 1)\,d$ zeros.
+\end{enumerate}
+\end{proof}
+
+\para{Further networks.} The same moves give at least $2d^2$ redundant parameters for the gated graph network of \citet{li2016ggnn}, whose messages have $2d$ numbers. They give $2B^2 + h + Bh$ for a two-layer R-GCN with $B$ basis matrices, and $3d + 1$ for GCNII with $d$ units. A GAT for one graph has $H$ heads, and then one head for $C$ classes with a softmax. It has at least $H + C + 2$ redundant parameters, because the softmax also lets us replace $l$ in the last head by a column with a single $1$.
+
+\section{GraphCast}\label{app:graphcast}
+
+\para{Blocks.} GraphCast consists of $42$ blocks
+\[
+x \;\mapsto\; \mathrm{LN}\big(\mathrm{SiLU}(xW + b)\,W' + b'\big)\circ\gamma + \beta .
+\]
+The layer normalization $\mathrm{LN}$ subtracts from a row its mean, and divides it by the square root of its variance plus $10^{-5}$. All blocks write $d = 512$ numbers. Six blocks are in the encoder. They embed the grid nodes, the mesh nodes and the edges from the grid to the mesh, and then update each of them. One block embeds the edges of the mesh. Each of the $16$ steps has a block for the edges and one for the nodes. The decoder has three blocks. Two of them embed and update the edges from the mesh to the grid, and one updates the grid nodes. Two dense layers then give the $227$ outputs.
+
+\para{Parameters that never act.} These are $471\cdot512 = 241{,}152$ numbers for the zero inputs of the mesh nodes, $526{,}336$ for one more block that updates them in the decoder, and $379{,}107$ for two dense layers that read this block. A comment in the code says that the zeros give both embeddings the same capacity. The code does not build the two dense layers. Two of the released files still hold the second one. Without both, the network has $36.3$ million parameters, and the paper reports $36.7$ million.
+
+\para{States.} Identity skips carry the states of the grid nodes, the mesh nodes and the edges of the mesh, which $3$, $18$ and $16$ blocks write. Five states have a single block that writes them: the embedded and the updated edges in the encoder, the same two in the decoder, and the last messages on the mesh.
+
+\begin{proposition}[GraphCast]\label{prop:graphcast}
+For almost all weights at least $702{,}767$ of the parameters that act are redundant.
+\end{proposition}
+
+\begin{proof}
+We apply \cref{lem:formula} to these steps.
+\begin{enumerate}
+\item \emph{Gains.} For each of the eight states and each of its $d$ numbers, take the largest gain of the blocks that write it. Divide the gains and offsets of these blocks by it, and multiply the weights that read this number by it. This gives $8d = 4{,}096$ ones.
+\item \emph{Rotations.} Let $G$ be an orthogonal matrix that keeps the row of ones. Then $\mathrm{LN}(yG) = \mathrm{LN}(y)\,G$. In the five states with a single block, all gains are $1$ after the first step. Replace $W'$, $b'$ and $\beta$ of this block by $W'G$, $b'G$ and $\beta G$, and the matrices that read the state by $G^{-1}$ times them. These matrices $G$ have $(d-1)(d-2)/2$ degrees of freedom. A QR factorization chooses $G$ such that $W'$ has as many zeros after the next step. This gives $5\cdot130{,}305 = 651{,}525$ zeros.
+\item \emph{Common shift.} The normalization does not see a common shift of all entries. Subtract the last column of $W'$ from all its columns, and the last entry of $b'$ from all entries. This gives $42\,(d + 1) = 21{,}546$ zeros.
+\item \emph{Offsets.} The biases of the layers that read a state take up its offset $\beta$, which becomes $0$. This does not work if a layer reads a sum over a varying number of edges. Then we use that the entries of $\mathrm{LN}(y)$ add up to $0$: adding $\gamma_i^{-1}c$ to row $i$ of the matrix that reads the sum, for all $i$, changes nothing but the part of $\beta$. With a suitable row $c$, the offset $\beta$ becomes a row with a single $1$ and zeros. Other layers that read the same state take up the difference in their biases. In both cases $d$ entries are fixed for every block, together $42d = 21{,}504$.
+\item \emph{First readers.} Eight other matrices read a state behind a single block. The same rule sets one of their rows to $0$, which gives $8d = 4{,}096$ zeros.
+\end{enumerate}
+The sum is $702{,}767$. The scripts apply these steps and check that all fixed entries are different.
+\end{proof}
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Released model} & \textbf{Parameters} & \textbf{Never act} & \textbf{Redundant} & \textbf{Share} & \textbf{Change} \\
+\midrule
+GraphCast & $36{,}464{,}582$ & $883{,}939$ & $1{,}586{,}706$ & $4.4$\% & $5\cdot10^{-12}$ \\
+GraphCast\_operational & $36{,}019{,}878$ & $661{,}587$ & $1{,}364{,}354$ & $3.8$\% & $4\cdot10^{-12}$ \\
+GraphCast\_small & $35{,}979{,}347$ & $620{,}032$ & $1{,}322{,}799$ & $3.7$\% & $1\cdot10^{-11}$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The three released files.} They leave out one or both of the unused output layers of the mesh. ``Change'' is the largest change of an output when we remove the redundant parameters, relative to the largest output, in double precision.}
+\label{tab:released}
+\end{table}
+
+\para{Released files.} We applied the steps to the three released files, on a small globe with random inputs (\cref{tab:released}).
+
+\para{The random start.} \Citet{lam2023graphcast} train with AdamW and a weight decay of $0.1$. The step size grows to $10^{-3}$ in $1{,}000$ updates, falls to $0$ along a half-cosine in $299{,}000$, and is $3\cdot10^{-7}$ in the last $11{,}000$. The product of the factors $1 - 0.1\cdot\text{(step size)}$ is $3.06\cdot10^{-7}$. The code starts a matrix with $m$ inputs with normal random numbers of standard deviation $1/\sqrt m$, cut at two standard deviations. \Cref{tab:start} compares the products with the released file. The biases of these layers are exactly $0$ and their gains exactly $1$, as at the start.
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Standard deviation}} & \multicolumn{2}{c}{\textbf{Largest number}} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+\textbf{Matrix} & \textbf{Numbers} & \textbf{file} & \textbf{expected} & \textbf{file} & \textbf{expected} \\
+\midrule
+Rows for zero inputs & $241{,}152$ & $1.237$ & $1.235$ & $2.808$ & $2.808$ \\
+Last update, first matrix & $262{,}144$ & $1.187$ & $1.188$ & $2.702$ & $2.701$ \\
+Last update, second matrix & $262{,}144$ & $1.190$ & $1.188$ & $2.702$ & $2.701$ \\
+Output layer of the mesh & $116{,}224$ & $1.188$ & $1.188$ & $2.702$ & $2.701$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Numbers that never act, in the released file of GraphCast,} in units of $10^{-8}$. ``Expected'': the random start times the weight decay of the whole training.}
+\label{tab:start}
+\end{table}
+
+\para{The forecast.} We ran the public code of GraphCast\_small, in 32 bit, on the example that comes with it. This is the weather of 1 January 2022 in the data set ERA5 \citep{hersbach2020era5} on a grid of $1$ degree. We ran it with the released parameters, with standard normal random numbers in the $620{,}032$ parameters that never act, and with all redundant parameters fixed (\cref{tab:forecast}).
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrrcc@{}}
+\toprule
+ & \textbf{Change of} & \textbf{Error of the} & \multicolumn{2}{c}{\textbf{Largest change of the forecast}} \\
+\cmidrule(l){4-5}
+\textbf{Variable} & \textbf{the weather} & \textbf{forecast} & \textbf{random} & \textbf{fixed} \\
+\midrule
+Temperature at $2$ m (K) & $2.96$ & $0.55$ & $0$ & $6\cdot10^{-5}$ \\
+Eastward wind at $10$ m (m/s) & $2.27$ & $0.64$ & $0$ & $5\cdot10^{-5}$ \\
+Pressure at sea level (Pa) & $277$ & $41$ & $0$ & $8\cdot10^{-3}$ \\
+Temperature, all levels (K) & $1.48$ & $0.45$ & $0$ & $6\cdot10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{A forecast for six hours later.} The first two columns are root mean squares over the globe. ``Random'': random numbers in the parameters that never act. ``Fixed'': all redundant parameters fixed.}
+\label{tab:forecast}
+\end{table}
+
+\section{Networks for one graph}\label{app:one}
+
+\begin{proof}[Proof of \cref{thm:one}]\prfanchor{prf:one}
+1. The $C$ probabilities of a node add up to $1$. So the outputs lie in a set of dimension $n(C - 1)$, and the Jacobian has at most this rank.
+
+2. For $c > 0$ we have $\mathrm{ReLU}(cz) = c\,\mathrm{ReLU}(z)$. Every row of $P$ has at most one entry that is not zero, and this entry is positive. So
+\[
+S\,\mathrm{ReLU}(SXW_0)\,W_1 = S\,\mathrm{ReLU}(PQW_0)\,W_1 = SP\,\mathrm{ReLU}(QW_0)\,W_1 .
+\]
+This is $SPY$ with $Y = \mathrm{ReLU}(QW_0)\,W_1$. The softmax does not change if we subtract the last column of $Y$ from all columns. The other $C - 1$ columns of $SPY$ lie in the column space of $SP$. So we can replace $Y$ by a table that has $C - 1$ columns and only $\rank(SP)$ rows, one for each of the columns of $SP$ in a basis. The outputs depend on these $(C - 1)\rank(SP)$ numbers.
+
+3. Let $W \in \R^{F\times C}$. We subtract its last column from all columns, which does not change the softmax. Let $\mathbf 1$ be the column of ones, and choose $c \ge 0$ such that $W + c$ has no negative entries. The first $C - 1$ columns of $W_0$ are those of $W + c$, the next one is $\mathbf 1$, and further columns are $0$. The matrix $S$ has no negative entries, so neither has $SXW_0$, and ReLU does not change it. For $j < C$, row $j$ of $W_1$ has a $1$ in place $j$ and zeros elsewhere. Row $C$ is $(-c, \dots, -c, 0)$, and further rows are $0$. Then $W_0W_1 = W$, and \eqref{eq:gcn} has the outputs $\mathrm{softmax}(S^2XW)$.
+
+The matrices $S^2XW$ with last column $0$ form a space of dimension $(C - 1)\rank(S^2X)$. Different matrices of this space give different outputs, and the softmax has an invertible derivative there. This is the number of degrees of freedom of the linear model.
+
+The columns of $S^2X = SPQ$ lie in the column space of $SP$. If both ranks agree, the two column spaces are equal. Then for every $Y$ there is a $W$ with $SPY = S^2XW$, and part 2 gives the claim.
+\end{proof}
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & & & \multicolumn{3}{c}{\textbf{GCN with 16 units}} & \textbf{Linear} \\
+\cmidrule(lr){6-8}\cmidrule(l){9-9}
+\textbf{Graph} & \textbf{Nodes} & \textbf{Features} & \textbf{Classes} & $\boldsymbol m$ & \textbf{Parameters} & \textbf{Bound} & \textbf{Measured} & \textbf{model} \\
+\midrule
+Texas & $183$ & $1{,}703$ & $5$ & $182$ & $27{,}328$ & $692$ & $692$ & $692$ \\
+Cornell & $183$ & $1{,}703$ & $5$ & $181$ & $27{,}328$ & $700$ & $700$ & $700$ \\
+Wisconsin & $251$ & $1{,}703$ & $5$ & $246$ & $27{,}328$ & $960$ & $960$ & $952$ \\
+Citeseer & $3{,}327$ & $3{,}703$ & $6$ & $2{,}985$ & $59{,}344$ & $14{,}750$ & $14{,}750$ & $14{,}685$ \\
+Cora & $2{,}708$ & $1{,}433$ & $7$ & $2{,}575$ & $23{,}040$ & $15{,}324$ & $15{,}324$ & $8{,}586$ \\
+Pubmed & $19{,}717$ & $500$ & $3$ & --- & $8{,}048$ & $8{,}016$ & $8{,}016$ & $1{,}000$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Degrees of freedom on six graphs.} ``Bound'' is part 2 of \cref{thm:one}, and for Pubmed the bound $N - 2h$ of \cref{thm:many}. ``Measured'' is the rank of the Jacobian for random weights.}
+\label{tab:graphs}
+\end{table}
+
+\para{Six graphs.} \Cref{tab:graphs} has the numbers behind \cref{fig:one}b. Cora, Citeseer and Pubmed are the files of \citet{yang2016planetoid}, with features scaled to sum $1$ as in \citet{kipf2017gcn}. Texas, Cornell and Wisconsin are the files of \citet{pei2020geomgcn}. We measured the rank for random weights $W_0$, shifted such that every hidden unit is active for four fifths of the directions.
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Network} & \textbf{Graph} & \textbf{Parameters} & \textbf{Free outputs} & \textbf{Redundant} & \textbf{Share} \\
+\midrule
+GCN, $16$ units & Cora & $23{,}040$ & $16{,}248$ & $7{,}716$ & $33$\% \\
+GAT, $8$ heads with $8$ units & Cora & $92{,}391$ & $16{,}248$ & $76{,}143$ & $82$\% \\
+APPNP, $64$ units & Cora & $92{,}160$ & $16{,}248$ & $75{,}912$ & $82$\% \\
+GCNII, $64$ layers with $64$ units & Cora & $354{,}375$ & $16{,}248$ & $338{,}127$ & $95$\% \\
+\addlinespace[2pt]
+GCN, $16$ units & Citeseer & $59{,}344$ & $16{,}635$ & $44{,}594$ & $75$\% \\
+GAT, $8$ heads with $8$ units & Citeseer & $237{,}604$ & $16{,}635$ & $220{,}969$ & $93$\% \\
+APPNP, $64$ units & Citeseer & $237{,}376$ & $16{,}635$ & $220{,}741$ & $93$\% \\
+GCNII, $32$ layers with $256$ units & Citeseer & $3{,}046{,}918$ & $16{,}635$ & $3{,}030{,}283$ & $99.5$\% \\
+\addlinespace[2pt]
+GCNII, $16$ layers with $256$ units & Pubmed & $1{,}177{,}603$ & $39{,}434$ & $1{,}138{,}169$ & $97$\% \\
+\addlinespace[2pt]
+R-GCN, $16$ units & AIFB & $12{,}068{,}784$ & $24{,}855$ & $12{,}043{,}929$ & $99.8$\% \\
+R-GCN, $16$ units, $30$ bases & MUTAG & $11{,}352{,}900$ & $23{,}644$ & $11{,}329{,}256$ & $99.8$\% \\
+R-GCN, $16$ units, $40$ bases & BGS & $213{,}678{,}640$ & $333{,}845$ & $213{,}344{,}795$ & $99.8$\% \\
+R-GCN, $10$ units, $40$ bases & AM & $666{,}731{,}360$ & $16{,}667{,}640$ & $650{,}063{,}720$ & $98$\% \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Well-known networks on one graph.} ``Free outputs'' is $n(C - 1)$. For the GCN the redundant parameters come from part 2 of \cref{thm:one}, for the others from part 1. They are lower bounds.}
+\label{tab:one}
+\end{table}
+
+\para{More networks.} \Cref{tab:one} lists networks with the sizes of their publications. APPNP is the network of \citet{gasteiger2019appnp}. GAT and APPNP on Pubmed have fewer parameters than free outputs, so part 1 of \cref{thm:one} says nothing about them.
+
+\para{Trained GCNs.} We trained with the settings of \citet{kipf2017gcn}, but without early stopping: $16$ hidden units, $200$ epochs with Adam and step size $0.01$, dropout $0.5$, and weight decay $5\cdot10^{-4}$ on $W_0$. We computed the table $Y$ of each network, and removed the dependent rows. The probabilities change by at most $7\cdot10^{-16}$. The linear model has the matrix $W$ for which $QW$ is closest to $Y$ in the least-squares sense. Its probabilities differ from those of the GCN by $1\cdot10^{-5}$ on average on Citeseer and by $2\cdot10^{-3}$ on Cora. The accuracies are means over ten networks, and their standard deviations are $0.5$ percent on Citeseer and $0.6$ percent on Cora.
+
+\section{Numerical checks}\label{app:numerics}
+
+\para{Nothing else is redundant in small networks.} We built $31$ small networks from the public codes, with random weights (\cref{tab:numerics}). Their inputs are random graphs with more outputs than parameters. We computed the Jacobian by automatic differentiation in double precision and divided its columns by their norms. For ReLU networks, some random weights leave a unit without effect, and then the rank is smaller. We took the largest rank of up to twelve random starts. The number of redundant parameters is the counted one in all networks. The singular values below the rank are at most $3\cdot10^{-16}$ of the largest one, and those above are at least $2\cdot10^{-12}$.
+
+\begin{table}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}lcrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Rank of the Jacobian}} & \multicolumn{2}{c}{\textbf{Formula, random weights}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Networks} & \textbf{Parameters} & \textbf{As counted} & \textbf{Correct} & \textbf{Change} \\
+\midrule
+GCN & $32$ to $48$ & $2$ of $2$ & $3$ of $3$ & $7\cdot10^{-16}$ \\
+GraphSAGE & $87$ to $131$ & $3$ of $3$ & $4$ of $4$ & $6\cdot10^{-16}$ \\
+GAT & $81$ to $243$ & $4$ of $4$ & $5$ of $5$ & $2\cdot10^{-15}$ \\
+GIN & $182$ to $202$ & $2$ of $2$ & $3$ of $3$ & $3\cdot10^{-15}$ \\
+MPNN & $363$ to $399$ & $3$ of $3$ & $4$ of $4$ & $4\cdot10^{-12}$ \\
+SchNet & $225$ to $433$ & $4$ of $4$ & $5$ of $5$ & $3\cdot10^{-13}$ \\
+EGNN & $335$ to $674$ & $3$ of $3$ & $4$ of $4$ & $3\cdot10^{-14}$ \\
+GraphCast & $1{,}132$ to $2{,}248$ & $4$ of $4$ & $4$ of $4$ & $7\cdot10^{-14}$ \\
+Gated graph network, R-GCN, GCNII & $80$ to $226$ & $6$ of $6$ & $6$ of $6$ & $4\cdot10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Small networks and networks with random weights.} ``Correct'' means that the formula fixes the counted number of entries. It includes the networks of \cref{tab:formulas} at full size. ``Change'' is the largest change of an output, relative to the largest output.}
+\label{tab:numerics}
+\end{table}
+
+\para{Trained SchNet models.} We read the numbers of the $12$ published files without running code from them, and computed the energies of $400$ random molecules of QM9 in double precision. In the model for the energy at $0$ K, the $95$ rows of the table for other elements have the standard deviation $1.003$. The training starts from $1$.
+
+\para{Scripts.} The scripts and their outputs are in the folder \texttt{checks} beside this paper in the repository \url{https://github.com/MarkoKarbevski/skips_fix_gauges}.
