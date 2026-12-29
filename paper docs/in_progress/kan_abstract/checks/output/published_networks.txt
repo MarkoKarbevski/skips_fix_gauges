@@ -1,0 +1,7 @@
+Knot theory (Liu et al., 2025), [17, 1, 14], G = 3, K = 3, softmax                  248 parameters,       54 redundant, 21.77 %
+MNIST example of efficient-kan, [784, 64, 10], G = 5, K = 3, softmax            508,160 parameters,  102,071 redundant, 20.09 %
+   the same if hidden values leave the grid                                     508,160 parameters,  101,504 redundant, 19.97 %
+MNIST example of ChebyKAN, [784, 32, 16, 10], degree 4, LayerNorm, softmax      128,896 parameters,   29,033 redundant, 22.52 %
+U-KAN (Li et al., 2025), only the scales of its 12 KAN layers                 6,350,000 parameters,  399,360 redundant,  6.29 %
+   parameters of these KAN layers: 3,993,600; the total of 6.35 million is that of the paper
+Share of redundant parameters in wide KAN layers, 2/(G + K + 2), K = 3: G = 3: 25.0 %, G = 5: 20.0 %, G = 10: 13.3 %, G = 20: 8.0 %, G = 50: 3.6 %

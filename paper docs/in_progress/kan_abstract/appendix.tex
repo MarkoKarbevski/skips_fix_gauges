@@ -1,0 +1,201 @@
+\section{Setup}\label{app:setup}
+
+\para{Splines.} The points $t_k = -1 + 2k/G$ with $0 \le k \le G$ divide the grid into its intervals, and $t_1, \dots, t_{G-1}$ are the knots. With the same formula for all integers $k$, the B-spline $B_k$ is positive between $t_{k-K-1}$ and $t_k$ and zero elsewhere. Its inner knots are $t_{k-K}, \dots, t_{k-1}$, and their mean is $\tau_k = -1 + (2k - K - 1)/G$. Marsden's identity gives $1 = \sum_kB_k(s)$ and $s = \sum_k\tau_kB_k(s)$ on the grid.
+
+Let $\V$ be the space of all functions on $[-1, 1]$ that an edge can carry. It is spanned by the splines and the SiLU $b$. We use two properties.
+\begin{itemize}
+\item Every $\varphi \in \V$ has $K - 1$ continuous derivatives, and it is analytic on each interval up to its ends. At a knot $t$, the analytic pieces on the two sides differ by a multiple of $(s - t)^K$. The jump of the $K$-th derivative at $t$ can have any value, because the truncated power $(s - t)_+^K$, which is $(s - t)^K$ for $s > t$ and $0$ for $s \le t$, is a spline.
+\item $\dim\V = G + K + 1$, because $b$ is no polynomial on any interval, and $\V$ contains $1$ and $s$.
+\end{itemize}
+
+\para{Directions.} The function on the edge from node $i$ of layer $\ell - 1$ to node $j$ of layer $\ell$ is $\varphi^\ell_{ij}$, so $h_{\ell,j} = \sum_i\varphi^\ell_{ij}(h_{\ell-1,i})$. Along a direction $(\dot w, \dot v, \dot c)$ of the parameters it moves by
+\begin{equation}\label{eq:psi}
+\psi_{ij} = \dot w_{ij}\,b + \sum_k(\dot v_{ij}c_{ijk} + v_{ij}\dot c_{ijk})\,B_k \in \V .
+\end{equation}
+If $v_{ij} \ne 0$, every function in $\V$ occurs, and $\psi_{ij} = 0$ exactly for the direction of the scale, $\dot w_{ij} = 0$, $\dot v_{ij} = \lambda v_{ij}$, $\dot c_{ijk} = -\lambda c_{ijk}$. At a fixed input $h$ the layer moves by $\Psi^\ell(h)$, whose entries are $\Psi^\ell_j(h) = \sum_i\psi^\ell_{ij}(h_i)$. A direction is \emph{flat} if the output does not change to first order at any input. The number of redundant parameters is the dimension of the space of flat directions.
+
+\para{Rich weights.} An \emph{input} of a node is a node of the layer before. It \emph{visits} an interval if it takes a value inside it. We call the weights of a KAN \emph{rich} if the following holds.
+\begin{itemize}
+\item[(R1)] Every hidden value stays inside $(-1, 1)$ and takes the value of every knot.
+\item[(R2)] Let $j$ be a node of a hidden layer and $i$ an input of it. At the points $x$ inside the cube at which node $j$ is at a knot, input $i$ visits the first and the last interval of the grid and at least one of any $K$ consecutive intervals.
+\end{itemize}
+If node $j$ has only two inputs, a point counts in (R2) only if a path, along which node $j$ stays at this knot, connects it to a point where one of the two inputs is at a knot as well.
+
+For almost all weights these conditions stay true under small changes. If $G \le K + 1$, as in many small KANs, (R2) only asks for the first and the last interval. \Cref{app:numerics} counts how many random networks are rich.
+
+\section{Proof of Theorem~\ref*{thm:main}}\label{app:proof}
+
+The scales give one flat direction per edge. The constants $\psi^\ell_{ij} = a_{ij}$ with $\sum_ia_{ij} = 0$ give $n_\ell(n_{\ell-1} - 1)$ more per layer. For almost all weights these directions are independent, which gives the number \eqref{eq:count}. We show that a flat direction of rich weights is a combination of them. By \eqref{eq:psi} this means: if a direction is flat, then all $\psi^\ell_{ij}$ are constants, with $\sum_i\psi^\ell_{ij} = 0$ for every node $j$. We may assume $w^\ell_{ij} \ne 0$ and $v^\ell_{ij} \ne 0$ for all edges.
+
+\subsection{Points at a knot}\label{app:good}
+
+Let $j$ be a node of the hidden layer $\ell$ and $t$ a knot, and let $S$ be the set of all $x$ inside the cube with $h_{\ell,j}(x) = t$. For an output $q$ we consider the number
+\begin{equation}\label{eq:kappa}
+\kappa_q(x) = \sum_m\frac{\partial y_q}{\partial h_{\ell+1,m}}\,J_m, \qquad J_m = \text{the jump of the $K$-th derivative of } \varphi^{\ell+1}_{jm} \text{ at } t .
+\end{equation}
+We call a point $x \in S$ \emph{good} if no other hidden value and no input is at a knot there, the derivatives of $h_{\ell-1}$ and of $h_{\ell,j}$ have full rank, no $\varphi^\ell_{ij}{}'(h_{\ell-1,i})$ vanishes, and $\kappa_q \ne 0$ for some $q$. If node $j$ has two inputs, we call a point $x \in S$ a \emph{good crossing} if one of them, $i'$, is at a knot, the other conditions hold except for that on $\kappa_q$, and the $K$-th derivative of $\varphi^\ell_{i'j}$ jumps at this knot.
+
+\begin{lemma}[Good points]\label{lem:good}
+Let the shape be as in \cref{thm:main}. For almost all rich weights, the good points are dense in every set $S$. If node $j$ has two inputs, the good crossings are dense in the set of all points of $S$ at which one of them is at a knot.
+\end{lemma}
+
+\begin{proof}
+Fix a point $x$ with no coordinate at a knot. Each condition of a good point, apart from $h_{\ell,j}(x) = t$, fails there only for a null set of weights. For the rank, note that the derivative of layer $\ell$ is the matrix with the entries $\varphi^\ell_{ij}{}'(h_{\ell-1,i})$, which can have any values, and that the widths do not grow up to $h_{L-2}$. For $\kappa_q$, first choose the layers after $\ell + 1$ such that some $\partial y_q/\partial h_{\ell+1,m}$ is not zero. This is possible layer by layer from the end. A multiple of $(s - t)_+^K$ added to $\varphi^{\ell+1}_{jm}$ changes $J_m$ but no value at $x$. So $\kappa_q = 0$ only for a null set of the $J_m$.
+
+By Fubini, for almost all weights the conditions fail only on a null set of $x$. We need this on $S$. Add a constant $\theta$ to node $j$. The conditions on the layers up to $\ell$ do not depend on $\theta$, and $S$ becomes the set where $h_{\ell,j} = t - \theta$. By the coarea formula a null set of the cube meets almost all these level sets in sets of surface measure zero. By Sard's theorem almost all of them are regular hypersurfaces, since $h_{\ell,j}$ has a continuous derivative and is piecewise analytic. The conditions on the later layers fail, at a fixed point of $S$, only for a null set of the later weights. So by Fubini almost all points of $S$ are good, and they are dense.
+
+For the crossings let $i$ be the other input, and add a second constant $\theta'$ to node $i'$. Where node $i'$ is at the knot $t'$, the function $\varphi^\ell_{i'j}$ has the fixed value $\varphi^\ell_{i'j}(t')$. So the two nodes $i'$ and $j$ are at the knots $t'$ and $t$ exactly where $h_{\ell-1,i'} = t' - \theta'$ and $\varphi^\ell_{ij}(h_{\ell-1,i}) = t - \theta - \varphi^\ell_{i'j}(t')$, with $h_{\ell-1}$ before the constant is added. This is a level set of a map to $\R^2$ that does not depend on $\theta$ and $\theta'$, and the same argument applies. If $\ell = 1$, node $i'$ is a coordinate of $x$, and one constant is enough.
+\end{proof}
+
+\subsection{Hidden values stand still at knots}\label{app:jump}
+
+\begin{lemma}\label{lem:jump}
+Let a direction be flat, and let $\Psi^1 = \dots = \Psi^{\ell-1} = 0$ on all values that these layers read. Then $\Psi^\ell_j(h_{\ell-1}(x)) = 0$ at all $x \in S$.
+\end{lemma}
+
+\begin{proof}
+By continuity it is enough to consider a good point $x_0 \in S$. The hidden values of the layers before $\ell$ do not move, and those of layer $\ell$ move by $\dot h_\ell = \Psi^\ell(h_{\ell-1})$. Let $g = h_{\ell,j} - t$ and $g_+ = \max(g, 0)$. Near $x_0$ the functions $h_\ell$ and $\dot h_\ell$ of $x$ are analytic, and the derivative of $g$ is not zero. The next hidden state $h_{\ell+1}$ and the motion $\Psi^{\ell+1}(h_\ell)$ are analytic functions plus multiples of $g_+^K$. The later layers are analytic near these values. So the output moves by
+\[
+\dot y_q = \text{an analytic function} + \frac1{(K-1)!}\,\kappa_q\,\dot h_{\ell,j}\;g_+^{K-1} + g_+^K\cdot\text{an analytic function},
+\]
+where the second term comes from the derivative of $\varphi^{\ell+1}_{jm}$. As $\dot y_q = 0$, the first term vanishes on the side $g < 0$, and therefore everywhere. Divide by $g^{K-1}$ on the side $g > 0$ and let $x \to x_0$. This gives $\kappa_q(x_0)\,\dot h_{\ell,j}(x_0) = 0$. For some $q$ the first factor is not zero.
+\end{proof}
+
+\subsection{All layers but the last}\label{app:layers}
+
+Let a direction be flat. We show by induction that $\Psi^\ell = 0$ for $\ell = 1, \dots, L - 1$. Let this hold for the layers before $\ell$, fix a node $j$ of layer $\ell$, and drop $\ell$ and $j$. The functions into the node are $\varphi_i$, they move by $\psi_i$, and $H(g) = \sum_i\varphi_i(g_i)$ and $\Psi(g) = \sum_i\psi_i(g_i)$ for $g = h_{\ell-1}(x)$.
+
+\emph{Near one point.} Let $x \in S$ be good. As the derivative of $h_{\ell-1}$ has full rank, $g$ takes all values near $h_{\ell-1}(x)$. By \cref{lem:jump} $\Psi$ vanishes there on the hypersurface $H = t$. So on it the gradients of $\Psi$ and $H$ are parallel, and the quotients $\psi_i'(g_i)/\varphi_i'(g_i)$ are the same for all inputs $i$. If the node has three inputs or more, any two entries $g_i$ and $g_{i'}$ can vary independently on the hypersurface. So the quotients are a constant $\mu$, and by analyticity
+\begin{equation}\label{eq:mu}
+\psi_i' = \mu\,\varphi_i' \quad\text{on the whole interval that contains } h_{\ell-1,i}(x), \text{ for all inputs } i .
+\end{equation}
+
+\emph{Two inputs.} Let $x \in S$ be a good point that counts in (R2). By \cref{lem:good} it is connected in $S$ to a good crossing. \Cref{lem:sums} below gives \eqref{eq:mu} at the crossing, for the interval of one input and for both intervals at the knot of the other. Now follow the path from the crossing to $x$. For almost all weights we can choose it such that the inputs enter new intervals one at a time, and $\varphi_1'(g_1)$ and $\varphi_2'(g_2)$ do not vanish at these moments. Let input $1$ enter a new interval while input $2$ is in an interval where $\psi_2' = \mu\varphi_2'$. The gradients are parallel, so $\psi_1'\varphi_2' = \psi_2'\varphi_1' = \mu\,\varphi_1'\varphi_2'$ on $S$. Hence $\psi_1' = \mu\varphi_1'$ on an open part of the new interval, and by analyticity on all of it. So \eqref{eq:mu} holds at $x$.
+
+\emph{One factor for the node.} On the intervals in \eqref{eq:mu}, $\psi_i$ is $\mu\varphi_i$ plus a constant. The SiLU is no polynomial there, so its weights satisfy $\dot w_i = \mu w_i$. As $w_i \ne 0$, this determines $\mu$. So $\mu$ is the same for all points $x$ of all sets $S$ of this node.
+
+\emph{The whole grid.} The function $\psi_i - \mu\varphi_i$ contains no SiLU, so it is a spline, and it is constant on every interval that input $i$ visits in (R2). Its derivative is a spline of degree $K - 1$ that vanishes on these intervals. Such a spline cannot be nonzero on fewer than $K$ consecutive intervals between two intervals where it vanishes, because no B-spline of this degree fits there. By (R2) the derivative is zero, and $\psi_i = \mu\varphi_i + a_i$ on the whole grid.
+
+\emph{Two knots.} Hence $\Psi = \mu H + a$ with $a = \sum_ia_i$. By (R1) $H$ takes the values of two different knots $t$ and $t'$, and $\Psi$ vanishes there. So $\mu t + a = \mu t' + a = 0$, and $\mu = a = 0$. All $\psi_i$ are constants with the sum $0$.
+
+\begin{lemma}\label{lem:sums}
+Let $\varphi_1, \psi_1$ be analytic near $p$ with $\varphi_1'(p) \ne 0$. Let $\varphi_2, \psi_2 \in \V$, and let $t$ be a knot with $\varphi_2'(t) \ne 0$ at which the $K$-th derivative of $\varphi_2$ jumps. If $\psi_1(r) + \psi_2(s)$ is constant on the curve $\varphi_1(r) + \varphi_2(s) = \varphi_1(p) + \varphi_2(t)$ near $(p, t)$, then there is a number $\mu$ with $\psi_1' = \mu\varphi_1'$ near $p$ and $\psi_2' = \mu\varphi_2'$ near $t$.
+\end{lemma}
+
+\begin{proof}
+Let $R = \psi_1\circ\varphi_1^{-1}$, which is analytic near $u = \varphi_1(p)$, and let $z = s - t$ and $z_+ = \max(z, 0)$. On the curve $\varphi_1(r) = u + \varphi_2(t) - \varphi_2(s)$. We write
+\[
+u + \varphi_2(t) - \varphi_2(s) = u + e(z) - Jz_+^K, \qquad \psi_2(s) = f(z) + cz_+^K
+\]
+with analytic functions $e$ and $f$, where $e(0) = 0$, $e'(0) = -\varphi_2'(t) \ne 0$ and $J \ne 0$. For $z < 0$ the assumption says that $R(u + e(z)) + f(z)$ is constant, and by analyticity this holds for all small $z$. Subtract the assumption for $z > 0$ from it, divide by $z^K$, and expand in the Taylor series of $R$ at $u + e(z)$:
+\begin{equation}\label{eq:taylor}
+J\,R'\big(u + e(z)\big) - \frac{J^2z^K}2\,R''\big(u + e(z)\big) + \frac{J^3z^{2K}}6\,R'''\big(u + e(z)\big) - \dots = c .
+\end{equation}
+Suppose that $R'$ is not constant, so $R'(u + \xi) = \rho_0 + \rho\,\xi^p + \dots$ with $\rho \ne 0$ and $p \ge 1$. The first term of \eqref{eq:taylor} contains $J\rho\,e'(0)^pz^p$. The term with the $k$-th derivative of $R$, $k \ge 2$, has the factor $z^{(k-1)K}$, and that derivative is of order at least $z^{p-k+1}$ if $k \le p + 1$. So this term is of order at least $p + (k-1)(K-1)$, or at least $(p+1)K$ if $k > p + 1$. Both are larger than $p$, because $K \ge 2$. Hence the power $z^p$ does not cancel in \eqref{eq:taylor}, a contradiction. So $R' = \mu$ is constant, which is the claim for $\psi_1$. On the curve $\psi_2(s)$ is then a constant minus $\mu\varphi_1(r)$, that is, a constant plus $\mu\varphi_2(s)$.
+\end{proof}
+
+\subsection{The last layer}\label{app:last}
+
+\begin{lemma}\label{lem:powers}
+Let $n \ge 1$ and $m \le n\,(G + K)$, and let $O \subseteq [-1, 1]^n$ be an open set in which every coordinate takes values inside every interval. For almost all functions $\varphi_{ij} \in \V$ with $i \le n$ and $j \le m$, the functions $1$, $H_j^q$ with $1 \le q \le K$, and $b(H_j)$ of $g \in O$ are linearly independent, where $H_j(g) = \sum_i\varphi_{ij}(g_i)$.
+\end{lemma}
+
+\begin{proof}
+On a finite set of points, a determinant of the values of these functions is an analytic function of the coefficients of the $\varphi_{ij}$. So it is enough to find one choice of the $\varphi_{ij}$ for which the functions are independent.
+
+Let every $H_j$ depend on one variable $g_i$ only, with at most $G + K$ nodes for each $i$. For the nodes of the same variable $s = g_i$ take different functions from the list
+\[
+(s - \rho_1)^K, \dots, (s - \rho_K)^K, \quad b(s), \quad (s - t_1)_+^K, \dots, (s - t_{G-1})_+^K ,
+\]
+with real numbers $\rho_r$ that we choose below. If a combination of the functions vanishes on $O$, then the part of each variable is constant on every interval, and by continuity on the grid. So let a combination of the powers of these functions and of $b$ of them be constant on the grid. We show that all coefficients vanish.
+
+On the first interval the truncated powers vanish. The other functions extend to complex $s$. The function $b(z)$ has simple poles at the points $i\pi(2k+1)$ and no others. For generic $\rho_r$ there is a point $s$ with $(s - \rho_r)^K = i\pi$ at which $b(s)$, $b(b(s))$ and $b((s - \rho_{r'})^K)$ for $r' \ne r$ are analytic, because their singularities form a countable closed set that does not depend on $\rho_r$. So the coefficient of $b((s - \rho_r)^K)$ is zero for every $r$. By Picard's theorem $b(s)$ takes one of the values $i\pi(2k+1)$ at a point that is no pole of $b$. There only $b(b(s))$ is singular, so its coefficient is zero. A polynomial in $b(s)$ of positive degree has a pole, so the coefficients of the powers of $b(s)$ are zero. What is left is $\sum_{q,r}\alpha_{qr}(s - \rho_r)^{qK} = $ constant with $1 \le q \le K$. Let $q$ be the largest value with some $\alpha_{qr} \ne 0$. The powers $s^{qK-e}$ with $0 \le e < K$ only occur for this $q$, so $\sum_r\alpha_{qr}\rho_r^e = 0$ for these $e$. For different $\rho_r$ this is a Vandermonde system, and all $\alpha_{qr}$ vanish.
+
+On the second interval only $(s - t_1)_+^K$ is left. A combination of its powers and of $b$ of it is constant only if all coefficients vanish, again by the pole of $b$. Then follows the third interval, and so on.
+\end{proof}
+
+By \cref{app:layers} the first $L - 1$ layers do not move. So the sum $\sum_j\psi^L_{jq}(h_{L-1,j}(x))$ vanishes for every output $q$ and all $x$. Near a good point of $S$ for node $j$ of layer $L - 1$ and the knot $t$, all terms are analytic except for the jump of $\psi^L_{jq}$ at $t$. So $\psi^L_{jq}$ has no jump at any knot, and it is a polynomial of degree at most $K$ plus a multiple of $b$. For almost all weights the values of $h_{L-2}$ contain an open set as in \cref{lem:powers}, by (R1) and the rank of its derivative. So for almost all weights of layer $L - 1$ the functions $1$, $h_{L-1,j}^q$ and $b(h_{L-1,j})$ are linearly independent. Hence all $\psi^L_{jq}$ are constants, and their sum over $j$ is zero.
+
+\begin{proof}[Proof of \cref{thm:main}]\prfanchor{prf:main}
+For $L = 1$ the sums $\sum_i\psi_{iq}(x_i)$ vanish on the cube, so all $\psi_{iq}$ are constants with the sum zero. For $L \ge 2$ this is shown in \cref{app:layers} for the layers before the last one and in \cref{app:last} for the last one. So the flat directions are those of the scales and the constants, and their number is \eqref{eq:count}.
+\end{proof}
+
+\section{Consequences}\label{app:consequences}
+
+\begin{proof}[Proof of \cref{cor:hidden}]\prfanchor{prf:hidden}
+Let $R$ be the number \eqref{eq:count} and $P = \Par$. As $K \ge 2$, the outputs have a continuous derivative in the parameters. On the grid the rank of the Jacobian is at most $P - R$, because the free moves always exist. At almost all rich weights it is equal to $P - R$ on some batch of inputs, and then also at all nearby weights. By the constant rank theorem, the nearby weights with the same outputs on this batch form a manifold of dimension $R$. The weights that the free moves reach form a manifold of the same dimension inside it. So near the given weights the two are equal. The free moves keep all hidden values.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:absorb}]\prfanchor{prf:absorb}
+(a) By Marsden's identity $A_{ij}s = \sum_kA_{ij}\tau_kB_k(s)$. Added to $\varphi_{ij}$ this changes $v_{ij}c_{ijk}$ by $A_{ij}\tau_k$. (b) The function from input $i$ to output $q$ is $\sum_j\varphi_{ij}M_{jq} \in \V$.
+\end{proof}
+
+\para{No smaller model.} The reduction of \cref{sec:remove} fixes as many entries as \cref{thm:main} calls redundant. No other model does better. Consider a model with fewer than $P - R$ parameters whose outputs are locally Lipschitz in them. On a batch of inputs its outputs form a set of Hausdorff dimension less than $P - R$. Near almost all rich weights the outputs of the KAN on a suitable batch form a manifold of dimension $P - R$. So the model computes the function of the KAN only for a null set of rich weights.
+
+\para{Softmax.} The softmax of a row is a function of the differences between its entries and the last one. The function from input $i$ to output $q$ then enters only as $\varphi_{iq} - \varphi_{in_L}$. So the network has the same degrees of freedom as one with $n_L - 1$ outputs. By \eqref{eq:count} this makes $(G + K)\,n_{L-1} + 1$ more parameters redundant.
+
+\section{Further cases}\label{app:further}
+
+\para{Hidden values that leave the grid.} The public codes evaluate the B-splines also outside $[-1, 1]$, where their sum falls from $1$ to $0$. A constant is then no spline any more. If some hidden value leaves the grid, constants cannot move between the edges behind it, and those parameters are degrees of freedom. In the networks that we measured with hidden values up to $1.9$, only the scales and the constants of the first layer are redundant. In front of a softmax all functions into one output can still be removed, $G + K + 1$ parameters for each input of the last layer.
+
+\para{Trained grids.} Suppose that the two ends of the grid of every node are trained as well. A spline can then follow every change of the scale and the origin of its variable, but the SiLU cannot, since $b(\alpha s + \beta)$ is not in $\V$ for almost all $\alpha$ and $\beta$. We measure the redundant parameters \eqref{eq:count} with the SiLU, and two more for every hidden value without it.
+
+\para{KAN layers between matrices.} Let a network consist of a matrix $E$ at the beginning, a matrix $D$ at the end, and layers of width $d$ between them, which are attention, MLP or KAN layers with or without identity skips. There is no normalization, and the hidden values stay in the grid. Join two hidden states if there is an identity skip between them around an attention or an MLP layer. A \emph{segment} is a class of joined hidden states, and it is \emph{free} if no KAN layer reads from it. For every invertible $G$ one can replace all hidden states $h$ of a free segment by $hG$. The matrices that read them absorb $G^{-1}$. The matrices that write them absorb $G$, and so do KAN layers that write them, by \cref{prop:absorb}(b). An identity skip around such a KAN layer is absorbed first, by \cref{prop:absorb}(a). So every free segment makes $d^2$ parameters redundant. If all layers have the skip, or none has, this gives \cref{tab:skips}. We measured $18$ networks with $d = 3$ and $d = 4$. In all of them these parameters, those inside the heads of the attention layers and those of \eqref{eq:count} are all that is redundant.
+
+\para{With a normalization.} Now let every layer read $N(h) = h/(\norm{h}^2 + \varepsilon)^{1/2}$ in the place of $h$. Then a KAN layer cannot absorb its skip, because $N(h)$ does not determine the entries of $h$ one by one. All identity skips join hidden states, and the changes of basis are orthogonal. A free segment makes $d(d-1)/2$ parameters redundant. We measured this in $6$ networks. With identity skips and one KAN layer no segment is free.
+
+\para{Other functions on the edges.} We take the layers of \cref{tab:functions} from public codes.\footnote{ChebyKAN: \url{https://github.com/SynodicMonth/ChebyKAN}. Sines and cosines: \url{https://github.com/GistNoesis/FourierKAN}. Wavelets: \url{https://github.com/zavareh1/Wav-KAN}, here without its batch normalization and without a matrix that the code stores but does not use. Gaussian bumps: \url{https://github.com/ZiyaoLi/fast-kan}.}
+\begin{itemize}
+\item \emph{Chebyshev polynomials:} $\varphi_{ij}(s) = \sum_{k=0}^Kc_{ijk}T_k(\tanh s)$. The constants are $T_0$, and they can move between edges.
+\item \emph{Sines and cosines:} $\varphi_{ij}(s) = \sum_{k=1}^G\big(p_{ijk}\cos(ks) + q_{ijk}\sin(ks)\big)$, and a bias for every node. If a hidden value is shifted by $a$, a rotation of every pair $(p_{ijk}, q_{ijk})$ by the angle $ka$ absorbs the shift. So the biases of the hidden nodes can be zero.
+\item \emph{Wavelets:} $\varphi_{ij}(s) = w_{ij}\,\omega\big((s - \theta_{ij})/\sigma_{ij}\big)$ with the Mexican hat $\omega(u) = (u^2 - 1)\,e^{-u^2/2}$. If a hidden value is multiplied by $a$, its $\theta_{ij}$ and $\sigma_{ij}$ are multiplied by $a$ as well.
+\item \emph{Gaussian bumps:} $\varphi_{ij}$ is a sum of Gaussian functions at fixed positions, which read the hidden state behind a LayerNorm with gains and shifts, and a SiLU, which reads the hidden state itself. We find no free move.
+\end{itemize}
+
+\para{ChebyKAN.} Its example has LayerNorms with gains and shifts between the layers. A LayerNorm does not see it if the same function is added to all entries of its input. So a LayerNorm behind a layer with $n$ inputs makes $nK + 1$ more parameters redundant, and the softmax $n_{L-1}K + 1$ more. Three small networks of this form agree with the count (\cref{app:numerics}).
+
+\section{Numerical checks}\label{app:numerics}
+
+We measured the functional dimension of $113$ small networks and compared it with the formulas (\cref{tab:numerics}).
+
+\begin{table}[t]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llccr@{}}
+\toprule
+\textbf{Networks} & \textbf{Formula} & \textbf{Layers} & \textbf{Parameters} & \textbf{Agree} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Spline KANs}}\\
+\quad shapes of \cref{thm:main}, with and without SiLU & \cref{thm:main} & $2$ to $4$ & $21$ to $320$ & $30$ of $30$ \\
+\quad shapes with fewer inputs & \eqref{eq:count} & $2$ to $4$ & $72$ to $352$ & $6$ of $6$ \\
+\quad no scales, biases, or trained grid ends & \cref{app:further} & $2$ to $3$ & $72$ to $140$ & $12$ of $12$ \\
+\quad softmax at the end & \cref{app:consequences} & $2$ to $3$ & $112$ to $120$ & $3$ of $3$ \\
+\quad hidden values outside the grid & \cref{app:further} & $2$ to $3$ & $72$ to $152$ & $5$ of $5$ \\
+\quad no, identity or learned skips & \cref{prop:absorb} & $2$ to $4$ & $48$ to $291$ & $15$ of $15$ \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{KAN layers among other layers}}\\
+\quad without normalization & \cref{tab:skips} & $3$ to $6$ & $81$ to $416$ & $18$ of $18$ \\
+\quad with a normalization & \cref{app:further} & $6$ & $240$ to $416$ & $6$ of $6$ \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\emph{Other functions on the edges}}\\
+\quad the last four rows of \cref{tab:functions} & \cref{tab:functions} & $2$ to $3$ & $27$ to $234$ & $15$ of $15$ \\
+\quad small versions of ChebyKAN & \cref{app:further} & $2$ to $3$ & $120$ to $208$ & $3$ of $3$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Measured and predicted numbers of redundant parameters.} The last column counts the networks for which the two numbers are equal.}
+\label{tab:numerics}
+\end{table}
+
+\para{Setting.} Weights are independent normal numbers. We then shift and scale every hidden value of a spline KAN so that it ranges over $[-0.97, 0.97]$, and keep the draw if it visits all intervals of the grid. The inputs are uniform in the cube, and we choose them such that every hidden value visits all parts of its range. We compute the exact Jacobian in double precision on $2000$ to $6000$ inputs, divide its columns by their norms, and count the singular values above $10^{-12}$ of the largest one. The networks among other layers have the width $3$ or $4$, MLP layers with $4$ or $5$ hidden units, and attention layers with two heads that read two tokens.
+
+\para{Rich networks.} We drew $40$ random networks of each of $16$ shapes. Where every hidden node has three or more inputs, between $27$ and $40$ of them are rich. Where some hidden nodes have two inputs, it is between $5$ and $37$. For three or more inputs we look for the points of (R2) with Newton's method, so every point that we find is a certificate. For two inputs we draw the curves on which the node is at a knot, on a lattice of $360 \times 360$ cells. For every shape we measured the first network that is rich, and the first one that is not. There are $11$ shapes with networks that are not rich. All $27$ networks have the predicted number of redundant parameters.
+
+\para{Reductions.} We applied the formula of \cref{sec:remove} to $38$ spline KANs with $21$ to $320$ parameters, also with biases, learned skips, a softmax, or a matrix between two layers. In all of them it fixes as many entries as the formulas predict. The outputs change by at most $7\cdot10^{-15}$ of the largest one, and the Jacobian in the other entries has full column rank.
+
+\para{\Cref{fig:spectra}.} (a) Every network has $288$ parameters and maps $\R^3$ to $\R^3$. The KANs have the shape $[3, 3, 3, 3, 3]$ and $G = K = 3$. The MLP networks have three blocks with $15$ tanh units each between two matrices. In all $80$ draws the rank is the predicted number. (b) The next layer reads two hidden values with values on a square lattice of $401 \times 401$ points in the grid. Its two functions are splines plus a SiLU, fitted to sums of four cosines with random amplitudes, phases, and frequencies between $0.5$ and $4$. The hidden values move by $(h_2, -h_1)$ for the change of basis, by $(h_1, 0)$ for the scale and by $(1, 0)$ for the origin. We remove from the resulting motion of the next layer all that a change of its two functions can produce.
+
+\para{The trained KAN.} The training follows the example of the code: AdamW with learning rate $10^{-3}$, factor $0.8$ after every epoch, weight decay $10^{-4}$ and batches of $64$ images. The KAN has $97.1$ percent of the test images right, before and after the reduction. We fix all $50{,}816$ scales, $783$ constants for each of the $64$ hidden nodes, and the $9$ numbers on each of the $64$ edges into the last output.
+
+\para{\Cref{tab:published}.} We evaluate the formulas at the public sizes, with a softmax in the first three rows. If the hidden values of \texttt{efficient-kan} leave the grid, $101{,}504$ parameters are redundant. For U-KAN we take the widths $160$, $256$, $160$ and $128$ of its four KAN blocks and three square KAN layers per block from the public code\footnote{\url{https://github.com/CUHK-AIM-Group/U-KAN}}, and the total of $6.35$M parameters from the paper. Its KAN layers hold $3{,}993{,}600$ parameters, and $399{,}360$ of these are scales. We do not count constants there, because the inputs of these layers can leave the grid.
+
+\para{Scripts.} The scripts and their outputs are in the folder \texttt{checks} beside this paper in the repository \url{https://github.com/MarkoKarbevski/skips_fix_gauges}.

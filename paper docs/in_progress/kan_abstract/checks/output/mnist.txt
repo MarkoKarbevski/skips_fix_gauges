@@ -1,0 +1,35 @@
+epoch 1: 93.38 % of the test images right, 8 s
+epoch 2: 95.03 % of the test images right, 9 s
+epoch 3: 96.04 % of the test images right, 8 s
+epoch 4: 96.56 % of the test images right, 8 s
+epoch 5: 96.71 % of the test images right, 9 s
+epoch 6: 96.82 % of the test images right, 8 s
+epoch 7: 96.98 % of the test images right, 9 s
+epoch 8: 97.12 % of the test images right, 9 s
+epoch 9: 96.99 % of the test images right, 9 s
+epoch 10: 97.13 % of the test images right, 9 s
+{
+ "parameters": 508160,
+ "double": {
+  "fixed": 101504,
+  "share": 0.19974811083123425,
+  "change": 7.105496081909144e-16,
+  "change on random images": 9.616664350900853e-16,
+  "same digit": 10000,
+  "right before": 9713,
+  "right after": 9713,
+  "hidden values outside the grid": 0.7293125,
+  "hidden values up to": 18.798943847075176
+ },
+ "single": {
+  "fixed": 101504,
+  "share": 0.19974811083123425,
+  "change": 5.12604856339749e-07,
+  "change on random images": 4.75425991908196e-07,
+  "same digit": 10000,
+  "right before": 9713,
+  "right after": 9713,
+  "hidden values outside the grid": 0.7293125,
+  "hidden values up to": 18.79894256591797
+ }
+}

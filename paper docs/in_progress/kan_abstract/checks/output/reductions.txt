@@ -1,0 +1,40 @@
+[2, 1, 1], G = 3, K = 3                                 24 parameters,    4 fixed,    4 expected, outputs change by 2e-15,   20 left, smallest singular value 4e-05  
+[2, 1, 1], G = 3, K = 3, without SiLU                   21 parameters,    4 fixed,    4 expected, outputs change by 2e-15,   17 left, smallest singular value 1e-03  
+[2, 3, 1], G = 3, K = 3                                 72 parameters,   14 fixed,   14 expected, outputs change by 6e-16,   58 left, smallest singular value 7e-06  
+[2, 3, 1], G = 3, K = 3, without SiLU                   63 parameters,   14 fixed,   14 expected, outputs change by 2e-15,   49 left, smallest singular value 3e-04  
+[3, 2, 1], G = 4, K = 3                                 72 parameters,   13 fixed,   13 expected, outputs change by 2e-15,   59 left, smallest singular value 6e-06  
+[3, 2, 1], G = 4, K = 3, without SiLU                   64 parameters,   13 fixed,   13 expected, outputs change by 4e-15,   51 left, smallest singular value 9e-04  
+[2, 5, 1], G = 3, K = 3                                120 parameters,   24 fixed,   24 expected, outputs change by 1e-15,   96 left, smallest singular value 2e-06  
+[2, 5, 1], G = 3, K = 3, without SiLU                  105 parameters,   24 fixed,   24 expected, outputs change by 1e-15,   81 left, smallest singular value 5e-05  
+[3, 3, 2], G = 3, K = 2                                105 parameters,   25 fixed,   25 expected, outputs change by 1e-15,   80 left, smallest singular value 8e-05  
+[3, 3, 2], G = 3, K = 2, without SiLU                   90 parameters,   25 fixed,   25 expected, outputs change by 6e-16,   65 left, smallest singular value 2e-03  
+[4, 6, 2], G = 3, K = 3                                288 parameters,   64 fixed,   64 expected, outputs change by 1e-15,  224 left, smallest singular value 1e-05  
+[4, 6, 2], G = 3, K = 3, without SiLU                  252 parameters,   64 fixed,   64 expected, outputs change by 2e-15,  188 left, smallest singular value 2e-04  
+[2, 2, 2, 1], G = 3, K = 3                              80 parameters,   15 fixed,   15 expected, outputs change by 3e-15,   65 left, smallest singular value 4e-06  
+[2, 2, 2, 1], G = 3, K = 3, without SiLU                70 parameters,   15 fixed,   15 expected, outputs change by 3e-15,   55 left, smallest singular value 1e-04  
+[3, 3, 2, 2], G = 3, K = 3                             152 parameters,   31 fixed,   31 expected, outputs change by 6e-15,  121 left, smallest singular value 1e-05  
+[3, 3, 2, 2], G = 3, K = 3, without SiLU               133 parameters,   31 fixed,   31 expected, outputs change by 3e-15,  102 left, smallest singular value 3e-04  
+[4, 3, 2, 1], G = 3, K = 2                             140 parameters,   34 fixed,   34 expected, outputs change by 2e-15,  106 left, smallest singular value 3e-05  
+[4, 3, 2, 1], G = 3, K = 2, without SiLU               120 parameters,   34 fixed,   34 expected, outputs change by 2e-15,   86 left, smallest singular value 7e-04  
+[3, 3, 3, 1], G = 3, K = 3                             168 parameters,   35 fixed,   35 expected, outputs change by 4e-15,  133 left, smallest singular value 4e-06  
+[3, 3, 3, 1], G = 3, K = 3, without SiLU               147 parameters,   35 fixed,   35 expected, outputs change by 3e-15,  112 left, smallest singular value 3e-05  
+[4, 2, 1, 1], G = 5, K = 3                             110 parameters,   18 fixed,   18 expected, outputs change by 3e-15,   92 left, smallest singular value 4e-06  
+[4, 2, 1, 1], G = 5, K = 3, without SiLU                99 parameters,   18 fixed,   18 expected, outputs change by 5e-15,   81 left, smallest singular value 4e-04  
+[3, 2, 2, 2, 1], G = 3, K = 3                          128 parameters,   25 fixed,   25 expected, outputs change by 7e-15,  103 left, smallest singular value 1e-06  
+[3, 2, 2, 2, 1], G = 3, K = 3, without SiLU            112 parameters,   25 fixed,   25 expected, outputs change by 5e-15,   87 left, smallest singular value 6e-05  
+[5, 4, 3], G = 5, K = 3                                320 parameters,   57 fixed,   57 expected, outputs change by 9e-16,  263 left, smallest singular value 2e-06  
+[5, 4, 3], G = 5, K = 3, without SiLU                  288 parameters,   57 fixed,   57 expected, outputs change by 1e-15,  231 left, smallest singular value 3e-04  
+[2, 3, 3], softmax                                     120 parameters,   43 fixed,   43 expected, outputs change by 8e-16,   77 left, smallest singular value 1e-05  
+[2, 3, 3], biases, softmax                             126 parameters,   49 fixed,   49 expected, outputs change by 1e-15,   77 left, smallest singular value 1e-05  
+[3, 2, 4], softmax                                     112 parameters,   35 fixed,   35 expected, outputs change by 9e-16,   77 left, smallest singular value 2e-05  
+[3, 2, 4], biases, softmax                             118 parameters,   41 fixed,   41 expected, outputs change by 1e-15,   77 left, smallest singular value 2e-05  
+[2, 2, 2, 3], softmax                                  112 parameters,   34 fixed,   34 expected, outputs change by 2e-15,   78 left, smallest singular value 6e-06  
+[2, 2, 2, 3], biases, softmax                          119 parameters,   41 fixed,   41 expected, outputs change by 3e-15,   78 left, smallest singular value 6e-06  
+[4, 4, 5], softmax                                     288 parameters,   88 fixed,   88 expected, outputs change by 1e-15,  200 left, smallest singular value 1e-05  
+[4, 4, 5], biases, softmax                             297 parameters,   97 fixed,   97 expected, outputs change by 7e-16,  200 left, smallest singular value 1e-05  
+[2, 2, 1], learned skips                                52 parameters,   13 fixed,   13 expected, outputs change by 2e-15,   39 left, smallest singular value 8e-06  
+[3, 3, 2], learned skips                               129 parameters,   34 fixed,   34 expected, outputs change by 3e-15,   95 left, smallest singular value 9e-06  
+[3, 3, 3, 1], learned skips                            186 parameters,   53 fixed,   53 expected, outputs change by 3e-15,  133 left, smallest singular value 8e-06  
+KAN 2-3, matrix, KAN 3-1                                81 parameters,   23 fixed,   23 expected, outputs change by 2e-15,   58 left, smallest singular value 1e-05  
+h + KAN(h) against one KAN layer: 5e-16
+38 of 38 networks: as many fixed entries as redundant parameters, same outputs, nothing redundant left

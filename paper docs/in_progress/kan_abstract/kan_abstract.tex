@@ -1,0 +1,257 @@
+\documentclass[10pt]{article}
+% Layout of the companion extended abstract: single column, 10pt Times, 5.5in x 9in text block.
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{matrix,positioning}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\renewcommand{\bibsection}{\section*{References}\addcontentsline{toc}{section}{References}}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% One counter for all statements: Theorem 1, Corollary 2, ...
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\crefname{equation}{}{}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\para}[1]{\smallskip\noindent\textbf{#1}\hspace{0.5em}}
+\newcommand{\Par}{\mathrm{Params}}
+\newcommand{\Der}{\mathrm{D}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\V}{\mathcal V}
+
+% At the end of a statement: a link to its proof.
+\newcommand{\prf}[2]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil{\normalfont\small[\hyperref[#1]{Proof: App.~\ref*{#2}}]}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newcommand{\prfanchor}[1]{\phantomsection\label{#1}}
+
+\definecolor{fixc}{RGB}{214,226,243}
+\tikzset{
+  entb/.style={matrix of math nodes, nodes in empty cells, inner sep=0pt, column sep=-\pgflinewidth, row sep=-\pgflinewidth,
+              nodes={draw=black!45, minimum width=5.6mm, minimum height=4.3mm, anchor=center, inner sep=0pt, font=\scriptsize}},
+  fx/.style={fill=fixc}
+}
+
+\title{\Large\bfseries Kolmogorov-Arnold Networks Fix the Basis\\ of the Hidden States\\[2pt]{\normalsize\mdseries Draft of 29 December 2026}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+Kolmogorov-Arnold networks (KANs) carry a trained function of one variable on every edge, usually a spline plus a SiLU. In a transformer, changes of basis of the hidden states make parameters redundant: they can be removed without changing the function. Which parameters of a KAN are redundant? We find all of them, at any depth, for widths that do not grow and weights that use the whole grid. Every edge has a scale too many, and constants can move between the edges into a node. Together they are 20 to 25 percent of the parameters on usual grids. No change of basis is left, because every function reads a single hidden value. Identity skips add $d^2$ degrees of freedom per layer to a transformer of width $d$, and none to a KAN. The redundant parameters can be removed: a KAN trained on MNIST loses 20 percent of its parameters and keeps its outputs.
+\end{abstract}
+\vspace{-0.6\baselineskip}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\linewidth]{figs/kan_graph.pdf}
+\caption{\textbf{What is free in a KAN, and what is fixed.} (a) Three grid intervals; the short marks are the knots, where the pieces of a spline meet. (b) Two changes of the parameters that keep $h_1$. (c) Two hidden values, seen by the next layer.}
+\label{fig:graph}
+\end{figure}
+\vspace{-1.0\baselineskip}
+
+\section{Introduction}\label{sec:intro}
+
+Kolmogorov-Arnold networks \citep{liu2025kan} replace the weights of an MLP by functions. Every edge carries a trained function of one variable, and every node adds what it receives (\cref{fig:graph}a). The functions are splines. One can plot them, and sometimes read off a formula. KANs have been used to rediscover relations in knot theory and physics \citep{liu2025kan}, and as layers of larger networks \citep{li2025ukan}.
+
+A function needs more numbers than a weight. The public code stores a spline of degree $K$ on $G$ grid intervals as $G + K + 2$ parameters, which are $8$ to $10$ in small networks. We ask how many of them are \emph{redundant}, that is, can be removed without changing the function of the network.
+
+In a transformer, this is a question about bases. Where only matrices write and read a hidden state, the hidden state can change its basis. Skip connections remove almost all of this freedom. For hidden states of width $d$ and without normalization, they add $d^2$ degrees of freedom per layer \citep{karbevski2026skips}. The next layer of a KAN reads every hidden value through functions of this value alone, and these functions bend at fixed knots (\cref{fig:graph}c). We show that this fixes the basis. The redundant parameters of a KAN sit inside its edges.
+
+\begin{itemize}
+\item \textbf{Two parameters per edge are redundant, minus one per node.} One is a scale, the other a constant (\cref{fig:graph}b). Nothing else is redundant (\cref{thm:main}).
+\item \textbf{The hidden values are determined.} Nearby weights with the same function have the same hidden values (\cref{cor:hidden}). Their basis is fixed firmly, and on fine grids their scale and origin only weakly (\cref{fig:spectra}b).
+\item \textbf{A KAN layer absorbs its skip connection} (\cref{prop:absorb}). So skips add no degree of freedom.
+\item \textbf{Other functions on the edges have other free moves} (\cref{tab:functions}).
+\item \textbf{The redundant parameters can be removed explicitly.} We do this for a KAN trained on MNIST (\cref{sec:remove}).
+\end{itemize}
+
+\section{Kolmogorov-Arnold networks}\label{sec:networks}
+
+\para{Splines.} Divide $[-1, 1]$ into $G$ equal intervals. We call $[-1, 1]$ the \emph{grid}, and the $G - 1$ points between the intervals the \emph{knots} $t_1 < \dots < t_{G-1}$. A \emph{spline} of degree $K$ is a polynomial of degree at most $K$ on every interval, and it has $K - 1$ continuous derivatives. The splines form a space of dimension $G + K$. The B-splines $B_1, \dots, B_{G+K}$ are a basis of it, and they add up to the constant $1$.
+
+\para{Layers.} A KAN layer maps a row $h \in \R^{1\times n}$ to $h' \in \R^{1\times n'}$ by
+\begin{equation}\label{eq:layer}
+h'_j = \sum_{i=1}^n\varphi_{ij}(h_i), \qquad \varphi_{ij} = w_{ij}\,b + v_{ij}\sum_{k=1}^{G+K}c_{ijk}B_k, \qquad b(s) = \frac s{1 + e^{-s}} .
+\end{equation}
+Here $b$ is the SiLU function. Every edge has $G + K + 2$ parameters: the base weight $w_{ij}$, the scale $v_{ij}$ and the coefficients $c_{ijk}$. This is the layer of \citet{liu2025kan}.
+
+\para{Networks.} A KAN of shape $[n_0, n_1, \dots, n_L]$ composes $L$ layers, from $h_0 = x$ to $y = h_L$. The input $x$ ranges over the cube $[-1, 1]^{n_0}$. We call the entries of $h_1, \dots, h_{L-1}$ \emph{hidden values}. In the main text they stay in the grid. The code of \citet{liu2025kan} moves the grids during the training for this purpose. \Cref{app:further} treats hidden values that leave the grid.
+
+\para{Counting.} The \emph{functional dimension} of a network is the rank of the Jacobian of the map from its $\Par$ parameters to its outputs, on a large enough set of inputs \citep{grigsby2022functional}. We also call it the number of degrees of freedom. The number of redundant parameters is $\Par$ minus this rank.
+
+\section{What is redundant}\label{sec:redundant}
+
+\para{Two free moves.} Two changes of the parameters keep every hidden value (\cref{fig:graph}b).
+\begin{itemize}
+\item \emph{A scale.} Multiply $v_{ij}$ by a number $\lambda \ne 0$ and divide all $c_{ijk}$ by $\lambda$. The function $\varphi_{ij}$ stays the same. This makes one parameter per edge redundant, as \citet{liu2025kan} note.
+\item \emph{A constant.} Add a constant $a_{ij}$ to $\varphi_{ij}$, where $\sum_ia_{ij} = 0$. As the B-splines add up to $1$, this is $c_{ijk} \mapsto c_{ijk} + a_{ij}/v_{ij}$. Every sum $h'_j$ stays the same. This makes one parameter per edge redundant, minus one for every node. \Citet{fronzi2026global} lists it for KANs with arbitrary functions.
+\end{itemize}
+
+\begin{theorem}[Redundant parameters of a KAN]\label{thm:main}
+Let a KAN have degree $K \ge 2$, $G \ge 3$ grid intervals, and a shape with $n_0 \ge n_1 \ge \dots \ge n_{L-2} \ge 2$ and $n_{L-1} \le (G + K)\,n_{L-2}$. For almost all rich weights, the number of redundant parameters is exactly
+\begin{equation}\label{eq:count}
+\sum_{\ell=1}^Ln_\ell\,(2n_{\ell-1} - 1) .
+\end{equation}
+\prf{prf:main}{app:proof}
+\end{theorem}
+
+\emph{Rich} weights make use of the whole grid. Their hidden values stay in the grid and pass all knots, and a node passes knots while its inputs are in different parts of the grid (\cref{app:setup}). If every hidden node has three or more inputs, most random networks on the grid are rich (\cref{app:numerics}). The count \eqref{eq:count} is exact in all $36$ small networks that we measured, also where the widths grow or the SiLU is missing. It is exact as well in $11$ networks that are not rich.
+
+So $G + K$ of the $G + K + 2$ parameters of an edge are degrees of freedom, and every node has one more. \Citet{liu2025kan} give the size of a KAN as $G + k$ numbers per edge, with $k$ for our $K$, up to a constant factor. In a wide KAN with $K = 3$ the redundant share is
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+grid intervals $G$ & $3$ & $5$ & $10$ & $20$ & $50$ \\
+\midrule
+redundant parameters & $25$\% & $20$\% & $13$\% & $8$\% & $4$\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\para{Idea of the proof.} At every knot the $K$-th derivative of a spline jumps. Follow a direction of the parameters along which the output does not change. Where a hidden value $h_j$ passes a knot, the network has such a jump. If $h_j$ moved there, the jump would move, and the output would change. So $h_j$ stands still wherever it is at a knot. Let the functions into this node be $\varphi_i$, and let them move by $\psi_i$. Then $\sum_i\psi_i(h_i) = 0$ on every set where $\sum_i\varphi_i(h_i)$ is equal to a knot. Because these are sums of functions of one variable, this forces $\psi_i = \mu\varphi_i + a_i$ with constants $\mu$ and $a_i$. The sum of these functions vanishes at two different knots, so $\mu = 0$ and $\sum_ia_i = 0$. Hence no hidden value moves, layer after layer.
+
+\begin{corollary}[The hidden values are determined]\label{cor:hidden}
+For almost all weights of \cref{thm:main}, the two free moves connect the weights to all nearby weights with the same function. So these have the same hidden values at every input. \prf{prf:hidden}{app:consequences}
+\end{corollary}
+
+In an MLP block or an attention layer, hidden states can be rotated without changing the function. In a KAN not even the scale or the origin of a hidden value can change. One can still permute the nodes of a layer. One can also flip the sign of a hidden value, because $b(-s) = b(s) - s$ and $s$ is a spline. These symmetries are finitely many, so they make no parameter redundant.
+
+\para{How firmly?} \Cref{fig:spectra}b measures it for one layer that reads two hidden values. A change of basis mixes the two values, and functions of one variable cannot follow it. About $97$ percent of the motion remains on every grid. A change of the scale or the origin only needs other functions of the same variable. Splines on a fine grid imitate them well, and what remains falls like $G^{-3}$, from a few percent at $G = 3$ to $2\cdot10^{-6}$ at $G = 100$. So on fine grids two more parameters per hidden value are nearly redundant.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/spectra.pdf}
+\caption{\textbf{Skips add nothing to a KAN, which fixes the basis firmly.} (a) Singular values of the Jacobian, median and range of $20$ random networks. Numbers: functional dimension. (b) The hidden values move and the next layer adapts: what remains of the motion, median and $80$\% band of $50$ draws.}
+\label{fig:spectra}
+\end{figure}
+
+\section{Skip connections}\label{sec:skips}
+
+The identity is itself a spline: $s = \sum_k\tau_kB_k(s)$ on the grid, where $\tau_k$ is the mean of the $K$ inner knots of $B_k$ (Marsden's identity). So a KAN layer can take over a skip connection.
+
+\begin{proposition}[A KAN layer absorbs its skip]\label{prop:absorb}
+Let $\Phi$ be a KAN layer with $v_{ij} \ne 0$ for all edges, and let its inputs stay in the grid.\\
+\textup{(a)} For every matrix $A$, the map $h \mapsto hA + \Phi(h)$ is a KAN layer of the same shape and grid: $c_{ijk} \mapsto c_{ijk} + A_{ij}\tau_k/v_{ij}$. For the identity skip $A = I$.\\
+\textup{(b)} For every matrix $M$, the map $h \mapsto \Phi(h)\,M$ is a KAN layer with the same grid. \prf{prf:absorb}{app:consequences}
+\end{proposition}
+
+So a KAN with identity skips computes the same functions as one without, and it has the same number of degrees of freedom. A learned skip $A$ consists of redundant parameters only. MLP blocks behave differently. For width $d$, almost every ReLU or GELU block without biases needs exactly $d$ more hidden units to absorb its skip, and tanh and gated blocks never absorb it \citep{mijoski2026worth}.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Network} & \textbf{No skips} & \textbf{Identity skips} & \textbf{The skips add} \\
+\midrule
+KAN with $L$ layers & $0$ & $0$ & $0$ \\
+Transformer with $L$ blocks & $(2L+1)\,d^2$ & $d^2$ & $2L\,d^2$ \\
+\quad with KAN layers in place of the MLPs & $(L+1)\,d^2$ & $d^2$ & $L\,d^2$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Parameters that are redundant because of free bases,} for hidden states of width $d$ and without normalization. A transformer block is an attention layer and an MLP. The redundant parameters inside the KAN layers \eqref{eq:count} and the attention heads are not included.}
+\label{tab:skips}
+\end{table}
+
+\para{KAN layers in a transformer.} Let some layers of a transformer be KAN layers. A hidden state can change its basis if no KAN layer reads it. The layer that writes it takes over the change, also if it is a KAN layer, by \cref{prop:absorb}(b). Identity skips join hidden states, which then share one basis. A skip around a KAN layer joins nothing, because the layer absorbs it. \Cref{tab:skips} shows the counts for blocks of an attention layer and a KAN layer. Without skips, the hidden states in front of the attention layers and the last one are free. We prove that so many parameters are redundant, and measure in $18$ small networks that there are no others (\cref{app:further}).
+
+With a normalization in front of a KAN layer the skip is not absorbed. Then this layer fixes the basis of all hidden states that skips join.
+
+\section{Other functions on the edges}\label{sec:functions}
+
+Many variants replace the splines by other functions. What is free then depends on the functions (\cref{tab:functions}). Constants can move between edges if the functions on an edge contain the constants. Sines and cosines with trained coefficients can follow a shift of their variable, so the bias of every hidden node is redundant. Wavelets with trained positions and widths can follow a change of scale. Gaussian bumps at fixed positions can follow neither. The basis is fixed in all of them.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lclc@{}}
+\toprule
+\textbf{Functions on the edges} & \textbf{Per edge} & \textbf{Free moves} & \textbf{Redundant parameters} \\
+\midrule
+Splines and SiLU \eqref{eq:layer} & $G + K + 2$ & scales, constants & $\sum_\ell n_\ell\,(2n_{\ell-1} - 1)$ \\
+Chebyshev polynomials of $\tanh h_i$, degree $K$ & $K + 1$ & constants & $\sum_\ell n_\ell\,(n_{\ell-1} - 1)$ \\
+Sines and cosines, a bias per node & $2G$ & a shift of $h_i$ & $n_1 + \dots + n_{L-1}$ \\
+Wavelets with trained position and width & $3$ & a scale of $h_i$ & $n_1 + \dots + n_{L-1}$ \\
+Gaussian bumps and SiLU, LayerNorm & $G + 1$ & none & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{What the functions on the edges leave free.} The free moves make so many parameters redundant. That there are no others is proven for splines (\cref{thm:main}) and measured for the other rows, in $15$ small networks (\cref{app:numerics}). \Cref{app:further} describes the layers.}
+\label{tab:functions}
+\end{table}
+
+\section{Removing the redundant parameters}\label{sec:remove}
+
+\para{The formula.} First multiply the coefficients of every edge by its scale, and set $v_{ij} = 1$. Then move the constants. Subtract $c_{ij1}$ from all coefficients of every edge but the first one into node $j$, and add these numbers to the coefficients of the first edge. For a node with three inputs and $G + K = 6$ the parameters become
+\begin{center}
+\begin{tikzpicture}
+\matrix[entb] (A) {\ast & \ast & \ast & \ast & \ast & \ast & \ast & \ast \\ \ast & \ast & \ast & \ast & \ast & \ast & \ast & \ast \\ \ast & \ast & \ast & \ast & \ast & \ast & \ast & \ast \\};
+\matrix[entb, right=22mm of A] (B) {\ast & |[fx]| 1 & \ast & \ast & \ast & \ast & \ast & \ast \\ \ast & |[fx]| 1 & |[fx]| 0 & \ast & \ast & \ast & \ast & \ast \\ \ast & |[fx]| 1 & |[fx]| 0 & \ast & \ast & \ast & \ast & \ast \\};
+\foreach \m in {A,B}{\node[above=0.4mm of \m-1-1, font=\scriptsize] {$w_{ij}$}; \node[above=0.4mm of \m-1-2, font=\scriptsize] {$v_{ij}$}; \node[above=0.4mm of \m-1-3, font=\scriptsize] {$c_{ij1}$}; \node[above=0.4mm of \m-1-5, xshift=2.8mm, font=\scriptsize] {$\cdots$}; \node[above=0.4mm of \m-1-8, font=\scriptsize] {$c_{ij6}$};}
+\node[left=1mm of A-1-1, font=\scriptsize] {$i = 1$}; \node[left=1mm of A-2-1, font=\scriptsize] {$2$}; \node[left=1mm of A-3-1, font=\scriptsize] {$3$};
+\draw[->, thick] ([xshift=5mm]A.east) -- ([xshift=-5mm]B.west);
+\end{tikzpicture}
+\end{center}
+with one row for each edge. The shaded entries are always $1$ or $0$ and need no storage. These are $5$ of $24$ parameters, $2n - 1$ for a node with $n$ inputs. In $38$ small networks the outputs change by at most $7\cdot10^{-15}$ of the largest one. The Jacobian in the other entries has full rank, so nothing that is left is redundant (\cref{app:numerics}).
+
+\para{A softmax at the end} makes one more function per input of the last layer redundant. One can add the same function $f_i(h_i)$ to the edges from node $i$ to all outputs. So all functions into the last output can become zero. With the constants these are $(G + K)\,n_{L-1} + 1$ more redundant parameters.
+
+\para{A trained KAN.} We trained the MNIST example of the public code \texttt{efficient-kan}\footnote{\url{https://github.com/Blealtan/efficient-kan}} for $10$ epochs. It has the shape $[784, 64, 10]$, $G = 5$, $K = 3$ and a softmax. The code does not keep the hidden values in the grid, and on the test images $73$ percent of them lie outside. So constants cannot move between the edges of the second layer. The other redundant parameters can still be removed: $101{,}504$ of $508{,}160$, or $20.0$ percent. The smaller network gives the same digit on all $10{,}000$ test images. The logarithms of the probabilities change by at most $7\cdot10^{-16}$ of the largest one in double precision, and by $5\cdot10^{-7}$ in single precision.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+\textbf{Network} & \textbf{Shape} & \textbf{Functions} & \textbf{Parameters} & \textbf{Redundant} & \textbf{Share} \\
+\midrule
+Knot theory \citep{liu2025kan} & $[17, 1, 14]$ & splines, $G = 3$ & $248$ & $54$ & $21.8$\% \\
+\texttt{efficient-kan}, MNIST & $[784, 64, 10]$ & splines, $G = 5$ & $508{,}160$ & $102{,}071$ & $20.1$\% \\
+ChebyKAN, MNIST & $[784, 32, 16, 10]$ & polynomials, $K = 4$ & $128{,}896$ & $29{,}033$ & $22.5$\% \\
+U-KAN \citep{li2025ukan} & $12$ KAN layers & splines, $G = 5$ & $6.35$M & $\ge 0.40$M & $\ge 6.3$\% \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Redundant parameters of public KANs.} The first two rows assume hidden values in the grid. The third has LayerNorms between its layers (\cref{app:further}). U-KAN is a segmentation network, where we count only the scales of its KAN layers.}
+\label{tab:published}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+
+\para{Reading a KAN.} \Citet{liu2025kan} propose KANs because their functions can be plotted and read. For this it matters whether other weights give the same network with other functions. \Cref{cor:hidden} says that nearby there are none, up to constants. The corollary does not say that a function has a meaning, and distant weights can give the same network.
+
+\para{KANs and MLPs at the same size.} \Citet{yu2024kan} compare KANs and MLPs with the same number of parameters. They count $G + K + 3$ parameters per edge and one per node. By \cref{thm:main} only $G + K$ per edge are degrees of freedom, which is a third less for $G = K = 3$. One can also compare the two at the same number of degrees of freedom.
+
+\para{Earlier results.} \Citet{fronzi2026global} proves a global result for KANs with one output, one hidden layer and analytic functions, under conditions that need at least $2m + 2$ inputs for $m$ hidden nodes. The function determines the network up to permutations, changes of the scale and the origin of every hidden value, and constants that move between edges. For deep networks this is conjectured there. Arbitrary functions can always follow a new scale or origin. Splines on a fixed grid cannot, and so the hidden values themselves are determined. Our result is local, and it holds at any depth.
+
+\para{Scope.} The theorem needs widths that do not grow, except for the last hidden layer, and it needs the SiLU. For other shapes and for splines alone we have measurements. All grids are the same and fixed. Trained grids change nothing as long as the SiLU is present (\cref{app:further}). The functional dimension does not measure quality, and redundant parameters can help the training.
+
+\para{Future work.} We do not know whether the function of a spline KAN determines its weights globally, up to the two free moves, permutations and sign flips. For KAN layers inside a transformer we measure that nothing else is redundant, and we do not prove it.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{appendix}
+
+\end{document}

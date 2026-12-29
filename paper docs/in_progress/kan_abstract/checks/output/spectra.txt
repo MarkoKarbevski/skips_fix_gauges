@@ -1,0 +1,11 @@
+KAN, no skips          288 parameters, 60 redundant by the formula, functional dimension 228; ranks of 20 draws [228]; smallest s_r 5e-06, largest s_r+1 1e-16
+KAN, identity skips    288 parameters, 60 redundant by the formula, functional dimension 228; ranks of 20 draws [228]; smallest s_r 2e-06, largest s_r+1 9e-17
+MLP, no skips          288 parameters, 36 redundant by the formula, functional dimension 252; ranks of 20 draws [252]; smallest s_r 2e-08, largest s_r+1 8e-17
+MLP, identity skips    288 parameters, 9 redundant by the formula, functional dimension 279; ranks of 20 draws [279]; smallest s_r 1e-12, largest s_r+1 5e-17
+What the next layer cannot cancel, median of 50 draws (smallest, largest)
+G =   3: basis 9.7e-01 (7e-01, 1e+00), scale 1.9e-02 (8e-04, 4e-02), origin 4.0e-02 (1e-03, 9e-02)
+G =   5: basis 9.7e-01 (7e-01, 1e+00), scale 1.6e-02 (5e-04, 4e-02), origin 1.7e-02 (5e-04, 4e-02)
+G =  10: basis 9.7e-01 (7e-01, 1e+00), scale 1.5e-03 (6e-05, 4e-03), origin 1.8e-03 (6e-05, 4e-03)
+G =  20: basis 9.7e-01 (7e-01, 1e+00), scale 1.9e-04 (8e-06, 5e-04), origin 2.0e-04 (8e-06, 4e-04)
+G =  50: basis 9.7e-01 (7e-01, 1e+00), scale 1.2e-05 (5e-07, 3e-05), origin 1.3e-05 (5e-07, 3e-05)
+G = 100: basis 9.7e-01 (7e-01, 1e+00), scale 1.5e-06 (7e-08, 4e-06), origin 1.5e-06 (6e-08, 3e-06)
