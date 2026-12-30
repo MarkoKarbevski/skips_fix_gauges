@@ -1,4 +1,4 @@
-"""Rank of the parameter Jacobian of small diffusion transformers against the counts of the paper (Table 4).
+"""Rank of the parameter Jacobian of small diffusion transformers against the counts of the paper (Table 6).
 
 Usage: python campaign.py 0,1 output/campaign.csv        two draws of the weights per setting, about half an hour on two cores"""
 import sys, time, csv

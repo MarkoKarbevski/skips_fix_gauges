@@ -269,7 +269,7 @@ Weights of the timestep pathway & $101.7$M & $6{,}826.1$M & $184.9$M & $66.9$M \
 
 A change of basis is redundant where every matrix that meets a hidden state can absorb it. A skip connection takes part of this freedom away, since it passes the hidden state on unchanged. A second timestep takes all of it, since it meets the same weights through another diagonal matrix. What is left is inside the layers, and where the timestep does not reach, as in the text state of Wan.
 
-The counts of the released models hold for the network at all timesteps. On a list of eight or more timesteps Qwen-Image-2.1 has the count of a table (\cref{prop:list}). In Qwen-Image and Wan a short list makes more parameters redundant, since the first layer then reads a small part of its input.
+The counts of the released models hold for the network at all timesteps. On a list of eight or more timesteps Qwen-Image-2.1 has the count of a table (\cref{prop:list}). In Qwen-Image and Wan a short list makes more parameters redundant (\cref{tab:lists}), since the first layer then reads little of its input.
 
 \para{Future work.}
 \begin{itemize}
@@ -838,6 +838,62 @@ Up to the rescaling by $\lambda$ now $\dot s_j = 0$ for $j \ge 0$. For two text 
 
 The restriction to at least two blocks is necessary. In one block the rows $g_0$, $s'_0$ and $g'_0$ have no effect, and the target tokens see the text state only through the first attention layer. If $S\,\din < d$, there are matrices $\mathcal M' \neq 0$ with $EP\dg{s_j}\mathcal M' = 0$ for all $j$, and then $\dot W_Q = \mathcal M'W_Q$ is flat in one block. In small networks with one block and few timesteps still more parameters are redundant than these (\cref{app:numerics}). For a similar reason the counts of \cref{thm:models} do not hold on short lists. The first self-attention of Wan reads rows in the span of $S\,(\din + 2)$ vectors, those of $\dg{s(t)}$ times the embeddings and the shifts $z(t)$. If their number is at most $d$, at least $3d\,(d + 1 - S\,(\din + 2))$ further entries of its queries, keys and values have no effect. The default sampler of Wan2.2-T2V-A14B \citep{wan22repo} runs one of the two networks at $26$ timesteps and the other at $14$. There these are $52.3$M and $64.5$M entries, against the $80.65$M of \cref{thm:models}.
 
+\para{The count at every number of timesteps.} Let a network of \cref{thm:pathway} be run at $S$ fixed timesteps and at no others, and let the weights of its pathway count as parameters. Let $\mathrm{Path}$ be their number, and $F$ the number of frequencies in $\tau$. \Cref{tab:steps} gives the redundant parameters. At one timestep the modulation folds into the matrices next to it. All weights of the pathway are then redundant, and the skips matter. From the second timestep on the skips do not matter, and every further timestep makes $K$ more weights of the pathway count, up to $S = d_c + 1$. For larger $S$ the columns of the table of the modulation lie in the span of $\one$ and of the $d_c$ columns with the entries of $\varphi(t_1), \dots, \varphi(t_S)$. So a further timestep adds at most $d_c$ to the functional dimension. In small networks it adds exactly $d_c$, until all weights of the pathway count (\cref{app:numerics}).
+
+\begin{table}[ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & \multicolumn{2}{l}{\textbf{Redundant, besides the layer symmetries}} & \\
+\cmidrule(lr){2-3}
+\textbf{Fixed timesteps} & with skips & without skips & \textbf{Result} \\
+\midrule
+$1$ & $\mathrm{Path} + d(d-1)/2$ & $\mathrm{Path} + (L+1)\,d(d-1)/2$ & \cref{thm:fd} \\
+$2 \le S \le d_c$ & $\mathrm{Path} - (S-1)\,K$ & the same & \cref{thm:pathway}(ii) \\
+$d_c < S < 2d_c + 2F + 3$ & $\mathrm{Path} - d_cK - (S - d_c - 1)\,d_c$ & the same & measured \\
+$S \ge 2d_c + 2F + 3$ & $K$ & the same & measured \\
+all of an interval & $K$ & the same & \cref{thm:pathway}(i) \\
+\bottomrule
+\end{tabular}
+\caption{Redundant parameters of the transformers of \cref{thm:pathway} at $S$ fixed timesteps, for almost all weights. The weights of the timestep pathway count as parameters.}
+\label{tab:steps}
+\end{table}
+
+\para{The released designs at a fixed number of timesteps.} \Cref{tab:lists} gives the counts for the networks of \cref{tab:models}, and for the same designs with their skips deleted. We do not prove the entries that are not bold. They come from formulas that we compare with the ranks of small networks (\cref{app:numerics}).
+
+\begin{table}[ht]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}l*{8}{>{\raggedleft\arraybackslash}p{0.49in}}@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Qwen-Image-2.1}} & \multicolumn{2}{c}{\textbf{Qwen-Image}} & \multicolumn{2}{c}{\textbf{Wan2.2-T2V-A14B}} & \multicolumn{2}{c}{\textbf{Wan2.2-TI2V-5B}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+\textbf{Fixed timesteps} & with & without & with & without & with & without & with & without \\
+\midrule
+$1$ & $118.9$ & $143.8$ & $6{,}985.8$ & $8{,}103.2$ & $384$ & $1{,}940$ & $134$ & $554$ \\
+$2$ & $118.9$ & $126.7$ & $6{,}969.2$ & $6{,}969.4$ & $342$ & $361$ & $126$ & $126$ \\
+$4$ & $118.8$ & $126.2$ & $6{,}963.6$ & $6{,}963.8$ & $340$ & $340$ & $122$ & $122$ \\
+$8$ & $\mathbf{118.7}$ & $125.1$ & $6{,}952.4$ & $6{,}952.6$ & $336$ & $336$ & $115$ & $115$ \\
+$50$ & $\mathbf{117.9}$ & $118.2$ & $6{,}836.3$ & $6{,}836.3$ & $292$ & $292$ & $100$ & $100$ \\
+$1{,}000$ & $\mathbf{98.4}$ & $98.4$ & $4{,}743.8$ & $4{,}743.8$ & $230$ & $230$ & $79$ & $79$ \\
+all & $\mathbf{17.2}$ & $17.2$ & $\mathbf{167.4}$ & $167.4$ & $\mathbf{81}$ & $81$ & $\mathbf{34}$ & $34$ \\
+\bottomrule
+\end{tabular}
+\caption{Redundant parameters at a fixed number of timesteps, in millions, with and without skips. The weights of the timestep pathway count as parameters. Bold entries are proven (\cref{thm:qwen,thm:models}, \cref{prop:list}). For T2V-A14B the numbers are those of one of its two networks.}
+\label{tab:lists}
+\end{table}
+
+These counts differ from \cref{tab:steps} because \cref{thm:fd} assumes $\din \ge d$, while the image tokens of these models have $\din = 64$ channels, and $192$ in TI2V-5B. In the first attention layer they span at most $S\,(\din + 2)$ directions. In Qwen-Image and Wan no other tokens pass through the matrices that read them, so on a short list a part of these matrices has no effect. In Qwen-Image, for $S \ge 2$, this part has
+\begin{equation}\label{eq:unseen}
+2d\,\max\big(0,\ d + 1 - S\,(\din + 2)\big) + d\,\max\big(0,\ d - 1 - S\,\din\big)
+\end{equation}
+parameters, $25.9$M at four timesteps and none from $48$ on.
+
+Without skips the first hidden state keeps a part of its change of basis on a short list, since the first layer sees few directions of it. The two columns agree from $63$ timesteps on in Qwen-Image-2.1, from $79$ on in T2V-A14B, and from $17$ on in TI2V-5B. In Qwen-Image they differ by $863$ parameters from $49$ timesteps on: a diagonal matrix can be moved from the scale of the first layer into the image embedding if it keeps the norm of every embedded token.
+
+In Qwen-Image-2.1 the text stays at $t = 0$, so a single timestep of the image is already the second one of the network, and the skips unlock only $24.9$M parameters there. The pathway of Qwen-Image has the width $d_c = 3072$. So even at $1{,}000$ timesteps $23$ percent of the parameters of the model are redundant, and by \cref{tab:steps} all weights of its pathway count only from $2d_c + 2F + 3 = 6{,}403$ timesteps on.
+
 \para{Scales that are almost proportional.} \Cref{thm:basis} is about exact symmetries. How far a matrix $Q$ is from a signed permutation if it fails by a small error depends on the angles between the vectors $\sigma_i = (s_{1,i}, \dots, s_{S,i})$ that the scales of coordinate $i$ form.
 
 \begin{proposition}[Two timesteps, with errors]\label{prop:errors}
@@ -871,7 +927,11 @@ By (i), a rotation costs the more, the larger the angles between the vectors $\s
 
 For \cref{thm:models,prop:list} we compute networks in their scope, with $d = d_c = \dhid = 12$, two heads, three rotation axes, $\din = 2$, $\dout = 3$, and texts of width $12$, or $5$ for Wan. The rank is $3014$ for one block of Qwen-Image with $4611$ parameters, $4150$ for two blocks of Wan with $4959$ parameters, and $2668$ for two blocks of Qwen-Image-2.1 with $2940$ parameters, among them a table of eight timesteps and $t = 0$. These are the counts of the paper. The ranks also agree in $14$ runs with $d = 8$, for one and two blocks of Qwen-Image and Wan with computed modulation, and for two blocks of Qwen-Image-2.1 with two, three and four timesteps. In all these runs the singular value at the count is at least $10^{-8}$ of the largest, and the next one is below $10^{-15}$.
 
-On shorter lists the first layer reads a part of its input, and the rank can be smaller than the count (\cref{app:further}). At two and three timesteps it is smaller by $45$ and $21$ for one block of Qwen-Image-2.1, and by $40$ and $8$ for two blocks of Qwen-Image, with $d = 8$. For two blocks of Wan with $d = 12$ it is smaller by $65$ at three timesteps, where \cref{app:further} explains $36$. At four timesteps it agrees for Qwen-Image and for Wan.
+On shorter lists the first layer reads a part of its input, and the rank can be smaller than the count (\cref{app:further}). At two and three timesteps it is smaller by $45$ and $21$ for one block of Qwen-Image-2.1, and by $40$ and $8$ for two blocks of Qwen-Image, with $d = 8$. The last two are the numbers of \eqref{eq:unseen}. For two blocks of Wan with $d = 12$ it is smaller by $65$ at three timesteps, where \cref{app:further} explains $36$. At four timesteps it agrees for Qwen-Image and for Wan.
+
+\para{Fixed numbers of timesteps.} We check \cref{tab:steps} on two blocks of an attention and a GELU layer with $d = d_c = 4$, $F = 2$ and $\din = \dout = 5$. This network has $484$ parameters, $220$ of them in the pathway, with $K = 36$ and layer symmetries of dimension $32$. At one timestep $258$ parameters are redundant with skips, and $282$ without. At two to five timesteps they are $216$, $180$, $144$ and $108$ in both networks, then $104$ at six, and $68$ from fifteen on. The ranks agree with \cref{tab:steps} in all $68$ runs, with two draws of the weights at $1$ to $16$ and at $20$ timesteps. The rank of the map from the weights of the pathway to its table also agrees, at three sizes and all numbers of timesteps up to $2d_c + 2F + 5$.
+
+For \cref{tab:lists} we compute the three designs with a table for the modulation, at $d$ from $8$ to $18$, $\din$ from $1$ to $5$ and one to eight timesteps. The counts equal the ranks in all $44$ runs of Qwen-Image, with and without skips, and in all $14$ runs of Qwen-Image-2.1 with skips. Without skips up to $3$ more parameters are redundant in Qwen-Image-2.1 than we count. For Wan we count the terms that grow like $d^2$. The ranks then leave up to $66$ more redundant parameters at $d = 12$, and up to $111$ at $d = 18$. This is at most $6.2\,d$, so we round the entries of Wan to millions.
 
 \begin{table}[ht]
 \centering\footnotesize
@@ -950,6 +1010,7 @@ The three designs of \cref{sec:models} are defined in Lean with all their weight
 \item \Cref{thm:qwen} holds for smaller $d$, for one head, for $\dctx < d$, and for $\dout = 2$. The bound $d \ge 10$ only comes from the eight timesteps that separate the monomials of \eqref{eq:laurent}. In small networks with $d = 4$ and $d = 8$ the rank agrees with the formula in all these cases. For $\din = 1$ or $\dout = 1$ more parameters are redundant.
 \item \Cref{prop:list} holds from two timesteps on, without the condition on $S\,\din$. In small networks with two blocks the rank agrees at two, three and four timesteps.
 \item With shifts and biases, and with learned skips, the formulas of \cref{app:further} hold for almost all weights.
+\item The measured rows of \cref{tab:steps} and the entries of \cref{tab:lists} that are not bold hold for almost all weights.
 \end{itemize}
 
 \para{Concerns.}

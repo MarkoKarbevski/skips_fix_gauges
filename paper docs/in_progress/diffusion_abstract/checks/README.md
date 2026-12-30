@@ -6,9 +6,10 @@ and, for the figures, `matplotlib`. The released weights are read over HTTP from
 
 | Script | What it does | Output, in `output/` | Time on two cores |
 |---|---|---|---|
-| `campaign.py` | the rank of the parameter Jacobian of small networks against the counts of the paper (Table 4) | `campaign.csv` | half an hour |
+| `campaign.py` | the rank of the parameter Jacobian of small networks against the counts of the paper (Table 6) | `campaign.csv` | half an hour |
 | `theorem5_scope.py` | the same for the design of Qwen-Image-2.1 at `d_model = 16`, the smallest width of Theorem 5, and at `d_model = 8` with one hypothesis dropped at a time | `theorem5_scope.txt`, `theorem5_beyond.txt` | six minutes |
 | `theorem6_scope.py` | the same for the designs of Qwen-Image and Wan 2.2 and for Qwen-Image-2.1 on a list of timesteps, at `d_model = 12` in the scope of Theorem 6 and Proposition 17, at `d_model = 8`, and on short lists of timesteps | `theorem6_scope.txt` | forty minutes |
+| `fixed_timesteps.py` | redundant parameters at a fixed number of timesteps, with and without skips: the counts at the released sizes (`counts`), and ranks of small networks (`general qwen21 qwen wan states`; Tables 4 and 5) | `fixed_timesteps_counts.txt`, `fixed_timesteps_ranks.txt` | a second, and an hour and a half |
 | `figure1.py` | the singular values of Figure 1, and the figure | `figure1_singular_values.npz` and `../figs/spectra_timesteps.pdf` | twelve minutes |
 | `counts.py` | parameters, redundant parameters and timestep pathway of the released models, from the shapes of their weights (Theorems 5 and 6, Tables 2 and 3) | `counts.txt` | two minutes |
 | `released_qwen21.py` | the reduction of Appendix C on the released Qwen-Image-2.1-Turbo, and the outputs before and after it | `released_qwen21.txt` | half an hour, 14 GB of downloads |

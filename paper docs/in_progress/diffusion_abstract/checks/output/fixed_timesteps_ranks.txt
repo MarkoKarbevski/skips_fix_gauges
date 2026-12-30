@@ -1,0 +1,207 @@
+The timestep pathway: rank of the map from its weights to the table of the modulation
+  d_c = 4, F = 2, K = 9, 85 weights: the rank is that of Table 4 at 17 of 17 numbers of timesteps, 1 to 17
+  d_c = 5, F = 3, K = 8, 113 weights: the rank is that of Table 4 at 21 of 21 numbers of timesteps, 1 to 21
+  d_c = 6, F = 2, K = 14, 170 weights: the rank is that of Table 4 at 21 of 21 numbers of timesteps, 1 to 21
+A transformer with d_model = 4, L = 4, K = 36, 220 weights in the pathway, layer symmetries 32
+  1 timesteps, with skips, draw 1: 484 parameters, redundant 258, count 258, singular values 1e-03 3e-16, 3 s
+  1 timesteps, with skips, draw 2: 484 parameters, redundant 258, count 258, singular values 6e-04 1e-15, 2 s
+  1 timesteps, without skips, draw 1: 484 parameters, redundant 282, count 282, singular values 1e-06 2e-16, 3 s
+  1 timesteps, without skips, draw 2: 484 parameters, redundant 282, count 282, singular values 5e-08 9e-16, 3 s
+  2 timesteps, with skips, draw 1: 484 parameters, redundant 216, count 216, singular values 1e-03 2e-16, 3 s
+  2 timesteps, with skips, draw 2: 484 parameters, redundant 216, count 216, singular values 1e-03 2e-16, 2 s
+  2 timesteps, without skips, draw 1: 484 parameters, redundant 216, count 216, singular values 1e-07 2e-16, 3 s
+  2 timesteps, without skips, draw 2: 484 parameters, redundant 216, count 216, singular values 6e-08 2e-16, 3 s
+  3 timesteps, with skips, draw 1: 484 parameters, redundant 180, count 180, singular values 5e-04 3e-16, 3 s
+  3 timesteps, with skips, draw 2: 484 parameters, redundant 180, count 180, singular values 1e-03 3e-16, 3 s
+  3 timesteps, without skips, draw 1: 484 parameters, redundant 180, count 180, singular values 1e-06 2e-16, 3 s
+  3 timesteps, without skips, draw 2: 484 parameters, redundant 180, count 180, singular values 1e-08 3e-16, 3 s
+  4 timesteps, with skips, draw 1: 484 parameters, redundant 144, count 144, singular values 2e-04 2e-16, 3 s
+  4 timesteps, with skips, draw 2: 484 parameters, redundant 144, count 144, singular values 7e-04 2e-16, 3 s
+  4 timesteps, without skips, draw 1: 484 parameters, redundant 144, count 144, singular values 2e-08 3e-16, 3 s
+  4 timesteps, without skips, draw 2: 484 parameters, redundant 144, count 144, singular values 3e-07 3e-16, 3 s
+  5 timesteps, with skips, draw 1: 484 parameters, redundant 108, count 108, singular values 7e-05 2e-16, 3 s
+  5 timesteps, with skips, draw 2: 484 parameters, redundant 108, count 108, singular values 4e-04 2e-16, 3 s
+  5 timesteps, without skips, draw 1: 484 parameters, redundant 108, count 108, singular values 1e-13 2e-16, 2 s
+  5 timesteps, without skips, draw 2: 484 parameters, redundant 108, count 108, singular values 1e-08 3e-16, 3 s
+  6 timesteps, with skips, draw 1: 484 parameters, redundant 104, count 104, singular values 2e-04 2e-16, 3 s
+  6 timesteps, with skips, draw 2: 484 parameters, redundant 104, count 104, singular values 3e-04 2e-16, 3 s
+  6 timesteps, without skips, draw 1: 484 parameters, redundant 104, count 104, singular values 1e-07 3e-16, 2 s
+  6 timesteps, without skips, draw 2: 484 parameters, redundant 104, count 104, singular values 3e-07 4e-16, 2 s
+  7 timesteps, with skips, draw 1: 484 parameters, redundant 100, count 100, singular values 2e-04 2e-16, 3 s
+  7 timesteps, with skips, draw 2: 484 parameters, redundant 100, count 100, singular values 9e-04 3e-16, 3 s
+  7 timesteps, without skips, draw 1: 484 parameters, redundant 100, count 100, singular values 4e-07 2e-16, 3 s
+  7 timesteps, without skips, draw 2: 484 parameters, redundant 100, count 100, singular values 1e-06 3e-16, 2 s
+  8 timesteps, with skips, draw 1: 484 parameters, redundant 96, count 96, singular values 7e-05 2e-16, 2 s
+  8 timesteps, with skips, draw 2: 484 parameters, redundant 96, count 96, singular values 7e-04 2e-16, 3 s
+  8 timesteps, without skips, draw 1: 484 parameters, redundant 96, count 96, singular values 4e-07 3e-16, 3 s
+  8 timesteps, without skips, draw 2: 484 parameters, redundant 96, count 96, singular values 1e-06 2e-16, 2 s
+  9 timesteps, with skips, draw 1: 484 parameters, redundant 92, count 92, singular values 2e-04 2e-16, 2 s
+  9 timesteps, with skips, draw 2: 484 parameters, redundant 92, count 92, singular values 5e-04 2e-16, 3 s
+  9 timesteps, without skips, draw 1: 484 parameters, redundant 92, count 92, singular values 2e-06 2e-16, 3 s
+  9 timesteps, without skips, draw 2: 484 parameters, redundant 92, count 92, singular values 2e-05 2e-16, 2 s
+  10 timesteps, with skips, draw 1: 484 parameters, redundant 88, count 88, singular values 8e-05 2e-16, 2 s
+  10 timesteps, with skips, draw 2: 484 parameters, redundant 88, count 88, singular values 4e-04 2e-16, 3 s
+  10 timesteps, without skips, draw 1: 484 parameters, redundant 88, count 88, singular values 1e-06 2e-16, 3 s
+  10 timesteps, without skips, draw 2: 484 parameters, redundant 88, count 88, singular values 1e-05 2e-16, 3 s
+  11 timesteps, with skips, draw 1: 484 parameters, redundant 84, count 84, singular values 9e-05 2e-16, 2 s
+  11 timesteps, with skips, draw 2: 484 parameters, redundant 84, count 84, singular values 4e-04 2e-16, 3 s
+  11 timesteps, without skips, draw 1: 484 parameters, redundant 84, count 84, singular values 2e-06 3e-16, 3 s
+  11 timesteps, without skips, draw 2: 484 parameters, redundant 84, count 84, singular values 6e-06 2e-16, 3 s
+  12 timesteps, with skips, draw 1: 484 parameters, redundant 80, count 80, singular values 2e-05 2e-16, 2 s
+  12 timesteps, with skips, draw 2: 484 parameters, redundant 80, count 80, singular values 1e-04 2e-16, 2 s
+  12 timesteps, without skips, draw 1: 484 parameters, redundant 80, count 80, singular values 1e-06 3e-16, 3 s
+  12 timesteps, without skips, draw 2: 484 parameters, redundant 80, count 80, singular values 5e-06 2e-16, 3 s
+  13 timesteps, with skips, draw 1: 484 parameters, redundant 76, count 76, singular values 2e-05 2e-16, 3 s
+  13 timesteps, with skips, draw 2: 484 parameters, redundant 76, count 76, singular values 6e-05 2e-16, 3 s
+  13 timesteps, without skips, draw 1: 484 parameters, redundant 76, count 76, singular values 7e-07 2e-16, 3 s
+  13 timesteps, without skips, draw 2: 484 parameters, redundant 76, count 76, singular values 2e-06 2e-16, 3 s
+  14 timesteps, with skips, draw 1: 484 parameters, redundant 72, count 72, singular values 4e-06 2e-16, 3 s
+  14 timesteps, with skips, draw 2: 484 parameters, redundant 72, count 72, singular values 2e-05 2e-16, 2 s
+  14 timesteps, without skips, draw 1: 484 parameters, redundant 72, count 72, singular values 1e-07 3e-16, 3 s
+  14 timesteps, without skips, draw 2: 484 parameters, redundant 72, count 72, singular values 9e-07 2e-16, 3 s
+  15 timesteps, with skips, draw 1: 484 parameters, redundant 68, count 68, singular values 4e-07 2e-16, 3 s
+  15 timesteps, with skips, draw 2: 484 parameters, redundant 68, count 68, singular values 3e-06 2e-16, 2 s
+  15 timesteps, without skips, draw 1: 484 parameters, redundant 68, count 68, singular values 3e-08 3e-16, 2 s
+  15 timesteps, without skips, draw 2: 484 parameters, redundant 68, count 68, singular values 1e-07 3e-16, 3 s
+  16 timesteps, with skips, draw 1: 484 parameters, redundant 68, count 68, singular values 2e-06 2e-16, 3 s
+  16 timesteps, with skips, draw 2: 484 parameters, redundant 68, count 68, singular values 8e-06 2e-16, 3 s
+  16 timesteps, without skips, draw 1: 484 parameters, redundant 68, count 68, singular values 2e-07 2e-16, 2 s
+  16 timesteps, without skips, draw 2: 484 parameters, redundant 68, count 68, singular values 2e-07 3e-16, 3 s
+  20 timesteps, with skips, draw 1: 484 parameters, redundant 68, count 68, singular values 3e-06 2e-16, 3 s
+  20 timesteps, with skips, draw 2: 484 parameters, redundant 68, count 68, singular values 3e-05 2e-16, 3 s
+  20 timesteps, without skips, draw 1: 484 parameters, redundant 68, count 68, singular values 8e-07 2e-16, 2 s
+  20 timesteps, without skips, draw 2: 484 parameters, redundant 68, count 68, singular values 1e-06 2e-16, 3 s
+The design of Qwen-Image-2.1, a table for the modulation
+  1 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1216 parameters, redundant 198, count 198, singular values 1e-04 2e-16, 6 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1216 parameters, redundant 253, count 250, 3 more, singular values 8e-06 2e-16, 4 s
+  2 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1256 parameters, redundant 152, count 152, singular values 3e-04 3e-16, 6 s
+  2 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1256 parameters, redundant 153, count 153, singular values 1e-06 2e-16, 4 s
+  3 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1296 parameters, redundant 152, count 152, singular values 2e-04 5e-16, 6 s
+  3 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1296 parameters, redundant 152, count 152, singular values 6e-06 2e-16, 5 s
+  4 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1336 parameters, redundant 152, count 152, singular values 4e-04 3e-16, 5 s
+  4 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1336 parameters, redundant 152, count 152, singular values 4e-05 3e-16, 4 s
+  5 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1376 parameters, redundant 152, count 152, singular values 6e-04 2e-16, 5 s
+  5 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 1376 parameters, redundant 152, count 152, singular values 8e-05 4e-16, 5 s
+  1 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 3: 1696 parameters, redundant 241, count 241, singular values 1e-04 3e-16, 7 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 3: 1696 parameters, redundant 296, count 293, 3 more, singular values 3e-06 2e-16, 6 s
+  2 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 3: 1736 parameters, redundant 195, count 195, singular values 7e-05 3e-16, 8 s
+  2 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 3: 1736 parameters, redundant 196, count 196, singular values 1e-06 3e-16, 6 s
+  1 timesteps, with skips, d 8, dh 4, m 10, din 1, dout 4, dctx 8, B 2: 1264 parameters, redundant 203, count 203, singular values 3e-05 3e-16, 5 s
+  1 timesteps, without skips, d 8, dh 4, m 10, din 1, dout 4, dctx 8, B 2: 1264 parameters, redundant 266, count 264, 2 more, singular values 2e-06 4e-16, 4 s
+  2 timesteps, with skips, d 8, dh 4, m 10, din 1, dout 4, dctx 8, B 2: 1304 parameters, redundant 153, count 153, singular values 1e-04 3e-16, 6 s
+  2 timesteps, without skips, d 8, dh 4, m 10, din 1, dout 4, dctx 8, B 2: 1304 parameters, redundant 166, count 163, 3 more, singular values 4e-06 4e-16, 5 s
+  3 timesteps, with skips, d 8, dh 4, m 10, din 1, dout 4, dctx 8, B 2: 1344 parameters, redundant 153, count 153, singular values 2e-04 3e-16, 5 s
+  3 timesteps, without skips, d 8, dh 4, m 10, din 1, dout 4, dctx 8, B 2: 1344 parameters, redundant 159, count 159, singular values 3e-06 3e-16, 5 s
+  4 timesteps, with skips, d 8, dh 4, m 10, din 1, dout 4, dctx 8, B 2: 1384 parameters, redundant 153, count 153, singular values 5e-04 3e-16, 7 s
+  4 timesteps, without skips, d 8, dh 4, m 10, din 1, dout 4, dctx 8, B 2: 1384 parameters, redundant 156, count 156, singular values 1e-05 3e-16, 5 s
+  1 timesteps, with skips, d 12, dh 6, m 13, din 2, dout 3, dctx 12, B 2: 2592 parameters, redundant 340, count 340, singular values 3e-05 2e-16, 12 s
+  1 timesteps, without skips, d 12, dh 6, m 13, din 2, dout 3, dctx 12, B 2: 2592 parameters, redundant 493, count 490, 3 more, singular values 1e-06 4e-16, 12 s
+  2 timesteps, with skips, d 12, dh 6, m 13, din 2, dout 3, dctx 12, B 2: 2652 parameters, redundant 274, count 274, singular values 2e-04 2e-16, 15 s
+  2 timesteps, without skips, d 12, dh 6, m 13, din 2, dout 3, dctx 12, B 2: 2652 parameters, redundant 293, count 290, 3 more, singular values 4e-07 3e-16, 12 s
+  3 timesteps, with skips, d 12, dh 6, m 13, din 2, dout 3, dctx 12, B 2: 2712 parameters, redundant 274, count 274, singular values 2e-04 3e-16, 12 s
+  3 timesteps, without skips, d 12, dh 6, m 13, din 2, dout 3, dctx 12, B 2: 2712 parameters, redundant 280, count 280, singular values 1e-06 2e-16, 12 s
+The design of Qwen-Image, a table for the modulation
+  1 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2167 parameters, redundant 938, count 938, singular values 2e-04 3e-16, 12 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2167 parameters, redundant 1055, count 1055, singular values 8e-09 5e-16, 11 s
+  2 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2375 parameters, redundant 698, count 698, singular values 5e-05 3e-16, 12 s
+  2 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2375 parameters, redundant 714, count 714, singular values 7e-08 2e-16, 12 s
+  3 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2583 parameters, redundant 703, count 703, singular values 5e-05 3e-16, 14 s
+  3 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2583 parameters, redundant 719, count 719, singular values 1e-06 3e-16, 13 s
+  4 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2791 parameters, redundant 732, count 732, singular values 1e-04 3e-16, 14 s
+  4 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2791 parameters, redundant 740, count 740, singular values 3e-06 3e-16, 18 s
+  5 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2999 parameters, redundant 769, count 769, singular values 7e-05 4e-16, 17 s
+  5 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 2999 parameters, redundant 769, count 769, singular values 3e-07 3e-16, 17 s
+  6 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 3207 parameters, redundant 806, count 806, singular values 1e-04 3e-16, 19 s
+  6 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 2: 3207 parameters, redundant 806, count 806, singular values 1e-06 2e-16, 20 s
+  1 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 1: 1157 parameters, redundant 696, count 696, singular values 7e-05 3e-16, 4 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 1: 1157 parameters, redundant 729, count 729, singular values 6e-06 3e-16, 4 s
+  2 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 1: 1269 parameters, redundant 560, count 560, singular values 8e-06 2e-16, 5 s
+  2 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 1: 1269 parameters, redundant 576, count 576, singular values 7e-07 2e-16, 5 s
+  3 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 1: 1381 parameters, redundant 565, count 565, singular values 6e-05 2e-16, 5 s
+  3 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 1: 1381 parameters, redundant 581, count 581, singular values 2e-05 4e-16, 4 s
+  1 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 3: 3177 parameters, redundant 1180, count 1180, singular values 2e-06 3e-16, 22 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 3: 3177 parameters, redundant 1381, count 1381, singular values 3e-10 4e-16, 25 s
+  2 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 3: 3481 parameters, redundant 836, count 836, singular values 8e-06 3e-16, 31 s
+  2 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 8, B 3: 3481 parameters, redundant 852, count 852, singular values 6e-11 3e-16, 30 s
+  1 timesteps, with skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 2159 parameters, redundant 962, count 962, singular values 3e-05 4e-16, 10 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 2159 parameters, redundant 1074, count 1074, singular values 3e-08 4e-16, 13 s
+  2 timesteps, with skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 2367 parameters, redundant 745, count 745, singular values 9e-06 2e-16, 11 s
+  2 timesteps, without skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 2367 parameters, redundant 757, count 757, singular values 2e-09 6e-16, 18 s
+  3 timesteps, with skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 2575 parameters, redundant 726, count 726, singular values 8e-06 3e-16, 16 s
+  3 timesteps, without skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 2575 parameters, redundant 738, count 738, singular values 9e-08 4e-16, 19 s
+  6 timesteps, with skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 3199 parameters, redundant 813, count 813, singular values 3e-05 3e-16, 22 s
+  6 timesteps, without skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 3199 parameters, redundant 825, count 825, singular values 1e-06 3e-16, 22 s
+  8 timesteps, with skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 3615 parameters, redundant 879, count 879, singular values 8e-06 2e-16, 25 s
+  8 timesteps, without skips, d 8, dh 4, m 9, din 1, dout 3, dctx 8, B 2: 3615 parameters, redundant 883, count 883, singular values 1e-06 3e-16, 29 s
+  1 timesteps, with skips, d 8, dh 4, m 11, din 3, dout 4, dctx 9, B 2: 2329 parameters, redundant 963, count 963, singular values 6e-05 3e-16, 13 s
+  1 timesteps, without skips, d 8, dh 4, m 11, din 3, dout 4, dctx 9, B 2: 2329 parameters, redundant 1084, count 1084, singular values 5e-07 6e-16, 12 s
+  2 timesteps, with skips, d 8, dh 4, m 11, din 3, dout 4, dctx 9, B 2: 2537 parameters, redundant 702, count 702, singular values 1e-04 3e-16, 15 s
+  2 timesteps, without skips, d 8, dh 4, m 11, din 3, dout 4, dctx 9, B 2: 2537 parameters, redundant 721, count 721, singular values 2e-07 3e-16, 14 s
+  3 timesteps, with skips, d 8, dh 4, m 11, din 3, dout 4, dctx 9, B 2: 2745 parameters, redundant 730, count 730, singular values 2e-04 3e-16, 13 s
+  3 timesteps, without skips, d 8, dh 4, m 11, din 3, dout 4, dctx 9, B 2: 2745 parameters, redundant 733, count 733, singular values 1e-06 3e-16, 13 s
+  1 timesteps, with skips, d 12, dh 4, m 12, din 2, dout 3, dctx 12, B 2: 4331 parameters, redundant 1747, count 1747, singular values 9e-05 4e-16, 42 s
+  1 timesteps, without skips, d 12, dh 4, m 12, din 2, dout 3, dctx 12, B 2: 4331 parameters, redundant 2042, count 2042, singular values 2e-08 4e-16, 48 s
+  2 timesteps, with skips, d 12, dh 4, m 12, din 2, dout 3, dctx 12, B 2: 4643 parameters, redundant 1353, count 1353, singular values 2e-05 3e-16, 64 s
+  2 timesteps, without skips, d 12, dh 4, m 12, din 2, dout 3, dctx 12, B 2: 4643 parameters, redundant 1381, count 1381, singular values 3e-08 5e-16, 52 s
+  4 timesteps, with skips, d 12, dh 4, m 12, din 2, dout 3, dctx 12, B 2: 5267 parameters, redundant 1299, count 1299, singular values 3e-05 3e-16, 88 s
+  4 timesteps, without skips, d 12, dh 4, m 12, din 2, dout 3, dctx 12, B 2: 5267 parameters, redundant 1327, count 1327, singular values 6e-07 3e-16, 87 s
+general: 68 runs, 68 equal to the count, differences from 0 to 0
+qwen21, with skips: 14 runs, 14 equal to the count, differences from 0 to 0
+qwen21, without skips: 14 runs, 8 equal to the count, differences from 0 to 3
+qwen, with skips: 22 runs, 22 equal to the count, differences from 0 to 0
+qwen, without skips: 22 runs, 22 equal to the count, differences from 0 to 0
+Qwen-Image-2.1 without skips, first hidden state: antisymmetric X with X 1 = 0 and rows w with E [s_j / s_0] (X + 1 w) [s_0 / s_j] = E X
+  d 16, din 2: S = 1: 89 (count 86), S = 2: 57 (count 54), S = 3: 28 (count 28), S = 4: 15 (count 15), S = 5: 6 (count 6), S = 6: 1 (count 1), S = 7: 0 (count 0)
+  d 24, din 2: S = 1: 229 (count 226), S = 2: 181 (count 178), S = 3: 134 (count 131), S = 4: 91 (count 91), S = 5: 66 (count 66), S = 6: 45 (count 45), S = 7: 28 (count 28), S = 8: 15 (count 15), S = 9: 6 (count 6), S = 10: 1 (count 1), S = 11: 0 (count 0)
+  d 30, din 3: S = 1: 347 (count 343), S = 2: 259 (count 256), S = 3: 172 (count 172), S = 4: 105 (count 105), S = 5: 66 (count 66), S = 6: 36 (count 36), S = 7: 15 (count 15), S = 8: 3 (count 3), S = 9: 0 (count 0)
+  d 36, din 4: S = 1: 490 (count 485), S = 2: 352 (count 349), S = 3: 219 (count 219), S = 4: 120 (count 120), S = 5: 66 (count 66), S = 6: 28 (count 28), S = 7: 6 (count 6), S = 8: 0 (count 0)
+Wan 2.2 without skips, state after the first self-attention: matrices Z that the first layer can follow, V_j O [g_j] -> V_j O [g_j] (1 - Z)
+  d 20, 5 heads of width 4, din 1: S = 1: 304 (count 296), S = 2: 235 (count 231), S = 3: 51 (count 11), S = 4: 0 (count 0), S = 5: 0 (count 0)
+  d 24, 4 heads of width 6, din 2: S = 1: 449 (count 439), S = 2: 353 (count 349), S = 3: 94 (count 43), S = 4: 0 (count 0), S = 5: 0 (count 0)
+  d 24, 3 heads of width 8, din 3: S = 1: 449 (count 439), S = 2: 353 (count 349), S = 3: 118 (count 67), S = 4: 0 (count 0), S = 5: 0 (count 0)
+  d 28, 7 heads of width 4, din 1: S = 1: 622 (count 610), S = 2: 495 (count 491), S = 3: 93 (count 36), S = 4: 0 (count 0), S = 5: 0 (count 0)
+The design of Wan 2.2, a table for the modulation
+  1 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 2: 1909 parameters, redundant 731, count 729, 2 more, singular values 4e-09 3e-16, 10 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 2: 1909 parameters, redundant 849, count 847, 2 more, singular values 3e-13 6e-16, 11 s
+  2 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 2: 1965 parameters, redundant 504, count 493, 11 more, singular values 3e-08 3e-16, 12 s
+  2 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 2: 1965 parameters, redundant 536, count 514, 22 more, singular values 5e-13 3e-16, 13 s
+  3 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 2: 2021 parameters, redundant 461, count 461, singular values 4e-08 3e-16, 12 s
+  3 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 2: 2021 parameters, redundant 461, count 461, singular values 2e-13 3e-16, 13 s
+  4 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 2: 2077 parameters, redundant 461, count 461, singular values 6e-08 3e-16, 12 s
+  4 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 2: 2077 parameters, redundant 461, count 461, singular values 2e-13 3e-16, 12 s
+  1 timesteps, with skips, d 8, dh 4, m 9, din 1, dout 3, dctx 5, B 2: 1901 parameters, redundant 779, count 769, 10 more, singular values 6e-08 3e-16, 10 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 1, dout 3, dctx 5, B 2: 1901 parameters, redundant 900, count 889, 11 more, singular values 6e-13 5e-16, 12 s
+  2 timesteps, with skips, d 8, dh 4, m 9, din 1, dout 3, dctx 5, B 2: 1957 parameters, redundant 575, count 540, 35 more, singular values 7e-08 3e-16, 11 s
+  2 timesteps, without skips, d 8, dh 4, m 9, din 1, dout 3, dctx 5, B 2: 1957 parameters, redundant 607, count 573, 34 more, singular values 2e-12 3e-16, 12 s
+  3 timesteps, with skips, d 8, dh 4, m 9, din 1, dout 3, dctx 5, B 2: 2013 parameters, redundant 492, count 468, 24 more, singular values 1e-07 3e-16, 11 s
+  3 timesteps, without skips, d 8, dh 4, m 9, din 1, dout 3, dctx 5, B 2: 2013 parameters, redundant 520, count 485, 35 more, singular values 2e-12 3e-16, 12 s
+  4 timesteps, with skips, d 8, dh 4, m 9, din 1, dout 3, dctx 5, B 2: 2069 parameters, redundant 460, count 460, singular values 1e-07 2e-16, 12 s
+  4 timesteps, without skips, d 8, dh 4, m 9, din 1, dout 3, dctx 5, B 2: 2069 parameters, redundant 460, count 460, singular values 5e-12 2e-16, 12 s
+  1 timesteps, with skips, d 8, dh 4, m 9, din 5, dout 3, dctx 5, B 2: 1933 parameters, redundant 649, count 649, singular values 4e-06 3e-16, 11 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 5, dout 3, dctx 5, B 2: 1933 parameters, redundant 775, count 775, singular values 3e-10 3e-16, 12 s
+  2 timesteps, with skips, d 8, dh 4, m 9, din 5, dout 3, dctx 5, B 2: 1989 parameters, redundant 464, count 464, singular values 3e-06 3e-16, 11 s
+  2 timesteps, without skips, d 8, dh 4, m 9, din 5, dout 3, dctx 5, B 2: 1989 parameters, redundant 464, count 464, singular values 3e-10 2e-16, 12 s
+  1 timesteps, with skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 3: 2742 parameters, redundant 956, count 954, 2 more, singular values 7e-08 4e-16, 15 s
+  1 timesteps, without skips, d 8, dh 4, m 9, din 2, dout 3, dctx 5, B 3: 2742 parameters, redundant 1138, count 1135, 3 more, singular values 1e-13 5e-15, 15 s
+  1 timesteps, with skips, d 12, dh 4, m 13, din 2, dout 3, dctx 5, B 2: 3869 parameters, redundant 1326, count 1315, 11 more, singular values 3e-07 3e-16, 44 s
+  1 timesteps, without skips, d 12, dh 4, m 13, din 2, dout 3, dctx 5, B 2: 3869 parameters, redundant 1634, count 1623, 11 more, singular values 6e-10 9e-16, 47 s
+  2 timesteps, with skips, d 12, dh 4, m 13, din 2, dout 3, dctx 5, B 2: 3953 parameters, redundant 956, count 929, 27 more, singular values 1e-06 3e-16, 44 s
+  2 timesteps, without skips, d 12, dh 4, m 13, din 2, dout 3, dctx 5, B 2: 3953 parameters, redundant 1007, count 964, 43 more, singular values 6e-10 5e-16, 45 s
+  3 timesteps, with skips, d 12, dh 4, m 13, din 2, dout 3, dctx 5, B 2: 4037 parameters, redundant 802, count 785, 17 more, singular values 2e-06 3e-16, 50 s
+  3 timesteps, without skips, d 12, dh 4, m 13, din 2, dout 3, dctx 5, B 2: 4037 parameters, redundant 822, count 813, 9 more, singular values 9e-10 3e-16, 50 s
+  1 timesteps, with skips, d 12, dh 6, m 13, din 1, dout 3, dctx 5, B 2: 3857 parameters, redundant 1566, count 1531, 35 more, singular values 4e-08 4e-16, 39 s
+  1 timesteps, without skips, d 12, dh 6, m 13, din 1, dout 3, dctx 5, B 2: 3857 parameters, redundant 1852, count 1815, 37 more, singular values 1e-11 5e-16, 45 s
+  2 timesteps, with skips, d 12, dh 6, m 13, din 1, dout 3, dctx 5, B 2: 3941 parameters, redundant 1177, count 1120, 57 more, singular values 1e-09 3e-16, 45 s
+  2 timesteps, without skips, d 12, dh 6, m 13, din 1, dout 3, dctx 5, B 2: 3941 parameters, redundant 1285, count 1233, 52 more, singular values 2e-11 4e-16, 48 s
+  3 timesteps, with skips, d 12, dh 6, m 13, din 1, dout 3, dctx 5, B 2: 4025 parameters, redundant 1054, count 988, 66 more, singular values 6e-08 3e-16, 57 s
+  3 timesteps, without skips, d 12, dh 6, m 13, din 1, dout 3, dctx 5, B 2: 4025 parameters, redundant 1144, count 1087, 57 more, singular values 6e-11 4e-16, 53 s
+  4 timesteps, with skips, d 12, dh 6, m 13, din 1, dout 3, dctx 5, B 2: 4109 parameters, redundant 931, count 880, 51 more, singular values 1e-07 3e-16, 47 s
+  4 timesteps, without skips, d 12, dh 6, m 13, din 1, dout 3, dctx 5, B 2: 4109 parameters, redundant 1007, count 941, 66 more, singular values 6e-11 4e-16, 50 s
+  1 timesteps, with skips, d 18, dh 6, m 18, din 1, dout 3, dctx 5, B 2: 7977 parameters, redundant 2970, count 2916, 54 more, singular values 1e-07 5e-16, 300 s
+  1 timesteps, without skips, d 18, dh 6, m 18, din 1, dout 3, dctx 5, B 2: 7977 parameters, redundant 3641, count 3587, 54 more, singular values 7e-11 6e-16, 283 s
+  2 timesteps, with skips, d 18, dh 6, m 18, din 1, dout 3, dctx 5, B 2: 8103 parameters, redundant 2278, count 2182, 96 more, singular values 3e-08 3e-16, 265 s
+  2 timesteps, without skips, d 18, dh 6, m 18, din 1, dout 3, dctx 5, B 2: 8103 parameters, redundant 2495, count 2413, 82 more, singular values 2e-11 7e-16, 289 s
+  3 timesteps, with skips, d 18, dh 6, m 18, din 1, dout 3, dctx 5, B 2: 8229 parameters, redundant 2023, count 1912, 111 more, singular values 5e-08 3e-16, 312 s
+  3 timesteps, without skips, d 18, dh 6, m 18, din 1, dout 3, dctx 5, B 2: 8229 parameters, redundant 2248, count 2152, 96 more, singular values 1e-10 6e-16, 319 s
+wan, with skips: 21 runs, 5 equal to the count, differences from 0 to 111
+wan, without skips: 21 runs, 5 equal to the count, differences from 0 to 96

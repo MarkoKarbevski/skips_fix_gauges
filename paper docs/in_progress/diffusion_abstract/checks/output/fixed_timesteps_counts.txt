@@ -1,0 +1,48 @@
+Qwen-Image-2.1: 7,115,124,736 parameters, 101,711,872 of them in the timestep pathway
+        1 timesteps: with skips   118,921,344 ( 1.67 percent), without   143,812,579 ( 2.02 percent), difference 24,891,235
+        2 timesteps: with skips   118,855,744 ( 1.67 percent), without   126,723,873 ( 1.78 percent), difference 7,868,129
+        4 timesteps: with skips   118,814,784 ( 1.67 percent), without   126,172,609 ( 1.77 percent), difference 7,357,825
+        8 timesteps: with skips   118,732,864 ( 1.67 percent), without   125,094,273 ( 1.76 percent), difference 6,361,409
+       14 timesteps: with skips   118,609,984 ( 1.67 percent), without   123,537,249 ( 1.74 percent), difference 4,927,265
+       26 timesteps: with skips   118,364,224 ( 1.66 percent), without   121,166,752 ( 1.70 percent), difference 2,802,528
+       50 timesteps: with skips   117,872,704 ( 1.66 percent), without   118,218,400 ( 1.66 percent), difference 345,696
+     1000 timesteps: with skips    98,416,704 ( 1.38 percent), without    98,416,704 ( 1.38 percent), difference 0
+    all timesteps, with skips    17,180,736
+    the two columns agree from 63 timesteps on
+
+Qwen-Image: 20,430,401,088 parameters, 6,826,094,592 of them in the timestep pathway
+        1 timesteps: with skips 6,985,803,952 (34.19 percent), without 8,103,212,862 (39.66 percent), difference 1,117,408,910
+        2 timesteps: with skips 6,969,184,130 (34.11 percent), without 6,969,381,601 (34.11 percent), difference 197,471
+        4 timesteps: with skips 6,963,574,530 (34.08 percent), without 6,963,772,001 (34.09 percent), difference 197,471
+        8 timesteps: with skips 6,952,355,330 (34.03 percent), without 6,952,552,801 (34.03 percent), difference 197,471
+       14 timesteps: with skips 6,935,526,530 (33.95 percent), without 6,935,724,001 (33.95 percent), difference 197,471
+       26 timesteps: with skips 6,901,868,930 (33.78 percent), without 6,902,066,401 (33.78 percent), difference 197,471
+       50 timesteps: with skips 6,836,344,706 (33.46 percent), without 6,836,345,569 (33.46 percent), difference 863
+     1000 timesteps: with skips 4,743,791,106 (23.22 percent), without 4,743,791,969 (23.22 percent), difference 863
+    all timesteps, with skips   167,389,122
+    the difference stays 863 from 49 timesteps on
+
+Wan2.2-T2V-A14B, first network: 14,288,491,584 parameters, 184,852,480 of them in the timestep pathway
+        1 timesteps: with skips   384,079,544 ( 2.69 percent), without 1,940,406,858 (13.58 percent), difference 1,556,327,314
+        2 timesteps: with skips   342,077,545 ( 2.39 percent), without   361,445,137 ( 2.53 percent), difference 19,367,592
+        4 timesteps: with skips   339,978,345 ( 2.38 percent), without   340,308,936 ( 2.38 percent), difference 330,591
+        8 timesteps: with skips   335,779,945 ( 2.35 percent), without   336,110,536 ( 2.35 percent), difference 330,591
+       14 timesteps: with skips   329,482,345 ( 2.31 percent), without   329,812,936 ( 2.31 percent), difference 330,591
+       26 timesteps: with skips   316,887,145 ( 2.22 percent), without   317,217,736 ( 2.22 percent), difference 330,591
+       50 timesteps: with skips   291,696,745 ( 2.04 percent), without   292,027,336 ( 2.04 percent), difference 330,591
+     1000 timesteps: with skips   229,673,065 ( 1.61 percent), without   229,673,065 ( 1.61 percent), difference 0
+    all timesteps, with skips    80,650,345
+    the two columns agree from 79 timesteps on
+
+Wan2.2-TI2V-5B: 4,999,787,712 parameters, 66,871,296 of them in the timestep pathway
+        1 timesteps: with skips   133,624,602 ( 2.67 percent), without   553,740,372 (11.08 percent), difference 420,115,770
+        2 timesteps: with skips   125,525,215 ( 2.51 percent), without   126,099,198 ( 2.52 percent), difference 573,983
+        4 timesteps: with skips   121,906,399 ( 2.44 percent), without   122,480,382 ( 2.45 percent), difference 573,983
+        8 timesteps: with skips   114,668,767 ( 2.29 percent), without   115,242,750 ( 2.30 percent), difference 573,983
+       14 timesteps: with skips   103,812,319 ( 2.08 percent), without   104,386,302 ( 2.09 percent), difference 573,983
+       26 timesteps: with skips   100,261,087 ( 2.01 percent), without   100,261,087 ( 2.01 percent), difference 0
+       50 timesteps: with skips    99,744,991 ( 1.99 percent), without    99,744,991 ( 1.99 percent), difference 0
+     1000 timesteps: with skips    79,316,191 ( 1.59 percent), without    79,316,191 ( 1.59 percent), difference 0
+    all timesteps, with skips    33,942,751
+    the two columns agree from 17 timesteps on
+

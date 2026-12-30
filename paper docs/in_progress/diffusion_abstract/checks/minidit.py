@@ -22,7 +22,8 @@ class Cfg(dict):
 
 BASE = Cfg(d=4, H=2, dh=2, L=2, m=5, mlp="swiglu", din=2, dout=2, dctx=5, txt="proj", eps=0.1, epsqk=0.05, norm="ln",
            qk="gain", planes=((0, 1.0),), mod="shared", shift=False, bias=False, gate="tanh", time="table", S=3,
-           nf=2, dc=4, ntxt=2, ncond=1, ntar=2, causal=True, zerocond=True, tmax=3.0, out="target", skip="id", kinds="am")
+           nf=2, dc=4, ntxt=2, ncond=1, ntar=2, causal=True, zerocond=True, tmax=3.0, out="target", skip="id", kinds="am",
+           pbias=False, fixed=0)      # biases in the timestep pathway only; the number of fixed timesteps, 0 for all
 
 
 def cfg(**k):
@@ -76,7 +77,7 @@ def shapes(c):
             s += [("Mi", (c.S, Ki)), ("Me", (c.S, Ke))]
         else:
             s += [("A", (2 * c.nf, c.dc)), ("B", (c.dc, c.dc)), ("Mi", (c.dc, Ki)), ("Me", (c.dc, Ke))]
-            if c.bias: s += [("ba", (c.dc,)), ("bb", (c.dc,)), ("mi", (Ki,)), ("me", (Ke,))]
+            if c.bias or c.pbias: s += [("ba", (c.dc,)), ("bb", (c.dc,)), ("mi", (Ki,)), ("me", (Ke,))]
     return s
 
 
@@ -119,12 +120,12 @@ def modulation(w, c, t):
         return w["Mi"][t], w["Me"][t]
     a = FREQ[:c.nf] * t
     z = jnp.concatenate([jnp.cos(a), jnp.sin(a)]) @ w["A"]
-    if c.bias: z = z + w["ba"]
+    if c.bias or c.pbias: z = z + w["ba"]
     z = jax.nn.silu(z) @ w["B"]
-    if c.bias: z = z + w["bb"]
+    if c.bias or c.pbias: z = z + w["bb"]
     f = jax.nn.silu(z)
     mi, me = f @ w["Mi"], f @ w["Me"]
-    if c.bias: mi, me = mi + w["mi"], me + w["me"]
+    if c.bias or c.pbias: mi, me = mi + w["mi"], me + w["me"]
     return mi, me
 
 
@@ -231,6 +232,8 @@ def inputs(c, rng, B):
         t[:c.S - lo] = np.arange(lo, c.S)
     else:
         t = rng.uniform(0, c.tmax, B)
+        if c.fixed:
+            j = np.arange(c.fixed); T = c.tmax * (j + 0.5 + 0.3 * np.sin(1.0 + j)) / c.fixed; t = T[rng.integers(0, c.fixed, B)]; t[:c.fixed] = T
     return ctx, img, t
 
 
@@ -299,7 +302,7 @@ def check(c, seed=0, over=2.5, B=None, f=single, count=single_count, verbose=Tru
 # ---------------------------------------------------------------- two streams with joint attention (Qwen-Image)
 MBASE = Cfg(d=4, H=2, dh=2, L=2, m=5, mlp="gelu_tanh", din=2, dout=2, dctx=5, eps=0.1, epsqk=0.05, norm="ln", qk="gain",
             planes=((1, 1.0),), shift=True, bias=True, gate="id", time="table", S=3, nf=2, dc=4, ntxt=2, ncond=0, ntar=2,
-            causal=False, zerocond=False, tmax=3.0, mod="own", out="target", skip="id", txt="norm")
+            causal=False, zerocond=False, tmax=3.0, mod="own", out="target", skip="id", txt="norm", pbias=False, fixed=0)
 
 
 def mcfg(**k):
@@ -330,7 +333,7 @@ def double(v, inp, c, s=None):
     pos, msk = positions(c), mask(c)
     pi, px = pos[c.ntxt:], pos[:c.ntxt]
     mi, me = modulation(w, c, t)
-    d = c.d
+    d, keep = c.d, 0.0 if c.skip == "none" else 1.0
     for l in range(c.L):
         r = mi[12 * d * l:12 * d * (l + 1)].reshape(2, 2, 3, d)      # stream, part, (scale, gate, shift)
         a = {}
@@ -339,10 +342,10 @@ def double(v, inp, c, s=None):
         q, k, vv = (jnp.concatenate([a["x"][n], a["i"][n]], 1) for n in range(3))
         o = attend(q, k, vv, msk, c.dh)
         ox, oi = o[:, :c.ntxt], o[:, c.ntxt:]
-        hi = hi + r[0, 0, 1] * (jnp.einsum("hte,hed->td", oi, w[f"Oi{l}"]) + w[f"boi{l}"])
-        hx = hx + r[1, 0, 1] * (jnp.einsum("hte,hed->td", ox, w[f"Ox{l}"]) + w[f"box{l}"])
-        hi = hi + r[0, 1, 1] * mlp(chi(hi, c) * (1 + r[0, 1, 0]) + r[0, 1, 2], w, l, c, tag="i")
-        hx = hx + r[1, 1, 1] * mlp(chi(hx, c) * (1 + r[1, 1, 0]) + r[1, 1, 2], w, l, c, tag="x")
+        hi = keep * hi + r[0, 0, 1] * (jnp.einsum("hte,hed->td", oi, w[f"Oi{l}"]) + w[f"boi{l}"])
+        hx = keep * hx + r[1, 0, 1] * (jnp.einsum("hte,hed->td", ox, w[f"Ox{l}"]) + w[f"box{l}"])
+        hi = keep * hi + r[0, 1, 1] * mlp(chi(hi, c) * (1 + r[0, 1, 0]) + r[0, 1, 2], w, l, c, tag="i")
+        hx = keep * hx + r[1, 1, 1] * mlp(chi(hx, c) * (1 + r[1, 1, 0]) + r[1, 1, 2], w, l, c, tag="x")
     return (chi(hi, c) * (1 + me[:d]) + me[d:]) @ w["D"] + w["bd"]
 
 
@@ -371,7 +374,7 @@ def double_count(c):
 # ---------------------------------------------------------------- self-attention, cross-attention to the text, MLP (Wan 2.1, Wan 2.2)
 VBASE = Cfg(d=4, H=2, dh=2, L=2, m=5, mlp="gelu_tanh", din=2, dout=2, dctx=5, dt=4, eps=0.1, epsqk=0.05, norm="ln", qk="gain",
             planes=((1, 1.0),), shift=True, bias=True, gate="id", time="table", S=3, nf=2, dc=4, ntxt=2, ncond=0, ntar=2,
-            causal=False, zerocond=False, tmax=3.0, mod="offset", out="target", skip="id", txt="mlp")
+            causal=False, zerocond=False, tmax=3.0, mod="offset", out="target", skip="id", txt="mlp", pbias=False, fixed=0)
 
 
 def vcfg(**k):
@@ -422,13 +425,13 @@ def video(v, inp, c, s=None):
         z = jnp.concatenate([jnp.cos(a), jnp.sin(a)]) @ w["A"] + w["ba"]
         e = jax.nn.silu(z) @ w["B"] + w["bb"]
         e0 = jax.nn.silu(e) @ w["Mi"] + w["mi"]
-    e0 = e0.reshape(6, c.d)
+    e0 = e0.reshape(6, c.d); keep = 0.0 if c.skip == "none" else 1.0
     for l in range(c.L):
         r = w[f"Z{l}"] + e0
         x = chi(h, c) * (1 + r[1]) + r[0]
-        h = h + r[2] * vattention(x, x, w, f"s{l}", c, pos)
-        h = h + vattention(chi(h, c) * w[f"g3{l}"] + w[f"b3{l}"], txt, w, f"c{l}", c, None)
-        h = h + r[5] * mlp(chi(h, c) * (1 + r[4]) + r[3], w, l, c)
+        h = keep * h + r[2] * vattention(x, x, w, f"s{l}", c, pos)
+        h = keep * h + vattention(chi(h, c) * w[f"g3{l}"] + w[f"b3{l}"], txt, w, f"c{l}", c, None)
+        h = keep * h + r[5] * mlp(chi(h, c) * (1 + r[4]) + r[3], w, l, c)
     r = w["Zh"] + e
     return (chi(h, c) * (1 + r[1]) + r[0]) @ w["D"] + w["bd"]
 
