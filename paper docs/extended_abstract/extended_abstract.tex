@@ -386,7 +386,7 @@ attention & $(W_{Q,i}, W_{K,i}) \mapsto (W_{Q,i}K,\ W_{K,i}K^{-\top})$ and $(W_{
 \[
 \mathcal L(n)_t = \sum_{i=1}^{H}\Big(\sigma(n_tW_{\mathrm{Gate},i}) \odot \sum_{s}\pi^i_{ts}\;n_sW_{V,i}\Big)\,W_{O,i} .
 \]
-The read is now $\Wread = [\,W_Q \mid W_K \mid W_V \mid W_{\mathrm{Gate}}\,]$ and the write is still $W_O$, so the changes of basis at the hidden states carry over.
+The read is then $\Wread = [\,W_Q \mid W_K \mid W_V \mid W_{\mathrm{Gate}}\,]$ and the write is still $\Wwrite = W_O$, so the changes of basis at the hidden states carry over.
 
 \subsection{The functional dimension}\label{app:fd}
 
