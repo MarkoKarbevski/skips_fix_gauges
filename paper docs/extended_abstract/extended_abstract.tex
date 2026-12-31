@@ -217,7 +217,7 @@ Every attention head has two changes of basis of its own, one between its querie
 
 \section{The functional dimension of residual networks}\label{sec:fd}
 
-Are these symmetries all that is redundant in a residual network? The \emph{functional dimension} of a network is the number of independent directions in which its parameters move its function \citep{grigsby2022functional}: the rank of the Jacobian of the map from the parameters to the outputs, on a large enough set of inputs. The number of parameters minus the functional dimension is the \emph{redundancy} of the network. Every continuous symmetry lowers the functional dimension, so the symmetries bound it from above. The bound need not be attained: ReLU networks lose more dimensions than their symmetries account for \citetext{\citealp[Theorem~7.3]{grigsby2022functional}; \citealp{grigsby2023hidden}}.
+Are these symmetries all that is redundant in a residual network? The \emph{functional dimension} of a network is the number of independent directions in which its parameters move its function \citep{geiger1996asymptotic,grigsby2022functional}: the rank of the Jacobian of the map from the parameters to the outputs, on a large enough set of inputs. The number of parameters minus the functional dimension is the \emph{redundancy} of the network. Every continuous symmetry lowers the functional dimension, so the symmetries bound it from above. The bound need not be attained: ReLU networks lose more dimensions than their symmetries account for \citetext{\citealp[Theorem~7.3]{grigsby2022functional}; \citealp{grigsby2023hidden}}.
 
 Besides the changes of basis at the hidden states, a network has symmetries inside its layers, which change the read and the write of one layer and leave its map unchanged: those of the attention heads (\cref{sec:heads}) and, in SwiGLU and GeGLU layers, a rescaling of each hidden unit. They are recalled or deduced from the literature (\cref{tab:layersym}). We write $\Par$ for the number of parameters of the network, and \emph{layer symmetries} for the total dimension of the symmetries inside its layers, which is zero for $\tanh$ and GELU layers.
 
@@ -394,7 +394,7 @@ The read is then $\Wread = [\,W_Q \mid W_K \mid W_V \mid W_{\mathrm{Gate}}\,]$ a
 \newcounter{outsideA}\setcounter{outsideA}{\value{theorem}}\setcounter{theorem}{0}
 \renewcommand{\thetheorem}{A.\arabic{theorem}}\renewcommand{\theHtheorem}{A.\arabic{theorem}}
 
-The functional dimension of a network is the rank of the Jacobian of the map from its parameters to its outputs, the number of independent directions in which the parameters move the function. This rank was used for general parametric models before it had this name. \citet{geiger1996asymptotic} take it as the dimension of a Bayesian network with hidden variables, prove that it is the same at almost all parameters when the map is polynomial, and note that this extends to analytic maps, such as those of sigmoid networks. In statistics, the rank of a derivative matrix decides whether a model has redundant parameters \citep{catchpole1997detecting,little2010parameter}. For neural networks, \citet{kileel2019expressive} measure expressivity by the dimension of the set of functions, for polynomial activations (\cref{app:fd-analytic}), and \citet{berthiaume2020understanding} by the rank of the Jacobian on a set of inputs, also for other activations. The name and the definition below, with the largest rank over all finite batches, are due to \citet{grigsby2022functional}, who introduce them for ReLU networks.
+The functional dimension of a network is the rank of the Jacobian of the map from its parameters to its outputs, the number of independent directions in which the parameters move the function. This rank was used for general parametric models before it had this name. \citet{geiger1996asymptotic} take it as the dimension of a Bayesian network with hidden variables, prove that it is the same at almost all parameters when the map is polynomial, and note that this extends to analytic maps, such as those of sigmoid networks. In statistics, the rank of a derivative matrix decides whether a model has redundant parameters \citep{catchpole1997detecting,little2010parameter}. For neural networks, \citet{fukumizu1996regularity} shows when this rank is full for one hidden layer of sigmoid units, through the Fisher information matrix (\cref{lem:fd-forms}). \citet{kileel2019expressive} measure expressivity by the dimension of the set of functions, for polynomial activations (\cref{app:fd-analytic}), and \citet{berthiaume2020understanding} by the rank of the Jacobian on a set of inputs, also for other activations. The name and the definition below, with the largest rank over all finite batches, are due to \citet{grigsby2022functional}, who introduce them for ReLU networks.
 
 \Cref{app:fd-analytic} treats networks of analytic layers, in which every input enters the definition, and \cref{app:fd-relu} networks with ReLU, ReLU$^2$ or ReGLU layers, in which the inputs at the kinks of the activations are left out. \Cref{app:numerics} says how we estimate the functional dimension numerically.
 
@@ -439,7 +439,7 @@ F_X \colon \R^{\Par} \ni \theta \longmapsto F_X(\theta) = \big(F(\theta, x_1), \
 The \emph{Jacobian} of a batch $X = (x_1, \dots, x_n)$ at $\theta \in \R^{\Par}$ is the matrix $\Der F_X(\theta) \in \R^{nTd_{\mathrm{out}}\times\Par}$ of the derivative of $F_X$ at $\theta$, whose rows are those of $\Der_\theta F(\theta, x_1), \dots, \Der_\theta F(\theta, x_n)$.
 \end{definition}
 
-\begin{definition}[Functional dimension {\citep{grigsby2022functional}}]\label{def:fd}
+\begin{definition}[Functional dimension]\label{def:fd}
 The \emph{functional dimension} of the model $F$ is the map
 \[
 \operatorname{fd}_F \colon \R^{\Par} \ni \theta \longmapsto \operatorname{fd}_F(\theta) = \max_X\, \operatorname{rank}\Der F_X(\theta) \in \{0, 1, \dots, \Par\},
@@ -447,7 +447,7 @@ The \emph{functional dimension} of the model $F$ is the map
 where the maximum is over all batches $X$. We write $\operatorname{fd}(\theta) = \operatorname{fd}_F(\theta)$ when the model is clear.
 \end{definition}
 
-\begin{definition}[Functional dimension of the parameter space {\citep{grigsby2022functional}}]\label{def:fdmax}
+\begin{definition}[Functional dimension of the parameter space]\label{def:fdmax}
 The \emph{functional dimension of the parameter space} of the model $F$ is
 \[
 \operatorname{fd}_{\max} \;=\; \operatorname{fd}_{F,\max} \;=\; \max_{\theta \in \R^{\Par}} \operatorname{fd}_F(\theta) \;\in\; \{0, 1, \dots, \Par\}.
