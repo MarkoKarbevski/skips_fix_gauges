@@ -382,11 +382,11 @@ attention & $(W_{Q,i}, W_{K,i}) \mapsto (W_{Q,i}K,\ W_{K,i}K^{-\top})$ and $(W_{
 
 \para{Scope.} Networks have no biases. An input may be any real matrix $x \in \R^{T\times d_{\mathrm{in}}}$, except in \cref{app:lm}, where its rows are one-hot. Every MLP layer has $\dhid \ge \dm$, and all MLP layers are of one kind. All attention layers have the same number $H$ of heads, and networks with attention layers read sequences of $T \ge 2$ tokens. The mask of an attention layer is arbitrary, as long as some token attends to itself and to another token. \Cref{app:further} adds fixed biases on the scores and rotary position embeddings. A network may mix attention layers and MLP layers in any order, as a transformer does. The input and the output satisfy $d_{\mathrm{in}}, d_{\mathrm{out}} \ge \dm \ge 2$. The reductions of \cref{prop:reduce,thm:learned} hold for any inputs and with biases, and the count of \cref{prop:reduce} needs only that every read has at least $\dm$ columns.
 
-\para{Remark (gated attention).} We do not treat gated attention \citep{qiu2025gated}. It can be treated in the same way, as a layer with the read $\Wread = [\,W_Q \mid W_K \mid W_V \mid W_{\mathrm{Gate}}\,]$ and the write $\Wwrite = W_O$, whose output has the rows
+\para{Remark (gated attention).} Gated attention \citep{qiu2025gated} falls outside our theorems, but the same approach applies to it. Each head gets one more matrix, $W_{\mathrm{Gate},i}$, and its output is multiplied entry by entry by $\sigma(n_tW_{\mathrm{Gate},i})$, with $\sigma$ the sigmoid:
 \[
-\mathcal L(n)_t = \sum_{i=1}^{H}\Big(\sigma(n_tW_{\mathrm{Gate},i}) \odot \sum_{s}\pi^i_{ts}\;n_sW_{V,i}\Big)\,W_{O,i} ,
+\mathcal L(n)_t = \sum_{i=1}^{H}\Big(\sigma(n_tW_{\mathrm{Gate},i}) \odot \sum_{s}\pi^i_{ts}\;n_sW_{V,i}\Big)\,W_{O,i} .
 \]
-where $\sigma$ is the sigmoid and $W_{\mathrm{Gate}} = [\,W_{\mathrm{Gate},1} \mid \cdots \mid W_{\mathrm{Gate},H}\,]$ is one more $\dm\times\dm$ matrix. The changes of basis at the hidden states act on this read and this write as on those of any layer. Inside a head, each column of $W_{V,i}$ can be rescaled against its row of $W_{O,i}$, as in a gated MLP layer.
+The read is now $\Wread = [\,W_Q \mid W_K \mid W_V \mid W_{\mathrm{Gate}}\,]$ and the write is still $W_O$, so the changes of basis at the hidden states carry over.
 
 \subsection{The functional dimension}\label{app:fd}
 
