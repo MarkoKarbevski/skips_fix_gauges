@@ -302,7 +302,11 @@ A trained skipless network carries parameters that can be removed without changi
 
 \subsection{Networks and symmetries}\label{app:networks}
 
-\para{Sequences and hidden states.} The input of a transformer is a sequence of \emph{tokens}, for example the words of a text or the patches of an image. Let $T \in \mathbb N$ be the length of this sequence, that is, the number of its tokens. The network describes every token by a vector, and we write the vectors of the $T$ tokens as the rows of a matrix, in the order of the sequence. The input is thus a matrix $x \in \R^{T\times d_{\mathrm{in}}}$, whose row $t$ is the vector of token $t$, and the output is a matrix $y \in \R^{T\times d_{\mathrm{out}}}$. In between, the vector of a token has $\dm$ entries, where $\dm \in \mathbb N$ is the \emph{model dimension}: a \emph{hidden state} is a matrix $h \in \R^{T\times\dm}$ of this kind, and the network computes one after the embedding and one after each of its $L \in \mathbb N$ layers. For $T = 1$ the input is a single vector, as in \cref{fig:three}.
+\para{Sequences and hidden states.} The input of a transformer is a sequence of \emph{tokens}, for example the words of a text or the patches of an image. Let $T \in \mathbb N$ be the length of this sequence, that is, the number of its tokens. Every token is given as a vector with $d_{\mathrm{in}}$ entries. These vectors are the rows of the input $x \in \R^{T\times d_{\mathrm{in}}}$: row $t$ is the vector of token $t$. The network turns $x$ into the output $y \in \R^{T\times d_{\mathrm{out}}}$ in steps:
+\[
+x \;\xrightarrow{\text{ embedding }}\; h_0 \;\xrightarrow{\text{ layer }1\ }\; h_1 \;\xrightarrow{\text{ layer }2\ }\; \cdots \;\xrightarrow{\text{ layer }L\ }\; h_L \;\xrightarrow{\text{ readout }}\; y .
+\]
+The matrices $h_0, \dots, h_L$ are the \emph{hidden states}, and $L \in \mathbb N$ is the number of layers. Every hidden state is a $T\times\dm$ matrix, again with one row for every token. The number $\dm \in \mathbb N$ is the \emph{model dimension}. The steps are written out in \eqref{eq:nets}. For $T = 1$ the input is a single vector, as in \cref{fig:three}.
 
 \para{Normalization.} The \emph{normalization} is a map $\chi \colon \R^{T\times\dm} \to \R^{T\times\dm}$ that is applied to a hidden state before a layer reads it. In a network \emph{without normalization}, $\chi(h) = h$. In a \emph{pre-RMSNorm} network, $\chi = N_\varepsilon$, which replaces every row $v$ of $h$ by
 \[
