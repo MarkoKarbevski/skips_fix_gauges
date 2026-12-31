@@ -6,7 +6,7 @@ import SkipsLean.ResidualZero.Defs
 /-!
 # One-hot inputs: the remarks of the appendix
 
-Paper (extended abstract): Appendix G.2, "One-hot inputs", the remarks around the theorem.
+Paper (extended abstract): Appendix E.2, "One-hot inputs", the remarks around the theorem.
 
 * "With identity skips one-hot inputs thus change nothing, and as the proof of [the proposition 'No
   lossless reduction goes further'] uses one batch only, the reductions of Appendix B are optimal

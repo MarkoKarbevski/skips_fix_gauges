@@ -3,7 +3,7 @@ import SkipsLean.OneHot.QuadricsGeneric
 /-!
 # Changes of basis after the first layer, for a vocabulary of exactly `d_model` words
 
-Paper (extended abstract), Appendix G.2, after the proposition "Changes of basis after the first
+Paper (extended abstract), Appendix E.2, after the proposition "Changes of basis after the first
 layer", which asks for `d_model + 1` words: "With exactly `d_model` words, parts (i) and (iii) still
 hold, and part (ii) can fail."
 

@@ -5,7 +5,7 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 /-!
 # One-hot inputs: explicit reductions
 
-Paper (extended abstract): Appendix G.
+Paper (extended abstract): Appendix E.
 
 * "With a softmax at the end […] `d_model` more parameters can be removed: with `u` minus the last
   column of `D`, the map `D ↦ D + u 1ᵀ` turns this column into zero."

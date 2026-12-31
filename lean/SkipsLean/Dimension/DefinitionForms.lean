@@ -5,7 +5,7 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 /-!
 # Equivalent forms of the functional dimension, and generic parameters
 
-Paper (extended abstract): Appendix F.1, "Networks of analytic layers": Definition "Fisher
+Paper (extended abstract): Appendix A.2.1, "Networks of analytic layers": Definition "Fisher
 information", Lemma "Equivalent forms of the functional dimension" and Lemma "Generic parameters",
 for networks with real-analytic blocks, without normalization or with a real-analytic `χ`.
 

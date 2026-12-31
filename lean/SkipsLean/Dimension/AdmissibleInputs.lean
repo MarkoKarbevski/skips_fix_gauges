@@ -5,7 +5,7 @@ import SkipsLean.Activations.ReLU
 /-!
 # The functional dimension of networks with ReLU, ReLU² or ReGLU layers
 
-Paper (extended abstract): Appendix F.2, "Networks with ReLU, ReLU² or ReGLU layers".
+Paper (extended abstract): Appendix A.2.2, "Networks with ReLU, ReLU² or ReGLU layers".
 
 * "Hidden unit `i` […] sits at its kink at `(θ, x)` if `z^ℓ(θ, x)_{t,i} = 0` for some token
   `t` […]",
@@ -767,7 +767,7 @@ private theorem fderiv_bilinear_zero_adm {E F G : Type*} [NormedAddCommGroup E] 
   rw [h.fderiv]
   ext v <;> simp
 
-/-- Paper, Appendix F.1: "For the linear model `F(θ, x) = x M₁ M₂` […] every batch Jacobian
+/-- Paper, Appendix A.2.1: "For the linear model `F(θ, x) = x M₁ M₂` […] every batch Jacobian
 vanishes at `θ = (0, 0)`, […] while the functions computed near it are all the maps `x ↦ x M` with
 `M` small": the derivative of `(M₁, M₂) ↦ x M₁ M₂` at `(0, 0)` is zero, and near `(0, 0)` every
 small `M` is a product. -/
