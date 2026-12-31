@@ -236,7 +236,17 @@ f\big([\,g \mid u\,]\big) = \sigma(g)\odot u , \qquad g = nW_g, \quad u = nW_v ,
 \]
 where $\sigma$ is applied to every entry and $\odot$ is the entrywise product. So for every token a hidden unit multiplies its \emph{value}, an entry of $u$, by its \emph{gate}, $\sigma$ of the same entry of $g$. The gate $\sigma$ is ReLU in ReGLU, SiLU in SwiGLU and GELU in GeGLU \citep{shazeer2020glu}.
 
-\para{Attention layers.} Here $f$ combines the rows of different tokens. With $H$ heads of width $d_h$, $k = 3Hd_h$ and $m = Hd_h$. The read is $\Wread = [\,W_Q \mid W_K \mid W_V\,]$, and head $i$ has the $d_h$ columns $W_{Q,i}$ of the \emph{query} matrix $W_Q$, $W_{K,i}$ of the \emph{key} matrix $W_K$ and $W_{V,i}$ of the \emph{value} matrix $W_V$. The write is the \emph{output} matrix $W_O$, of which head $i$ has the $d_h$ rows $W_{O,i}$. If $n_t$ is row $t$ of $n$, the row of token $t$, then row $t$ of $\mathcal L(n)$ is
+\para{Attention layers.} Here $f$ combines the rows of different tokens. The layer has $H$ heads of width $d_h$. Head $i$ has a \emph{query}, a \emph{key} and a \emph{value} matrix $W_{Q,i}, W_{K,i}, W_{V,i} \in \R^{\dm\times d_h}$ and an \emph{output} matrix $W_{O,i} \in \R^{d_h\times\dm}$. The matrices of all heads are stacked:
+\[
+\begin{aligned}
+W_Q &= [\,W_{Q,1} \mid W_{Q,2} \mid \cdots \mid W_{Q,H}\,] \in \R^{\dm\times Hd_h},\\
+W_K &= [\,W_{K,1} \mid W_{K,2} \mid \cdots \mid W_{K,H}\,] \in \R^{\dm\times Hd_h},\\
+W_V &= [\,W_{V,1} \mid W_{V,2} \mid \cdots \mid W_{V,H}\,] \in \R^{\dm\times Hd_h},
+\end{aligned}
+\qquad
+W_O = \begin{bmatrix} W_{O,1}\\ W_{O,2}\\[-2pt] \vdots\\ W_{O,H} \end{bmatrix} \in \R^{Hd_h\times\dm} .
+\]
+The read is $\Wread = [\,W_Q \mid W_K \mid W_V\,]$ and the write is $\Wwrite = W_O$, so $k = 3Hd_h$ and $m = Hd_h$. If $n_t$ is row $t$ of $n$, the row of token $t$, then row $t$ of $\mathcal L(n)$ is
 \[
 \sum_{i=1}^{H}\sum_{s}\pi^i_{ts}\;n_sW_{V,i}\,W_{O,i}, \qquad
 \pi^i_{ts} = \operatorname*{softmax}_{s}\,\frac{(n_tW_{Q,i})(n_sW_{K,i})^\top}{\sqrt{d_h}} .
