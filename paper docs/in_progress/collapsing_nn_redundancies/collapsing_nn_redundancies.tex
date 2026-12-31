@@ -296,7 +296,7 @@ attention & $(W_{Q,i}, W_{K,i}) \mapsto (W_{Q,i}K,\ W_{K,i}K^{-\top})$ and $(W_{
 \[
 \mathcal L(n)_t = \sum_{i=1}^{H}\Big(\sigma(n_tW_{\mathrm{Gate},i}) \odot \sum_{s}\pi^i_{ts}\;n_sW_{V,i}\Big)\,W_{O,i} .
 \]
-The read is now $\Wread = [\,W_Q \mid W_K \mid W_V \mid W_{\mathrm{Gate}}\,]$ and the write is still $W_O$, so the changes of basis at the hidden states carry over.
+The read is then $\Wread = [\,W_Q \mid W_K \mid W_V \mid W_{\mathrm{Gate}}\,]$ and the write is still $\Wwrite = W_O$, so the changes of basis at the hidden states carry over.
 
 \para{Functional dimension.} For a finite batch $X = (x_1, \dots, x_n)$ of inputs, let $F_X(\theta)$ be the outputs $F_\theta(x_1), \dots, F_\theta(x_n)$ on $X$ at the parameters $\theta$. The \emph{functional dimension} at $\theta$ is the largest rank of the Jacobian of $\theta \mapsto F_X(\theta)$ over all finite batches $X$ \citep{grigsby2022functional}. In a network with ReLU, ReLU$^2$ or ReGLU layers, the batches consist of the inputs at which no hidden unit of these layers sits at its kink, the point where it reads zero.
 
