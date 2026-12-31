@@ -66,7 +66,7 @@
 \newcommand{\Der}{\mathrm{D}}
 
 
-\title{\Large\bfseries\boldmath Skip Connections Unlock $\Omega(\dm^2)$ Parameters per Transformer Layer\\[2pt]{\normalsize\mdseries Draft of 24 December 2026}}
+\title{\Large\bfseries\boldmath Skip Connections Unlock $\Omega(\dm^2)$ Parameters per Transformer Layer\\[2pt]{\normalsize\mdseries Draft of 31 December 2026}}
 % Anonymous for review: \anontrue. The named version is \anonfalse.
 \newif\ifanon \anonfalse
 % The link to the code: \linktrue shows it (the address is not anonymous), \linkfalse hides it.
@@ -300,6 +300,8 @@ A trained skipless network carries parameters that can be removed without changi
 \appendix
 \section{Setup and scope}\label{app:setup}
 
+\subsection{Networks and symmetries}\label{app:networks}
+
 \para{Sequences and hidden states.} The input of a transformer is a sequence of \emph{tokens}, for example the words of a text or the patches of an image. Let $T \in \mathbb N$ be the length of this sequence, that is, the number of its tokens. The network describes every token by a vector, and we write the vectors of the $T$ tokens as the rows of a matrix, in the order of the sequence. The input is thus a matrix $x \in \R^{T\times d_{\mathrm{in}}}$, whose row $t$ is the vector of token $t$, and the output is a matrix $y \in \R^{T\times d_{\mathrm{out}}}$. In between, the vector of a token has $\dm$ entries, where $\dm \in \mathbb N$ is the \emph{model dimension}: a \emph{hidden state} is a matrix $h \in \R^{T\times\dm}$ of this kind, and the network computes one after the embedding and one after each of its $L \in \mathbb N$ layers. For $T = 1$ the input is a single vector, as in \cref{fig:three}.
 
 \para{Normalization.} The \emph{normalization} is a map $\chi \colon \R^{T\times\dm} \to \R^{T\times\dm}$ that is applied to a hidden state before a layer reads it. In a network \emph{without normalization}, $\chi(h) = h$. In a \emph{pre-RMSNorm} network, $\chi = N_\varepsilon$, which replaces every row $v$ of $h$ by
@@ -333,7 +335,7 @@ h_0 = xE, \qquad h_\ell = h_{\ell-1}A_\ell + \mathcal L_\ell\big(\chi(h_{\ell-1}
 \end{equation}
 So the layers and the readout read $\chi(h)$, and the skips read $h$ itself. Here $A_\ell = 0$ in a \emph{skipless} network, $A_\ell = I$ in a \emph{residual} network, and $A_\ell$ is a trainable $\dm\times\dm$ matrix in a network with \emph{learned skips}. The parameters of the skipless and of the residual network are $\theta = (E, \Wread^{1}, \Wwrite^{1}, \dots, \Wread^{L}, \Wwrite^{L}, D)$, and $\Par$ is the number of their entries. A network with learned skips has $L\dm^2$ more. We write $F_\theta$ for the function $x \mapsto y$. A statement holds \emph{for almost all weights}, or at generic parameters, if it holds outside a set of Lebesgue measure zero. The embedding, the normalizations and the readout do not count in $L$.
 
-\para{Symmetries and redundancy.} A \emph{symmetry} is a map of the parameters that leaves the function $F_\theta$ unchanged. The symmetries that we count are given by invertible or orthogonal matrices, or by nonzero numbers. As these can vary continuously, we call the symmetries \emph{continuous}, and their \emph{dimension} is that of the set of these matrices or numbers: $\dm^2$ for the invertible $\dm\times\dm$ matrices, $\dm(\dm-1)/2$ for the orthogonal ones, and $1$ for a number. Permutations and sign flips of hidden units are symmetries of dimension $0$. The \emph{redundancy} of a network is $\Par$ minus its functional dimension (below). If it is zero, no parameter is redundant.
+\para{Symmetries and redundancy.} A \emph{symmetry} is a map of the parameters that leaves the function $F_\theta$ unchanged. The symmetries that we count are given by invertible or orthogonal matrices, or by nonzero numbers. As these can vary continuously, we call the symmetries \emph{continuous}, and their \emph{dimension} is that of the set of these matrices or numbers: $\dm^2$ for the invertible $\dm\times\dm$ matrices, $\dm(\dm-1)/2$ for the orthogonal ones, and $1$ for a number. Permutations and sign flips of hidden units are symmetries of dimension $0$. The \emph{redundancy} of a network is $\Par$ minus its functional dimension (\cref{app:fd}). If it is zero, no parameter is redundant.
 
 \begin{table}[!t]
 \centering\footnotesize
@@ -366,7 +368,187 @@ attention & $(W_{Q,i}, W_{K,i}) \mapsto (W_{Q,i}K,\ W_{K,i}K^{-\top})$ and $(W_{
 
 \para{Scope.} Networks have no biases. An input may be any real matrix $x \in \R^{T\times d_{\mathrm{in}}}$, except in \cref{app:lm}, where its rows are one-hot. Every MLP layer has $\dhid \ge \dm$, and all MLP layers are of one kind. All attention layers have the same number $H$ of heads, of total width $Hd_h = \dm$, and networks with attention layers read sequences of $T \ge 2$ tokens. The mask of an attention layer is arbitrary, as long as some token attends to itself and to another token. \Cref{app:further} adds fixed biases on the scores and rotary position embeddings. A network may mix attention layers and MLP layers in any order, as a transformer does. The input and the output satisfy $d_{\mathrm{in}}, d_{\mathrm{out}} \ge \dm \ge 2$. The reductions of \cref{prop:reduce,thm:learned} hold for any inputs and with biases, and the count of \cref{prop:reduce} needs only that every read has at least $\dm$ columns.
 
-\para{Functional dimension.} For a finite batch $X = (x_1, \dots, x_n)$ of inputs, let $F_X(\theta)$ be the outputs $F_\theta(x_1), \dots, F_\theta(x_n)$ on $X$ at the parameters $\theta$. The \emph{functional dimension} at $\theta$ is the largest rank of the Jacobian of $\theta \mapsto F_X(\theta)$ over all finite batches $X$ \citep{grigsby2022functional}; \cref{app:fd} defines it exactly and compares it with other definitions.
+\subsection{The functional dimension}\label{app:fd}
+
+% The statements of this appendix are numbered A.1, A.2, ..., so that the others keep their numbers.
+\newcounter{outsideA}\setcounter{outsideA}{\value{theorem}}\setcounter{theorem}{0}
+\renewcommand{\thetheorem}{A.\arabic{theorem}}\renewcommand{\theHtheorem}{A.\arabic{theorem}}
+
+The functional dimension was defined by \citet{grigsby2022functional}, for ReLU networks. There the rescalings of the hidden units are symmetries of positive dimension, so near any parameter the functions have a lower dimension than the parameters. They define the functional dimension at a parameter as the number of degrees of freedom that the function attains under all small changes of the parameter. Earlier, \citet{kileel2019expressive} had measured the expressivity of networks with polynomial activations by the dimension of their set of functions (\cref{app:fd-analytic}).
+
+\Cref{app:fd-analytic} treats networks of analytic layers, in which every input enters the definition, and \cref{app:fd-relu} networks with ReLU, ReLU$^2$ or ReGLU layers, in which the inputs at the kinks of the activations are left out. \Cref{app:numerics} says how we estimate the functional dimension numerically.
+
+We read the parameters $\theta$ of a network as a vector of $\R^{\Par}$. Where a derivative is written as a matrix, an output in $\R^{T\times d_{\mathrm{out}}}$ is read as a vector of $\R^{Td_{\mathrm{out}}}$.
+
+\begin{definition}[Model]\label{def:model}
+The \emph{model} of a network is the map
+\[
+F \colon \R^{\Par}\times\R^{T\times d_{\mathrm{in}}} \ni (\theta, x) \longmapsto F(\theta, x) = F_\theta(x) \in \R^{T\times d_{\mathrm{out}}}.
+\]
+\end{definition}
+
+\subsubsection{Networks of analytic layers}\label{app:fd-analytic}
+
+\begin{definition}[Analytic layer]\label{def:analytic}
+A layer $\mathcal L(n) = f(n\Wread)\,\Wwrite$ (\cref{app:networks}) is \emph{analytic} if its map $f \colon \R^{T\times k} \to \R^{T\times m}$ is real-analytic.
+\end{definition}
+
+The analytic layers that we consider are the attention, $\tanh$, GELU, SwiGLU and GeGLU layers. They are not the only ones: an MLP layer is analytic whenever its activation is real-analytic on $\R$, a gated layer whenever its gate $\sigma$ is, and \cref{lem:fd-forms,lem:fd-generic} hold for every analytic layer. The activations $\tanh$ and $\mathrm{GELU}(z) = z\,\Phi(z)$, where $\Phi$ is the cumulative distribution function of the standard normal law, and the gates $\mathrm{SiLU}(z) = z/(1 + e^{-z})$ of SwiGLU and GELU of GeGLU are real-analytic on $\R$. An attention layer is analytic, since the softmax is real-analytic.
+
+In this subsection all layers are analytic. Then $F(\theta, x)$ is real-analytic in $(\theta, x)$, without normalization or under pre-RMSNorm: it is composed of the maps $f$ of the layers, of $N_\varepsilon$, which is real-analytic for $\varepsilon > 0$, and of products and sums of matrices.
+
+\begin{definition}[Derivative in the parameters]\label{def:deriv}
+For $\theta \in \R^{\Par}$ and $x \in \R^{T\times d_{\mathrm{in}}}$, the \emph{derivative in the parameters} $\Der_\theta F(\theta, x) \in \R^{Td_{\mathrm{out}}\times\Par}$ is the matrix of the derivative at $\theta$ of the map
+\[
+\R^{\Par} \ni \theta' \longmapsto F(\theta', x) \in \R^{T\times d_{\mathrm{out}}}.
+\]
+\end{definition}
+
+\begin{definition}[Batch]\label{def:batch}
+A \emph{batch} of $n \ge 1$ inputs is a sequence $X = (x_1, \dots, x_n) \in (\R^{T\times d_{\mathrm{in}}})^n$.
+\end{definition}
+
+\begin{definition}[Outputs on a batch]\label{def:outputs}
+The \emph{outputs} on a batch $X = (x_1, \dots, x_n)$ are the map
+\[
+F_X \colon \R^{\Par} \ni \theta \longmapsto F_X(\theta) = \big(F(\theta, x_1), \dots, F(\theta, x_n)\big) \in (\R^{T\times d_{\mathrm{out}}})^n.
+\]
+\end{definition}
+
+\begin{definition}[Jacobian of a batch]\label{def:jacobian}
+The \emph{Jacobian} of a batch $X = (x_1, \dots, x_n)$ at $\theta \in \R^{\Par}$ is the matrix $\Der F_X(\theta) \in \R^{nTd_{\mathrm{out}}\times\Par}$ of the derivative of $F_X$ at $\theta$, whose rows are those of $\Der_\theta F(\theta, x_1), \dots, \Der_\theta F(\theta, x_n)$.
+\end{definition}
+
+\begin{definition}[Functional dimension {\citep{grigsby2022functional}}]\label{def:fd}
+The \emph{functional dimension} of the model $F$ is the map
+\[
+\operatorname{fd}_F \colon \R^{\Par} \ni \theta \longmapsto \operatorname{fd}_F(\theta) = \max_X\, \operatorname{rank}\Der F_X(\theta) \in \{0, 1, \dots, \Par\},
+\]
+where the maximum is over all batches $X$. We write $\operatorname{fd}(\theta) = \operatorname{fd}_F(\theta)$ when the model is clear.
+\end{definition}
+
+\begin{definition}[Functional dimension of the parameter space {\citep{grigsby2022functional}}]\label{def:fdmax}
+The \emph{functional dimension of the parameter space} of the model $F$ is
+\[
+\operatorname{fd}_{\max} \;=\; \operatorname{fd}_{F,\max} \;=\; \max_{\theta \in \R^{\Par}} \operatorname{fd}_F(\theta) \;\in\; \{0, 1, \dots, \Par\}.
+\]
+\end{definition}
+
+The ranks are at most $\Par$, so both maxima exist.
+
+\begin{definition}[Flat directions]\label{def:flat}
+The space of \emph{flat directions} at $\theta \in \R^{\Par}$ is the linear subspace
+\[
+\mathcal K(\theta) \;=\; \big\{\eta \in \R^{\Par} : \Der_\theta F(\theta, x)\,\eta = 0 \text{ for every } x \in \R^{T\times d_{\mathrm{in}}}\big\} \;\subseteq\; \R^{\Par}.
+\]
+\end{definition}
+
+\begin{definition}[Fisher information {\citep{fisher1925theory}}]\label{def:fisher}
+Let $p \colon \R^{T\times d_{\mathrm{in}}} \to [0, \infty)$ be a continuous probability density. The \emph{Fisher information matrix} at $\theta \in \R^{\Par}$ is
+\[
+I_p(\theta) \;=\; \int_{\R^{T\times d_{\mathrm{in}}}} \Der_\theta F(\theta, x)^\top\,\Der_\theta F(\theta, x)\; p(x)\,dx \;\in\; \R^{\Par\times\Par},
+\]
+when the integral is finite.
+\end{definition}
+
+It is the Fisher information matrix of the regression model $y = F(\theta, x) + \xi$, with inputs drawn from the density $p$ and standard Gaussian noise $\xi$. For networks with one hidden layer, \citet[Definition~5 and Lemma~1]{fukumizu1996regularity} writes it in this form, for Gaussian noise of covariance $V$, with $V^{-1}$ between the two derivatives. \citet[Section~2.2]{karakida2019universal} write it in the same form for deep networks, and credit its use to earlier work, among it \citet{amari1998natural}.
+
+\begin{lemma}[Equivalent forms of the functional dimension]\label{lem:fd-forms}
+Let $\theta \in \R^{\Par}$, let $r$ be an integer, and let $p$ be a continuous probability density that is positive on a nonempty open set and for which $I_p(\theta)$ is finite. The following are equivalent:\\
+\textup{\textbf{(i)}} $\operatorname{fd}(\theta) = r$;\\
+\textup{\textbf{(ii)}} $\dim\mathcal K(\theta) = \Par - r$;\\
+\textup{\textbf{(iii)}} $\operatorname{rank} I_p(\theta) = r$.\\
+Moreover, some batch of at most $\max(\operatorname{fd}(\theta), 1)$ inputs attains the maximum in the definition of $\operatorname{fd}(\theta)$. \prf{prf:fd-forms}{app:prf-fd}
+\end{lemma}
+
+For networks with one hidden layer, \citet[Lemma~2]{fukumizu1996regularity} proves the case $r = \Par$ of (ii)~$\Leftrightarrow$~(iii) when $p$ is positive everywhere: the Fisher information matrix is then nonsingular if and only if the derivatives of the outputs in the parameters are linearly independent functions. Our proof of (ii)~$\Leftrightarrow$~(iii) follows the same argument, for every $r$ and for densities that are positive on a nonempty open set, since the derivatives are real-analytic in $x$.
+
+\begin{lemma}[Generic parameters]\label{lem:fd-generic}
+Let $\theta \in \R^{\Par}$, and let $Z = \{\theta' \in \R^{\Par} : \operatorname{fd}(\theta') < \operatorname{fd}_{\max}\}$.\\
+\textup{\textbf{(a)}} Every $\theta'$ close enough to $\theta$ has $\operatorname{fd}(\theta') \ge \operatorname{fd}(\theta)$.\\
+\textup{\textbf{(b)}} The set $Z$ is closed and has measure zero.\\
+\textup{\textbf{(c)}} $\operatorname{fd}(\theta) = \operatorname{fd}_{\max}$ if and only if $\operatorname{fd}$ is constant near $\theta$.\\
+\textup{\textbf{(d)}} Let $\operatorname{fd}(\theta) = \operatorname{fd}_{\max}$, and let $X$ be a batch of $n$ inputs on which $\Der F_X(\theta)$ has rank $\operatorname{fd}(\theta)$. Then $\theta$ has a neighbourhood $U$ such that $F_X(U)$ is a submanifold of $(\R^{T\times d_{\mathrm{out}}})^n$ of dimension $\operatorname{fd}(\theta)$, and $\{\theta' \in U : F_{\theta'} = F_\theta\}$ is a submanifold of dimension $\Par - \operatorname{fd}(\theta)$. \prf{prf:fd-generic}{app:prf-fd}
+\end{lemma}
+
+Outside $Z$, the functional dimension is thus the dimension of the set of functions computed near $\theta$, read on a batch, and $\Par - \operatorname{fd}(\theta)$ is the dimension of the set of parameters with the same function \citep[see also][Theorem~12]{nguyen2026symmetries}; \cref{cor:localid} follows from \cref{thm:resdepth} in this way. At the parameters in $Z$ it is smaller. For the linear model $F(\theta, x) = xM_1M_2$, whose parameters $\theta = (M_1, M_2)$ are two $\dm\times\dm$ matrices, every batch Jacobian vanishes at $\theta = (0, 0)$, so $\operatorname{fd}_F(0, 0) = 0$, while the functions computed near it are all the maps $x \mapsto xM$ with $M$ small, a set of dimension $\dm^2$. The batch of \cref{lem:fd-generic}(d) tells apart the functions computed near $\theta$. For all parameters at once, \citet[Theorem~1]{sarangi2026probes} prove that when the output is real-analytic in the input and in the $\Par$ parameters, almost every batch of $2\,\Par + 1$ inputs gives different outputs for any two parameters with different functions.
+
+\para{Other definitions.} For networks with polynomial activations, to which the definitions above apply as they stand, the functional variety of \citet{kileel2019expressive} is the Zariski closure of the set of functions, which has the dimension of the set itself (their Remark~1). Their Jacobian is that of the map from the parameters to the coefficients of the output polynomials. A polynomial vanishes at every input exactly when its coefficients vanish, so this Jacobian has the kernel $\mathcal K(\theta)$ and the rank $\operatorname{fd}(\theta)$. Their Lemma~11 then says that $\operatorname{fd}(\theta)$ is at most the dimension of the functional variety at every $\theta$, with equality for almost every $\theta$.
+
+For one layer of multi-head attention, \citet[Corollary~2.3]{henry2026generic} computes the dimension of the set of parameters with the same function at a generic parameter, which for the networks of this paper is $\Par - \operatorname{fd}(\theta)$ by \cref{lem:fd-generic}(d).
+
+For the Fisher information matrix, \citet{rothenberg1971identification} shows that, under weak regularity conditions, local identifiability is equivalent to a nonsingular information matrix. Symmetries make $I_p(\theta)$ singular, and \cref{cor:localid} is local identifiability up to the symmetries.
+
+\subsubsection{Networks with ReLU, ReLU\texorpdfstring{$^2$}{\textasciicircum 2} or ReGLU layers}\label{app:fd-relu}
+
+In this subsection the MLP layers are ReLU, ReLU$^2$ or ReGLU layers, and the network may also have attention layers. \Cref{thm:oneblock} gives the functional dimension of these networks with one layer, so they need a definition, and that of \cref{app:fd-analytic} does not carry over as it stands. The ReLU and its square are not analytic at zero, so at an input at which a hidden unit meets this point the output need not be analytic in the parameters, and with the ReLU it need not be differentiable. This subsection is motivated by the work of \citet{grigsby2022functional}, who define the functional dimension of ReLU networks with biases on the inputs at which the output is infinitely differentiable in the parameters and the input, and at the parameters that have such an input (their Definitions~3.9 and~3.12), and show that it falls below the bound of the rescaling symmetries on sets of positive measure (their Theorem~7.3 and Lemma~7.4). It is also motivated by the later work on these networks: \citet{grigsby2023hidden} describe the mechanisms of this loss, and \citet{grillo2026most} show that this bound is attained. As \citet{grigsby2022functional} do, we leave out the inputs at which the output is not smooth. Our networks have no biases, and these inputs are those at which a hidden unit sits at its kink, which the next definitions name.
+
+\begin{definition}[Pre-activations]\label{def:preact}
+Let layer $\ell$ be a ReLU, ReLU$^2$ or ReGLU layer, and let $W = \Wread^{\ell}$ for a ReLU or ReLU$^2$ layer and $W = W_g^{\ell}$, the gate matrix (\cref{app:networks}), for a ReGLU layer. The \emph{pre-activations} of layer $\ell$ are the map
+\[
+z^\ell \colon \R^{\Par}\times\R^{T\times d_{\mathrm{in}}} \ni (\theta, x) \longmapsto z^\ell(\theta, x) = \chi(h_{\ell-1})\,W \in \R^{T\times\dhid},
+\]
+where $h_{\ell-1}$ is the hidden state of \eqref{eq:nets} at $\theta$ and $x$.
+\end{definition}
+
+\begin{definition}[Kink]\label{def:kink}
+Hidden unit $i$ of a ReLU, ReLU$^2$ or ReGLU layer $\ell$ \emph{sits at its kink} at $(\theta, x)$ if $z^\ell(\theta, x)_{t,i} = 0$ for some token $t \in \{1, \dots, T\}$.
+\end{definition}
+
+\begin{definition}[Admissible inputs]\label{def:admissible}
+The set of \emph{admissible inputs} at $\theta \in \R^{\Par}$ is
+\[
+\Omega_\theta \;=\; \big\{x \in \R^{T\times d_{\mathrm{in}}} : z^\ell(\theta, x)_{t,i} \neq 0 \text{ for all } \ell, t, i\big\} \;\subseteq\; \R^{T\times d_{\mathrm{in}}},
+\]
+where $\ell$ runs over the ReLU, ReLU$^2$ and ReGLU layers, $t$ over the tokens and $i$ over the hidden units: the inputs at which no hidden unit sits at its kink.
+\end{definition}
+
+The set $\Omega_\theta$ is open, and an input admissible at $\theta$ is admissible at every $\theta'$ near $\theta$. Near such a pair $(\theta, x)$ every hidden unit stays on one side of its kink, so $F$ is real-analytic in $(\theta, x)$ there.
+
+\begin{definition}[Admissible batch]\label{def:batchat}
+A batch $X = (x_1, \dots, x_n)$ (\cref{def:batch}) is \emph{admissible} at $\theta \in \R^{\Par}$ if $x_1, \dots, x_n \in \Omega_\theta$.
+\end{definition}
+
+For $x \in \Omega_\theta$ the map $\theta' \mapsto F(\theta', x)$ is differentiable at $\theta$, and the derivative $\Der_\theta F(\theta, x)$, the outputs $F_X$ on a batch $X$ and the Jacobian $\Der F_X(\theta)$ of a batch $X$ admissible at $\theta$ are defined as in \cref{def:deriv,def:outputs,def:jacobian}.
+
+\begin{definition}[Functional dimension {\citep{grigsby2022functional}}]\label{def:fd-relu}
+Let $\Theta = \{\theta \in \R^{\Par} : \Omega_\theta \neq \emptyset\}$. The \emph{functional dimension} of the model $F$ is the map
+\[
+\operatorname{fd}_F \colon \Theta \ni \theta \longmapsto \operatorname{fd}_F(\theta) = \max_X\, \operatorname{rank}\Der F_X(\theta) \in \{0, 1, \dots, \Par\},
+\]
+where the maximum is over all batches $X$ admissible at $\theta$. As in \cref{def:fd}, we write $\operatorname{fd}(\theta) = \operatorname{fd}_F(\theta)$ when the model is clear.
+\end{definition}
+
+The functional dimension of the parameter space $\operatorname{fd}_{\max}$, the space of flat directions $\mathcal K(\theta)$ and the Fisher information matrix $I_p(\theta)$ are defined as in \cref{def:fdmax,def:flat,def:fisher}, for $\theta \in \Theta$ and with the admissible inputs in place of all inputs: the maximum is over $\Theta$, a flat direction $\eta$ has $\Der_\theta F(\theta, x)\,\eta = 0$ for every $x \in \Omega_\theta$, and the integral is over $\Omega_\theta$.
+
+\begin{lemma}[ReLU, ReLU$^2$ and ReGLU layers]\label{lem:fd-relu}
+Let $\theta \in \Theta$, let $r$ be an integer, and let $p$ be a continuous probability density that is positive everywhere and for which $I_p(\theta)$ is finite. The following are equivalent:\\
+\textup{\textbf{(i)}} $\operatorname{fd}(\theta) = r$;\\
+\textup{\textbf{(ii)}} $\dim\mathcal K(\theta) = \Par - r$;\\
+\textup{\textbf{(iii)}} $\operatorname{rank} I_p(\theta) = r$.\\
+Moreover, some batch admissible at $\theta$, of at most $\max(\operatorname{fd}(\theta), 1)$ inputs, attains the maximum in the definition of $\operatorname{fd}(\theta)$, and every $\theta'$ close enough to $\theta$ lies in $\Theta$ and has $\operatorname{fd}(\theta') \ge \operatorname{fd}(\theta)$. \prf{prf:fd-relu}{app:prf-fd}
+\end{lemma}
+
+We do not state parts (b) to (d) of \cref{lem:fd-generic} for these networks. Their proofs use a Jacobian that is real-analytic on all of $\R^{\Par}$, whereas here the Jacobian of a batch is analytic only near the parameters at which its inputs are admissible.
+
+\para{Other definitions.} On the inputs and the parameters of their Definitions~3.9 and~3.12, \citet{grigsby2022functional} define four quantities: the rank of the Jacobian at one input, the \emph{stochastic functional dimension} (their Definition~4.1); its rank on a batch, the \emph{batch functional dimension} (Definition~4.8); the supremum of the latter over all finite batches (Definition~4.12), which our definition follows; and the supremum of that over all parameters, the functional dimension of the parameter space (Definition~4.15), which our $\operatorname{fd}_{\max}$ follows. For their networks, at almost every parameter the supremum over batches is attained on inputs at which no neuron sits at its kink (their Lemmas~3.13 and~5.15, with the fact, which they cite, that almost every parameter is generic and transversal), so batches admissible at $\theta$ give their value there. They also prove the lower semicontinuity of \cref{lem:fd-generic}(a) (their Theorem~10.2).
+
+\subsubsection{Numerical estimates}\label{app:numerics}
+
+\para{The estimate.} The ranks of \cref{fig:three,fig:trained} are those of the Jacobian of one batch, computed in double precision and read at the largest gap between consecutive singular values. By \cref{def:fd} they are lower bounds on the functional dimension.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figs/spectra_trained_gelu.pdf}
+\caption{\textbf{Functional dimension estimation at trained weights.} Singular values $s_i$ of the Jacobian of the parameter-to-output map, divided by the largest, on $1000$ inputs of each dataset, for the trained GELU networks with $L = 3$, $\dm = 4$ and $8$ hidden units; one dataset per row. Lines: the median over the $5$ seeds; bands: from the smallest to the largest value. The arrows mark the increase of the functional dimension by the identity skips.}
+\label{fig:trained}
+\end{figure}
+
+\para{Its cost.} The estimate is expensive for three reasons, and this is why the networks of the two figures are small. The first is computation: the singular values of a Jacobian with $\Par$ columns and at least as many rows take of the order of $\Par^3$ operations. The second is memory: such a Jacobian has at least $\Par^2$ entries, which in double precision is $6\cdot10^{16}$ bytes for the $86.6$M parameters of a ViT-B. The third is data: the output is a bottleneck. An input gives only $d_{\mathrm{out}}$ rows of the Jacobian, or $T d_{\mathrm{out}}$ for a sequence of $T$ tokens, so the batch needs at least $\Par/d_{\mathrm{out}}$ inputs, and more in practice, because a batch that does not fill the input space gives a lower rank. \Cref{fig:three} uses $4000$ inputs for $240$ parameters, $288$ with learned skips, and $6$ outputs.
+
+\para{Trained networks.} The theorems hold for almost all weights, and trained weights could be exceptional. We train networks with $L = 3$ layers, $\dm = 4$ and $8$ hidden units per layer, with $\tanh$, GELU, ReGLU and SwiGLU layers, without normalization and under pre-RMSNorm, in three forms: with identity skips, without skips, and without skips with two to six more hidden units. The data are four classification datasets with at least four classes: two generated with scikit-learn, and satimage and segmentation from the Penn Machine Learning Benchmarks, with the features as inputs and one output per class. Training uses AdamW in single precision, a learning rate chosen on a validation set, early stopping and five seeds. A network counts as trained when it beats logistic regression with a tuned penalty on the test set, as $436$ of $480$ do. On $1000$ inputs of the dataset and on $1000$ Gaussian inputs alike, the rank equals the value of \cref{tab:results}, with the bound of \cref{thm:skipless} for the networks without skips, in $398$ of the $436$, and the identity skips increase the functional dimension by $48$ and by $18$ (\cref{fig:trained}). Of the $38$ exceptions, $36$ are skipless ReGLU networks under pre-RMSNorm, in which some singular values fall below double precision; one residual GELU network is $8$ below the value and one residual $\tanh$ network $1$ below.
+
+\setcounter{theorem}{\value{outsideA}}\renewcommand{\thetheorem}{\arabic{theorem}}\renewcommand{\theHtheorem}{\arabic{theorem}}
 
 \section{Further results}\label{app:further}
 
@@ -1036,124 +1218,9 @@ Let $\mathcal X$ be a bounded set of inputs. The maps $\mathcal L_\ell$ are Lips
 
 \para{Earlier work.} \citet[Theorem~4.12]{kuehn2026tunnel} prove part (i) earlier for layers that are bounded and Lipschitz: a residual network whose skips carry the weight $1/t$, $h_\ell = h_{\ell-1}/t + \mathcal L_\ell(h_{\ell-1})$, is within $O(1/t)$ of the skipless network with the same layers, uniformly on bounded sets of inputs. The substitution $h_\ell = t^{-\ell}g_\ell$ turns it into the network $F_t$ of part (i), with the same rate.
 
-\section{Formalization in Lean}\label{app:lean}
+\subsection{The functional dimension (Lemmas~\ref*{lem:fd-forms}, \ref*{lem:fd-generic} and~\ref*{lem:fd-relu})}\label{app:prf-fd}
 
-The numbered statements of this paper, and its propositions without a number, are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library calls a layer a block.\iflink\ The code is at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}\ifanon; this link will be anonymized before submission\fi.\fi
-
-{\raggedright\para{Paragraphs of \cref{app:further}.} The claims below, which have no proof in \cref{app:proofs}, are formalized as well. The global form for $\tanh$ layers is in \lf{Residual/GlobalTanh.lean} and \lf{Residual/GlobalTanhSkipless.lean}. The proof there is for almost all weights and does not use the theorem of \citet{vlacic2020affine}: on a ray of inputs every hidden unit that reads the input saturates at a rate of its own, and these rates determine the weights that it reads. The examples on lossless reductions and explicit parameters are in \lf{Lossless/Examples.lean}, the rotation under LayerNorm and the numbers for the ViT-B in \lf{Symmetry/LayerNormRotation.lean}, and tied readouts, BatchNorm and the maps that act on each channel in \lf{Symmetry/OtherReads.lean}.\par}
-
-\section{Numerical estimates of the functional dimension}\label{app:numerics}
-
-\para{The estimate.} The ranks of \cref{fig:three,fig:trained} are ranks of the Jacobian of the map from the parameters to the outputs on a batch of inputs, computed in double precision and read at the largest gap between consecutive singular values. The rank on a batch is a lower bound on the functional dimension.
-
-\para{Its cost.} The estimate is expensive for three reasons, and this is why the networks of the two figures are small. The first is computation: the singular values of a Jacobian with $\Par$ columns and at least as many rows take of the order of $\Par^3$ operations. The second is memory: such a Jacobian has at least $\Par^2$ entries, which in double precision is $6\cdot10^{16}$ bytes for the $86.6$M parameters of a ViT-B. The third is data: the output is a bottleneck. An input gives only $d_{\mathrm{out}}$ rows of the Jacobian, or $T d_{\mathrm{out}}$ for a sequence of $T$ tokens, so the batch needs at least $\Par/d_{\mathrm{out}}$ inputs, and more in practice, because a batch that does not fill the input space gives a lower rank. \Cref{fig:three} uses $4000$ inputs for $240$ parameters, $288$ with learned skips, and $6$ outputs.
-
-\para{Trained networks.} The theorems hold for almost all weights, and trained weights could be exceptional. We train networks with $L = 3$ layers, $\dm = 4$ and $8$ hidden units per layer, with $\tanh$, GELU, ReGLU and SwiGLU layers, without normalization and under pre-RMSNorm, in three forms: with identity skips, without skips, and without skips with two to six more hidden units. The data are four classification datasets with at least four classes: two generated with scikit-learn, and satimage and segmentation from the Penn Machine Learning Benchmarks, with the features as inputs and one output per class. Training uses AdamW in single precision, a learning rate chosen on a validation set, early stopping and five seeds. A network counts as trained when it beats logistic regression with a tuned penalty on the test set, as $436$ of $480$ do. On $1000$ inputs of the dataset and on $1000$ Gaussian inputs alike, the rank equals the value of \cref{tab:results}, with the bound of \cref{thm:skipless} for the networks without skips, in $398$ of the $436$, and the identity skips increase the functional dimension by $48$ and by $18$ (\cref{fig:trained}). Of the $38$ exceptions, $36$ are skipless ReGLU networks under pre-RMSNorm, in which some singular values fall below double precision; one residual GELU network is $8$ below the value and one residual $\tanh$ network $1$ below.
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=\linewidth]{figs/spectra_trained_gelu.pdf}
-\caption{\textbf{Functional dimension estimation at trained weights.} Singular values $s_i$ of the Jacobian of the parameter-to-output map, divided by the largest, on $1000$ inputs of each dataset, for the trained GELU networks with $L = 3$, $\dm = 4$ and $8$ hidden units; one dataset per row. Lines: the median over the $5$ seeds; bands: from the smallest to the largest value. The arrows mark the increase of the functional dimension by the identity skips.}
-\label{fig:trained}
-\end{figure}
-
-
-\section{The definition of the functional dimension, and its variants}\label{app:fd}
-
-The functional dimension was defined by \citet{grigsby2022functional}, for ReLU networks. There the rescalings of the hidden units are symmetries of positive dimension, so near any parameter the functions have a lower dimension than the parameters. They define the functional dimension at a parameter as the number of degrees of freedom that the function attains under all small changes of the parameter. Earlier, \citet{kileel2019expressive} had measured the expressivity of networks with polynomial activations by the dimension of their set of functions (\cref{app:fd-analytic}).
-
-\Cref{app:fd-analytic} treats networks of analytic layers, in which every input enters the definition, and \cref{app:fd-relu} networks with ReLU, ReLU$^2$ or ReGLU layers, in which the inputs at the kinks of the activations are left out.
-
-\para{Reminders.} A network with parameters $\theta$ computes the function $F_\theta$ through the hidden states of \eqref{eq:nets}. The parameters are the entries of all its weight matrices (\cref{app:setup}), and we read $\theta$ as a vector of $\R^{\Par}$. Where a derivative is written as a matrix, an output in $\R^{T\times d_{\mathrm{out}}}$ is read as a vector of $\R^{Td_{\mathrm{out}}}$.
-
-\begin{definition}[Model]\label{def:model}
-The \emph{model} of a network is the map
-\[
-F \colon \R^{\Par}\times\R^{T\times d_{\mathrm{in}}} \ni (\theta, x) \longmapsto F(\theta, x) = F_\theta(x) \in \R^{T\times d_{\mathrm{out}}}.
-\]
-\end{definition}
-
-\subsection{Networks of analytic layers}\label{app:fd-analytic}
-
-\begin{definition}[Analytic layer]\label{def:analytic}
-As in \cref{app:setup}, let $\Wread \in \R^{\dm\times k}$, $\Wwrite \in \R^{m\times\dm}$ and $f \colon \R^{T\times k} \to \R^{T\times m}$. The layer
-\[
-\mathcal L \colon \R^{T\times\dm} \ni n \longmapsto \mathcal L(n) = f(n\Wread)\,\Wwrite \in \R^{T\times\dm}
-\]
-is \emph{analytic} if $f$ is real-analytic.
-\end{definition}
-
-The analytic layers that we consider are the attention, $\tanh$, GELU, SwiGLU and GeGLU layers. They are not the only ones: an MLP layer is analytic whenever its activation is real-analytic on $\R$, a gated layer whenever its gate $\sigma$ is, and \cref{lem:fd-forms,lem:fd-generic} hold for every analytic layer. The activations $\tanh$ and $\mathrm{GELU}(z) = z\,\Phi(z)$, where $\Phi$ is the cumulative distribution function of the standard normal law, and the gates $\mathrm{SiLU}(z) = z/(1 + e^{-z})$ of SwiGLU and GELU of GeGLU are real-analytic on $\R$. An attention layer is analytic, since the softmax is real-analytic.
-
-In this subsection all layers are analytic. Then $F(\theta, x)$ is real-analytic in $(\theta, x)$, without normalization or under pre-RMSNorm: it is composed of the maps $f$ of the layers, of $N_\varepsilon$, which is real-analytic for $\varepsilon > 0$, and of products and sums of matrices.
-
-\begin{definition}[Derivative in the parameters]\label{def:deriv}
-For $\theta \in \R^{\Par}$ and $x \in \R^{T\times d_{\mathrm{in}}}$, the \emph{derivative in the parameters} $\Der_\theta F(\theta, x) \in \R^{Td_{\mathrm{out}}\times\Par}$ is the matrix of the derivative at $\theta$ of the map
-\[
-\R^{\Par} \ni \theta' \longmapsto F(\theta', x) \in \R^{T\times d_{\mathrm{out}}}.
-\]
-\end{definition}
-
-\begin{definition}[Batch]\label{def:batch}
-A \emph{batch} of $n \ge 1$ inputs is a sequence $X = (x_1, \dots, x_n) \in (\R^{T\times d_{\mathrm{in}}})^n$.
-\end{definition}
-
-\begin{definition}[Outputs on a batch]\label{def:outputs}
-The \emph{outputs} on a batch $X = (x_1, \dots, x_n)$ are the map
-\[
-F_X \colon \R^{\Par} \ni \theta \longmapsto F_X(\theta) = \big(F(\theta, x_1), \dots, F(\theta, x_n)\big) \in (\R^{T\times d_{\mathrm{out}}})^n.
-\]
-\end{definition}
-
-\begin{definition}[Jacobian of a batch]\label{def:jacobian}
-The \emph{Jacobian} of a batch $X = (x_1, \dots, x_n)$ at $\theta \in \R^{\Par}$ is the matrix $\Der F_X(\theta) \in \R^{nTd_{\mathrm{out}}\times\Par}$ of the derivative of $F_X$ at $\theta$, whose rows are those of $\Der_\theta F(\theta, x_1), \dots, \Der_\theta F(\theta, x_n)$.
-\end{definition}
-
-\begin{definition}[Functional dimension {\citep{grigsby2022functional}}]\label{def:fd}
-The \emph{functional dimension} of the model $F$ is the map
-\[
-\operatorname{fd}_F \colon \R^{\Par} \ni \theta \longmapsto \operatorname{fd}_F(\theta) = \max_X\, \operatorname{rank}\Der F_X(\theta) \in \{0, 1, \dots, \Par\},
-\]
-where the maximum is over all batches $X$. We write $\operatorname{fd}(\theta) = \operatorname{fd}_F(\theta)$ when the model is clear.
-\end{definition}
-
-\begin{definition}[Functional dimension of the parameter space {\citep{grigsby2022functional}}]\label{def:fdmax}
-The \emph{functional dimension of the parameter space} of the model $F$ is
-\[
-\operatorname{fd}_{\max} \;=\; \operatorname{fd}_{F,\max} \;=\; \max_{\theta \in \R^{\Par}} \operatorname{fd}_F(\theta) \;\in\; \{0, 1, \dots, \Par\}.
-\]
-\end{definition}
-
-The ranks are at most $\Par$, so both maxima exist.
-
-\begin{definition}[Flat directions]\label{def:flat}
-The space of \emph{flat directions} at $\theta \in \R^{\Par}$ is the linear subspace
-\[
-\mathcal K(\theta) \;=\; \big\{\eta \in \R^{\Par} : \Der_\theta F(\theta, x)\,\eta = 0 \text{ for every } x \in \R^{T\times d_{\mathrm{in}}}\big\} \;\subseteq\; \R^{\Par}.
-\]
-\end{definition}
-
-\begin{definition}[Fisher information {\citep{fisher1925theory}}]\label{def:fisher}
-Let $p \colon \R^{T\times d_{\mathrm{in}}} \to [0, \infty)$ be a continuous probability density. The \emph{Fisher information matrix} at $\theta \in \R^{\Par}$ is
-\[
-I_p(\theta) \;=\; \int_{\R^{T\times d_{\mathrm{in}}}} \Der_\theta F(\theta, x)^\top\,\Der_\theta F(\theta, x)\; p(x)\,dx \;\in\; \R^{\Par\times\Par},
-\]
-when the integral is finite.
-\end{definition}
-
-It is the Fisher information matrix of the regression model $y = F(\theta, x) + \xi$, with inputs drawn from the density $p$ and standard Gaussian noise $\xi$. For networks with one hidden layer, \citet[Definition~5 and Lemma~1]{fukumizu1996regularity} writes it in this form, for Gaussian noise of covariance $V$, with $V^{-1}$ between the two derivatives. \citet[Section~2.2]{karakida2019universal} write it in the same form for deep networks, and credit its use to earlier work, among it \citet{amari1998natural}.
-
-\begin{lemma}[Equivalent forms of the functional dimension]\label{lem:fd-forms}
-Let $\theta \in \R^{\Par}$, let $r$ be an integer, and let $p$ be a continuous probability density that is positive on a nonempty open set and for which $I_p(\theta)$ is finite. The following are equivalent:\\
-\textup{\textbf{(i)}} $\operatorname{fd}(\theta) = r$;\\
-\textup{\textbf{(ii)}} $\dim\mathcal K(\theta) = \Par - r$;\\
-\textup{\textbf{(iii)}} $\operatorname{rank} I_p(\theta) = r$.\\
-Moreover, some batch of at most $\max(\operatorname{fd}(\theta), 1)$ inputs attains the maximum in the definition of $\operatorname{fd}(\theta)$.
-\end{lemma}
-
-For networks with one hidden layer, \citet[Lemma~2]{fukumizu1996regularity} proves the case $r = \Par$ of (ii)~$\Leftrightarrow$~(iii) when $p$ is positive everywhere: the Fisher information matrix is then nonsingular if and only if the derivatives of the outputs in the parameters are linearly independent functions. Our proof of (ii)~$\Leftrightarrow$~(iii) follows the same argument, for every $r$ and for densities that are positive on a nonempty open set, since the derivatives are real-analytic in $x$.
-
-\begin{proof}
+\begin{proof}[Proof of \cref{lem:fd-forms}]\prfanchor{prf:fd-forms}
 \emph{(i) $\Leftrightarrow$ (ii).} We show that $\operatorname{fd}(\theta) = \Par - \dim\mathcal K(\theta)$. The kernel of the Jacobian of a batch consists of the directions $\eta$ with $\Der_\theta F(\theta, x)\,\eta = 0$ at the inputs of the batch, so it contains $\mathcal K(\theta)$, and by rank--nullity every batch has rank at most $\Par - \dim\mathcal K(\theta)$. The subspace $\mathcal K(\theta)$ is the intersection of the kernels of $\Der_\theta F(\theta, x)$ over all inputs $x$. As $\R^{\Par}$ has finite dimension, it is already the intersection over finitely many inputs, and they form a batch with the kernel $\mathcal K(\theta)$ and the rank $\Par - \dim\mathcal K(\theta)$.
 
 \emph{(ii) $\Leftrightarrow$ (iii).} We show that the kernel of $I_p(\theta)$ is $\mathcal K(\theta)$, so that $\operatorname{rank} I_p(\theta) = \Par - \dim\mathcal K(\theta)$. Every flat direction lies in the kernel. Conversely, a direction $\eta$ lies in the kernel if and only if $\int \norm{\Der_\theta F(\theta, x)\,\eta}^2 p(x)\,dx = 0$, that is, if $\Der_\theta F(\theta, x)\,\eta = 0$ for almost every $x$ with $p(x) > 0$. The map $x \mapsto \Der_\theta F(\theta, x)\,\eta$ is continuous, so it vanishes on the open set on which $p > 0$. It is real-analytic on the connected space $\R^{T\times d_{\mathrm{in}}}$, so it vanishes everywhere, and $\eta \in \mathcal K(\theta)$.
@@ -1162,15 +1229,7 @@ For networks with one hidden layer, \citet[Lemma~2]{fukumizu1996regularity} prov
 \leanfiles{\lf{Dimension/DefinitionForms.lean}.}
 \end{proof}
 
-\begin{lemma}[Generic parameters]\label{lem:fd-generic}
-Let $\theta \in \R^{\Par}$, and let $Z = \{\theta' \in \R^{\Par} : \operatorname{fd}(\theta') < \operatorname{fd}_{\max}\}$.\\
-\textup{\textbf{(a)}} Every $\theta'$ close enough to $\theta$ has $\operatorname{fd}(\theta') \ge \operatorname{fd}(\theta)$.\\
-\textup{\textbf{(b)}} The set $Z$ is closed and has measure zero.\\
-\textup{\textbf{(c)}} $\operatorname{fd}(\theta) = \operatorname{fd}_{\max}$ if and only if $\operatorname{fd}$ is constant near $\theta$.\\
-\textup{\textbf{(d)}} Let $\operatorname{fd}(\theta) = \operatorname{fd}_{\max}$, and let $X$ be a batch of $n$ inputs on which $\Der F_X(\theta)$ has rank $\operatorname{fd}(\theta)$. Then $\theta$ has a neighbourhood $U$ such that $F_X(U)$ is a submanifold of $(\R^{T\times d_{\mathrm{out}}})^n$ of dimension $\operatorname{fd}(\theta)$, and $\{\theta' \in U : F_{\theta'} = F_\theta\}$ is a submanifold of dimension $\Par - \operatorname{fd}(\theta)$.
-\end{lemma}
-
-\begin{proof}
+\begin{proof}[Proof of \cref{lem:fd-generic}]\prfanchor{prf:fd-generic}
 \emph{Part (a).} Let $X$ attain $\operatorname{fd}(\theta)$. As $\Der F_X$ is continuous, a minor of $\Der F_X$ of size $\operatorname{fd}(\theta)$ that is nonzero at $\theta$ stays nonzero near $\theta$, so $\operatorname{rank}\Der F_X(\theta') \ge \operatorname{fd}(\theta)$ for $\theta'$ near $\theta$.
 
 \emph{Part (b).} The complement of $Z$ is $\{\theta : \operatorname{fd}(\theta) \ge \operatorname{fd}_{\max}\}$, which is open by (a). Let $X$ attain $\operatorname{fd}_{\max}$ at some $\theta_0$. Some minor of $\Der F_X$ of size $\operatorname{fd}_{\max}$ is a real-analytic function on $\R^{\Par}$ that is nonzero at $\theta_0$, so its zero set has measure zero. Outside this zero set $\operatorname{fd} \ge \operatorname{fd}_{\max}$, so $Z$ lies in it.
@@ -1183,65 +1242,7 @@ Let $\theta \in \R^{\Par}$, and let $Z = \{\theta' \in \R^{\Par} : \operatorname
 \leanfiles{\lf{Dimension/DefinitionForms.lean}.}
 \end{proof}
 
-Outside $Z$, the functional dimension is thus the dimension of the set of functions computed near $\theta$, read on a batch, and $\Par - \operatorname{fd}(\theta)$ is the dimension of the set of parameters with the same function \citep[see also][Theorem~12]{nguyen2026symmetries}; \cref{cor:localid} follows from \cref{thm:resdepth} in this way. At the parameters in $Z$ it is smaller. For the linear model $F(\theta, x) = xM_1M_2$, whose parameters $\theta = (M_1, M_2)$ are two $\dm\times\dm$ matrices, every batch Jacobian vanishes at $\theta = (0, 0)$, so $\operatorname{fd}_F(0, 0) = 0$, while the functions computed near it are all the maps $x \mapsto xM$ with $M$ small, a set of dimension $\dm^2$. The batch of \cref{lem:fd-generic}(d) tells apart the functions computed near $\theta$. For all parameters at once, \citet[Theorem~1]{sarangi2026probes} prove that when the output is real-analytic in the input and in the $\Par$ parameters, almost every batch of $2\,\Par + 1$ inputs gives different outputs for any two parameters with different functions.
-
-\para{Other definitions.} For networks with polynomial activations, to which the definitions above apply as they stand, the functional variety of \citet{kileel2019expressive} is the Zariski closure of the set of functions, which has the dimension of the set itself (their Remark~1). Their Jacobian is that of the map from the parameters to the coefficients of the output polynomials. A polynomial vanishes at every input exactly when its coefficients vanish, so this Jacobian has the kernel $\mathcal K(\theta)$ and the rank $\operatorname{fd}(\theta)$. Their Lemma~11 then says that $\operatorname{fd}(\theta)$ is at most the dimension of the functional variety at every $\theta$, with equality for almost every $\theta$.
-
-For one layer of multi-head attention, \citet[Corollary~2.3]{henry2026generic} computes the dimension of the set of parameters with the same function at a generic parameter, which for the networks of this paper is $\Par - \operatorname{fd}(\theta)$ by \cref{lem:fd-generic}(d).
-
-For the Fisher information matrix, \citet{rothenberg1971identification} shows that, under weak regularity conditions, local identifiability is equivalent to a nonsingular information matrix. Symmetries make $I_p(\theta)$ singular, and \cref{cor:localid} is local identifiability up to the symmetries.
-
-\subsection{Networks with ReLU, ReLU\texorpdfstring{$^2$}{\textasciicircum 2} or ReGLU layers}\label{app:fd-relu}
-
-In this subsection the MLP layers are ReLU, ReLU$^2$ or ReGLU layers, and the network may also have attention layers. \Cref{thm:oneblock} gives the functional dimension of these networks with one layer, so they need a definition, and that of \cref{app:fd-analytic} does not carry over as it stands. The ReLU and its square are not analytic at zero, so at an input at which a hidden unit meets this point the output need not be analytic in the parameters, and with the ReLU it need not be differentiable. This subsection is motivated by the work of \citet{grigsby2022functional}, who define the functional dimension of ReLU networks with biases on the inputs at which the output is infinitely differentiable in the parameters and the input, and at the parameters that have such an input (their Definitions~3.9 and~3.12), and show that it falls below the bound of the rescaling symmetries on sets of positive measure (their Theorem~7.3 and Lemma~7.4). It is also motivated by the later work on these networks: \citet{grigsby2023hidden} describe the mechanisms of this loss, and \citet{grillo2026most} show that this bound is attained. As \citet{grigsby2022functional} do, we leave out the inputs at which the output is not smooth. Our networks have no biases, and these inputs are those at which a hidden unit sits at its kink, which the next definitions name.
-
-\begin{definition}[Pre-activations]\label{def:preact}
-Let layer $\ell$ be a ReLU, ReLU$^2$ or ReGLU layer, and let $W = \Wread^{\ell}$ for a ReLU or ReLU$^2$ layer and $W = W_g^{\ell}$, the gate matrix of \cref{app:setup}, for a ReGLU layer. The \emph{pre-activations} of layer $\ell$ are the map
-\[
-z^\ell \colon \R^{\Par}\times\R^{T\times d_{\mathrm{in}}} \ni (\theta, x) \longmapsto z^\ell(\theta, x) = \chi(h_{\ell-1})\,W \in \R^{T\times\dhid},
-\]
-where $h_{\ell-1}$ is the hidden state of \eqref{eq:nets} at $\theta$ and $x$.
-\end{definition}
-
-\begin{definition}[Kink]\label{def:kink}
-Hidden unit $i$ of a ReLU, ReLU$^2$ or ReGLU layer $\ell$ \emph{sits at its kink} at $(\theta, x)$ if $z^\ell(\theta, x)_{t,i} = 0$ for some token $t \in \{1, \dots, T\}$.
-\end{definition}
-
-\begin{definition}[Admissible inputs]\label{def:admissible}
-The set of \emph{admissible inputs} at $\theta \in \R^{\Par}$ is
-\[
-\Omega_\theta \;=\; \big\{x \in \R^{T\times d_{\mathrm{in}}} : z^\ell(\theta, x)_{t,i} \neq 0 \text{ for all } \ell, t, i\big\} \;\subseteq\; \R^{T\times d_{\mathrm{in}}},
-\]
-where $\ell$ runs over the ReLU, ReLU$^2$ and ReGLU layers, $t$ over the tokens and $i$ over the hidden units: the inputs at which no hidden unit sits at its kink.
-\end{definition}
-
-The set $\Omega_\theta$ is open, and an input admissible at $\theta$ is admissible at every $\theta'$ near $\theta$. Near such a pair $(\theta, x)$ every hidden unit stays on one side of its kink, so $F$ is real-analytic in $(\theta, x)$ there.
-
-\begin{definition}[Admissible batch]\label{def:batchat}
-A batch $X = (x_1, \dots, x_n)$ (\cref{def:batch}) is \emph{admissible} at $\theta \in \R^{\Par}$ if $x_1, \dots, x_n \in \Omega_\theta$.
-\end{definition}
-
-For $x \in \Omega_\theta$ the map $\theta' \mapsto F(\theta', x)$ is differentiable at $\theta$, and the derivative $\Der_\theta F(\theta, x)$, the outputs $F_X$ on a batch $X$ and the Jacobian $\Der F_X(\theta)$ of a batch $X$ admissible at $\theta$ are defined as in \cref{def:deriv,def:outputs,def:jacobian}.
-
-\begin{definition}[Functional dimension {\citep{grigsby2022functional}}]\label{def:fd-relu}
-Let $\Theta = \{\theta \in \R^{\Par} : \Omega_\theta \neq \emptyset\}$. The \emph{functional dimension} of the model $F$ is the map
-\[
-\operatorname{fd}_F \colon \Theta \ni \theta \longmapsto \operatorname{fd}_F(\theta) = \max_X\, \operatorname{rank}\Der F_X(\theta) \in \{0, 1, \dots, \Par\},
-\]
-where the maximum is over all batches $X$ admissible at $\theta$. As in \cref{def:fd}, we write $\operatorname{fd}(\theta) = \operatorname{fd}_F(\theta)$ when the model is clear.
-\end{definition}
-
-The functional dimension of the parameter space $\operatorname{fd}_{\max}$, the space of flat directions $\mathcal K(\theta)$ and the Fisher information matrix $I_p(\theta)$ are defined as in \cref{def:fdmax,def:flat,def:fisher}, for $\theta \in \Theta$ and with the admissible inputs in place of all inputs: the maximum is over $\Theta$, a flat direction $\eta$ has $\Der_\theta F(\theta, x)\,\eta = 0$ for every $x \in \Omega_\theta$, and the integral is over $\Omega_\theta$.
-
-\begin{lemma}[ReLU, ReLU$^2$ and ReGLU layers]\label{lem:fd-relu}
-Let $\theta \in \Theta$, let $r$ be an integer, and let $p$ be a continuous probability density that is positive everywhere and for which $I_p(\theta)$ is finite. The following are equivalent:\\
-\textup{\textbf{(i)}} $\operatorname{fd}(\theta) = r$;\\
-\textup{\textbf{(ii)}} $\dim\mathcal K(\theta) = \Par - r$;\\
-\textup{\textbf{(iii)}} $\operatorname{rank} I_p(\theta) = r$.\\
-Moreover, some batch admissible at $\theta$, of at most $\max(\operatorname{fd}(\theta), 1)$ inputs, attains the maximum in the definition of $\operatorname{fd}(\theta)$, and every $\theta'$ close enough to $\theta$ lies in $\Theta$ and has $\operatorname{fd}(\theta') \ge \operatorname{fd}(\theta)$.
-\end{lemma}
-
-\begin{proof}
+\begin{proof}[Proof of \cref{lem:fd-relu}]\prfanchor{prf:fd-relu}
 \emph{(i) $\Leftrightarrow$ (ii), and the number of inputs.} The proofs of \cref{lem:fd-forms} apply, with the inputs in $\Omega_\theta$ in place of all inputs.
 
 \emph{(ii) $\Leftrightarrow$ (iii).} We show that the kernel of $I_p(\theta)$ is $\mathcal K(\theta)$. Every flat direction lies in it. Conversely, as $p > 0$, a direction $\eta$ in the kernel has $\Der_\theta F(\theta, x)\,\eta = 0$ for almost every $x \in \Omega_\theta$. The set $\Omega_\theta$ is open and $x \mapsto \Der_\theta F(\theta, x)\,\eta$ is continuous on it, so it vanishes on all of $\Omega_\theta$, and $\eta \in \mathcal K(\theta)$.
@@ -1250,9 +1251,11 @@ Moreover, some batch admissible at $\theta$, of at most $\max(\operatorname{fd}(
 \leanfiles{\lf{Dimension/AdmissibleInputs.lean}, and \lf{Dimension/AdmissibleInputsZero.lean} for $\varepsilon = 0$.}
 \end{proof}
 
-We do not state parts (b) to (d) of \cref{lem:fd-generic} for these networks. Their proofs use a Jacobian that is real-analytic on all of $\R^{\Par}$, whereas here the Jacobian of a batch is analytic only near the parameters at which its inputs are admissible.
+\section{Formalization in Lean}\label{app:lean}
 
-\para{Other definitions.} On the inputs and the parameters of their Definitions~3.9 and~3.12, \citet{grigsby2022functional} define four quantities: the rank of the Jacobian at one input, the \emph{stochastic functional dimension} (their Definition~4.1); its rank on a batch, the \emph{batch functional dimension} (Definition~4.8); the supremum of the latter over all finite batches (Definition~4.12), which our definition follows; and the supremum of that over all parameters, the functional dimension of the parameter space (Definition~4.15), which our $\operatorname{fd}_{\max}$ follows. For their networks, at almost every parameter the supremum over batches is attained on inputs at which no neuron sits at its kink (their Lemmas~3.13 and~5.15, with the fact, which they cite, that almost every parameter is generic and transversal), so batches admissible at $\theta$ give their value there. They also prove the lower semicontinuity of \cref{lem:fd-generic}(a) (their Theorem~10.2).
+The numbered statements of this paper, and its propositions without a number, are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library calls a layer a block.\iflink\ The code is at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}\ifanon; this link will be anonymized before submission\fi.\fi
+
+{\raggedright\para{Paragraphs of \cref{app:further}.} The claims below, which have no proof in \cref{app:proofs}, are formalized as well. The global form for $\tanh$ layers is in \lf{Residual/GlobalTanh.lean} and \lf{Residual/GlobalTanhSkipless.lean}. The proof there is for almost all weights and does not use the theorem of \citet{vlacic2020affine}: on a ray of inputs every hidden unit that reads the input saturates at a rate of its own, and these rates determine the weights that it reads. The examples on lossless reductions and explicit parameters are in \lf{Lossless/Examples.lean}, the rotation under LayerNorm and the numbers for the ViT-B in \lf{Symmetry/LayerNormRotation.lean}, and tied readouts, BatchNorm and the maps that act on each channel in \lf{Symmetry/OtherReads.lean}.\par}
 
 \section{Language models: softmax output and one-hot inputs}\label{app:lm}
 
