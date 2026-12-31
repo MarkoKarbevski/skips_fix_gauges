@@ -126,7 +126,7 @@ The questions came from the author (\cref{sec:llm}). On 5 November 2026 four AI 
 
 \section{Step 1: find the continuous symmetries}\label{sec:step1}
 
-\para{The networks.} A layer of a transformer, an attention layer or an MLP layer, reads a hidden state $h$, with one row for every token, through a matrix $\Wread$, applies a fixed nonlinear map $f$, and writes the result through a matrix $\Wwrite$: it is the map $\mathcal L(h) = f(h\Wread)\,\Wwrite$, and we call $\Wread$ its read and $\Wwrite$ its write. Let $\chi$ be the identity, or, in a \emph{pre-RMSNorm} network, the map $N$ that divides every row of $h$ by its root mean square. A network of $L$ layers has a linear embedding $E$, a linear readout $D$ and a $\dm\times\dm$ matrix $A_\ell$ on the skip of layer $\ell$, and maps an input $x$ to an output $y$ through the hidden states $h_0, \dots, h_L$:
+\para{The networks.} A layer of a transformer, an attention layer or an MLP layer, reads a hidden state $h$, with one row for every token, through a matrix $\Wread$, applies a fixed nonlinear map $f$, and writes the result through a matrix $\Wwrite$: it is the map $\mathcal L(h) = f(h\Wread)\,\Wwrite$, and we call $\Wread$ its read and $\Wwrite$ its write. Let $\chi$ be the identity, or, in a \emph{pre-RMSNorm} network, the map $N$ that replaces every row $v$ of $h$ by $v/\sqrt{\norm{v}^2/\dm + \varepsilon}$, with a fixed number $\varepsilon > 0$. A network of $L$ layers has a linear embedding $E$, a linear readout $D$ and a $\dm\times\dm$ matrix $A_\ell$ on the skip of layer $\ell$, and maps an input $x$ to an output $y$ through the hidden states $h_0, \dots, h_L$:
 \begin{equation}\label{eq:nets}
 h_0 = xE, \qquad h_\ell = h_{\ell-1}A_\ell + \mathcal L_\ell\big(\chi(h_{\ell-1})\big) \quad (1 \le \ell \le L), \qquad y = \chi(h_L)\,D.
 \end{equation}
@@ -212,19 +212,38 @@ This statement follows the ICLR 2027 AI Policy for Authors.
 
 \section{Setup and scope}\label{app:setup}
 
-\para{Layers.} A hidden state is a matrix $h \in \R^{T\times\dm}$ whose rows are the $T$ tokens of a sequence. A layer maps $h$ to $\mathcal L(\chi(h))$, where $\mathcal L(n) = f(n\Wread)\,\Wwrite$, and $\chi$ is the identity without normalization and RMSNorm under pre-RMSNorm. An MLP layer has one hidden layer, of $\dhid$ hidden units: the read is a $\dm\times\dhid$ matrix, the write is a $\dhid\times\dm$ matrix, and $f$ applies an activation to every hidden unit of every token: $\tanh$, GELU, ReLU, or its square, ReLU$^2$. Gated layers are MLP layers as well. In a gated layer the read is $\Wread = [\,W_g \mid W_v\,]$, two $\dm\times\dhid$ matrices that give each token a gate $g_i$ and a value $v_i$ for each hidden unit, and $f$ maps them to $\sigma(g_i)\,v_i$, with $\sigma$ the ReLU in ReGLU, SiLU in SwiGLU and GELU in GeGLU \citep{shazeer2020glu}. In an attention layer with $H$ heads of width $d_h$, the read is $\Wread = [\,W_Q \mid W_K \mid W_V\,]$, the query, key and value matrices of all heads, $f$ is the attention map, and the write is the output projection $\Wwrite = W_O$.
+\para{Sequences and hidden states.} The input of a transformer is a sequence of \emph{tokens}, for example the words of a text or the patches of an image. Let $T \in \mathbb N$ be the length of this sequence, that is, the number of its tokens. The network describes every token by a vector, and we write the vectors of the $T$ tokens as the rows of a matrix, in the order of the sequence. The input is thus a matrix $x \in \R^{T\times d_{\mathrm{in}}}$, whose row $t$ is the vector of token $t$, and the output is a matrix $y \in \R^{T\times d_{\mathrm{out}}}$. In between, the vector of a token has $\dm$ entries, where $\dm \in \mathbb N$ is the \emph{model dimension}: a \emph{hidden state} is a matrix $h \in \R^{T\times\dm}$ of this kind, and the network computes one after the embedding and one after each of its $L \in \mathbb N$ layers. For $T = 1$ the input is a single vector, as in \cref{fig:three}.
 
-\para{Networks.} A network has a linear embedding $E \in \R^{d_{\mathrm{in}}\times\dm}$, then $L$ layers $\mathcal L_1, \dots, \mathcal L_L$, each with a skip $A_\ell$, then a linear readout $D \in \R^{\dm\times d_{\mathrm{out}}}$. It maps an input $x \in \R^{T\times d_{\mathrm{in}}}$ to an output $y$ through the hidden states $h_0, \dots, h_L$:
+\para{Normalization.} The \emph{normalization} is a map $\chi \colon \R^{T\times\dm} \to \R^{T\times\dm}$ that is applied to a hidden state before a layer reads it. In a network \emph{without normalization}, $\chi(h) = h$. In a \emph{pre-RMSNorm} network, $\chi = N_\varepsilon$, which replaces every row $v$ of $h$ by
+\[
+N_\varepsilon(v) \;=\; \frac{v}{\sqrt{\norm{v}^2/\dm + \varepsilon}} ,
+\]
+with a fixed number $\varepsilon > 0$ that is not a parameter. The main part writes $N$ for $N_\varepsilon$.
+
+\para{Layers.} A \emph{layer} is a map
+\[
+\mathcal L \colon \R^{T\times\dm} \to \R^{T\times\dm}, \qquad \mathcal L(n) = f(n\Wread)\,\Wwrite ,
+\]
+given by two matrices of parameters, the \emph{read} $\Wread \in \R^{\dm\times k}$ and the \emph{write} $\Wwrite \in \R^{m\times\dm}$, and by a map $f \colon \R^{T\times k} \to \R^{T\times m}$ without parameters. In a network its input is $n = \chi(h)$, for a hidden state $h$. The changes of basis at the hidden states see a layer only through its read and its write, whatever $f$ is. The kinds of layer differ in $k$, $m$ and $f$.
+
+\para{MLP layers.} Here $m = \dhid$ is the number of \emph{hidden units}, and $f$ acts on every row by itself, so the tokens do not interact. Without a gate, $k = \dhid$, and $f$ applies an activation to every entry: $\tanh$, GELU, ReLU or its square, ReLU$^2$. In a \emph{gated layer}, $k = 2\,\dhid$, the read $\Wread = [\,W_g \mid W_v\,]$ consists of the \emph{gate matrix} $W_g$ and of $W_v$, both $\dm\times\dhid$, and
+\[
+f\big([\,g \mid u\,]\big) = \sigma(g)\odot u , \qquad g = nW_g, \quad u = nW_v ,
+\]
+where $\sigma$ is applied to every entry and $\odot$ is the entrywise product. So for every token a hidden unit multiplies its \emph{value}, an entry of $u$, by its \emph{gate}, $\sigma$ of the same entry of $g$. The gate $\sigma$ is ReLU in ReGLU, SiLU in SwiGLU and GELU in GeGLU \citep{shazeer2020glu}.
+
+\para{Attention layers.} Here $f$ combines the rows of different tokens. With $H$ heads of width $d_h$, $k = 3Hd_h$ and $m = Hd_h$. The read is $\Wread = [\,W_Q \mid W_K \mid W_V\,]$, and head $i$ has the $d_h$ columns $W_{Q,i}$ of the \emph{query} matrix $W_Q$, $W_{K,i}$ of the \emph{key} matrix $W_K$ and $W_{V,i}$ of the \emph{value} matrix $W_V$. The write is the \emph{output} matrix $W_O$, of which head $i$ has the $d_h$ rows $W_{O,i}$. If $n_t$ is row $t$ of $n$, the row of token $t$, then row $t$ of $\mathcal L(n)$ is
+\[
+\sum_{i=1}^{H}\sum_{s}\pi^i_{ts}\;n_sW_{V,i}\,W_{O,i}, \qquad
+\pi^i_{ts} = \operatorname*{softmax}_{s}\,\frac{(n_tW_{Q,i})(n_sW_{K,i})^\top}{\sqrt{d_h}} .
+\]
+The quotient is the \emph{score} that token $t$ gives to token $s$ in head $i$, and $\pi^i_{ts}$ is its \emph{attention weight}. The sum and the softmax run over the tokens $s$ that token $t$ \emph{attends to}. The \emph{mask} says which these are: all $T$ tokens without a mask, and the tokens $s \le t$ with a causal mask.
+
+\para{Networks.} A network has a linear embedding $E \in \R^{d_{\mathrm{in}}\times\dm}$, then layers $\mathcal L_1, \dots, \mathcal L_L$, each with a skip $A_\ell$, then a linear readout $D \in \R^{\dm\times d_{\mathrm{out}}}$. It maps an input $x \in \R^{T\times d_{\mathrm{in}}}$ to an output $y$ through the hidden states $h_0, \dots, h_L$:
 \begin{equation}\label{eq:netsapp}
 h_0 = xE, \qquad h_\ell = h_{\ell-1}A_\ell + \mathcal L_\ell\big(\chi(h_{\ell-1})\big) \quad (1 \le \ell \le L), \qquad y = \chi(h_L)\,D.
 \end{equation}
-Here $A_\ell = 0$ in a \emph{skipless} network, $A_\ell = I$ in a \emph{residual} network, and $A_\ell$ is a trainable $\dm\times\dm$ matrix in a network with \emph{learned skips}. The parameters of the skipless and of the residual network are $\theta = (E, \Wread^{1}, \Wwrite^{1}, \dots, \Wread^{L}, \Wwrite^{L}, D)$, and $\Par$ is the number of their entries. A network with learned skips has $L\dm^2$ more. We write $F_\theta$ for the function $x \mapsto y$. A statement holds \emph{for almost all weights}, or at generic parameters, if it holds outside a set of Lebesgue measure zero. Only the attention and the MLP layers count in $L$.
-
-\para{Normalization.} RMSNorm with the constant $\varepsilon > 0$ is the map $N_\varepsilon$ that acts on every row $v \in \R^{\dm}$ of a hidden state as
-\[
-N_\varepsilon(v) \;=\; \frac{v}{\sqrt{\norm{v}^2/\dm + \varepsilon}} .
-\]
-The constant $\varepsilon$ is fixed and is not a parameter. In a \emph{pre-RMSNorm} network $\chi = N_\varepsilon$ in \eqref{eq:netsapp}: the layers and the readout read $N_\varepsilon(h)$, and the skips read $h$ itself. The main part writes $N$ for $N_\varepsilon$.
+So the layers and the readout read $\chi(h)$, and the skips read $h$ itself. Here $A_\ell = 0$ in a \emph{skipless} network, $A_\ell = I$ in a \emph{residual} network, and $A_\ell$ is a trainable $\dm\times\dm$ matrix in a network with \emph{learned skips}. The parameters of the skipless and of the residual network are $\theta = (E, \Wread^{1}, \Wwrite^{1}, \dots, \Wread^{L}, \Wwrite^{L}, D)$, and $\Par$ is the number of their entries. A network with learned skips has $L\dm^2$ more. We write $F_\theta$ for the function $x \mapsto y$. A statement holds \emph{for almost all weights}, or at generic parameters, if it holds outside a set of Lebesgue measure zero. The embedding, the normalizations and the readout do not count in $L$.
 
 \begin{table}[!t]
 \centering\footnotesize
