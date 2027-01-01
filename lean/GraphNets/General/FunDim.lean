@@ -25,7 +25,8 @@ An input is a graph with its features, so nothing is assumed of the type `X`.
 * `funDim_le_finrank_of_factor`: if the outputs near `θ` are functions of fewer numbers `ψ θ`, the
   functional dimension is at most the number of these. The outputs only have to be Lipschitz in
   these numbers, so this applies to ReLU networks.
-* `funDim_le_of_formula`, `le_redundant_of_formula`: **Lemma 4** of the paper (A formula is enough).
+* `funDim_le_of_formula`, `le_redundant_of_formula`: **Lemma 4** of the paper (A formula is
+  enough), which is Lemma 2 of the paper on force fields.
 -/
 
 namespace GraphNets

@@ -47,3 +47,8 @@ name = "LSTM"
 # `lake build GraphNets`.
 [[lean_lib]]
 name = "GraphNets"
+
+# The paper on force fields for atoms (`paper docs/in_progress/atoms_abstract`).
+# It imports `GraphNets`; nothing in `GraphNets` imports it. Build it with `lake build ForceFields`.
+[[lean_lib]]
+name = "ForceFields"
