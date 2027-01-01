@@ -1,0 +1,16 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \node[io] (el) at (0,0) {element of\\an atom}; \node[net] (tb) at (20,0) {table\\$89$\by$128$};
+  \node[net] (m1) at (47,0) {messages,\\summed over\\the neighbors}; \node[cut] (p1) at (78,0) {products of up to three,\\\was{86}{29} weights for each\\element and channel}; \node[net] (w1) at (107,0) {matrix\\$128$\by$128$}; \node[sum] (s1) at (121,0) {$+$};
+  \node[cut] (k1) at (78,13) {a matrix for each element, $128$\by\was{128}{1}};
+  \draw[go] (el)--(tb); \draw[go] (tb)-- node[num,above,pos=.35]{$128$} (m1); \draw[go] (m1)--(p1); \draw[go] (p1)--(w1); \draw[go] (w1)--(s1); \draw[skip] (33,0) |- (k1); \draw[skip] (k1) -| (s1);
+  \node[net] (m2) at (47,-28) {messages,\\summed over\\the neighbors}; \node[cut] (p2) at (78,-28) {products of up to three,\\\was{28}{13} weights for each\\element and channel}; \node[cut] (w2) at (107,-28) {matrix\\\was{128}{16}\by$128$}; \node[sum] (s2) at (121,-28) {$+$};
+  \node[cut] (k2) at (78,-15) {a matrix for each element, \was{128}{16}\by$128$};
+  \draw[skip] (s1) -- (128,0) |- (100,-7.6) -| (20,-21.5) |- (m2); \draw[go] (m2)--(p2); \draw[go] (p2)--(w2); \draw[go] (w2)--(s2); \draw[skip] (20,-15) -- (k2); \draw[skip] (k2) -| (s2);
+  \node[net] (r1) at (40,-43) {matrix $1$\by$128$}; \node[net] (r2) at (107,-43) {two matrices,\\$16$ units}; \node[sum] (e) at (73,-43) {$+$}; \node[io] (en) at (73,-51) {energy};
+  \draw[skip] (20,-24) |- (r1); \draw[go] (r1)--(e); \draw[skip] (s2) |- (r2); \draw[go] (r2)--(e); \draw[go] (e)--(en);
+  \node[rep,anchor=east,align=right] at (18,-15) {scalars\\and vectors};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,11 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{nm/.style={font=\fontsize{8.6}{10}\selectfont\bfseries,anchor=west}}
+  \node[nm] at (-4,17) {RSR: which stock will rise most?};
+  \node[io] (a) at (6,0) {prices of\\each stock}; \node[net] (b) at (29,0) {LSTM}; \node[net] (h) at (66,11) {stock that receives:\\$64$ weights, one bias}; \node[gone] (t) at (66,0) {stock that gives:\\$64$ weights, one bias}; \node[net] (r) at (66,-11) {their relations:\\one weight for each kind}; \node[io] (ri) at (29,-11) {same industry,\\supplier, \dots};
+  \node[sum] (s) at (90,0) {$+$}; \node[net] (x) at (105,0) {softmax over\\the stocks that\\receive}; \node[net] (y) at (130,0) {weighted\\sum}; \node[io] (o) at (130,-15) {return on the\\next day};
+  \draw[go] (a)--(b); \draw[skip] (b.east) -- (41,0) |- (h.west); \draw[go,used,densely dashed] (b.east)--(t.west); \draw[go] (ri)--(r); \draw[skip] (h.east) -| (s); \draw[go,used,densely dashed] (t)--(s); \draw[skip] (r.east) -| (s); \draw[go] (s)--(x); \draw[go] (x)--(y); \draw[go] (y)--(o);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,13 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{nm/.style={font=\fontsize{8.6}{10}\selectfont\bfseries,anchor=west}}
+  \node[nm] at (-4,14) {SC-TGN: who will deliver what to whom?};
+  \node[net] (m) at (11,0) {memory: $500$\\numbers for each\\firm and product}; \node[net] (a) at (43,0) {attention, $2$ heads\\and skip connection\\with a matrix}; \node[net] (n) at (70,0) {normali-\\zation,\\ReLU}; \node[cut] (b) at (99,0) {attention, $2$ heads,\\in each of them a matrix\\$250$\by$250$ becomes $1$}; \node[net] (d) at (129,0) {two small\\networks};
+  \node[io] (o) at (129,-19) {delivery: yes\\or no, amount};
+  \draw[go] (m)--(a); \draw[go] (a)--(n); \draw[go] (n)--(b); \draw[go] (b)-- node[num,above]{$500$}(d); \draw[go] (d)--(o);
+  \node[io] (i) at (96,-19) {a new delivery}; \node[net] (g) at (56,-19) {message: matrix,\\normalization, ReLU}; \node[cut] (u) at (11,-19) {gated unit,\\biases: \was{six}{four}};
+  \draw[go] (i)--(g); \draw[go] (g)--(u); \draw[go] (u) -- (m);
+\end{tikzpicture}
+\end{document}

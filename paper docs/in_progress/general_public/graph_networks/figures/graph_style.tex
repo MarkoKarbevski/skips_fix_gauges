@@ -1,0 +1,25 @@
+% Common look of the computation graphs. Lengths in mm; the text width of the paper is 139.7 mm.
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,fit}
+\definecolor{net}{RGB}{222,231,244}
+\definecolor{cut}{RGB}{252,226,205}
+\definecolor{used}{RGB}{201,92,30}
+\definecolor{soft}{RGB}{243,243,243}
+\tikzset{x=1mm,y=1mm,font=\fontsize{7.6}{8.8}\selectfont,>={Stealth[length=1.5mm]},
+  box/.style={draw=black!60,line width=.35pt,rounded corners=.5mm,align=center,inner sep=.9mm,minimum height=7mm},
+  net/.style={box,fill=net},
+  cut/.style={box,fill=cut,draw=used},
+  gone/.style={box,fill=cut,draw=used,densely dashed},
+  io/.style={align=center,inner sep=.6mm},
+  sum/.style={draw=black!60,line width=.35pt,circle,inner sep=0pt,minimum size=3.2mm,font=\fontsize{8}{8}\selectfont},
+  frame/.style={draw=black!35,line width=.35pt,rounded corners=1mm,inner sep=1.6mm},
+  rep/.style={font=\fontsize{7.6}{8.8}\selectfont\itshape,text=black!75},
+  num/.style={font=\fontsize{6.8}{7.8}\selectfont,inner sep=.5mm,fill=white,fill opacity=.85,text opacity=1},
+  chg/.style={num,text=used},
+  go/.style={->,line width=.45pt}, skip/.style={->,line width=.45pt,rounded corners=1mm}}
+% \was{1024}{81}: 1024 in the released model, 81 after the reduction
+\newsavebox{\oldnum}
+\newcommand{\was}[2]{\sbox{\oldnum}{#1}\rlap{\usebox{\oldnum}}\textcolor{used}{\rule[.52ex]{\wd\oldnum}{.55pt}}\,\textcolor{used}{#2}}
+\newcommand{\by}{\,$\times$\,}

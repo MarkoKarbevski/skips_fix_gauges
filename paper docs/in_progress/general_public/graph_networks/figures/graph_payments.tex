@@ -1,0 +1,19 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{nm/.style={font=\fontsize{8.6}{10}\selectfont\bfseries,anchor=west}}
+  \node[nm] at (-4,14) {Multi-GIN: is this payment money laundering?};
+  \node[io] (c) at (5,0) {accounts:\\in question\\or not}; \node[net] (w0) at (27,0) {matrix}; \node[cut] (b) at (62,0) {sum over payments in both directions,\\each with a matrix $66$\by\was{$66$}{$6$} in round $1$\\and none in round $2$; network,\\normalization, ReLU}; \node[sum] (p) at (94,0) {$+$};
+  \node[io] (e) at (5,-24) {payment:\\six numbers}; \node[net] (w) at (27,-19) {matrix}; \node[net] (v) at (27,-33) {matrix}; \node[cut] (q) at (66,-19) {payment, forward: two matrices, ReLU;\\the first one smaller in round $1$}; \node[sum] (s) at (98,-19) {$+$};
+  \node[cut] (k) at (66,-33) {payment, backward: two matrices, ReLU;\\\was{round $1$ and round $2$}{only round $1$}}; \node[sum] (t) at (98,-33) {$+$};
+  \node[net] (r) at (119,-9) {three matrices,\\ReLU}; \node[io] (f) at (136,-9) {yes\\or no}; \node[gone] (g) at (119,-33) {three matrices,\\ReLU}; \node[io] (h) at (136,-33) {not\\used};
+  \node[frame,fit={(36.5,-41.5) (102,10.6)}] (fr) {}; \node[rep,anchor=south east] at (fr.north east) {twice};
+  \draw[go] (c)--(w0); \draw[go] (w0)--(b); \draw[go] (b)--(p); \draw[skip] (37.6,0) -- (37.6,9.6) -| (p);
+  \draw[skip] (e.east) -- (17,-24) |- (w.west); \draw[skip] (e.east) -- (17,-24) |- (v.west); \draw[go] (w)--(q); \draw[go] (v)--(k); \draw[go] (q)--(s); \draw[go] (k)--(t);
+  \draw[skip] (38,-19) -- (38,-26) -| (s); \draw[skip] (38,-33) -- (38,-40) -| (t);
+  \draw[go] (55,0 |- q.north) -- (55,0 |- b.south); \draw[skip] (p.south) -- (94,-11.5) -| (78,0 |- q.north);
+  \draw[skip] (p.east) -- (105,0) |- (r.west); \draw[skip] (s.east) -- (105,-19) |- (r.west); \draw[go] (r)--(f);
+  \draw[go,used,densely dashed] (t)--(g); \draw[go,used,densely dashed] (g)--(h);
+\end{tikzpicture}
+\end{document}

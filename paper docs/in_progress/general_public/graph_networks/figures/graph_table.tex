@@ -1,0 +1,10 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \node[io] (a) at (0,0) {its words}; \node[gone] (b) at (22,0) {matrix\\$16$\by$3703$}; \node[gone] (c) at (43,0) {sum over\\neighbors}; \node[gone] (r) at (61,0) {ReLU}; \node[gone] (d) at (78,0) {matrix\\$6$\by$16$}; \node[net] (e) at (103,0) {sum over\\neighbors}; \node[io] (f) at (127,0) {topic of\\the paper};
+  \draw[go,used,densely dashed] (a)--(b); \draw[go,used,densely dashed] (b)--(c); \draw[go,used,densely dashed] (c)--(r); \draw[go,used,densely dashed] (r)--(d); \draw[go,used,densely dashed] (d)--(e); \draw[go] (e)--(f);
+  \node[io,text=used] (n) at (0,-14) {number of\\the paper}; \node[cut] (t) at (50,-14) {table with $2950$ rows of $5$ numbers}; 
+  \draw[go,used] (n)--(t); \draw[skip,used] (t) -| (e);
+\end{tikzpicture}
+\end{document}

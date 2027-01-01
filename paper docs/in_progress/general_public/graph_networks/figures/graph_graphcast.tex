@@ -1,0 +1,20 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  % grid lane
+  \node[io] (wi) at (0,0) {weather at a\\point of the grid}; \node[net] (eg) at (28,0) {two matrices\\$512$\by$474$, $512$\by$512$};
+  \node[sum] (g1) at (72,0) {$+$}; \node[sum] (g2) at (98,0) {$+$}; \node[net] (og) at (110,0) {two\\matrices}; \node[io] (wo) at (131,0) {change in\\the next\\$6$ hours};
+  \draw[go] (wi)--(eg); \draw[go] (eg)-- node[num,above,pos=.3]{$512$} (g1); \draw[go] (g1)--(g2); \draw[go] (g2)--(og); \draw[go] (og)-- node[num,above]{$227$}(wo);
+  % mesh lane
+  \node[io] (pm) at (0,-34) {place of a\\mesh point}; \node[cut] (em) at (28,-34) {two matrices\\$512$\by\was{474}{3}, $512$\by$512$};
+  \node[sum] (m1) at (56,-34) {$+$}; \node[net] (pr) at (73,-34) {$16$ rounds\\of messages}; \node[gone] (lm) at (98,-34) {last\\update}; \node[gone] (om) at (118,-34) {two\\matrices};
+  \draw[go] (pm)--(em); \draw[go] (em)--(m1); \draw[go] (m1)--(pr); \draw[go,used,densely dashed] (pr)--(lm); \draw[go,used,densely dashed] (lm)--(om);
+  % messages
+  \node[net] (up) at (56,-17) {messages to\\the mesh}; \node[net] (dn) at (86,-17) {messages to\\the grid};
+  \draw[skip] (43,0) |- (up); \draw[go] (up)--(m1); \draw[skip] (62.5,0) -- (62.5,8) -| node[num,above,pos=.25]{two matrices} (g1);
+  \draw[skip] (pr) |- (dn); \draw[skip] (dn) -| (g2);
+  \node[rep] at (28,-43) {the other $471$ inputs are always $0$};
+  \node[rep,text=used] at (108,-42) {nobody reads the result};
+\end{tikzpicture}
+\end{document}

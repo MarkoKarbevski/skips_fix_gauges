@@ -1,0 +1,14 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \node[io] (el) at (0,0) {element of\\an atom}; \node[cut] (tb) at (21,0) {table\\\was{100}{5}\by$128$};
+  \node[cut] (w1) at (54,0) {matrix $128$\by$128$;\\first round \was{128}{5},\\second round none}; \node[net] (su) at (83,0) {sum over the\\other atoms}; \node[cut] (w2) at (108,0) {two matrices;\\last round \was{128}{64}}; \node[sum] (s1) at (125,0) {$+$};
+  \node[io] (di) at (83,20.5) {distance to each}; \node[net] (fi) at (83,12) {two matrices};
+  \node[frame,fit={(33.5,-11) (127,15)}] (fr) {}; \node[rep,anchor=south west] at (fr.north west) {repeated $6$ times};
+  \draw[go] (el)--(tb); \draw[go] (tb)-- node[num,above,pos=.3]{$128$} (w1); \draw[go] (w1)--(su); \draw[go] (di)--(fi); \draw[go] (fi)--(su); \draw[go] (su)--(w2); \draw[go] (w2)--(s1);
+  \draw[skip] (35.5,0) -- (35.5,-9.5) -| (s1);
+  \node[net] (ro) at (106,-24) {two\\matrices}; \node[net] (al) at (80,-24) {sum over\\all atoms}; \node[io] (en) at (55,-24) {energy};
+  \draw[skip] (s1) -- (134,0) |- (ro); \draw[go] (ro)--(al); \draw[go] (al)--(en);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,18 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{nm/.style={font=\fontsize{8.6}{10}\selectfont\bfseries,anchor=west}}
+  \node[nm] at (-4,12) {GDES: will firm A supply firm B?};
+  \node[io] (a) at (5,0) {text about\\each firm}; \node[cut] (b) at (27,0) {\was{gains and}{}\\\was{offsets}{}}; \node[net] (c) at (48,0) {matrix\\$512$\by$3584$}; \node[net] (d) at (68,0) {sum over\\partners}; \node[gone] (e) at (86,0) {matrix\\$512$\by$512$}; \node[net] (f) at (105,0) {leaky\\ReLU}; \node[net] (g) at (127,0) {sum, matrix\\$512$\by$512$,\\leaky ReLU};
+  \draw[go] (a)--(b); \draw[go] (b)--(c); \draw[go] (c)--(d); \draw[go] (d)--(e); \draw[go] (e)--(f); \draw[go] (f)--(g);
+  \node[io] (p) at (5,-16) {text about\\its location}; \node[cut] (q) at (48,-16) {matrix $512$\by$3584$,\\a triangle of it is $0$}; \node[net] (r) at (105,-16) {cosine between\\A and B, one divided\\by the other}; \node[io] (s) at (130,-16) {score};
+  \draw[go] (p)--(q); \draw[go] (q)--(r); \draw[skip] (g.south) -- (127,-8) -| (r.north); \draw[go] (r)--(s);
+  \begin{scope}[yshift=-42mm]
+  \node[nm] at (-4,14) {NEXUS: how much of each product will be ordered?};
+  \node[io] (a) at (5,0) {\was{$378$}{$198$}\\numbers on the\\last two weeks}; \node[gone] (b) at (30,0) {matrix\\$256$\by$378$}; \node[cut] (m) at (65,6) {one matrix for each of four kinds of\\neighbor, $256$\by\was{$256$}{$198$} in round 1}; \node[cut] (o) at (65,-5) {\was{two matrices}{one matrix} of the\\same size for the own state}; \node[sum] (s) at (91,0) {$+$}; \node[net] (n) at (105,0) {normali-\\zation,\\GELU}; \node[net] (r) at (126,0) {small\\network}; \node[io] (f) at (126,-13) {orders on a\\later day};
+  \node[frame,fit={(42,-10.5) (113,11.5)}] (fr) {}; \node[rep,anchor=south east] at (fr.north east) {twice};
+  \draw[go] (a)--(b); \draw[skip] (b.east) -- (41.2,0) |- (m.west); \draw[skip] (b.east) -- (41.2,0) |- (o.west); \draw[skip] (m.east) -| (s); \draw[skip] (o.east) -| (s); \draw[go] (s)--(n); \draw[go] (n)--(r); \draw[go] (r)--(f);
+  \end{scope}
+\end{tikzpicture}
+\end{document}

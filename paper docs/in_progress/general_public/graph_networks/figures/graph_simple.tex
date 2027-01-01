@@ -1,0 +1,22 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{nm/.style={font=\fontsize{8.6}{10}\selectfont\bfseries,anchor=west}}
+  \node[nm] at (-4,8) {GCN};
+  \node[io] (a) at (6,0) {words of\\a paper}; \node[cut] (b) at (30,0) {matrix $16$\by$1433$,\\one $1$ in every row}; \node[net] (c) at (58,0) {sum over\\neighbors}; \node[net] (r) at (76,0) {ReLU}; \node[cut] (d) at (93,0) {matrix\\\was{7}{6}\by$16$}; \node[net] (e) at (112,0) {sum over\\neighbors}; \node[io] (f) at (132,0) {topic of\\the paper};
+  \draw[go] (a)--(b); \draw[go] (b)--(c); \draw[go] (c)--(r); \draw[go] (r)--(d); \draw[go] (d)--(e); \draw[go] (e)--(f);
+  \begin{scope}[yshift=-21mm]
+  \node[nm] at (-4,9) {GraphSAGE};
+  \node[io] (a) at (6,0) {a post on\\Reddit}; \node[cut] (b) at (33,0) {two matrices $128$\by$602$,\\own post and neighbors,\\one $1$ in every row}; \node[net] (r) at (59,0) {ReLU}; \node[cut] (c) at (84,0) {two matrices $128$\by$256$,\\a triangle of each is $0$}; \node[net] (n) at (107,0) {length\\to $1$}; \node[cut] (d) at (121,0) {matrix\\\was{41}{40}\by$256$}; \node[io] (f) at (136.5,0) {forum};
+  \draw[go] (a)--(b); \draw[go] (b)--(r); \draw[go] (r)--(c); \draw[go] (c)--(n); \draw[go] (n)--(d); \draw[go] (d)--(f);
+  \end{scope}
+  \begin{scope}[yshift=-46mm]
+  \node[nm] at (-4,10) {GIN};
+  \node[io] (a) at (6,0) {type of\\an atom}; \node[net] (b) at (33,0) {sum over\\neighbors}; \node[cut] (c) at (66,0) {twice: matrix, normalization\\with \was{gains and offsets}{nothing}, ReLU}; \node[net] (d) at (110,0) {sum over\\all atoms}; \node[net] (e) at (126,0) {matrix}; \node[io] (f) at (126,-12) {property of\\the molecule};
+  \node[frame,fit={(23,-6) (92,6)}] (fr) {}; \node[rep,anchor=south east] at (fr.north east) {repeated $4$ times};
+  \draw[go] (a)--(b); \draw[go] (b)--(c); \draw[go] (c)--(d); \draw[go] (d)--(e); \draw[go] (e)--(f);
+  \draw[skip] (17,0) -- (17,-12.5) -| node[rep,above,pos=.25]{also the type and the states in between} (d);
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,22 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{nm/.style={font=\fontsize{8.6}{10}\selectfont\bfseries,anchor=west}}
+  \node[nm] at (-4,19) {xFraud: is this purchase a fraud?};
+  \node[io] (a) at (6,0) {purchase,\\card, buyer,\\e-mail, address}; 
+  \node[cut] (q) at (48,8) {score of each neighbor: two matrices\\\was{$400$}{$8$}\by$400$}; \node[net] (v) at (48,-6) {matrix $400$\by$400$}; \node[net] (w) at (84,-6) {weighted mean\\over neighbors}; \node[net] (n) at (106,-6) {normali-\\zation,\\ReLU}; \node[net] (r) at (128,-6) {small\\network}; \node[io] (f) at (128,8) {yes or no};
+  \node[frame,fit={(21,-13) (114,13)}] (fr) {}; \node[rep,anchor=south east] at (fr.north east) {$6$ times};
+  \draw[go] (a.east) -- (19.5,0) |- (q.west); \draw[go] (19.5,0) |- (v.west); \draw[skip] (q.east) -| (w.north); \draw[go] (v)--(w); \draw[go] (w)--(n); \draw[go] (n)--(r); \draw[go] (r)--(f);
+  \begin{scope}[yshift=-43mm]
+  \node[nm] at (-4,18) {Morpheus by NVIDIA: is this card payment a fraud?};
+  \node[io] (p) at (6,0) {payment:\\$111$ numbers}; \node[io] (c) at (6,11) {number of\\the client}; \node[io] (m) at (6,-11) {number of\\the shop};
+  \node[net] (ta) at (29,11) {table, one\\for each client}; \node[net] (tb) at (29,-11) {table, one\\for each shop};
+  \node[cut] (u) at (62,0) {payment: own state,\\matrices \was{two}{one},\\plus client and shop}; \node[net] (uc) at (62,11) {client and its payments}; \node[net] (um) at (62,-11) {shop and its payments};
+  \node[cut] (x) at (101,0) {payment: own state,\\matrices \was{two}{one},\\plus client and shop}; \node[gone] (xc) at (101,11) {client and its payments}; \node[gone] (xm) at (101,-11) {shop and its payments};
+  \node[io] (o) at (131,0) {$64$ numbers\\for decision\\trees};
+  \draw[go] (p)--(u); \draw[go] (c)--(ta); \draw[go] (m)--(tb); \draw[go] (ta)--(uc); \draw[go] (tb)--(um); \draw[go] (ta.south east)--(u.north west); \draw[go] (tb.north east)--(u.south west);
+  \draw[go] (u)--(x); \draw[go] (uc.east) -- (x.north west); \draw[go] (um.east) -- (x.south west); \draw[go,used,densely dashed] (uc)--(xc); \draw[go,used,densely dashed] (um)--(xm); \draw[go] (x)--(o);
+  \end{scope}
+\end{tikzpicture}
+\end{document}

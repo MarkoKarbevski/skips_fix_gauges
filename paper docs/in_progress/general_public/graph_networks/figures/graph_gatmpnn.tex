@@ -1,0 +1,18 @@
+\documentclass[border=1pt]{standalone}
+\input{graph_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{nm/.style={font=\fontsize{8.6}{10}\selectfont\bfseries,anchor=west}}
+  \node[nm] at (-4,10) {GAT, one head};
+  \node[io] (a) at (6,0) {state of a node\\and its neighbors}; \node[net] (b) at (35,0) {matrix}; \node[net] (c) at (60,9) {compare with\\each neighbor}; \node[net] (d) at (86,0) {weighted mean\\over neighbors}; \node[sum] (s) at (103,0) {$+$}; \node[net] (e) at (114,0) {ELU}; \node[io] (f) at (131,0) {next state};
+  \node[cut] (bi) at (103,11) {biases: \was{two}{one}};
+  \draw[go] (a)--(b); \draw[go] (b)--(d); \draw[skip] (b.north) |- (c); \draw[skip] (c) -| (d); \draw[go] (d)--(s); \draw[go] (bi)--(s); \draw[go] (s)--(e); \draw[go] (e)--(f);
+  \begin{scope}[yshift=-27mm]
+  \node[nm] at (-4,12) {MPNN};
+  \node[io] (a) at (6,0) {type of\\an atom}; \node[net] (b) at (42,0) {times two matrices,\\summed over\\the neighbors}; \node[cut] (g) at (84,0) {gated unit: three\\matrices $50$\by$100$, in\\one of them a part is fixed}; \node[net] (o) at (126,0) {readout}; \node[io] (f) at (126,-12) {property of\\the molecule};
+  \node[io] (di) at (6,-17) {distance and\\bond to each}; \node[net] (n) at (42,-17) {network: $4$ layers,\\two matrices $50$\by$50$};
+  \node[frame,fit={(23,-24) (107,7)}] (fr) {}; \node[rep,anchor=south east] at (fr.north east) {repeated $6$ times};
+  \draw[go] (a)-- node[num,above,pos=.3]{$50$} (b); \draw[go] (b)-- node[num,above]{$100$} (g); \draw[go] (g)--(o); \draw[go] (o)--(f); \draw[go] (di)--(n); \draw[go] (n)--(b); \draw[skip] (24.5,0) -- (24.5,-10) -| (g);
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,357 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headsep=0pt,headheight=0pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,sort]{natbib}
+\renewcommand{\bibfont}{\small\raggedright}
+\usepackage[colorlinks,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\definecolor{seen}{RGB}{70,110,170}
+\definecolor{redu}{RGB}{201,92,30}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\Large\bfseries Smaller Graph Networks with the Same Output\\[2pt]{\normalsize\mdseries Draft of 1 January 2027}}
+\author{Marko Karbevski\\
+In Simplicity Technologies\\
+{\small\texttt{markokarbevski@insimplicity.tech}}\\
+{\small\texttt{markokarbevski@gmail.com}}}
+\date{}
+
+% A page that holds only figures starts at the top.
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\begin{document}
+\maketitle
+\vspace{-1.8em}
+
+\begin{abstract}
+A graph network computes with things that are connected, for example atoms, places on the globe or firms. We took twenty-seven published ones and counted the parameters that can be deleted without changing the output, if one may adjust some of the others. In nearly half of the networks these are only a few percent. MACE-MP-0a, a model for materials, can do without three quarters of its parameters, and eBay's fraud detector xFraud without more than half. The weather model GraphCast has $1.1$ million weights that were never trained, because nothing in the forecast depends on them. Much of this waste is visible in the programs, and the rest we only found by counting. Networks that are made for a single graph are a special case. Their input is always the same, so one could replace them by a table, and many have at least ten times as many parameters as this table would have entries. We explain how the parameters can be removed. Some of them had been noticed before, in most cases by the developers themselves.
+\end{abstract}
+
+\section{The weather model GraphCast}\label{sec:graphcast}
+
+GraphCast \citep{lam2023graphcast} forecasts the weather of the whole planet. It computes what the weather will be in six hours, then starts again from the result, and in this way gets up to ten days ahead. It reads the weather on a grid of a million points and passes it on to a coarser mesh of $41$ thousand points. These exchange messages with their neighbors for sixteen rounds, and then the result goes back to the grid (\cref{fig:graphcast}a, and in more detail \cref{fig:ggraphcast}).
+
+When we counted the parameters of GraphCast, $1{,}146{,}595$ of them had no influence on the forecast. The largest part, $0.53$ million, belongs to an update of the mesh points at the very end. The authors write in their paper that they leave this update out, because the mesh points ``won't play any role from this point on,'' but its weights are in the published file. Two more layers would turn the result of the update into a forecast for the mesh. The program does not create them, but without them one only gets to $36.3$ million parameters, and the paper reports $36.7$ million. So the authors must have counted the $0.38$ million parameters of these layers, and we do the same.
+
+The remaining $0.24$ million are in the first layer, which was made for the points of the grid. A grid point is described by $474$ numbers, such as temperature and wind at many heights. Of a mesh point only the three numbers of its position are known, and the program fills up the rest with zeros. A comment in the program explains that the first layer is meant to have the same size for both kinds of points, but the weights that are multiplied by the zeros have no effect.
+
+The training cannot change these weights, except through weight decay, which shrinks every weight a little at every step. The published schedule has $311{,}000$ steps, and together they make a weight about three million times smaller. If the unused weights were never trained, they should now be the random numbers from the start, divided by three million. In the published file, their standard deviation and their largest value differ by less than $0.2$ percent from what this predicts (\cref{fig:graphcast}b).
+
+We also overwrote all $620{,}032$ unused weights in the smallest version of GraphCast with new random numbers of standard deviation $1$ and ran the authors' program on the weather of 1 January 2022. The forecast was the same as before in every bit. Two later weather models from the same group still have weights for the unused update, $0.5$ million in GenCast \citep{price2023gencast} and $1.2$ million in WeatherNext 2 \citep{alet2025fgn}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/graphcast.pdf}
+\caption{\textbf{Weights of GraphCast without influence on the forecast (gold).} (a) Where they are, with their number in millions (M). (b) Sizes of the weights in the published file.}
+\label{fig:graphcast}
+\end{figure}
+
+\section{Redundant parameters}
+
+The unused weights of GraphCast can simply be deleted. In most other cases one can delete a parameter only if one adjusts others. We call a parameter \emph{redundant} in both cases.
+
+Take MACE, which computes the energy of a group of atoms. It has a table that describes each chemical element by $128$ numbers, and all that happens to these numbers is that matrices multiply them. Instead of the $128$ numbers, the table could just as well contain $128$ mixtures of them, such as the sum of the first two or the third minus half of the fifth. The matrices can be adjusted so that they take the mixtures apart again. We can even choose the mixtures such that one of the matrices has nothing left to do. It becomes the identity matrix, and its $16{,}384$ entries do not have to be stored.
+
+This is no longer possible if the $128$ numbers have to pass a ReLU before a matrix gets them, because a ReLU replaces negative numbers by zero, and then the mixtures cannot be taken apart. Most graph networks have a ReLU or something similar behind nearly every matrix. We think that this is the main reason why there is so little to remove from them.
+
+In a small network the number of redundant parameters can be measured. One changes each parameter a little and records in how many independent directions the output moves \citep{grigsby2022functional}. A network with $1000$ parameters whose output moves in only $900$ directions has $100$ redundant ones. We did this with $96$ networks of between $20$ and $2{,}248$ parameters and corrected our formulas until they agreed with every one of them. For all networks in \cref{tab:models} except WeatherNext~2 we have also proved that the parameters counted by the formulas can be removed \citep{karbevski2026graph,karbevski2026atoms}. We believe that there are no others, because the experiments found none, but this is not proved.
+
+Many redundant parameters can be seen in the program by anybody who looks for them. The result of a layer is not used, or two matrices follow each other with nothing in between, and a single smaller matrix could do the work of both. These are blue in \cref{tab:models,tab:economy}, and in seventeen of the twenty-seven networks they are the majority. The orange ones come from mixtures, or from scales that cancel each other, and we know about them because the output moves in fewer directions than the network has parameters. \Cref{app:steps} gives the calculations with which both kinds can be removed.
+
+The experiment also corrected us. For a small version of xFraud, one of the networks in \cref{tab:economy}, we had found $70$ redundant parameters with pencil and paper, and the experiment said $77$. It took us a while to see where the other seven came from. In each of the two layers one can add any vector to a table, if one corrects a second table and a bias. These vectors had three entries in the first layer and four in the second.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Model & Trained on & Parameters & Redundant & Visible & Share \\
+\midrule
+MACE-MP-0a small & materials & $3{,}847{,}696$ & $3{,}116{,}160$ & $2{,}755{,}456$ & \textcolor{seen}{\rule{14.32mm}{1.9mm}}\textcolor{redu}{\rule{1.87mm}{1.9mm}}\hspace{0.8mm}$81.0$\% \\
+MACE-MP-0a medium & materials & $4{,}688{,}656$ & $3{,}612{,}032$ & $2{,}771{,}840$ & \textcolor{seen}{\rule{11.82mm}{1.9mm}}\textcolor{redu}{\rule{3.58mm}{1.9mm}}\hspace{0.8mm}$77.0$\% \\
+MACE-MP-0a large & materials & $5{,}725{,}072$ & $4{,}233{,}344$ & $2{,}788{,}224$ & \textcolor{seen}{\rule{9.74mm}{1.9mm}}\textcolor{redu}{\rule{5.05mm}{1.9mm}}\hspace{0.8mm}$73.9$\% \\
+NequIP for aspirin & one molecule & $3{,}190{,}488$ & $1{,}305{,}936$ & $1{,}294{,}544$ & \textcolor{seen}{\rule{8.12mm}{1.9mm}}\textcolor{redu}{\rule{0.07mm}{1.9mm}}\hspace{0.8mm}$40.9$\% \\
+MACE-MH-1 & materials, molecules & $6{,}439{,}878$ & $1{,}869{,}276$ & $1{,}820{,}790$ & \textcolor{seen}{\rule{5.65mm}{1.9mm}}\textcolor{redu}{\rule{0.15mm}{1.9mm}}\hspace{0.8mm}$29.0$\% \\
+MACE-OFF23 medium & organic molecules & $1{,}428{,}368$ & $374{,}784$ & $192{,}512$ & \textcolor{seen}{\rule{2.70mm}{1.9mm}}\textcolor{redu}{\rule{2.55mm}{1.9mm}}\hspace{0.8mm}$26.2$\% \\
+SchNet & small molecules & $455{,}809$ & $54{,}272$ & $27{,}904$ & \textcolor{seen}{\rule{1.22mm}{1.9mm}}\textcolor{redu}{\rule{1.16mm}{1.9mm}}\hspace{0.8mm}$11.9$\% \\
+EGNN & small molecules & $745{,}224$ & $82{,}816$ & $65{,}408$ & \textcolor{seen}{\rule{1.76mm}{1.9mm}}\textcolor{redu}{\rule{0.47mm}{1.9mm}}\hspace{0.8mm}$11.1$\% \\
+GraphSAGE & Reddit posts & $230{,}185$ & $16{,}770$ & $0$ & \textcolor{redu}{\rule{1.46mm}{1.9mm}}\hspace{0.8mm}$7.3$\% \\
+GIN & small molecules & $31{,}192$ & $1{,}808$ & $1{,}032$ & \textcolor{seen}{\rule{0.66mm}{1.9mm}}\textcolor{redu}{\rule{0.50mm}{1.9mm}}\hspace{0.8mm}$5.8$\% \\
+GraphCast & weather & $36{,}727{,}238$ & $1{,}849{,}362$ & $1{,}146{,}595$ & \textcolor{seen}{\rule{0.62mm}{1.9mm}}\textcolor{redu}{\rule{0.38mm}{1.9mm}}\hspace{0.8mm}$5.0$\% \\
+SevenNet-0 & materials & $842{,}440$ & $38{,}144$ & $33{,}248$ & \textcolor{seen}{\rule{0.79mm}{1.9mm}}\textcolor{redu}{\rule{0.12mm}{1.9mm}}\hspace{0.8mm}$4.5$\% \\
+WeatherNext 2 & weather & $183{,}785{,}575$ & $5{,}951{,}488$ & $1{,}232{,}896$ & \textcolor{seen}{\rule{0.13mm}{1.9mm}}\textcolor{redu}{\rule{0.51mm}{1.9mm}}\hspace{0.8mm}$3.2$\% \\
+MPNN & small molecules & $359{,}106$ & $5{,}600$ & $0$ & \textcolor{redu}{\rule{0.31mm}{1.9mm}}\hspace{0.8mm}$1.6$\% \\
+NequIP-OAM-L & materials & $6{,}836{,}128$ & $8{,}608$ & $0$ & \textcolor{redu}{\rule{0.12mm}{1.9mm}}\hspace{0.8mm}$0.1$\% \\
+GCN & scientific papers & $23{,}040$ & $32$ & $0$ & \textcolor{redu}{\rule{0.12mm}{1.9mm}}\hspace{0.8mm}$0.1$\% \\
+GAT & proteins & $2{,}901{,}150$ & $1{,}643$ & $1{,}643$ & \textcolor{seen}{\rule{0.12mm}{1.9mm}}\hspace{0.8mm}$0.1$\% \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Redundant parameters of seventeen graph networks.} Those that are visible in the program are \textcolor{seen}{blue}, and those that only the count finds are \textcolor{redu}{orange}. The number for GraphCast includes the unused weights of \cref{sec:graphcast}. GCN has its size for Cora. \Cref{app:sources} gives the sources.}
+\label{tab:models}
+\end{table}
+
+\section{Atoms and their elements}
+
+Most of the networks in \cref{tab:models} compute properties of molecules and materials, above all the energy and the forces between the atoms. Often all that they know about an atom at the start is its chemical element, and there are not many elements.
+
+SchNet \citep{schutt2017schnet} was trained on molecules that contain five elements, but its table of elements has $100$ rows, and $95$ of them are never used. Behind the table comes a matrix with $128\times128$ entries. Only five different rows ever reach it, so it would be enough to store what the matrix makes of these five, which is five times $128$ numbers (\cref{fig:schnet}).
+
+In MACE-MP-0a \citep{batatia2023foundation}, which covers $89$ elements, the waste is much larger. The cause is a skip connection, which carries the numbers that describe an atom past a layer and adds them to the result. On the way MACE also multiplies them by a matrix, and it has a separate matrix for every element (\cref{fig:mace}). Iron atoms have $128\times128$ weights just for this purpose, and copper atoms have another $128\times128$. But in the first layer all iron atoms are still described by the same numbers, the row for iron in the table of elements, and the matrix turns this row into the same $128$ numbers each time. Over all $89$ elements the unnecessary weights add up to $1.4$ million, or $31$ percent of the medium version of the model. The training has hardly changed them. Their standard deviation was $1$ at the start and is $1.03$ in the published model.
+
+The last layer of MACE computes $128$ numbers for each atom, but the formula for the energy uses only $16$ mixtures of them, and the layer could compute these $16$ directly. This makes $1.3$ million parameters redundant. Another $0.8$ million come from products. MACE multiplies features of the surroundings of an atom with each other, up to three at a time, and $a$ times $b$ has a different weight from $b$ times $a$. Among $28$ products with weights of their own, only $13$ are independent. The others are sums of these with fixed factors. Mixtures and scales only add another $0.05$ million.
+
+Without all of these, the medium MACE-MP-0a has $1.1$ million parameters instead of $4.7$ million. We tested this on the published weights of fifteen models of the MACE family and of SevenNet-0, with crystals and molecules whose atoms we had moved a little. In $64$ bits the energies, forces and stresses agree with the original ones to within $2\cdot10^{-12}$ in units of eV and \r{a}ngstr\"om, which is the size of the rounding errors.
+
+In MACE-MP-0b and later models of the family, the developers have dropped the skip connection of the first layer, and the redundant share is $22$ to $29$ percent. SevenNet-0 \citep{park2024sevennet} has a single matrix for all elements where MACE has $89$, and only $4.5$ percent of its parameters are redundant.
+
+\section{Networks for a single graph}
+
+Graph networks became popular with tasks in which there is only one graph. A typical benchmark is Citeseer, which consists of $3{,}327$ scientific papers that cite each other. The network sees the words of all papers and the topics of $120$ of them, and it has to predict the topics of the others.
+
+Since the input is always the same, one can write down the entire output of such a network as a list. For each paper it contains the probabilities of six topics, and five of them are enough because all six add up to one. This makes $5 \times 3{,}327 = 16{,}635$ numbers. So all but at most $16{,}635$ of the parameters of a network for Citeseer are redundant. In GCNII \citep{chen2020gcnii}, which has $3.0$ million, this is more than $99$ percent.
+
+The best known of these networks is the graph convolutional network, or GCN, of \citet{kipf2017gcn}, with $59{,}344$ parameters on Citeseer. Everything that it does before its last step can be computed in advance and stored as a table (\cref{fig:table}). The table does not even need a row for each paper, because some rows can be calculated from others. This leaves $2{,}950$ rows of five numbers. The ReLU in the network hardly matters on Citeseer. We trained ten GCNs, and for each of them we looked for the linear model, a network without a ReLU, that comes closest to it. The two predicted the same topic for $99.99$ percent of the papers. For Cora, another graph of papers, it was $99.5$ percent.
+
+Of course this only works as long as the graph stays the same. \Cref{tab:models} therefore shows a GCN that is used on many different graphs, and then only $32$ of its $23{,}040$ parameters are redundant, two for each of its $16$ ReLUs. One can double what goes into a ReLU and halve what comes out. And one can add the same number to all weights that lead from a ReLU to the topics, which changes the scores of all topics equally and the probabilities not at all.
+
+\section{Trade, supply chains and finance}\label{sec:economy}
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrlrrrl@{}}
+\toprule
+Network & Year & Predicts & Parameters & Redundant & Visible & Share \\
+\midrule
+GCN for trade & 2020 & income groups & $3{,}272$ & at least $2{,}939$ & $0$ & \textcolor{redu}{\rule{17.96mm}{1.9mm}}\hspace{0.8mm}$89.8$\% \\
+xFraud & 2020 & fraudulent purchases & $3{,}376{,}722$ & $1{,}958{,}552$ & $1{,}949{,}120$ & \textcolor{seen}{\rule{11.54mm}{1.9mm}}\textcolor{redu}{\rule{0.06mm}{1.9mm}}\hspace{0.8mm}$58.0$\% \\
+Morpheus & 2022 & card fraud & $63{,}425$ & $28{,}036$ & $27{,}840$ & \textcolor{seen}{\rule{8.78mm}{1.9mm}}\textcolor{redu}{\rule{0.06mm}{1.9mm}}\hspace{0.8mm}$44.2$\% \\
+Multi-GIN & 2023 & money laundering & $147{,}228$ & $55{,}862$ & $46{,}521$ & \textcolor{seen}{\rule{6.32mm}{1.9mm}}\textcolor{redu}{\rule{1.27mm}{1.9mm}}\hspace{0.8mm}$37.9$\% \\
+NEXUS & 2026 & orders & $901{,}633$ & $303{,}845$ & $131{,}072$ & \textcolor{seen}{\rule{2.91mm}{1.9mm}}\textcolor{redu}{\rule{3.83mm}{1.9mm}}\hspace{0.8mm}$33.7$\% \\
+RSR & 2018 & stock returns & $303$ & $65$ & $65$ & \textcolor{seen}{\rule{4.29mm}{1.9mm}}\hspace{0.8mm}$21.5$\% \\
+GDES & 2025 & suppliers & $4{,}207{,}616$ & $400{,}642$ & $269{,}312$ & \textcolor{seen}{\rule{1.28mm}{1.9mm}}\textcolor{redu}{\rule{0.62mm}{1.9mm}}\hspace{0.8mm}$9.5$\% \\
+SC-TGN & 2024 & deliveries & $14{,}551{,}214$ & $285{,}407$ & $3{,}500$ & \textcolor{seen}{\rule{0.00mm}{1.9mm}}\textcolor{redu}{\rule{0.39mm}{1.9mm}}\hspace{0.8mm}$2.0$\% \\
+GCN for Bitcoin & 2019 & illegal payments & $16{,}800$ & $200$ & $0$ & \textcolor{redu}{\rule{0.24mm}{1.9mm}}\hspace{0.8mm}$1.2$\% \\
+Simulation model & 2026 & simulated supply & $76{,}416$ & $640$ & $0$ & \textcolor{redu}{\rule{0.17mm}{1.9mm}}\hspace{0.8mm}$0.8$\% \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Ten networks for trade, supply chains and finance,} with the colors of \cref{tab:models} and the years of their first versions. The first one is used on a single graph. For RSR and the simulation model we counted only the parts that work on the graph.}
+\label{tab:economy}
+\end{table}
+
+We also looked for graph networks in economics, and \cref{tab:economy} shows ten that we found. Their nodes are countries, firms, products or bank accounts.
+
+\citet{panford2020bilateral} let a GCN sort $111$ countries into four income groups. It reads $38$ facts about each country, and two countries are connected if they trade with each other. This is again a single graph. Three probabilities for each country make $333$ numbers, while the network has $3{,}272$ parameters, so about $90$ percent of them are redundant. \Citet{arata2026shock} uses a single graph too, with $74{,}081$ Japanese firms, and predicts how much their sales grow in a crisis. But most networks in economics get new data every year or every day, like the one of \citet{li2026mrtgnn} for world trade, and then a table is of no use.
+
+xFraud \citep{rao2022xfraud} was developed at eBay to find fraudulent purchases. It has about $3.4$ million parameters and needs fewer than half of them. In each of its six layers, every node gives scores to its neighbors and then takes more from those with high scores. To get the scores, xFraud multiplies the $400$ numbers that describe a node by a matrix with $400\times400$ entries, and then condenses the result to eight numbers (\cref{fig:gfraud}). A matrix with $8\times400$ entries could do both at once. \Citet{brody2022gatv2} have described the same two steps in GAT, a well-known older network. GAT needs its large matrix anyway, because it also uses it for what the neighbors contribute, but xFraud has a separate matrix for that.
+
+NVIDIA has published a small network for card payments together with its weights, as an example for the software Morpheus \citep{nvidia2022morpheus}. Each payment is connected with a client and a shop. In every layer, the numbers of the payment are multiplied by one matrix because of the client and by another one because of the shop, and the results are added, so one matrix would be enough. The last layer also has weights for new descriptions of the clients and the shops, which nobody reads. The training never changed these weights, and they still have the distribution from which the program draws them at the start. We removed all this, $27{,}840$ of $63{,}425$ parameters, and compared the outputs for the $1{,}018$ payments that NVIDIA provides. They differ by rounding errors.
+
+Multi-GIN \citep{altman2023realistic,egressy2024provably} searches for money laundering among the payments between bank accounts. It follows each payment in both directions, from the sender to the receiver and back, and computes a result for both, but only the one for the forward direction is used (\cref{fig:gpayments}). The layers that lead to the other one make up a fifth of the network. Another tenth is redundant because Multi-GIN knows just six numbers about each payment, such as the amount and the currency. A first matrix turns them into $66$ numbers, and each matrix that reads these in the first round has $66\times66$ entries for it instead of $66\times6$.
+
+NEXUS \citep{yazza2026nexus} forecasts the orders for $28$ products of a company in Bangladesh, with data from \citet{wasi2024scg}. It has a matrix for every kind of connection between two products, such as the same plant or the same storage location, and one more for the product itself. But the program also connects every product with itself, as if this were a further kind of connection, and so there are two matrices for the product itself (\cref{fig:gsupply}). We would not have noticed by reading the program that the input is redundant as well. Of the $378$ numbers about the last two weeks that NEXUS reads, $180$ can be calculated from the others. It is told, for instance, what was ordered a week before each of the fourteen days, but for the second week it already has these numbers.
+
+GDES \citep{xiang2025gdes} predicts which firm will supply which other firm. It multiplies a description of each firm by a matrix, adds up the results for the partners of a firm, and multiplies the sum by a second matrix with $512\times512$ entries. One could multiply the two matrices with each other and store the result. A third matrix turns the location of a firm into an arrow in a space of $512$ dimensions, and the network uses only the angle between the arrows of two firms. If one rotates all arrows together, the angles stay the same, and there is a rotation after which $130{,}816$ entries of the matrix are zero.
+
+In RSR \citep{feng2019temporal}, a well-known network for ranking stocks, one layer has no effect at all (\cref{fig:gfinance}). The influence of stock $A$ on stock $B$ is computed from three numbers, one for $A$, one for $B$ and one for their relation. The program adds them, takes the exponential, and scales the influences of $A$ on all other stocks so that they add up to one. The number for $A$ is a common factor in all of them, and it cancels. This has been noticed before, in a reproduction study \citep{rsrreproduction2026}.
+
+In the remaining three networks there is little to remove. SC-TGN \citep{chang2025learning} learns from the deliveries between firms, and behind most of its matrices there is a ReLU or a gate, which multiplies every number by a factor of its own (\cref{fig:gsctgn}). Only $2$ percent of its $14.6$ million parameters are redundant. In the GCN of \citet{weber2019anti} for payments with Bitcoin and in the network with which \citet{lone2026potential} imitate the simulation of a supply chain, it is about one percent.
+
+\section{What was known before}
+
+Most of these parameters have been noticed by somebody, at least in part (\cref{tab:known}). The developers of GraphCast obviously knew about the zeros and about the update that they left out. \Citet{kovacs2023evaluation} had left out the skip connection of the first layer in other MACE models, with the same argument as above, before MACE-MP-0a was published. The repeated products can be avoided with an option of the MACE program, \texttt{use\_reduced\_cg}, but it is switched off by default. That only $16$ mixtures leave the last layer of MACE we have not seen mentioned anywhere, and the newest models still compute all $128$ numbers.
+
+On single graphs, \citet{wu2019sgc} removed the ReLUs from GCNs, trained the resulting linear models, and found them about as accurate, on Citeseer even slightly more accurate. They explain this by the smaller number of parameters. For Citeseer we do not find this convincing, because the linear model has $14{,}685$ independent parameters there and the GCN $14{,}750$, which is nearly the same. \Citet{shirzad2026memory} did something similar to our table with graph transformers, which connect distant nodes too. On a single graph the part for the distant nodes always computes the same numbers, so they trained these numbers directly, and the accuracy hardly changed.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}L{25mm}L{51mm}L{53mm}@{}}
+\toprule
+ & Known before & New \\
+\midrule
+Unused weights in GraphCast & The program explains its zeros in a comment, and the paper says that the mesh is not updated at the end. & their number, $1.1$ million, and that they were never trained \\
+First skip connection of MACE-MP-0a & \citet{kovacs2023evaluation} leave it out in other MACE models, because the first state depends only on the element. & It is $31$ percent of the medium version, and one can take it out of a trained model. \\
+Repeated products in MACE & The theory behind MACE removes them \citep{dusson2022ace}. The program has an option for it, \texttt{use\_reduced\_cg}, which is off by default. & We prove how many products are independent, and remove the others from trained models. \\
+Last layer of MACE & We found no mention of it. & $1.3$ million redundant parameters in each version of MACE-MP-0a \\
+Networks for a single graph & Linear models are about as accurate as GCNs \citep{wu2019sgc}. On some graphs this is also true of much smaller networks \citep{huang2021correct} and of random weights \citep{degraeve2022rgcn}. & There is an upper limit for all networks. Trained GCNs can be turned into tables, and some into linear models. \\
+Matrices that can be merged in networks for fraud and supply chains & \citet{brody2022gatv2} describe such a case for the scores in GAT. & xFraud, Morpheus, NEXUS and GDES have them, and we removed those of Morpheus from its trained version. \\
+Mixtures and scales that can be chosen freely & They have been studied in simpler networks \citep{rolnick2020reverse,buithimai2020functional}. & how many there are in the networks of \cref{tab:models,tab:economy} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{What was known, and what is new here.}}
+\label{tab:known}
+\end{table}
+
+\section{What this is good for}
+
+The files get smaller, but they were not large to begin with. GraphCast is a file of $150$ megabytes, and the medium MACE-MP-0a one of $40$. We do not expect MACE to become much faster either, because it spends more than half of its time on tensor products \citep{soulas2026turbomace}, and these stay as they are. We have not measured it.
+
+In our opinion the comparison of models matters more. Publications on models like MACE list the number of parameters next to the errors, as a measure of how large a model is. By this measure the medium MACE-MP-0a is $5.6$ times as large as SevenNet-0, which was trained on the same data. If one counts only the parameters that are not redundant, it is $1.3$ times as large.
+
+New models could leave these parameters out from the beginning. In MACE the first skip connection could be a table with one row for each element, and the last layer could compute $16$ numbers. Together with \texttt{use\_reduced\_cg} this avoids nearly all of the waste, and such a network can compute everything that MACE can compute now. We have not tried whether it learns equally well.
+
+The freedom to mix also has a consequence for pictures like those of \citet{kavanagh2026nequip}. They plot the numbers by which their NequIP models describe the chemical elements, and in these plots related elements lie close to each other. But NequIP also uses these numbers only through matrices, so they can be mixed like those of MACE. One could stretch such a plot in one direction, correct the matrices, and have a model with the same energies and with other distances between the elements. So we would not read too much into the distances.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\crefalias{section}{appendix}
+\section{Sources of the models}\label{app:sources}
+
+MACE was introduced by \citet{batatia2022mace}. The models in \cref{tab:models} are MACE-MP-0a \citep{batatia2023foundation}, MACE-MH-1 \citep{batatia2025cross}, MACE-OFF23 \citep{kovacs2025maceoff}, NequIP for aspirin \citep{batzner2022nequip}, NequIP-OAM-L \citep{kavanagh2026nequip}, SevenNet-0 \citep{park2024sevennet}, SchNet \citep{schutt2017schnet}, EGNN \citep{satorras2021egnn}, MPNN \citep{gilmer2017mpnn}, GIN \citep{xu2019gin}, GraphSAGE \citep{hamilton2017graphsage}, GCN \citep{kipf2017gcn}, GAT \citep{velickovic2018gat}, GraphCast \citep{lam2023graphcast} and WeatherNext 2 \citep{alet2025fgn}. The networks in \cref{tab:economy} are those of \citet{panford2020bilateral} for trade, xFraud \citep{rao2022xfraud}, Morpheus \citep{nvidia2022morpheus}, Multi-GIN \citep{altman2023realistic,egressy2024provably}, NEXUS \citep{yazza2026nexus}, RSR \citep{feng2019temporal}, GDES \citep{xiang2025gdes}, SC-TGN \citep{chang2025learning}, and those of \citet{weber2019anti} for Bitcoin and of \citet{lone2026potential} for simulations. Where a model has been released we took the sizes from the file, and otherwise from the publication or the public code.
+
+\section{How to remove the parameters}\label{app:steps}
+
+We write a layer as $y=Wx+b$, where $W$ has one row for each entry of $y$, as in PyTorch. The following steps do not change the output of a network, and \cref{tab:steps} says which of them each network needs. There are programs for all of them except WeatherNext~2.\footnote{\url{https://github.com/MarkoKarbevski/skips_fix_gauges}, in the folders \texttt{checks} of \texttt{gnn\_abstract} and \texttt{atoms\_abstract}.}
+
+\begin{description}\setlength{\itemsep}{2pt plus 1pt}
+\item[Unused weights.] Delete them. This includes the columns of a matrix that only ever get multiplied by zeros.
+\item[Two matrices in a row.] Let $y=Wx+b$ be read by a single matrix, $z=Ry+r$. Then store $W'=RW$ and $b'=Rb+r$ instead of $W$, $R$, $b$ and $r$. If the network sums $y$ over the neighbors before $R$ reads it, this still works, except that $Rb$ is then added before the sum and $r$ after it. And if the same $x$ goes through two matrices whose results are added, $Wx+Vx$, one stores $W+V$.
+\item[Few inputs.] When $x$ is always one of a few vectors $x_1,\dots,x_E$, such as the rows for five elements, store the results $Wx_1+b,\dots,Wx_E+b$ and delete $W$ and $b$. When $x$ is made from fewer numbers $u$ by $x=Pu+p$, replace $W$ by $WP$ and $b$ by $Wp+b$. If $P$ is not written in the program, as in the case of NEXUS, one can compute $x$ for many random inputs and find it by linear algebra.
+\item[Free mixtures.] Suppose that only the matrices $R_1,R_2,\dots$ read $y$. Take any invertible matrix $G$, and replace $W$ by $GW$, $b$ by $Gb$ and every $R_i$ by $R_iG^{-1}$. If $R_1$ has enough rows, pick as many of them as $y$ has entries, such that they form an invertible square block, and let $G$ be this block. Afterwards it is the identity matrix.
+\item[Rotations.] Sometimes the network only uses the length of $y$, or the angle between two such vectors. Then the same replacement works if $G$ is a rotation, and it has to be the same one for both vectors. Take a square block of columns of $W$ and write it as $QT$ with a rotation $Q$ and a triangular matrix $T$ (the QR decomposition). With $G=Q^{\top}$ the block of $W$ becomes $T$, and nearly half of it is zero.
+\item[Scales.] If $y$ goes through a ReLU or a leaky ReLU, divide each row of $W$ and its entry of $b$ by the largest absolute value in the row, and multiply the column of the next matrix that reads this entry by the same number. One weight in each row is now $1$ or $-1$.
+\item[Normalizations.] A trained batch normalization computes $g\,(y-\mu)/\sigma+o$ with fixed numbers, so $W$ and $b$ can do this as well. Multiply each row of $W$ by its $g/\sigma$ and replace $b$ by $g\,(b-\mu)/\sigma+o$. A layer normalization first subtracts the mean of $y$, so adding the same number to all entries of $y$ makes no difference. One can therefore subtract the last row of $W$ from all rows, and the last entry of $b$ from all entries.
+\item[Softmax.] The probabilities do not change either if all scores grow by the same number, so the same subtraction works for the last matrix and its bias.
+\item[Products.] If one product is always a combination of others, $p_3=c_1p_1+c_2p_2$, and the layer computes $w_1p_1+w_2p_2+w_3p_3$, add $c_1w_3$ to $w_1$ and $c_2w_3$ to $w_2$, and delete $w_3$. The factors do not depend on the weights. We computed all products for random inputs and solved linear equations for $c_1$ and $c_2$.
+\item[A single graph.] Run the network up to its last sum over the neighbors and store the result $Y$, with one row for each node. The output only depends on $SY$, where $S$ is the matrix that computes the sums. If a column of $S$ is a combination of other columns, the row of $Y$ that belongs to it can be added to the other rows, with the same factors, and left out. The softmax allows us to make one column of $Y$ zero.
+\end{description}
+
+\begin{table}[!ht]
+\centering\small
+\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}L{30mm}L{103mm}@{}}
+\toprule
+Network & What we did \\
+\midrule
+MACE & see the text \\
+NequIP, SevenNet-0 & delete the outputs of the last layer that nobody reads (only NequIP for aspirin), mix the table of elements and the states \\
+SchNet & delete $95$ rows of the table, few inputs in round $1$ (five elements), mix the states so that the first matrix of round $2$ is the identity, merge in the last round \\
+EGNN & few inputs in round $1$, mix the states and the sum over the atoms \\
+GraphSAGE & rotate the last state, scale, softmax \\
+GIN & batch normalizations, scale, softmax \\
+MPNN & mix the messages, scale \\
+GAT & add up biases that are added to each other \\
+GCN & scale, softmax; on a single graph, store the table \\
+GraphCast, WeatherNext~2 & delete what \cref{sec:graphcast} describes, rotate the five states that only a single block writes (the edges between grid and mesh, and the last messages on the mesh), layer normalizations \\
+\addlinespace[3pt]
+xFraud & merge: a head with the matrix $Q$ and the numbers $q$ only uses the sum of $q_i$ times row $i$ of $Q$, which is a single row; the same for the neighbors \\
+Morpheus & delete the last update of clients and shops, merge the two matrices for the payment in each layer, scale \\
+NEXUS & merge the two matrices for the product itself, few inputs in round $1$ ($198$ numbers), layer normalizations \\
+GDES & merge the first two matrices, rotate the one for the location \\
+RSR & delete the layer for the stock that gives its influence, because its result cancels \\
+Multi-GIN & delete the last update and the output layers of the backward direction, few inputs in round $1$ (six numbers), mix the payments, batch normalizations, scale \\
+SC-TGN & mix inside each of the two heads of the last layer, mix queries and keys with matrices that leave the vectors for the time unchanged, scale \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The steps for each network,} in the order in which one can take them.}
+\label{tab:steps}
+\end{table}
+
+\paragraph{All steps for MACE-MP-0a.} The element $z$ has the row $t_z$ in the table, which we write as a column of $128$ numbers. In the first layer it goes through a matrix $A$ for the messages and, in the skip connection, through a matrix $S_z$ of its own element. The last state is $h=Mm+V_zh_1$, where $m$ are the products, $h_1$ is the state after the first layer and $V_z$ the matrix of the second skip connection. The energy reads $h$ through a matrix $R$ with $16$ rows.
+\begin{enumerate}
+\item Replace $M$ by $RM$ and every $V_z$ by $RV_z$. They now have $16$ rows, and $R$ can go.
+\item For each element, store the $128$ numbers $S_zt_z$ and delete $S_z$.
+\item Add up the weights of dependent products, as above. In the medium model this leaves $13$ of $28$ products for scalars and $16$ of $58$ for vectors.
+\item Replace every $t_z$ by $At_z$. Then $A$ is the identity.
+\item The state $h_1$ consists of scalars and vectors. Let $B$ be the matrix through which the messages of the second layer read the scalars. Multiply everything that writes the scalars by $B$, which includes the numbers $S_zt_z$, and multiply the other matrices that read them, $V_z$ and a part of the energy formula, by $B^{-1}$ from the right. Then $B$ is the identity. For the vectors it is the same with another matrix, and nothing else reads them.
+\item At last there are the scales. Divide the weights that lead to a channel by the largest of them and multiply the weights behind it. A product of three features takes up three such factors. This removes only $3{,}584$ parameters, and one may well leave it out.
+\end{enumerate}
+
+\section{Computation graphs}\label{app:graphs}
+
+Each drawing follows a network from its input to its output. The boxes are computations, and a number on an arrow says how many numbers are passed on for one node. Arrows that go around a box and end in a plus sign are skip connections. Everything that we change is orange. A crossed-out size is that of the published network, with the new one next to it, and a box with a dashed border disappears.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_graphcast.pdf}
+\caption{\textbf{GraphCast.} The upper row belongs to the grid and the lower one to the mesh. In the messages and updates, too, every box consists of two matrices with an activation function between them.}
+\label{fig:ggraphcast}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_mace.pdf}
+\caption{\textbf{MACE-MP-0a medium.} The upper half is the first layer and the lower half the second. In the first layer the matrices of the skip connection only meet the rows of the table.}
+\label{fig:mace}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_schnet.pdf}
+\caption{\textbf{SchNet.} The first matrix reads only five different rows. Because the numbers can be mixed freely, the matrix of the second round is not needed at all.}
+\label{fig:schnet}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_egnn.pdf}
+\caption{\textbf{EGNN.} One of the five elements can start with zeros, which leaves four rows. In the first round a pair of atoms is then described by $4 + 4$ numbers and the distance.}
+\label{fig:egnn}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_simple.pdf}
+\caption{\textbf{GCN, GraphSAGE and GIN} have no skip connections. Because the probabilities of the classes add up to $1$, the last matrix needs one row less than there are classes.}
+\label{fig:simple}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_gatmpnn.pdf}
+\caption{\textbf{GAT and MPNN.} In GAT two biases are added to each other, and one is enough. In MPNN the messages can be mixed freely before the gated unit reads them.}
+\label{fig:gatmpnn}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_table.pdf}
+\caption{\textbf{A GCN that is only used on Citeseer.} The words and the citations never change, so everything before the last sum can be computed in advance.}
+\label{fig:table}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_fraud.pdf}
+\caption{\textbf{xFraud and Morpheus.} In xFraud the scores need only $8\times400$ entries. In Morpheus the last layer has weights for clients and shops that nothing reads.}
+\label{fig:gfraud}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_payments.pdf}
+\caption{\textbf{Multi-GIN.} The account states know at the start only whether the payment in question is theirs. What is computed for the backward direction in the last round is not used.}
+\label{fig:gpayments}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_supply.pdf}
+\caption{\textbf{GDES and NEXUS.} In GDES only a sum separates the first two matrices. In NEXUS two matrices read the state of the product itself.}
+\label{fig:gsupply}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_finance.pdf}
+\caption{\textbf{RSR.} The number for the stock that gives its influence is the same in the whole sum of the softmax and cancels.}
+\label{fig:gfinance}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/graph_sctgn.pdf}
+\caption{\textbf{SC-TGN.} Each delivery changes the memory of the firms and the product that take part in it. Most matrices have a gate or a ReLU behind them.}
+\label{fig:gsctgn}
+\end{figure}
+\end{document}
