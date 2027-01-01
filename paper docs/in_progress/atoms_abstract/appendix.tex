@@ -220,3 +220,7 @@ Allegro-OAM-L & $89$ & $12{,}706{,}444$ & $560{,}704$ & $4.4$\% & $12{,}145{,}74
 \end{table}
 
 MACE-MP with $256$ channels is the file that the public MACE code loads as the large model of MACE-MP. The tutorial networks are the examples of the public codes, for C, H, O and Cu (NequIP) and for C, H and O (Allegro).
+
+\section{Formalization in Lean}\label{app:lean}
+
+{\emergencystretch=2em \Cref{thm:main} is stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}, with the numbers of \cref{tab:counts} for the three sizes of MACE-MP-0a. The proof is complete and uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The spherical harmonics, the couplings and the products of features are arbitrary in Lean. That at most $13$, $16$ and $20$ of the products are linearly independent is a hypothesis there. It is \cref{lem:products}, whose characters we computed with a program. The library is the folder \texttt{ForceFields} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}. \Cref{prop:message,prop:few} and the counts of \cref{app:nequip} are not formalized.\par}
