@@ -1,8 +1,8 @@
-XFraud     {'f': 480, 'H': 8, 'c': 50, 'L': 6, 'nt': 5, 'ne': 9}      parameters  3,376,722 fixed 1,958,552 count 1,958,552 ok share  58.0 % change 5.7e-15
-XFraud     {'f': 3, 'H': 2, 'c': 2, 'L': 2, 'nt': 3, 'ne': 10}        parameters        265 fixed        77 count        77 ok share  29.1 % change 4.1e-16
-XFraud     {'f': 4, 'H': 2, 'c': 3, 'L': 2, 'nt': 2, 'ne': 5}         parameters        402 fixed       152 count       152 ok share  37.8 % change 2.2e-16
-XFraud     {'f': 4, 'H': 2, 'c': 2, 'L': 3, 'nt': 2, 'ne': 5}         parameters        342 fixed       119 count       119 ok share  34.8 % change 2.2e-16
-XFraud     {'f': 9, 'H': 2, 'c': 2, 'L': 2, 'nt': 2, 'ne': 5}         parameters        361 fixed       132 count       132 ok share  36.6 % change 4.8e-16
+XFraud     {'f': 480, 'H': 8, 'c': 50, 'L': 6, 'nt': 5, 'ne': 9}      parameters  3,376,722 fixed 1,958,296 count 1,958,296 ok share  58.0 % change 6.4e-15
+XFraud     {'f': 3, 'H': 2, 'c': 2, 'L': 2, 'nt': 3, 'ne': 10}        parameters        265 fixed        77 count        77 ok share  29.1 % change 4.0e-16
+XFraud     {'f': 4, 'H': 2, 'c': 3, 'L': 2, 'nt': 2, 'ne': 5}         parameters        402 fixed       152 count       152 ok share  37.8 % change 3.7e-16
+XFraud     {'f': 4, 'H': 2, 'c': 2, 'L': 3, 'nt': 2, 'ne': 5}         parameters        342 fixed       119 count       119 ok share  34.8 % change 1.0e-16
+XFraud     {'f': 9, 'H': 2, 'c': 2, 'L': 2, 'nt': 3, 'ne': 5}         parameters        374 fixed       131 count       131 ok share  35.0 % change 1.7e-16
 Morpheus   {'f': 111, 'h': 64, 'nc': 861, 'nm': 482}                  parameters     63,425 fixed    28,036 count    28,036 ok share  44.2 % change 7.9e-16
 Morpheus   {'f': 3, 'h': 2, 'nc': 5, 'nm': 4}                         parameters         95 fixed        44 count        44 ok share  46.3 % change 3.4e-16
 Morpheus   {'f': 4, 'h': 3, 'nc': 6, 'nm': 4}                         parameters        174 fixed        82 count        82 ok share  47.1 % change 1.8e-16
@@ -35,9 +35,9 @@ Surrogate  {'i': 3, 'w': 4, 'L': 3}                                   parameters
 Surrogate  {'i': 4, 'w': 4, 'L': 4}                                   parameters        105 fixed        16 count        16 ok share  15.2 % change 7.8e-16
 Surrogate  {'i': 4, 'w': 5, 'L': 5}                                   parameters        175 fixed        25 count        25 ok share  14.3 % change 3.8e-16
 XFraud     {'f': 3, 'H': 2, 'c': 2, 'L': 2, 'nt': 3, 'ne': 10}        parameters   265 redundant   77 count   77 ok singular values 2e-06 | 4e-16 (1 starts)
-XFraud     {'f': 4, 'H': 2, 'c': 3, 'L': 2, 'nt': 2, 'ne': 5}         parameters   402 redundant  152 count  152 ok singular values 4e-07 | 3e-16 (2 starts)
-XFraud     {'f': 4, 'H': 2, 'c': 2, 'L': 3, 'nt': 2, 'ne': 5}         parameters   342 redundant  119 count  119 ok singular values 2e-07 | 4e-16 (1 starts)
-XFraud     {'f': 9, 'H': 2, 'c': 2, 'L': 2, 'nt': 2, 'ne': 5}         parameters   361 redundant  132 count  132 ok singular values 3e-07 | 4e-16 (2 starts)
+XFraud     {'f': 4, 'H': 2, 'c': 3, 'L': 2, 'nt': 2, 'ne': 5}         parameters   402 redundant  152 count  152 ok singular values 3e-07 | 3e-16 (1 starts)
+XFraud     {'f': 4, 'H': 2, 'c': 2, 'L': 3, 'nt': 2, 'ne': 5}         parameters   342 redundant  119 count  119 ok singular values 1e-07 | 3e-16 (1 starts)
+XFraud     {'f': 9, 'H': 2, 'c': 2, 'L': 2, 'nt': 3, 'ne': 5}         parameters   374 redundant  131 count  131 ok singular values 8e-07 | 4e-16 (1 starts)
 Morpheus   {'f': 3, 'h': 2, 'nc': 5, 'nm': 4}                         parameters    95 redundant   44 count   44 ok singular values 3e-02 | 1e-16 (1 starts)
 Morpheus   {'f': 4, 'h': 3, 'nc': 6, 'nm': 4}                         parameters   174 redundant   82 count   82 ok singular values 8e-03 | 2e-16 (1 starts)
 Morpheus   {'f': 3, 'h': 4, 'nc': 5, 'nm': 5}                         parameters   244 redundant  124 count  124 ok singular values 2e-02 | 2e-16 (1 starts)

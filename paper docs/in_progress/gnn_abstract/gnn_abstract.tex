@@ -112,7 +112,7 @@ ELU, SiLU or a gate & nothing & $0$ \\
 We count the redundant parameters of GCN \citep{kipf2017gcn}, GraphSAGE \citep{hamilton2017graphsage}, GAT \citep{velickovic2018gat}, GIN \citep{xu2019gin}, MPNN \citep{gilmer2017mpnn}, SchNet \citep{schutt2017schnet}, EGNN \citep{satorras2021egnn} and GraphCast \citep{lam2023graphcast}. The layers are those of the public codes, and \cref{app:networks} has the sizes and their sources.
 
 \begin{theorem}[Many graphs]\label{thm:many}
-Let $N$ be the number of parameters of one of the networks in \cref{tab:many}, and $r$ its number in the column ``Redundant''. For almost all weights, the functional dimension is at most $N - r$, on any set of graphs. \prf{prf:many}{app:networks}
+Let $N$ be the number of parameters of one of the networks in \cref{tab:many}, and $r$ its number in the column ``Redundant''. For almost all weights, the functional dimension is at most $N - r$, on any set of graphs. For SchNet and EGNN the graphs are molecules with the five elements of QM9. \prf{prf:many}{app:networks}
 \end{theorem}
 
 \begin{table}[t]
@@ -174,7 +174,7 @@ Together these are $1{,}146{,}595$ of $36{,}727{,}238$ parameters. The paper rep
 Graph networks are also used in economics, and there we found many more redundant parameters. \Cref{tab:economy} has nine networks with public code or a full description. Four of them look for fraud or money laundering: xFraud \citep{rao2022xfraud}, Morpheus \citep{nvidia2022morpheus}, Multi-GIN \citep{altman2023realistic,egressy2024provably} and the GCN of \citet{weber2019anti}. NEXUS \citep{yazza2026nexus}, GDES \citep{xiang2025gdes}, SC-TGN \citep{chang2025learning} and the metamodel of \citet{lone2026potential} are for supply chains, and RSR \citep{feng2019temporal} ranks stocks.
 
 \begin{theorem}[Networks in economics]\label{thm:economy}
-Let $N$ be the number of parameters of one of the networks in \cref{tab:economy}, and $r$ its number in the column ``Redundant''. For almost all weights, the functional dimension is at most $N - r$. For NEXUS this holds on its data, where $180$ of the $378$ features are affine functions of the other $198$. \prf{prf:economy}{app:economy}
+For almost all weights, a network in \cref{tab:economy} has at least as many redundant parameters as the column ``Redundant'' says. For NEXUS this holds on its data, where $180$ of the $378$ features are affine functions of the other $198$. \prf{prf:economy}{app:economy}
 \end{theorem}
 
 \begin{table}[t]
@@ -184,7 +184,7 @@ Let $N$ be the number of parameters of one of the networks in \cref{tab:economy}
 \toprule
 \textbf{Network} & \textbf{Parameters} & \textbf{Redundant} & \textbf{Share} & \textbf{Where most of them are} \\
 \midrule
-xFraud & $3{,}376{,}722$ & $1{,}958{,}552$ & $58.0$\% & two matrices in a row $1{,}949{,}120$ \\
+xFraud & $3{,}376{,}722$ & $1{,}958{,}296$ & $58.0$\% & two matrices in a row $1{,}949{,}120$ \\
 Morpheus & $63{,}425$ & $28{,}036$ & $44.2$\% & no effect $16{,}512$; added matrices $11{,}328$ \\
 Multi-GIN & $147{,}228$ & $55{,}862$ & $37.9$\% & no effect $28{,}899$; few inputs $15{,}840$; bases $8{,}712$ \\
 NEXUS & $901{,}633$ & $303{,}845$ & $33.7$\% & added matrices $131{,}072$; few inputs $169{,}984$ \\

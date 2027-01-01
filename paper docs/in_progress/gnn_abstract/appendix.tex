@@ -197,11 +197,11 @@ As for \cref{thm:many}, we give steps that keep the outputs and are smooth near 
 \[
 \sum_w \alpha^j_{wv}\,z_{wv}V_j, \qquad \alpha^j_{wv} \propto \exp\big(\varphi(z_vQ_jq_j + z_{wv}K_jk_j)\big), \qquad \sum_w\alpha^j_{wv} = 1,
 \]
-with $V_j, Q_j, K_j \in \R^{a\times d/H}$ and columns $q_j, k_j$. The next state is $\mathrm{ReLU}\big(\mathrm{LN}(y_v + b)\circ\gamma + \beta\big)$, where $y_v$ has the numbers of all heads. The output for two classes is $\mathrm{softmax}\big(\mathrm{ReLU}(\mathrm{LN}([x_v, \tanh s_v]\,U + u)\circ\gamma' + \beta')\,R + r\big)$.
+with $V_j, Q_j, K_j \in \R^{a\times d/H}$ and columns $q_j, k_j$. The next state is $\mathrm{ReLU}\big(\mathrm{LN}(y_v + b)\circ\gamma + \beta\big)$, where $y_v$ has the numbers of all heads. The output for two classes is $\mathrm{softmax}\big(\mathrm{ReLU}(\mathrm{LN}([x_v + n_{\tau(v)}, \tanh s_v]\,U + u)\circ\gamma' + \beta')\,R + r\big)$, where $n_{\tau(v)}$ is the row of the first layer. The public code adds it to $x_v$ in place.
 \begin{enumerate}
 \item The first column of $Q_j$ becomes $Q_jq_j$, its other columns $0$, and $q_j$ a column with a single $1$. The same for $K_j$ and $k_j$. This fixes $2\,(a(d - H) + d)$ entries in a layer.
-\item Let $\hat Q, \hat K \in \R^{a\times H}$ have the columns $Q_jq_j$ and $K_jk_j$, and let $V = [V_1, \dots, V_H]$. Take rows $t, g \in \R^a$ with $t\hat Q + g\hat K = 0$. Add $t$ to every $n_\tau$ and $g - t$ to every $m_\varepsilon$, and subtract $gV$ from $b$. Every score and every $y_v + b$ stays the same. We choose $t = -n_1$, and $g$ such that $m_1$ becomes $0$ except for its first $H$ entries. This gives $2a - H$ zeros in a layer.
-\item In the first layer $a > d + 2H$. A row that is orthogonal to the columns of $V$, $\hat Q$ and $\hat K$ can be added to any $n_\tau$, and one that is orthogonal to those of $V$ and $\hat K$ to any $m_\varepsilon$. This gives $(T - 1)(a - d - 2H) + (E - 1)(a - d - H)$ zeros.
+\item Let $\hat Q, \hat K \in \R^{a\times H}$ have the columns $Q_jq_j$ and $K_jk_j$, and let $V = [V_1, \dots, V_H]$. Take rows $t, g \in \R^a$ with $t\hat Q + g\hat K = 0$. Add $t$ to every $n_\tau$ and $g - t$ to every $m_\varepsilon$, and subtract $gV$ from $b$. Every score and every $y_v + b$ stays the same, and in the first layer $u$ takes up the change of the output network. We choose $t = -n_1$, and $g$ such that $m_1$ becomes $0$ except for its first $H$ entries. This gives $2a - H$ zeros in a layer.
+\item In the first layer $a > d + H$. A row that is orthogonal to the columns of $V$ and $\hat K$ can be added to any $m_\varepsilon$. This gives $(E - 1)(a - d - H)$ zeros.
 \item A normalization gives the same result if one number is added to all entries of its input. So we can subtract the last entry of $b$ from all of them, and the last column of $[U; u]$ from all columns. This gives $L$ and $F + d + 1$ zeros.
 \item Dividing by the absolute value of $\gamma$ gives $(L - 1)\,d$ ones up to sign in front of layers $2$ to $L$, where $\hat Q$, $\hat K$, $V$ and the tables take up the factors, and $d$ more in $\gamma'$. \emph{Softmax} gives $d + 1$ zeros.
 \end{enumerate}
@@ -259,7 +259,7 @@ where $i'$ runs over the stocks that are related to $j$, and then the score $\va
 \item In each of the four heads, multiply the keys by a matrix $G$ with $EG = E$ and the queries by $G^{-\top}$. Since $h > m + T$, these $G$ have $h(h - m - T)$ degrees of freedom, and fix as many entries of the key matrix.
 \end{enumerate}
 
-\para{The other two.} The GCN for Bitcoin is \eqref{eq:gcn} with $F = 166$, $h = 100$ and $C = 2$, so $2h$ parameters are redundant. The messages of the metamodel have $80$ inputs and go through five layers of $128$ ReLU \emph{units}. Only a matrix reads their sum.
+\para{The other two.} The GCN for Bitcoin is \eqref{eq:gcn} with $F = 166$, $h = 100$ and $C = 2$, so $2h$ parameters are redundant. The messages of the metamodel have $80$ inputs and go through five layers of $128$ ReLU \emph{units}. Only a matrix reads their sum. The $640$ redundant parameters are those of the whole network that lie in these layers.
 \end{proof}
 
 \para{The released Morpheus network.} The code draws the matrices uniformly from $[-b, b]$ with $b = 0.3062$. In the four matrices of the last layer without effect, the largest entry is still between $0.3060$ and $0.3062$. In the trained matrices of this layer it is between $0.33$ and $0.41$.

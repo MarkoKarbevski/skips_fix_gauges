@@ -26,7 +26,7 @@ class Net:
 
 # ------------------------------------------------------------ xFraud, conv_name 'het-emb' (eBay/xFraud, glib/pyg)
 class XFraud(Net):
-    full = dict(f=480, H=8, c=50, L=6, nt=5, ne=9); small = [dict(f=3, H=2, c=2, L=2, nt=3, ne=10), dict(f=4, H=2, c=3, L=2, nt=2, ne=5), dict(f=4, H=2, c=2, L=3, nt=2, ne=5), dict(f=9, H=2, c=2, L=2, nt=2, ne=5)]
+    full = dict(f=480, H=8, c=50, L=6, nt=5, ne=9); small = [dict(f=3, H=2, c=2, L=2, nt=3, ne=10), dict(f=4, H=2, c=3, L=2, nt=2, ne=5), dict(f=4, H=2, c=2, L=3, nt=2, ne=5), dict(f=9, H=2, c=2, L=2, nt=3, ne=5)]
     def __init__(s, f, H, c, L, nt, ne): s.f, s.H, s.c, s.L, s.nt, s.ne, s.d = f, H, c, L, nt, ne, H*c
     def shapes(s):
         o = {}
@@ -37,13 +37,13 @@ class XFraud(Net):
     def data(s, big_=False):
         n = 12 if big_ else 8; ty = torch.randint(0, s.nt, (n,)); a, b = edges(n, 3*n); et = torch.randint(1, s.ne, (len(a),)); i = torch.arange(n)
         return n, torch.randn(n, s.f), ty, torch.cat([a, i]), torch.cat([b, i]), torch.cat([et, torch.zeros(n, dtype=torch.long)])
-    def run(s, p, D):
+    def run(s, p, D):                                             # the code adds the table N0 to the features in place, so the readout sees them with it
         n, X, ty, a, b, et = D; x = X
         for l in range(s.L):
             x = x+p[f'N{l}'][ty]; y = x[a]+p[f'E{l}'][et]; h = lambda v: v.view(len(v), s.H, s.c).sum(-1)
             al = attention(F.leaky_relu(h((x@p[f'Q{l}'])*p[f'q{l}'])[b]+h((y@p[f'K{l}'])*p[f'k{l}']), .2), b, n)
             x = s.act(p, f'o{l}', ln(collect((y@p[f'V{l}'])*al.repeat_interleave(s.c, 1), b, n)+p[f'b{l}'])*p[f'g{l}']+p[f'o{l}'])
-        z = torch.cat([X, torch.tanh(x)], 1); return torch.log_softmax(s.act(p, 'uo', ln(z@p['U']+p['u'])*p['ug']+p['uo'])@p['R']+p['r'], 1)
+        z = torch.cat([X+p['N0'][ty], torch.tanh(x)], 1); return torch.log_softmax(s.act(p, 'uo', ln(z@p['U']+p['u'])*p['ug']+p['uo'])@p['R']+p['r'], 1)
     def reduce(s, p):
         p = {k: v.clone() for k, v in p.items()}
         for l in range(s.L):
@@ -59,14 +59,15 @@ class XFraud(Net):
             H = s.H; a = p[f'N{l}'].shape[1]; q, k = p[f'Q{l}'][:, ::s.c], p[f'K{l}'][:, ::s.c]; t = -p[f'N{l}'][0].clone(); u = t-p[f'E{l}'][0]
             u[:H] = torch.linalg.solve(k[:H].T, -(t@q)-u[H:]@k[H:]); p[f'N{l}'] = p[f'N{l}']+t; p[f'E{l}'] = p[f'E{l}']+u-t
             p[f'N{l}'][0] = 0; p[f'E{l}'][0, H:] = 0; p[f'b{l}'] = p[f'b{l}']-u@p[f'V{l}']; p[f'b{l}'] = p[f'b{l}']-p[f'b{l}'][-1]
-            for T, M in ((f'N{l}', (p[f'V{l}'], k, q)), (f'E{l}', (p[f'V{l}'], k))):                 # parts of the other rows that no matrix reads
+            if l == 0: p['u'] = p['u']-t@p['U'][:a]
+            for T, M in ((f'E{l}', (p[f'V{l}'], k)),):        # parts of the other rows that no matrix reads
                 M = torch.cat(M, 1); m = a-M.shape[1]
                 if m > 0: O = torch.linalg.qr(M, mode='complete')[0][:, -m:]; p[T][1:] = p[T][1:]-torch.linalg.solve(O[:m].T, p[T][1:, :m], left=False)@O.T; p[T][1:, :m] = 0
         p['U'] = p['U']-p['U'][:, -1:]; p['u'] = p['u']-p['u'][-1]
         g = p['ug'].abs(); p['ug'] = p['ug']/g; p['uo'] = p['uo']/g; p['R'] = g[:, None]*p['R']; p['R'] = p['R']-p['R'][:, -1:]; p['r'] = p['r']-p['r'][-1]; return p
     def count(s):
         r = 0
-        for l in range(s.L): a = s.d if l else s.f; r += 2*(a*(s.d-s.H)+s.d)+1+2*a-s.H+(s.nt-1)*max(a-s.d-2*s.H, 0)+(s.ne-1)*max(a-s.d-s.H, 0)
+        for l in range(s.L): a = s.d if l else s.f; r += 2*(a*(s.d-s.H)+s.d)+1+2*a-s.H+(s.ne-1)*max(a-s.d-s.H, 0)
         return r+(s.L-1)*s.d+(s.f+s.d+1)+2*s.d+1
 
 # ------------------------------------------------------------ HinSAGE of NVIDIA Morpheus; output: the last state of the payments and the prediction
