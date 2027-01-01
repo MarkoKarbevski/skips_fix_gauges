@@ -29,7 +29,7 @@ def figure1():
     many = [('SchNet', 'energies of molecules'), ('EGNN', 'energies of molecules'), ('GraphSAGE', 'posts on Reddit'), ('GIN', 'classes of molecules'), ('GraphCast', 'weather'), ('MPNN', 'energies of molecules'), ('GAT', 'functions of proteins'), ('GCN', 'any graph')]
     one = [(('GCN', 'Pubmed'), 'papers, Pubmed'), (('GCN', 'Cora'), 'papers, Cora'), (('GCN', 'Citeseer'), 'papers, Citeseer'), (('GAT', 'Cora'), 'papers, Cora'), (('GAT', 'Citeseer'), 'papers, Citeseer'), (('GCNII', 'Cora'), 'papers, Cora'), (('GCNII', 'Citeseer'), 'papers, Citeseer'), (('R-GCN', 'AIFB'), 'people, AIFB'), (('R-GCN', 'AM'), 'museum, AM')]
     fig = plt.figure(figsize=(5.5, 3.1)); ax = fig.add_axes([.335, .125, .53, .87]); y = 0; t = lambda x, y, s, ha, **k: ax.text(x, y, s, transform=ax.get_yaxis_transform(), ha=ha, va='center', **{'fontsize': 8, **k})
-    for title, rows in (('Used on many graphs', many), ('Used on one graph', one)):
+    for title, rows in (('For many graphs', many), ('For one graph', one)):
         t(-.62, y, title, 'left', fontweight='bold', color='black'); y += 1
         for key, task in rows:
             N, r = c[key]; name = key if isinstance(key, str) else key[0]; few, never = (r*(r > 100), 0) if isinstance(key, tuple) else parts.get(key, (0, 0)); left = 0
@@ -37,7 +37,7 @@ def figure1():
             ax.text(left + 1.2, y, f'{left:.1f} %' if left < 10 or left > 99 else f'{left:.0f} %', va='center', fontsize=8, fontweight='bold'); t(-.6, y, name, 'left'); t(-.02, y, task, 'right', color=GRAY); t(1.25, y, f'{N/1e6:.0f} M' if N > 3e7 else f'{N/1e6:.1f} M' if N > 9.9e5 else f'{N/1e3:.0f} k', 'right', color=GRAY); y += 1
         y += .25
     ax.set_ylim(y - .55, -.6); ax.set_xlim(0, 100); ax.set_yticks([]); ax.set_xticks([0, 25, 50, 75, 100]); ax.set_xticklabels(['0', '25', '50', '75', '100 %']); t(.01, 0, 'Redundant share of the parameters', 'left', fontweight='bold'); t(1.25, 0, 'Parameters', 'right', fontweight='bold')
-    fig.legend(handles=[Patch(color=BASIS, label='free basis or scale'), Patch(color=FEW, label='few different inputs'), Patch(color=NEVER, label='never act')], loc='lower center', ncols=3, frameon=False, handlelength=1, handleheight=.8, columnspacing=1.6, borderaxespad=.1, bbox_to_anchor=(.58, -.01))
+    fig.legend(handles=[Patch(color=BASIS, label='free basis or scale'), Patch(color=FEW, label='few different inputs'), Patch(color=NEVER, label='no effect')], loc='lower center', ncols=3, frameon=False, handlelength=1, handleheight=.8, columnspacing=1.6, borderaxespad=.1, bbox_to_anchor=(.58, -.01))
     fig.savefig('../figs/shares.pdf'); plt.close(fig)
 
 
@@ -59,7 +59,7 @@ def figure2():
     for l in open('output/graphcast_weights.txt'):
         m = re.match(r'(never|act): (\d+) numbers.*0\.25: (.+)', l)
         if m: h = np.array(m[3].split(), float)/int(m[2])/.25; b.stairs(h, e, fill=True, color=NEVER if m[1] == 'never' else '#8f8f8f')
-    b.set_xlim(-11, .6); b.set_ylim(0, 1.5); b.set_xticks([-10, -8, -6, -4, -2, 0]); b.set_xticklabels([f'$10^{{{i}}}$' for i in (-10, -8, -6, -4, -2, 0)]); b.set_yticks([]); b.spines['left'].set_visible(False); b.set_xlabel('size of a stored number'); b.text(-7.9, 1.3, 'never act', color=dark, fontsize=8, ha='center'); b.text(-2.1, 1.08, 'all other matrices', color=GRAY, fontsize=8, ha='center'); fig.text(.668, 1.85/1.95, '(b) The released file', fontweight='bold', fontsize=9, va='center')
+    b.set_xlim(-11, .6); b.set_ylim(0, 1.5); b.set_xticks([-10, -8, -6, -4, -2, 0]); b.set_xticklabels([f'$10^{{{i}}}$' for i in (-10, -8, -6, -4, -2, 0)]); b.set_yticks([]); b.spines['left'].set_visible(False); b.set_xlabel('absolute value of a stored number'); b.text(-7.9, 1.3, 'no effect', color=dark, fontsize=8, ha='center'); b.text(-2.1, 1.08, 'all other matrices', color=GRAY, fontsize=8, ha='center'); fig.text(.668, 1.85/1.95, '(b) The released file', fontweight='bold', fontsize=9, va='center')
     fig.savefig('../figs/graphcast.pdf'); plt.close(fig)
 
 

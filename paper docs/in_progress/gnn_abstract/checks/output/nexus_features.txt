@@ -1,0 +1,2 @@
+all windows of the code: 378 features, 198 free, 180 are affine functions of the others; singular values 1.1e-02 | 4.0e-16
+without windows that touch days 0 to 5, where the code fills in zeros: 378 features, 174 free, 204 are affine functions of the others; singular values 2.7e-02 | 4.1e-16

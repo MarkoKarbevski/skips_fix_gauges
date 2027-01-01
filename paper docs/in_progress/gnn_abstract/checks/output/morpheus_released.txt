@@ -1,0 +1,45 @@
+hetro_embedding.embeds.client.weight (861, 1) std 0.8108  largest 3.0863
+hetro_embedding.embeds.merchant.weight (482, 1) std 0.8826  largest 2.7255
+layers.0.mods.buy.fc_neigh.weight (64, 1) std 0.2501  largest 0.5560
+layers.0.mods.buy.fc_self.weight (64, 111) std 0.0873  largest 0.3854
+layers.0.mods.buy.fc_self.bias (64,) std 0.0658  largest 0.1913
+layers.0.mods.sell.fc_neigh.weight (64, 1) std 0.2195  largest 0.4670
+layers.0.mods.sell.fc_self.weight (64, 111) std 0.0881  largest 0.3620
+layers.0.mods.sell.fc_self.bias (64,) std 0.0597  largest 0.1803
+layers.0.mods.bought.fc_neigh.weight (64, 111) std 0.0908  largest 0.4395
+layers.0.mods.bought.fc_self.weight (64, 1) std 0.2429  largest 0.5056
+layers.0.mods.bought.fc_self.bias (64,) std 0.5657  largest 0.9737
+layers.0.mods.issued.fc_neigh.weight (64, 111) std 0.0863  largest 0.4276
+layers.0.mods.issued.fc_self.weight (64, 1) std 0.2282  largest 0.4046
+layers.0.mods.issued.fc_self.bias (64,) std 0.5417  largest 0.9513
+layers.1.mods.buy.fc_neigh.weight (64, 64) std 0.1713  largest 0.4075
+layers.1.mods.buy.fc_self.weight (64, 64) std 0.1731  largest 0.3428
+layers.1.mods.buy.fc_self.bias (64,) std 0.0681  largest 0.1312
+layers.1.mods.sell.fc_neigh.weight (64, 64) std 0.1735  largest 0.3506
+layers.1.mods.sell.fc_self.weight (64, 64) std 0.1737  largest 0.3302
+layers.1.mods.sell.fc_self.bias (64,) std 0.0650  largest 0.1286
+layers.1.mods.bought.fc_neigh.weight (64, 64) std 0.1781  largest 0.3061
+layers.1.mods.bought.fc_self.weight (64, 64) std 0.1781  largest 0.3060
+layers.1.mods.bought.fc_self.bias (64,) std 0.0748  largest 0.1217
+layers.1.mods.issued.fc_neigh.weight (64, 64) std 0.1758  largest 0.3062
+layers.1.mods.issued.fc_self.weight (64, 64) std 0.1758  largest 0.3061
+layers.1.mods.issued.fc_self.bias (64,) std 0.0714  largest 0.1237
+layers.2.weight (2, 64) std 0.0532  largest 0.1327
+layers.2.bias (2,) std 0.0396  largest 0.0960
+parameters 63425
+start distribution of DGL: uniform between -b and b, b = 0.30619, std 0.17678; biases uniform up to 0.1250
+  layer 2 bought fc_neigh.weight largest/b 0.99972 KS test against the start distribution p = 0.566
+  layer 2 bought fc_self.weight largest/b 0.99955 KS test against the start distribution p = 0.452
+  layer 2 bought bias largest 0.1217 p = 0.577
+  layer 2 issued fc_neigh.weight largest/b 0.99998 KS test against the start distribution p = 0.315
+  layer 2 issued fc_self.weight largest/b 0.99962 KS test against the start distribution p = 0.424
+  layer 2 issued bias largest 0.1237 p = 0.575
+  layer 2 buy fc_neigh.weight largest/b 1.33074 KS test against the start distribution p = 0.0209
+  layer 2 buy fc_self.weight largest/b 1.11943 KS test against the start distribution p = 0.0167
+  layer 2 buy bias largest 0.1312 p = 0.348
+  layer 2 sell fc_neigh.weight largest/b 1.14517 KS test against the start distribution p = 0.0179
+  layer 2 sell fc_self.weight largest/b 1.07857 KS test against the start distribution p = 0.11
+  layer 2 sell bias largest 0.1286 p = 0.16
+transactions 1018 features 111 clients 861 merchants 482 | columns that never change 68 rank of the features 42
+parameters 63425 -> 35585 removed 27840 43.9 %
+largest difference: 64 numbers of a transaction 2.1e-14 of 39.7, prediction 1.1e-14 of 22.8

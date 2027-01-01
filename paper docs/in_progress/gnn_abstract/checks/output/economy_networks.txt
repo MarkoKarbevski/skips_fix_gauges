@@ -1,0 +1,64 @@
+XFraud     {'f': 480, 'H': 8, 'c': 50, 'L': 6, 'nt': 5, 'ne': 9}      parameters  3,376,722 fixed 1,958,552 count 1,958,552 ok share  58.0 % change 5.7e-15
+XFraud     {'f': 3, 'H': 2, 'c': 2, 'L': 2, 'nt': 3, 'ne': 10}        parameters        265 fixed        77 count        77 ok share  29.1 % change 4.1e-16
+XFraud     {'f': 4, 'H': 2, 'c': 3, 'L': 2, 'nt': 2, 'ne': 5}         parameters        402 fixed       152 count       152 ok share  37.8 % change 2.2e-16
+XFraud     {'f': 4, 'H': 2, 'c': 2, 'L': 3, 'nt': 2, 'ne': 5}         parameters        342 fixed       119 count       119 ok share  34.8 % change 2.2e-16
+XFraud     {'f': 9, 'H': 2, 'c': 2, 'L': 2, 'nt': 2, 'ne': 5}         parameters        361 fixed       132 count       132 ok share  36.6 % change 4.8e-16
+Morpheus   {'f': 111, 'h': 64, 'nc': 861, 'nm': 482}                  parameters     63,425 fixed    28,036 count    28,036 ok share  44.2 % change 7.9e-16
+Morpheus   {'f': 3, 'h': 2, 'nc': 5, 'nm': 4}                         parameters         95 fixed        44 count        44 ok share  46.3 % change 3.4e-16
+Morpheus   {'f': 4, 'h': 3, 'nc': 6, 'nm': 4}                         parameters        174 fixed        82 count        82 ok share  47.1 % change 1.8e-16
+Morpheus   {'f': 3, 'h': 4, 'nc': 5, 'nm': 5}                         parameters        244 fixed       124 count       124 ok share  50.8 % change 1.8e-16
+Nexus      {'f': 378, 'k': 198, 'd': 256, 'm': 64, 'R': 4}            parameters    901,633 fixed   303,845 count   303,845 ok share  33.7 % change 3.9e-15
+Nexus      {'f': 5, 'k': 2, 'd': 5, 'm': 4, 'R': 2}                   parameters        297 fixed       146 count       146 ok share  49.2 % change 5.9e-16
+Nexus      {'f': 6, 'k': 3, 'd': 4, 'm': 5, 'R': 3}                   parameters        253 fixed       102 count       102 ok share  40.3 % change 1.9e-16
+Nexus      {'f': 4, 'k': 2, 'd': 6, 'm': 4, 'R': 2}                   parameters        395 fixed       197 count       197 ok share  49.9 % change 7.8e-15
+Rsr        {'U': 64, 'K': 43}                                         parameters        303 fixed        65 count        65 ok share  21.5 % change 1.9e-16
+Rsr        {'U': 3, 'K': 4}                                           parameters         20 fixed         4 count         4 ok share  20.0 % change 4.4e-17
+Rsr        {'U': 5, 'K': 6}                                           parameters         30 fixed         6 count         6 ok share  20.0 % change 6.6e-17
+Rsr        {'U': 4, 'K': 3}                                           parameters         23 fixed         5 count         5 ok share  21.7 % change 7.6e-17
+Gdes       {'f': 3584, 'd': 512, 'B': 4096}                           parameters  4,207,616 fixed   400,642 count   400,642 ok share   9.5 % change 1.2e-15
+Gdes       {'f': 3, 'd': 3, 'B': 6}                                   parameters         60 fixed        23 count        23 ok share  38.3 % change 1.2e-15
+Gdes       {'f': 4, 'd': 3, 'B': 8}                                   parameters         70 fixed        25 count        25 ok share  35.7 % change 1.3e-16
+Gdes       {'f': 5, 'd': 4, 'B': 7}                                   parameters        105 fixed        38 count        38 ok share  36.2 % change 2.1e-14
+Gdes       {'f': 6, 'd': 4, 'B': 9}                                   parameters        117 fixed        40 count        40 ok share  34.2 % change 3.4e-16
+MultiGin   {'h': 66, 'e': 6, 'm1': 50, 'm2': 25, 'L': 2, 'T': 2}      parameters    147,228 fixed    55,862 count    55,862 ok share  37.9 % change 4.8e-14
+MultiGin   {'h': 3, 'e': 2, 'm1': 2, 'm2': 3, 'L': 2, 'T': 2}         parameters        425 fixed       181 count       181 ok share  42.6 % change 1.4e-16
+MultiGin   {'h': 3, 'e': 1, 'm1': 4, 'm2': 3, 'L': 2, 'T': 2}         parameters        471 fixed       218 count       218 ok share  46.3 % change 1.2e-16
+MultiGin   {'h': 2, 'e': 3, 'm1': 5, 'm2': 4, 'L': 2, 'T': 1}         parameters        165 fixed        46 count        46 ok share  27.9 % change 2.8e-16
+MultiGin   {'h': 4, 'e': 2, 'm1': 3, 'm2': 3, 'L': 2, 'T': 1}         parameters        359 fixed       102 count       102 ok share  28.4 % change 1.5e-16
+MultiGin   {'h': 3, 'e': 1, 'm1': 5, 'm2': 3, 'L': 2, 'T': 1}         parameters        256 fixed        75 count        75 ok share  29.3 % change 3.8e-16
+ScTgn      {'d': 500, 'e': 500, 'T': 100, 'm': 1, 'n': 169}           parameters 14,551,214 fixed   285,407 count   285,407 ok share   2.0 % change 1.4e-10
+ScTgn      {'d': 2, 'e': 4, 'T': 2, 'm': 1, 'n': 5}                   parameters        690 fixed        83 count        83 ok share  12.0 % change 1.4e-15
+ScTgn      {'d': 3, 'e': 6, 'T': 1, 'm': 1, 'n': 5}                   parameters      1,165 fixed       131 count       131 ok share  11.2 % change 2.7e-15
+ScTgn      {'d': 2, 'e': 8, 'T': 1, 'm': 1, 'n': 4}                   parameters      1,196 fixed       167 count       167 ok share  14.0 % change 5.4e-16
+Surrogate  {'i': 80, 'w': 128, 'L': 5}                                parameters     77,061 fixed       640 count       640 ok share   0.8 % change 2.6e-16
+Surrogate  {'i': 3, 'w': 4, 'L': 3}                                   parameters         81 fixed        12 count        12 ok share  14.8 % change 1.8e-16
+Surrogate  {'i': 4, 'w': 4, 'L': 4}                                   parameters        105 fixed        16 count        16 ok share  15.2 % change 7.8e-16
+Surrogate  {'i': 4, 'w': 5, 'L': 5}                                   parameters        175 fixed        25 count        25 ok share  14.3 % change 3.8e-16
+XFraud     {'f': 3, 'H': 2, 'c': 2, 'L': 2, 'nt': 3, 'ne': 10}        parameters   265 redundant   77 count   77 ok singular values 2e-06 | 4e-16 (1 starts)
+XFraud     {'f': 4, 'H': 2, 'c': 3, 'L': 2, 'nt': 2, 'ne': 5}         parameters   402 redundant  152 count  152 ok singular values 4e-07 | 3e-16 (2 starts)
+XFraud     {'f': 4, 'H': 2, 'c': 2, 'L': 3, 'nt': 2, 'ne': 5}         parameters   342 redundant  119 count  119 ok singular values 2e-07 | 4e-16 (1 starts)
+XFraud     {'f': 9, 'H': 2, 'c': 2, 'L': 2, 'nt': 2, 'ne': 5}         parameters   361 redundant  132 count  132 ok singular values 3e-07 | 4e-16 (2 starts)
+Morpheus   {'f': 3, 'h': 2, 'nc': 5, 'nm': 4}                         parameters    95 redundant   44 count   44 ok singular values 3e-02 | 1e-16 (1 starts)
+Morpheus   {'f': 4, 'h': 3, 'nc': 6, 'nm': 4}                         parameters   174 redundant   82 count   82 ok singular values 8e-03 | 2e-16 (1 starts)
+Morpheus   {'f': 3, 'h': 4, 'nc': 5, 'nm': 5}                         parameters   244 redundant  124 count  124 ok singular values 2e-02 | 2e-16 (1 starts)
+Nexus      {'f': 5, 'k': 2, 'd': 5, 'm': 4, 'R': 2}                   parameters   297 redundant  146 count  146 ok singular values 9e-08 | 3e-16 (1 starts)
+Nexus      {'f': 6, 'k': 3, 'd': 4, 'm': 5, 'R': 3}                   parameters   253 redundant  102 count  102 ok singular values 6e-09 | 2e-16 (1 starts)
+Nexus      {'f': 4, 'k': 2, 'd': 6, 'm': 4, 'R': 2}                   parameters   395 redundant  197 count  197 ok singular values 1e-07 | 4e-16 (1 starts)
+Rsr        {'U': 3, 'K': 4}                                           parameters    20 redundant    4 count    4 ok singular values 3e-02 | 0e+00 (1 starts)
+Rsr        {'U': 5, 'K': 6}                                           parameters    30 redundant    6 count    6 ok singular values 5e-02 | 0e+00 (1 starts)
+Rsr        {'U': 4, 'K': 3}                                           parameters    23 redundant    5 count    5 ok singular values 7e-02 | 0e+00 (5 starts)
+Gdes       {'f': 3, 'd': 3, 'B': 6}                                   parameters    60 redundant   23 count   23 ok singular values 6e-04 | 1e-16 (1 starts)
+Gdes       {'f': 4, 'd': 3, 'B': 8}                                   parameters    70 redundant   25 count   25 ok singular values 9e-05 | 1e-16 (1 starts)
+Gdes       {'f': 5, 'd': 4, 'B': 7}                                   parameters   105 redundant   38 count   38 ok singular values 8e-06 | 9e-17 (1 starts)
+Gdes       {'f': 6, 'd': 4, 'B': 9}                                   parameters   117 redundant   40 count   40 ok singular values 2e-05 | 1e-16 (2 starts)
+MultiGin   {'h': 3, 'e': 2, 'm1': 2, 'm2': 3, 'L': 2, 'T': 2}         parameters   425 redundant  181 count  181 ok singular values 3e-04 | 2e-16 (1 starts)
+MultiGin   {'h': 3, 'e': 1, 'm1': 4, 'm2': 3, 'L': 2, 'T': 2}         parameters   471 redundant  218 count  218 ok singular values 4e-06 | 1e-16 (1 starts)
+MultiGin   {'h': 2, 'e': 3, 'm1': 5, 'm2': 4, 'L': 2, 'T': 1}         parameters   165 redundant   46 count   46 ok singular values 2e-04 | 2e-16 (1 starts)
+MultiGin   {'h': 4, 'e': 2, 'm1': 3, 'm2': 3, 'L': 2, 'T': 1}         parameters   359 redundant  102 count  102 ok singular values 1e-05 | 1e-16 (7 starts)
+MultiGin   {'h': 3, 'e': 1, 'm1': 5, 'm2': 3, 'L': 2, 'T': 1}         parameters   256 redundant   75 count   75 ok singular values 5e-05 | 1e-16 (9 starts)
+ScTgn      {'d': 2, 'e': 4, 'T': 2, 'm': 1, 'n': 5}                   parameters   690 redundant   83 count   83 ok singular values 3e-09 | 8e-17 (1 starts)
+ScTgn      {'d': 3, 'e': 6, 'T': 1, 'm': 1, 'n': 5}                   parameters  1165 redundant  131 count  131 ok singular values 2e-08 | 6e-17 (22 starts)
+ScTgn      {'d': 2, 'e': 8, 'T': 1, 'm': 1, 'n': 4}                   parameters  1196 redundant  167 count  167 ok singular values 5e-08 | 1e-16 (2 starts)
+Surrogate  {'i': 3, 'w': 4, 'L': 3}                                   parameters    81 redundant   12 count   12 ok singular values 5e-03 | 1e-16 (3 starts)
+Surrogate  {'i': 4, 'w': 4, 'L': 4}                                   parameters   105 redundant   16 count   16 ok singular values 4e-03 | 8e-17 (4 starts)
+Surrogate  {'i': 4, 'w': 5, 'L': 5}                                   parameters   175 redundant   25 count   25 ok singular values 5e-04 | 1e-16 (1 starts)

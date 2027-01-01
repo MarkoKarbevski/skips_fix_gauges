@@ -3,12 +3,14 @@
 States and features are rows, and matrices act from the right. Node $v$ has the features $x_v$. We write $[a, b]$ for two rows side by side, $\sigma$ for the sigmoid function, and $\circ$ for the product entry by entry. The letters for weights belong to one network each. ``The largest entry'' means the largest one in absolute value. For almost all weights the largest entries below are unique and not zero.
 
 \begin{lemma}[A formula is enough]\label{lem:formula}
-Let $f(\theta)$ be the outputs of a network with $N$ parameters $\theta$. Let $\rho$ be a smooth map between parameters, defined near almost every $\theta$, with $f(\rho(\theta)) = f(\theta)$. If near almost every $\theta$ there are $k$ entries of $\rho(\theta)$ that stay constant, then at least $k$ parameters are redundant for almost all $\theta$.
+Let $f(\theta)$ be the outputs of a network with $N$ parameters $\theta$ on finitely many inputs, and let $f$ be locally Lipschitz. Let $\rho$ be a map between parameters that is smooth near $\theta$, with $f(\rho(\theta')) = f(\theta')$ for all $\theta'$ near $\theta$. If $k$ entries of $\rho$ are constant near $\theta$, and $f$ is differentiable at $\theta$, then the Jacobian of $f$ at $\theta$ has rank at most $N - k$.
 \end{lemma}
 
 \begin{proof}
-The derivative of $f = f\circ\rho$ at $\theta$ is the derivative of $f$ at $\rho(\theta)$ times the derivative of $\rho$ at $\theta$. The second one has $k$ rows of zeros. So the Jacobian of $f$ at $\theta$ has rank at most $N - k$, for every set of inputs.
+Let $\eta$ be a direction with $D\rho(\theta)\,\eta = 0$. Then $\rho(\theta + t\eta) - \rho(\theta) = o(t)$. Since $f$ is locally Lipschitz, $f(\theta + t\eta) - f(\theta) = f(\rho(\theta + t\eta)) - f(\rho(\theta)) = o(t)$, so $Df(\theta)\,\eta = 0$. The kernel of $D\rho(\theta)$ has dimension at least $k$, because $k$ rows of $D\rho(\theta)$ are zero.
 \end{proof}
+
+The networks below are locally Lipschitz in their weights. Where an output is not differentiable, for example at the kink of a ReLU, we do not count the input.
 
 We use four moves. None of them changes the outputs.
 \begin{itemize}
@@ -41,7 +43,7 @@ GraphCast & $36{,}727{,}238$ & \cref{app:graphcast} & $d = 512$, $474$ inputs, $
 \end{table}
 
 \begin{proof}[Proof of \cref{thm:many}]\prfanchor{prf:many}
-For every network we apply the moves in the order of the text. All steps are smooth near almost all weights. They fix the stated numbers of entries to $0$, $1$ or $-1$. These are different entries, so \cref{lem:formula} gives the claim. We take the sizes of the publications for GCN (on Cora), GraphSAGE (on Reddit), GAT (on protein graphs), EGNN and GraphCast. For GIN and MPNN we take the default sizes of the public codes, and for SchNet those of the trained models. \Cref{app:graphcast} has the proof for GraphCast.
+For every network we apply the moves in the order of the text. All steps are smooth near almost all weights. They fix the stated numbers of entries to $0$, $1$ or $-1$, and no step changes an entry that an earlier one has fixed. So \cref{lem:formula} gives the claim. We take the sizes of the publications for GCN (on Cora), GraphSAGE (on Reddit), GAT (on protein graphs), EGNN and GraphCast. For GIN and MPNN we take the default sizes of the public codes, and for SchNet those of the trained models. \Cref{app:graphcast} has the proof for GraphCast.
 
 \para{GCN.} This is \eqref{eq:gcn}. \emph{Softmax} on $W_1$ gives $h$ zeros, and there are $h$ \emph{units}.
 
@@ -76,7 +78,7 @@ Here $\psi(r)$ are functions of the distance $r_{vw}$ between two atoms, and all
 \item The rows of $M$ for other elements become $0$: $(Z - E)\,d$ zeros.
 \item Every number of $c_v$ has three factors: a column of $W_t$, a column of $P'_t$ with its entry of $p'_t$, and a row of $B_t$. The first entries of the last two become $1$: $2dT$ ones.
 \item \emph{Basis} for the states: $W_2$ becomes $I$, which are $d^2$ entries.
-\item Add $b'_1$ to the rows of $M$, and set it to $0$. The first interaction sees $W_1$ only through $E$ rows of $MW_1$. So $W_1$ can have zeros in its last $d - E$ rows. This gives $d + (d - E)\,d$ zeros.
+\item Add $b'_1$ to the rows of $M$, and set it to $0$. Only the $E$ rows of $MW_1$ matter in the first interaction. So $W_1$ can have zeros in its last $d - E$ rows. This gives $d + (d - E)\,d$ zeros.
 \item Only $R$ reads the last interaction. So $b'_T$ moves into $\varrho$. Let $R_1$ be the first $d/2$ rows of $R$. Replace $B'_T$ by $[B'_TRR_1^{-1}, \;0]$. This gives $d + d^2/2$ zeros.
 \end{enumerate}
 
@@ -90,7 +92,7 @@ and at last $s\big(\sum_v\big(s(h_vD + \delta)D' + \delta'\big)R + \varrho\big)R
 \item \emph{Basis} for the states: the first $d$ rows of $A_2$ become $I$. \emph{Basis} for the sum over the atoms: $R$ becomes $I$. These are $2d^2$ entries.
 \item Every layer that reads a state has a bias, so all $b'_t$ become $0$: $Td$ zeros.
 \item In the same way we shift the states such that the first element starts with $0$. Then $\mu = 0$, and $M$ needs one row for each of the other $E - 1$ elements. This gives $(Ep + 1 - (E - 1))\,d$ zeros.
-\item The first layer now sees $E - 1$ rows that are not zero. Three blocks of $d$ rows in $A_1$ and $B_1$ read them. Each can have zeros in all but $E - 1$ rows. This gives $3\,(d - E + 1)\,d$ zeros.
+\item The first layer now gets $E - 1$ rows that are not zero. Three blocks of $d$ rows in $A_1$ and $B_1$ read them. Each can have zeros in all but $E - 1$ rows. This gives $3\,(d - E + 1)\,d$ zeros.
 \end{enumerate}
 \end{proof}
 
@@ -104,12 +106,12 @@ x \;\mapsto\; \mathrm{LN}\big(\mathrm{SiLU}(xW + b)\,W' + b'\big)\circ\gamma + \
 \]
 The layer normalization $\mathrm{LN}$ subtracts from a row its mean, and divides it by the square root of its variance plus $10^{-5}$. All blocks write $d = 512$ numbers. Six blocks are in the encoder. They embed the grid nodes, the mesh nodes and the edges from the grid to the mesh, and then update each of them. One block embeds the edges of the mesh. Each of the $16$ steps has a block for the edges and one for the nodes. The decoder has three blocks. Two of them embed and update the edges from the mesh to the grid, and one updates the grid nodes. Two dense layers then give the $227$ outputs.
 
-\para{Parameters that never act.} These are $471\cdot512 = 241{,}152$ numbers for the zero inputs of the mesh nodes, $526{,}336$ for one more block that updates them in the decoder, and $379{,}107$ for two dense layers that read this block. A comment in the code says that the zeros give both embeddings the same capacity. The code does not build the two dense layers. Two of the released files still hold the second one. Without both, the network has $36.3$ million parameters, and the paper reports $36.7$ million.
+\para{Parameters without effect.} These are $471\cdot512 = 241{,}152$ numbers for the zero inputs of the mesh nodes, $526{,}336$ for one more block that updates them in the decoder, and $379{,}107$ for two dense layers that read this block. A comment in the code says that the zeros give both embeddings the same capacity. The code does not build the two dense layers. Two of the released files still hold the second one. Without both, the network has $36.3$ million parameters, and the paper reports $36.7$ million.
 
 \para{States.} Identity skips carry the states of the grid nodes, the mesh nodes and the edges of the mesh, which $3$, $18$ and $16$ blocks write. Five states have a single block that writes them: the embedded and the updated edges in the encoder, the same two in the decoder, and the last messages on the mesh.
 
 \begin{proposition}[GraphCast]\label{prop:graphcast}
-For almost all weights at least $702{,}767$ of the parameters that act are redundant.
+For almost all weights at least $702{,}767$ of the parameters with an effect are redundant.
 \end{proposition}
 
 \begin{proof}
@@ -117,7 +119,7 @@ We apply \cref{lem:formula} to these steps.
 \begin{enumerate}
 \item \emph{Gains.} For each of the eight states and each of its $d$ numbers, take the largest gain of the blocks that write it. Divide the gains and offsets of these blocks by it, and multiply the weights that read this number by it. This gives $8d = 4{,}096$ ones.
 \item \emph{Rotations.} Let $G$ be an orthogonal matrix that keeps the row of ones. Then $\mathrm{LN}(yG) = \mathrm{LN}(y)\,G$. In the five states with a single block, all gains are $1$ after the first step. Replace $W'$, $b'$ and $\beta$ of this block by $W'G$, $b'G$ and $\beta G$, and the matrices that read the state by $G^{-1}$ times them. These matrices $G$ have $(d-1)(d-2)/2$ degrees of freedom. A QR factorization chooses $G$ such that $W'$ has as many zeros after the next step. This gives $5\cdot130{,}305 = 651{,}525$ zeros.
-\item \emph{Common shift.} The normalization does not see a common shift of all entries. Subtract the last column of $W'$ from all its columns, and the last entry of $b'$ from all entries. This gives $42\,(d + 1) = 21{,}546$ zeros.
+\item \emph{Common shift.} The normalization gives the same result if one number is added to all entries. Subtract the last column of $W'$ from all its columns, and the last entry of $b'$ from all entries. This gives $42\,(d + 1) = 21{,}546$ zeros.
 \item \emph{Offsets.} The biases of the layers that read a state take up its offset $\beta$, which becomes $0$. This does not work if a layer reads a sum over a varying number of edges. Then we use that the entries of $\mathrm{LN}(y)$ add up to $0$: adding $\gamma_i^{-1}c$ to row $i$ of the matrix that reads the sum, for all $i$, changes nothing but the part of $\beta$. With a suitable row $c$, the offset $\beta$ becomes a row with a single $1$ and zeros. Other layers that read the same state take up the difference in their biases. In both cases $d$ entries are fixed for every block, together $42d = 21{,}504$.
 \item \emph{First readers.} Eight other matrices read a state behind a single block. The same rule sets one of their rows to $0$, which gives $8d = 4{,}096$ zeros.
 \end{enumerate}
@@ -129,7 +131,7 @@ The sum is $702{,}767$. The scripts apply these steps and check that all fixed e
 \renewcommand{\arraystretch}{1.1}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-\textbf{Released model} & \textbf{Parameters} & \textbf{Never act} & \textbf{Redundant} & \textbf{Share} & \textbf{Change} \\
+\textbf{Released model} & \textbf{Parameters} & \textbf{No effect} & \textbf{Redundant} & \textbf{Share} & \textbf{Change} \\
 \midrule
 GraphCast & $36{,}464{,}582$ & $883{,}939$ & $1{,}586{,}706$ & $4.4$\% & $5\cdot10^{-12}$ \\
 GraphCast\_operational & $36{,}019{,}878$ & $661{,}587$ & $1{,}364{,}354$ & $3.8$\% & $4\cdot10^{-12}$ \\
@@ -142,7 +144,7 @@ GraphCast\_small & $35{,}979{,}347$ & $620{,}032$ & $1{,}322{,}799$ & $3.7$\% & 
 
 \para{Released files.} We applied the steps to the three released files, on a small globe with random inputs (\cref{tab:released}).
 
-\para{The random start.} \Citet{lam2023graphcast} train with AdamW and a weight decay of $0.1$. The step size grows to $10^{-3}$ in $1{,}000$ updates, falls to $0$ along a half-cosine in $299{,}000$, and is $3\cdot10^{-7}$ in the last $11{,}000$. The product of the factors $1 - 0.1\cdot\text{(step size)}$ is $3.06\cdot10^{-7}$. The code starts a matrix with $m$ inputs with normal random numbers of standard deviation $1/\sqrt m$, cut at two standard deviations. \Cref{tab:start} compares the products with the released file. The biases of these layers are exactly $0$ and their gains exactly $1$, as at the start.
+\para{The initialization.} \Citet{lam2023graphcast} train with AdamW and a weight decay of $0.1$. The step size grows to $10^{-3}$ in $1{,}000$ updates, falls to $0$ along a half-cosine in $299{,}000$, and is $3\cdot10^{-7}$ in the last $11{,}000$. The product of the factors $1 - 0.1\cdot\text{(step size)}$ is $3.06\cdot10^{-7}$. The code starts a matrix with $m$ inputs with normal random numbers of standard deviation $1/\sqrt m$, cut at two standard deviations. \Cref{tab:start} compares the products with the released file. The biases of these layers are exactly $0$ and their gains exactly $1$, as in the initialization.
 
 \begin{table}[h]
 \centering\small
@@ -159,11 +161,11 @@ Last update, second matrix & $262{,}144$ & $1.190$ & $1.188$ & $2.702$ & $2.701$
 Output layer of the mesh & $116{,}224$ & $1.188$ & $1.188$ & $2.702$ & $2.701$ \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Numbers that never act, in the released file of GraphCast,} in units of $10^{-8}$. ``Expected'': the random start times the weight decay of the whole training.}
+\caption{\textbf{Numbers without effect, in the released file of GraphCast,} in units of $10^{-8}$. ``Expected'': the initialization times the weight decay of the whole training.}
 \label{tab:start}
 \end{table}
 
-\para{The forecast.} We ran the public code of GraphCast\_small, in 32 bit, on the example that comes with it. This is the weather of 1 January 2022 in the data set ERA5 \citep{hersbach2020era5} on a grid of $1$ degree. We ran it with the released parameters, with standard normal random numbers in the $620{,}032$ parameters that never act, and with all redundant parameters fixed (\cref{tab:forecast}).
+\para{The forecast.} We ran the public code of GraphCast\_small, in 32 bit, on the example that comes with it. This is the weather of 1 January 2022 in the data set ERA5 \citep{hersbach2020era5} on a grid of $1$ degree. We ran it with the released parameters, with standard normal random numbers in the $620{,}032$ parameters without effect, and with all redundant parameters fixed (\cref{tab:forecast}).
 
 \begin{table}[h]
 \centering\small
@@ -180,9 +182,87 @@ Pressure at sea level (Pa) & $277$ & $41$ & $0$ & $8\cdot10^{-3}$ \\
 Temperature, all levels (K) & $1.48$ & $0.45$ & $0$ & $6\cdot10^{-5}$ \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{A forecast for six hours later.} The first two columns are root mean squares over the globe. ``Random'': random numbers in the parameters that never act. ``Fixed'': all redundant parameters fixed.}
+\caption{\textbf{A forecast for six hours later.} The first two columns are root mean squares over the globe. ``Random'': random numbers in the parameters without effect. ``Fixed'': all redundant parameters fixed.}
 \label{tab:forecast}
 \end{table}
+
+\section{Networks for fraud, stocks and supply chains}\label{app:economy}
+
+We take the sizes of the publications for xFraud and the GCN for Bitcoin, those of the released file for Morpheus, and the settings of the public codes for the others. SC-TGN has its size for the synthetic data with $169$ nodes. The layers are those of the public codes. In the four moves of \cref{app:networks}, a \emph{unit} can also stand in front of a leaky ReLU $\varphi$.
+
+\begin{proof}[Proof of \cref{thm:economy}]\prfanchor{prf:economy}
+As for \cref{thm:many}, we give steps that keep the outputs and are smooth near almost all weights. Each of them fixes new entries and leaves the earlier ones as they are, and then \cref{lem:formula} gives the claim. ``For almost all weights'' also means that the square blocks that we invert are invertible.
+
+\para{xFraud.} The graph has $T = 5$ types of nodes and $E = 9$ types of edges, among them the edge from a node to itself. Each of $L = 6$ layers has a table with a row $n_\tau$ for every type of node and one with a row $m_\varepsilon$ for every type of edge. A layer reads states $s_v \in \R^a$. In the first one they are the features $x_v$, with $a = F = 480$, and later $a = d = 400$. Let $z_v = s_v + n_{\tau(v)}$, and $z_{wv} = z_w + m_{\varepsilon(w,v)}$ for an edge from $w$ to $v$. Head $j$ of $H = 8$ heads computes
+\[
+\sum_w \alpha^j_{wv}\,z_{wv}V_j, \qquad \alpha^j_{wv} \propto \exp\big(\varphi(z_vQ_jq_j + z_{wv}K_jk_j)\big), \qquad \sum_w\alpha^j_{wv} = 1,
+\]
+with $V_j, Q_j, K_j \in \R^{a\times d/H}$ and columns $q_j, k_j$. The next state is $\mathrm{ReLU}\big(\mathrm{LN}(y_v + b)\circ\gamma + \beta\big)$, where $y_v$ has the numbers of all heads. The output for two classes is $\mathrm{softmax}\big(\mathrm{ReLU}(\mathrm{LN}([x_v, \tanh s_v]\,U + u)\circ\gamma' + \beta')\,R + r\big)$.
+\begin{enumerate}
+\item The first column of $Q_j$ becomes $Q_jq_j$, its other columns $0$, and $q_j$ a column with a single $1$. The same for $K_j$ and $k_j$. This fixes $2\,(a(d - H) + d)$ entries in a layer.
+\item Let $\hat Q, \hat K \in \R^{a\times H}$ have the columns $Q_jq_j$ and $K_jk_j$, and let $V = [V_1, \dots, V_H]$. Take rows $t, g \in \R^a$ with $t\hat Q + g\hat K = 0$. Add $t$ to every $n_\tau$ and $g - t$ to every $m_\varepsilon$, and subtract $gV$ from $b$. Every score and every $y_v + b$ stays the same. We choose $t = -n_1$, and $g$ such that $m_1$ becomes $0$ except for its first $H$ entries. This gives $2a - H$ zeros in a layer.
+\item In the first layer $a > d + 2H$. A row that is orthogonal to the columns of $V$, $\hat Q$ and $\hat K$ can be added to any $n_\tau$, and one that is orthogonal to those of $V$ and $\hat K$ to any $m_\varepsilon$. This gives $(T - 1)(a - d - 2H) + (E - 1)(a - d - H)$ zeros.
+\item A normalization gives the same result if one number is added to all entries of its input. So we can subtract the last entry of $b$ from all of them, and the last column of $[U; u]$ from all columns. This gives $L$ and $F + d + 1$ zeros.
+\item Dividing by the absolute value of $\gamma$ gives $(L - 1)\,d$ ones up to sign in front of layers $2$ to $L$, where $\hat Q$, $\hat K$, $V$ and the tables take up the factors, and $d$ more in $\gamma'$. \emph{Softmax} gives $d + 1$ zeros.
+\end{enumerate}
+
+\para{Morpheus.} A payment $p$ has $f = 111$ features $x_p$, one client and one shop. The $861$ clients and $482$ shops start with one trained number each. A layer computes
+\begin{gather*}
+c' = \bar x_cA_1 + cA_2 + a, \qquad m' = \bar x_mB_1 + mB_2 + b, \\
+x_p' = (c_pC_1 + x_pC_2 + c_0) + (m_pD_1 + x_pD_2 + d_0),
+\end{gather*}
+where $c_p$ and $m_p$ belong to the client and the shop of $p$, and $\bar x_c$ and $\bar x_m$ are means over their payments. Two layers with $h = 64$ numbers and a leaky ReLU between them compute $x''$, and the outputs are $x''$ and $x''R + r$ with $R \in \R^{h\times2}$. In the second layer, $A_1, A_2, a, B_1, B_2, b$ have no effect, and these are $4h^2 + 2h$ numbers. Moving $D_2$ and $d_0$ into $C_2$ and $c_0$ gives $(f + 1)h + (h + 1)h$ zeros. In each of the two tables of starting numbers, a shift and a factor make one entry $0$ and one $\pm1$, which gives $4$. At last there are $3h$ \emph{units} behind the first layer.
+
+\para{Multi-GIN.} A payment has $e = 6$ features. The payment states $p^+$ and $p^-$, for messages along and against the payments, start as affine functions of them with $h = 66$ numbers. The account states start with $\mu_vn_1 + n_0$, where $\mu_v \in \{0, 1\}$ marks the accounts of the payments that the network has to classify. The code has a row for one more feature, which it normalizes to $0$. In each of $L = 2$ layers both directions compute
+\begin{gather*}
+g_v^{\pm} = \mathrm{ReLU}\Big(\big(s_v + \textstyle\sum\mathrm{ReLU}(s_w + p^{\pm}P^{\pm} + \pi^{\pm})\big)A^{\pm} + a^{\pm}\Big)B^{\pm} + b^{\pm}, \\
+s_v \leftarrow \tfrac12\big(s_v + \mathrm{ReLU}(\mathrm{BN}(\tfrac12(g_v^+ + g_v^-)))\big), \\
+p^{\pm} \leftarrow p^{\pm} + \tfrac12\big(\mathrm{ReLU}([s_w, s_v, p^{\pm}]\,C^{\pm} + c^{\pm})D^{\pm} + d^{\pm}\big),
+\end{gather*}
+with a batch normalization $\mathrm{BN}$ as in GIN. For $+$ a payment goes from $w$ to $v$, and for $-$ from $v$ to $w$. The sum runs over these payments, and the third line uses the new account states. An output network with $m_1 = 50$ and $m_2 = 25$ ReLU units and a softmax for two classes reads $[\mathrm{ReLU}(s_w), \mathrm{ReLU}(s_v), p^{\pm}]$ for each direction, and only the one for $p^+$ is used.
+\begin{enumerate}
+\item These have no effect: the row for the normalized feature, the last $C^-$, $c^-$, $D^-$, $d^-$, and the output network for $p^-$. They are $h + (4h + 2)\,h + (3h + 1)\,m_1 + (m_1 + 1)\,m_2 + 2(m_2 + 1)$ numbers.
+\item As for GIN, the gains become $1$ and the offsets $0$, and $b^-$ moves into $b^+$: $3hL$ entries.
+\item Divide the account states by the absolute values of $n_0$, which gives $h$ entries $\pm1$. The matrices $B^{\pm}$ and $b^+$ take up this factor, so that the gains stay $1$.
+\item The biases of the payment states move into the $\pi$, $c$ and the output network: $(L + 1)\,h$ zeros for $p^+$ and $Lh$ for $p^-$.
+\item \emph{Basis} for $p^+$ and $p^-$: the $P^{\pm}$ of layer 2 become $I$, which are $2h^2$ entries. In layer 1 the rank of $p^{\pm}$ is $e < h$. So $P^{\pm}$ and the last $h$ rows of $C^{\pm}$ can have zeros in all but $e$ rows, which gives $4h(h - e)$ zeros.
+\item The last $D^+$ is read only by $m_1 < h$ units. So $h - m_1$ of its columns can be $0$, which gives $h(h - m_1)$ zeros.
+\item There are $2hL$ \emph{units} with weights $A^{\pm}$, $h(2L - 1)$ with weights $C^{\pm}$, and $m_1 + m_2$ in the output network. \emph{Softmax} gives $m_2 + 1$ zeros.
+\end{enumerate}
+
+\para{NEXUS.} The $F = 378$ features of a product are $uB + \kappa$ with $k = 198$ free numbers $u$. This is an R-GCN with $R = 4$ types of edges. From $s_v = x_vA + a$ it computes twice
+\[
+s_v \leftarrow \mathrm{GELU}\big(\mathrm{LN}\big(\textstyle\sum_r\bar s_{r,v}W_r + s_vW + s_vW' + b\big)\circ\gamma + \beta\big),
+\]
+where $\bar s_{r,v}$ is the mean over the neighbors of type $r$, and $W'$ belongs to the edge from $v$ to itself. All states have $d = 256$ numbers. The output is $\mathrm{GELU}(\mathrm{LN}(s_vU + u)\circ\gamma' + \beta')\,R + r$ with $U \in \R^{d\times m}$, $m = 64$ and $R \in \R^{m\times1}$.
+\begin{enumerate}
+\item $W'$ moves into $W$: $2d^2$ zeros.
+\item The first state is $[u, 1]\,Z$ for a matrix $Z$ with $k + 1 \le d$ rows. We give $A$ and $a$ fixed values with $x_vA + a = [u, 1, 0]$, and replace the matrices $W_r$ and $W$ of layer 1 by $Z$ times them with $d - k - 1$ rows of zeros below. Their bias moves into row $k + 1$ of $W$. This gives $(F + 1)d + (R + 1)(d - k - 1)d + d$ fixed entries.
+\item As for xFraud, the last columns in front of the normalizations become $0$. This gives $(R + 1)(k + 1)$ zeros in layer 1, $(R + 1)d + 1$ in layer 2, and $d + 1$ in $U$ and $u$.
+\end{enumerate}
+The features are four daily series over $14$ days, their means and standard deviations over a week, their values $7$ and $14$ days earlier, and the day of the week. Which of them determine the others is a property of this code and not of the data. To find it, we applied the code to random series. The other $180$ features are then affine functions of $198$, up to rounding, with the same coefficients for all windows.
+
+\para{RSR.} For stocks $i$ and $j$ with states $s_i, s_j \in \R^{64}$ and $43$ numbers $\rho_{ij}$ for their relations the code computes
+\[
+\omega_{ij} = \varphi(s_ih + h_0) + \varphi(s_jt + t_0) + \varphi(\rho_{ij}w + w_0), \qquad \sigma_{ij} = \frac{\exp\omega_{ij}}{\sum_{i'}\exp\omega_{i'j}},
+\]
+where $i'$ runs over the stocks that are related to $j$, and then the score $\varphi([s_i, \sum_j\sigma_{ij}s_j]\,o + o_0)$. The term with $t$ and $t_0$ depends only on $j$, so it cancels. These are $65$ numbers, and nothing else uses them. In the formula of the paper a single activation stands around the sum, and then nothing cancels.
+
+\para{GDES.} The features $x_i \in \R^F$ of a firm, $F = 3584$, become $(x_i\circ\gamma + \beta)W + w$ with $d = 512$ numbers. Two layers $s \mapsto \varphi(SsW_l + b_l)$ with a weighted sum $S$ over the customers give a state $f_i$, and the same layers with the sum over the suppliers give $g_i$. The features of the place become $y_iV + v$. The score is the cosine between $f_i$ and $g_j$ divided by the cosine between the two places. The output subtracts it from the sum of a given number and one of $4{,}096$ trained numbers, one for each place in a batch. The gains become $1$ and the offsets $0$ ($2F$ entries). \emph{Basis} gives $W_1 = I$ ($d^2$). There are $d$ \emph{units} behind $b_1$, and the columns of $W$ and the entries of $w$ take up their factors, so that $W_1$ stays $I$. The cosines stay the same under a factor of $W_2$ and $b_2$, a factor of $V$ and $v$, and a rotation of the places. This gives $2 + d(d - 1)/2$ entries.
+
+\para{SC-TGN.} Every node has a memory of $d = 500$ numbers with trained starting values. For a transaction, the three memories of supplier, buyer and product, $m = 1$ amount and $T = 100$ functions $\cos(\omega_it + \phi_i)$ of the time $t$ form a row with $D = 3d + m + T$ numbers. Three networks $z \mapsto \mathrm{ReLU}(\mathrm{LN}(zW_k + b_k)\circ\gamma_k + \beta_k)$ with $W_k \in \R^{D\times D}$ turn it into messages to the three nodes. A gated unit updates the memory of a node with the mean of all messages to it. Each of its two gates and its candidate have a bias for the message and one for the memory, as in PyTorch. Two attention layers with scaled dot products follow, each with two heads of $h = 250$ numbers, together $q = 500$. The queries, keys, values and a skip are affine functions of the states, each with its own matrix. The amount and the $T$ functions of the time of an edge form a row $e$, and both its key and its value add $eE$ with a matrix $E$. Between the layers are a batch normalization and a ReLU. Two networks with $q$ ReLU units and one output each read the states of supplier, buyer and product.
+\begin{enumerate}
+\item The last columns of the $W_k$ and the last entries of the $b_k$ become $0$, as before: $3(D + 1)$ zeros. The gated unit reads the mean of messages from all three networks, so these share one scale for every unit: $D$ entries.
+\item In both gates the two biases are added to each other: $2d$ zeros. A bias of the keys adds the same number to all scores of a node, so it can be $0$: $2q$ zeros.
+\item In this step and the next one, factors or a matrix $G$ go into the values of a layer. Since $E$ also writes the keys, the matrix of the keys takes the same $G$, and the queries take $G^{-\top}$, so that all scores stay the same. Gains and offsets of the batch normalization give $2q$ entries, and there are $q$ \emph{units} behind it.
+\item \emph{Basis} for each head of the last state: a block of the skip becomes $I$, which gives $2h^2$ entries. The bias of this skip moves into the two output networks, which gives $q$ zeros, and these networks have $2q$ \emph{units}.
+\item In each of the four heads, multiply the keys by a matrix $G$ with $EG = E$ and the queries by $G^{-\top}$. Since $h > m + T$, these $G$ have $h(h - m - T)$ degrees of freedom, and fix as many entries of the key matrix.
+\end{enumerate}
+
+\para{The other two.} The GCN for Bitcoin is \eqref{eq:gcn} with $F = 166$, $h = 100$ and $C = 2$, so $2h$ parameters are redundant. The messages of the metamodel have $80$ inputs and go through five layers of $128$ ReLU \emph{units}. Only a matrix reads their sum.
+\end{proof}
+
+\para{The released Morpheus network.} The code draws the matrices uniformly from $[-b, b]$ with $b = 0.3062$. In the four matrices of the last layer without effect, the largest entry is still between $0.3060$ and $0.3062$. In the trained matrices of this layer it is between $0.33$ and $0.41$.
 
 \section{Networks for one graph}\label{app:one}
 
@@ -244,6 +324,8 @@ GCNII, $32$ layers with $256$ units & Citeseer & $3{,}046{,}918$ & $16{,}635$ & 
 \addlinespace[2pt]
 GCNII, $16$ layers with $256$ units & Pubmed & $1{,}177{,}603$ & $39{,}434$ & $1{,}138{,}169$ & $97$\% \\
 \addlinespace[2pt]
+GCN, $76$ units & countries & $3{,}272$ & $333$ & $2{,}939$ & $90$\% \\
+\addlinespace[2pt]
 R-GCN, $16$ units & AIFB & $12{,}068{,}784$ & $24{,}855$ & $12{,}043{,}929$ & $99.8$\% \\
 R-GCN, $16$ units, $30$ bases & MUTAG & $11{,}352{,}900$ & $23{,}644$ & $11{,}329{,}256$ & $99.8$\% \\
 R-GCN, $16$ units, $40$ bases & BGS & $213{,}678{,}640$ & $333{,}845$ & $213{,}344{,}795$ & $99.8$\% \\
@@ -260,7 +342,7 @@ R-GCN, $10$ units, $40$ bases & AM & $666{,}731{,}360$ & $16{,}667{,}640$ & $650
 
 \section{Numerical checks}\label{app:numerics}
 
-\para{Nothing else is redundant in small networks.} We built $31$ small networks from the public codes, with random weights (\cref{tab:numerics}). Their inputs are random graphs with more outputs than parameters. We computed the Jacobian by automatic differentiation in double precision and divided its columns by their norms. For ReLU networks, some random weights leave a unit without effect, and then the rank is smaller. We took the largest rank of up to twelve random starts. The number of redundant parameters is the counted one in all networks. The singular values below the rank are at most $3\cdot10^{-16}$ of the largest one, and those above are at least $2\cdot10^{-12}$.
+\para{Nothing else is redundant in small networks.} We built $59$ small networks from the public codes, with random weights (\cref{tab:numerics}). Three of the five versions of Multi-GIN send messages only along the payments. The inputs are random graphs with more outputs than parameters. We computed the Jacobian by automatic differentiation in double precision and divided its columns by their norms. For ReLU networks, some random weights leave a unit without effect, and then the rank is smaller. We took the largest rank of up to sixty random starts. The number of redundant parameters is the counted one in all networks. The singular values below the rank are at most $4\cdot10^{-16}$ of the largest one, and those above are at least $2\cdot10^{-12}$.
 
 \begin{table}[h]
 \centering\small
@@ -280,9 +362,18 @@ SchNet & $225$ to $433$ & $4$ of $4$ & $5$ of $5$ & $3\cdot10^{-13}$ \\
 EGNN & $335$ to $674$ & $3$ of $3$ & $4$ of $4$ & $3\cdot10^{-14}$ \\
 GraphCast & $1{,}132$ to $2{,}248$ & $4$ of $4$ & $4$ of $4$ & $7\cdot10^{-14}$ \\
 Gated graph network, R-GCN, GCNII & $80$ to $226$ & $6$ of $6$ & $6$ of $6$ & $4\cdot10^{-15}$ \\
+\addlinespace[2pt]
+xFraud & $265$ to $402$ & $4$ of $4$ & $5$ of $5$ & $6\cdot10^{-15}$ \\
+Morpheus & $95$ to $244$ & $3$ of $3$ & $4$ of $4$ & $8\cdot10^{-16}$ \\
+Multi-GIN & $165$ to $471$ & $5$ of $5$ & $6$ of $6$ & $5\cdot10^{-14}$ \\
+NEXUS & $253$ to $395$ & $3$ of $3$ & $4$ of $4$ & $8\cdot10^{-15}$ \\
+RSR, graph part & $20$ to $30$ & $3$ of $3$ & $4$ of $4$ & $2\cdot10^{-16}$ \\
+GDES & $60$ to $117$ & $4$ of $4$ & $5$ of $5$ & $2\cdot10^{-14}$ \\
+SC-TGN & $690$ to $1{,}196$ & $3$ of $3$ & $4$ of $4$ & $1\cdot10^{-10}$ \\
+Metamodel, messages & $81$ to $175$ & $3$ of $3$ & $4$ of $4$ & $8\cdot10^{-16}$ \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Small networks and networks with random weights.} ``Correct'' means that the formula fixes the counted number of entries. It includes the networks of \cref{tab:formulas} at full size. ``Change'' is the largest change of an output, relative to the largest output.}
+\caption{\textbf{Small networks and networks with random weights.} ``Correct'' means that the formula fixes the counted number of entries. It includes the networks of \cref{tab:formulas,tab:economy} at full size. ``Change'' is the largest change of an output, relative to the largest output.}
 \label{tab:numerics}
 \end{table}
 
