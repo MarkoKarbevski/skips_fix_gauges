@@ -75,7 +75,7 @@ This is an extreme case, but many networks could do with fewer parameters. Two n
 \item \textbf{On a single graph, most parameters are often redundant,} up to $99.8$ percent. We can then replace a graph convolutional network by a table with a few numbers for every node, and on some graphs by a linear model (\cref{sec:one}).
 \end{itemize}
 
-We prove these counts, and we also removed the redundant parameters from released GraphCast, SchNet and Morpheus models. Their outputs stay the same up to rounding.
+We prove these counts, and the proofs are formalized in Lean~4 (\cref{app:lean}). We also removed the redundant parameters from released GraphCast, SchNet and Morpheus models. Their outputs stay the same up to rounding.
 
 \section{What can be redundant}\label{sec:reasons}
 

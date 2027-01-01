@@ -380,3 +380,9 @@ Metamodel, messages & $81$ to $175$ & $3$ of $3$ & $4$ of $4$ & $8\cdot10^{-16}$
 \para{Trained SchNet models.} We read the numbers of the $12$ published files without running code from them, and computed the energies of $400$ random molecules of QM9 in double precision. In the model for the energy at $0$ K, the $95$ rows of the table for other elements have the standard deviation $1.003$. The training starts from $1$.
 
 \para{Scripts.} The scripts and their outputs are in the folder \texttt{checks} beside this paper in the repository \url{https://github.com/MarkoKarbevski/skips_fix_gauges}.
+
+\section{Formalization in Lean}\label{app:lean}
+
+{\emergencystretch=2em The theorems, \cref{lem:formula} and \cref{prop:graphcast} are stated and proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. This includes the definitions of all seventeen networks, and their numbers of parameters and of redundant parameters at the sizes of \cref{tab:formulas,tab:economy}. Every proof is complete, and the library uses no axiom beyond the three of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). No result of the literature is taken as a hypothesis. The library is the folder \texttt{GraphNets} at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}, and its file \texttt{STATEMENTS.md} puts every statement of this paper beside its Lean statement.\par}
+
+\para{The proofs} use the steps of \cref{app:networks,app:graphcast,app:economy}, but without \cref{lem:formula}. They follow every step as a curve of parameters along which all outputs stay the same. The derivative of such a curve lies in the kernel of the Jacobian, and the proofs count the independent ones. For MPNN and the metamodel, the parts of the network that we do not reduce are arbitrary functions in Lean.
