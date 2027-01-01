@@ -41,3 +41,9 @@ name = "NanoRecord"
 # `lake build LSTM`.
 [[lean_lib]]
 name = "LSTM"
+
+# The paper on graph neural networks (`paper docs/in_progress/gnn_abstract`).
+# It imports two parts of `SkipsLean`; nothing in `SkipsLean` imports it. Build it with
+# `lake build GraphNets`.
+[[lean_lib]]
+name = "GraphNets"
