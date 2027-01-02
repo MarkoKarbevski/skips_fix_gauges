@@ -1,0 +1,16 @@
+selection held fixed against selection made anew (largest relative error, share of the inputs compared):
+  top-2, with skips, none: 3e-10, 1.0000
+  top-2, with skips, rms1e-5: 7e-08, 1.0000
+routing | normalization | skips | formula | ranks in the draws | smallest gap in decades | fewest tokens of an expert
+top-2 | none | no | [440] | [440] | 2.8 | 157 | 20 of 20 agree
+top-2 | none | yes | [504] | [504] | 10.9 | 986 | 20 of 20 agree
+top-2 | rms1e-5 | no | [490] | [490] | 7.9 | 161 | 20 of 20 agree
+top-2 | rms1e-5 | yes | [514] | [514] | 10.0 | 1215 | 20 of 20 agree
+top-1 | none | no | [440] | [440] | 5.7 | 129 | 5 of 5 agree
+top-1 | none | yes | [504] | [504] | 10.8 | 133 | 5 of 5 agree
+top-1 | rms1e-5 | no | [490] | [490] | 8.7 | 125 | 5 of 5 agree
+top-1 | rms1e-5 | yes | [514] | [514] | 10.3 | 132 | 5 of 5 agree
+all | none | no | [440] | [440] | 6.4 | 3000 | 5 of 5 agree
+all | none | yes | [504] | [504] | 11.1 | 3000 | 5 of 5 agree
+all | rms1e-5 | no | [490] | [490] | 9.2 | 3000 | 5 of 5 agree
+all | rms1e-5 | yes | [514] | [514] | 10.3 | 3000 | 5 of 5 agree
