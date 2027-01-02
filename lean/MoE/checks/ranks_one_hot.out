@@ -1,0 +1,58 @@
+experts, k, gates | normalization | skips | softmax at the end | seed | Params, formula, rank | singular values at and after the formula | experts used in the two layers
+3, 3, softmax over all | none | yes | no | 1 | 512, 432, 432 | 3e-04, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | none | yes | no | 2 | 512, 432, 432 | 5e-05, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | none | yes | yes | 1 | 512, 428, 428 | 3e-04, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | none | yes | yes | 2 | 512, 428, 428 | 6e-05, 4e-16 | 3, 3 | agrees
+3, 3, softmax over all | none | no | no | 1 | 512, 368, 368 | 2e-07, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | none | no | no | 2 | 512, 368, 368 | 7e-08, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | none | no | yes | 1 | 512, 364, 364 | 2e-07, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | none | no | yes | 2 | 512, 364, 364 | 9e-08, 1e-16 | 3, 3 | agrees
+3, 3, softmax over all | RMSNorm | yes | no | 1 | 512, 442, 442 | 1e-03, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | RMSNorm | yes | no | 2 | 512, 442, 442 | 3e-04, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | RMSNorm | yes | yes | 1 | 512, 438, 438 | 8e-04, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | RMSNorm | yes | yes | 2 | 512, 438, 438 | 3e-04, 2e-16 | 3, 3 | agrees
+3, 3, softmax over all | RMSNorm | no | no | 1 | 512, 408, 408 | 3e-05, 3e-16 | 3, 3 | agrees
+3, 3, softmax over all | RMSNorm | no | no | 2 | 512, 408, 408 | 4e-05, 3e-16 | 3, 3 | agrees
+3, 3, softmax over all | RMSNorm | no | yes | 1 | 512, 404, 404 | 3e-05, 3e-16 | 3, 3 | agrees
+3, 3, softmax over all | RMSNorm | no | yes | 2 | 512, 404, 404 | 3e-05, 2e-16 | 3, 3 | agrees
+3, 3, normalized sigmoids | none | yes | no | 1 | 512, 440, 440 | 2e-04, 2e-16 | 3, 3 | agrees
+3, 3, normalized sigmoids | none | yes | no | 2 | 512, 440, 440 | 4e-05, 1e-16 | 3, 3 | agrees
+3, 3, normalized sigmoids | none | no | no | 1 | 512, 376, 376 | 8e-08, 3e-16 | 3, 3 | agrees
+3, 3, normalized sigmoids | none | no | no | 2 | 512, 376, 376 | 4e-08, 2e-16 | 3, 3 | agrees
+3, 3, normalized sigmoids | RMSNorm | yes | no | 1 | 512, 450, 450 | 1e-03, 2e-16 | 3, 3 | agrees
+3, 3, normalized sigmoids | RMSNorm | yes | no | 2 | 512, 450, 450 | 3e-04, 1e-16 | 3, 3 | agrees
+3, 3, normalized sigmoids | RMSNorm | no | no | 1 | 512, 416, 416 | 2e-05, 2e-16 | 3, 3 | agrees
+3, 3, normalized sigmoids | RMSNorm | no | no | 2 | 512, 416, 416 | 3e-05, 2e-16 | 3, 3 | agrees
+5, 2, softmax over the selected | none | yes | no | 1 | 720, 624, 624 | 4e-05, 1e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | none | yes | no | 2 | 720, 624, 624 | 8e-05, 2e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | none | yes | yes | 1 | 720, 620, 620 | 3e-05, 2e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | none | yes | yes | 2 | 720, 620, 620 | 7e-05, 2e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | none | no | no | 1 | 720, 560, 560 | 1e-07, 3e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | none | no | no | 2 | 720, 560, 560 | 2e-06, 3e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | none | no | yes | 1 | 720, 556, 556 | 1e-07, 3e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | none | no | yes | 2 | 720, 556, 556 | 2e-06, 5e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | RMSNorm | yes | no | 1 | 720, 634, 634 | 1e-04, 2e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | RMSNorm | yes | no | 2 | 720, 634, 634 | 2e-04, 2e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | RMSNorm | yes | yes | 1 | 720, 630, 630 | 2e-04, 1e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | RMSNorm | yes | yes | 2 | 720, 630, 630 | 2e-04, 2e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | RMSNorm | no | no | 1 | 720, 600, 600 | 2e-05, 3e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | RMSNorm | no | no | 2 | 720, 600, 600 | 1e-05, 2e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | RMSNorm | no | yes | 1 | 720, 596, 596 | 2e-05, 2e-16 | 5, 5 | agrees
+5, 2, softmax over the selected | RMSNorm | no | yes | 2 | 720, 596, 596 | 1e-05, 2e-16 | 5, 5 | agrees
+5, 2, softmax over all | none | yes | no | 1 | 720, 624, 624 | 3e-05, 1e-16 | 5, 5 | agrees
+5, 2, softmax over all | none | yes | no | 2 | 720, 624, 624 | 8e-05, 2e-16 | 5, 5 | agrees
+5, 2, softmax over all | none | no | no | 1 | 720, 560, 560 | 4e-08, 3e-16 | 5, 5 | agrees
+5, 2, softmax over all | none | no | no | 2 | 720, 560, 560 | 5e-07, 2e-16 | 5, 5 | agrees
+5, 2, softmax over all | RMSNorm | yes | no | 1 | 720, 634, 634 | 2e-04, 2e-16 | 5, 5 | agrees
+5, 2, softmax over all | RMSNorm | yes | no | 2 | 720, 634, 634 | 1e-04, 2e-16 | 5, 5 | agrees
+5, 2, softmax over all | RMSNorm | no | no | 1 | 720, 600, 600 | 2e-05, 2e-16 | 5, 5 | agrees
+5, 2, softmax over all | RMSNorm | no | no | 2 | 720, 600, 600 | 1e-05, 2e-16 | 5, 5 | agrees
+5, 2, normalized sigmoids | none | yes | no | 1 | 720, 632, 632 | 2e-05, 1e-16 | 5, 5 | agrees
+5, 2, normalized sigmoids | none | yes | no | 2 | 720, 632, 632 | 1e-04, 2e-16 | 5, 5 | agrees
+5, 2, normalized sigmoids | none | no | no | 1 | 720, 568, 568 | 6e-08, 2e-16 | 5, 5 | agrees
+5, 2, normalized sigmoids | none | no | no | 2 | 720, 568, 568 | 2e-06, 3e-16 | 5, 5 | agrees
+5, 2, normalized sigmoids | RMSNorm | yes | no | 1 | 720, 642, 642 | 1e-04, 2e-16 | 5, 5 | agrees
+5, 2, normalized sigmoids | RMSNorm | yes | no | 2 | 720, 642, 642 | 3e-04, 2e-16 | 5, 5 | agrees
+5, 2, normalized sigmoids | RMSNorm | no | no | 1 | 720, 608, 608 | 2e-05, 2e-16 | 5, 5 | agrees
+5, 2, normalized sigmoids | RMSNorm | no | no | 2 | 720, 608, 608 | 1e-05, 2e-16 | 5, 5 | agrees
+56 of 56 ranks agree with the formulas

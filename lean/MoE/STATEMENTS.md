@@ -63,7 +63,8 @@ in its scope, MLP layers and, with skips, latent attention.
 
 On sequences of words without ties, the functional dimension is at most these values
 (`ae_funDimOn_words_moe_le`, `ae_funDimOn_words_moe_skipless_le`, `TopKWords.lean`). That it attains them is
-not proved for top-`k` routing.
+not proved for top-`k` routing. In `checks/ranks_one_hot.py` it does in all 32 top-`k` networks that are
+computed.
 
 ## Definitions
 
