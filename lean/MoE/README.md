@@ -36,6 +36,8 @@ in the router, dropout, and limits on the number of tokens per expert.
   per layer, every set of `k` experts is selected at some input, for almost all weights.
 - `Training.lean`: **training has the functional dimension of inference**, since the selections are constant
   near an input without ties.
+- `Gain.lean`: **the skips add at least `L dim 𝔤`**, for almost all weights and whatever the tokens select.
+- `SkiplessTies.lean`: also without skips almost all weights have an input without ties.
 - `Unused.lean`: with more than `k (d + 1)` experts, one of them can stay unused on an open set of weights.
 - `Full.lean`: there is a nonempty open set of weights at which these theorems apply.
 - `Reductions.lean`: exact reductions, that no reduction goes further, and local identifiability.

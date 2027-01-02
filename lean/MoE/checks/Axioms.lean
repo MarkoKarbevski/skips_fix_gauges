@@ -61,6 +61,9 @@ run_cmd do
 #print axioms MoE.funDimOn_frozen_moe
 #print axioms MoE.exists_open_unused
 #print axioms MoE.exists_open_funDimOn_lt
+#print axioms MoE.ae_funDimOn_moe_skipless_le
+#print axioms MoE.ae_funDimOn_moe_gain_le
+#print axioms MoE.ae_exists_admissible_skipless
 -- language models: a softmax at the end, and one-hot inputs
 #print axioms MoE.funDim_residual_moe_softmax
 #print axioms MoE.funDim_skipless_moe_softmax

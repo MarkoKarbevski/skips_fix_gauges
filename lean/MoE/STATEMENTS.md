@@ -1,8 +1,9 @@
 # Statements
 
 "Proved" means: `lake build MoE` passes with no `sorry`, and the check of the axioms
-(`checks/Axioms.lean`) shows only the three standard axioms of Lean. No reader besides the author of the
-Lean statements has compared them with the words below yet.
+(`checks/Axioms.lean`) shows only the three standard axioms of Lean. A second reader, who did not write
+the Lean statements, compared them with the words below on 2 January 2027, except the one of
+`SkiplessTies.lean`.
 
 `d` is the width of the hidden states, `L` the number of layers, and `dim 𝔤` is `d²` without normalization
 and `d (d - 1)/2` under pre-RMSNorm with `ε > 0` (`HiddenNorm.dim`). `Params` is the number of parameters,
@@ -42,7 +43,7 @@ a bound that is the same for all numbers of outputs and with a softmax at the en
 | one-hot inputs, without skips, `L` layers: `Params - d² - L dim 𝔤 - layer symmetries`; with a softmax, `d` less | `funDimWords_skipless_moe` | `WordsDense.lean` |
 | on one-hot inputs skips raise it by exactly `d² + (L - 1) dim 𝔤` | `funDimWords_moe_gain` | `WordsDense.lean` |
 | one-hot inputs, with skips, for a first layer of linear attention or of softmax attention with an output gate: the value for real inputs | `funDimWords_residual_moe_of_gated` | `WordsDense.lean` |
-| the same for any later layers with one read matrix that have the properties `Isolated` or `Chained` | `exists_ae_funDimWords_residual`, `exists_ae_funDimWords_skipless` | `Words.lean` |
+| one-hot inputs, with and without skips, for a first layer of causal softmax attention and any later layers with one read matrix that have the properties `Isolated` or `Chained` | `exists_ae_funDimWords_residual`, `exists_ae_funDimWords_skipless` | `Words.lean` |
 
 ## Top-`k` routing
 
@@ -52,26 +53,30 @@ in its scope, MLP layers and, with skips, latent attention.
 | Statement | Lean | File |
 |---|---|---|
 | a given input with nonzero rows has no ties, for almost all weights (with skips) | `ae_admissible` | `TopK.lean` |
+| the same without skips: almost all weights have an input without ties, if every token attends to itself | `ae_exists_admissible_skipless` | `SkiplessTies.lean` |
 | with skips, for almost all weights `θ`, the functional dimension is `Params - dim 𝔤 - ∑_ℓ sym_ℓ(θ)`, where `sym_ℓ(θ)` is `d · dim(still) + #(used units) + 3 d · #(unused units)` for a mixture of experts, with the selections that occur at `θ` | `ae_funDimOn_moe`, `MoEKind.symOf`, `moeSym` | `Residual.lean`, `Pattern.lean` |
 | `dim(still)`: softmax over the selected experts, the number of classes of experts that are linked by common selections; softmax over all experts, `1`; normalized sigmoids, `0` if every expert is selected and `k ≥ 2` | `finrank_still_softmaxSelected`, `finrank_still_softmaxAll`, `finrank_still_sigmoidSelected` | `Rules.lean` |
 | it is at most `Params - dim 𝔤 - layer symmetries` with all experts in use, and equal to it if the selections cover the experts | `ae_funDimOn_moe_le`, `ae_funDimOn_moe_of_covers` | `Residual.lean` |
 | **at inference:** with skips and at most `d + 1` experts per layer, for almost all weights every set of `k` experts is selected at some input | `ae_allSelected` | `Inference.lean` |
 | so the functional dimension is `Params - dim 𝔤 - layer symmetries` with all experts in use, for almost all weights; for a softmax over the selected experts with `k ≥ 2` or one expert | `ae_funDimOn_moe_eq` | `Inference.lean` |
-| it does not depend on the number `k` of experts that a token uses | `exists_ae_funDimOn_moe` | `Inference.lean` |
+| two such networks that differ only in the numbers `k` have the same functional dimension | `exists_ae_funDimOn_moe` | `Inference.lean` |
 | **at training:** with the selections held fixed, as in backpropagation, the network has the outputs and the Jacobian of the network at inference, at every input without ties | `frozenFam_self`, `hasFDerivAt_frozen` | `Training.lean` |
 | so training and inference have the same functional dimension, at every `θ`, over any set of inputs without ties, with and without skips | `funDimOn_frozen`, `funDimOn_frozen_moe` | `Training.lean` |
-| with more than `k (d + 1)` experts in a layer, there is a nonempty open set of weights at which one of them is never selected | `exists_open_unused` | `Unused.lean` |
-| for almost all weights of this set, the functional dimension is smaller than `Params - dim 𝔤 - layer symmetries`, by at least `3 d - 1` | `exists_open_funDimOn_lt` | `Unused.lean` |
+| with more than `k (d + 1)` experts in a layer, there is a nonempty open set of weights at which one of them is selected at no input without ties, with and without skips | `exists_open_unused` | `Unused.lean` |
+| for almost all weights of this set, the functional dimension with skips is smaller than `Params - dim 𝔤 - layer symmetries`, by at least `3 d - 1` | `exists_open_funDimOn_lt` | `Unused.lean` |
+| without skips, for almost all weights and with no condition on the selections, it is at most `Params - (L + 1) dim 𝔤 - layer symmetries` with all experts in use, if every token attends to itself and every mixture has at least `d` hidden units | `ae_funDimOn_moe_skipless_le` | `Gain.lean` |
+| so **the skips raise it by at least `L dim 𝔤`**, for almost all weights, if every token attends to itself and every mixture has at most `d + 1` experts and at least `d` hidden units, with `k ≥ 2` for a softmax over the selected experts | `ae_funDimOn_moe_gain_le` | `Gain.lean` |
 | without skips, for almost all weights with connected selections, it is `Params - (L + 1) dim 𝔤 - ∑_ℓ sym_ℓ(θ)` | `ae_funDimOn_moe_skipless`, `ae_funDimOn_moe_skipless_of_covers` | `SkiplessNet.lean` |
 | the selections are connected if every expert has at least `d` hidden units and they link all experts, or if `d ≤ (2 k - E) m` for experts with `m` hidden units | `connected_of_wide`, `connected_of_large` | `SkiplessNet.lean` |
-| skips raise it by exactly `L dim 𝔤` | `ae_funDimOn_moe_gain` | `SkiplessNet.lean` |
-| there is a nonempty open set of weights at which the selections link all experts in all layers, with and without skips; for almost all of them the three formulas hold | `exists_open_full`, `exists_open_gain` | `Full.lean` |
+| skips raise it by exactly `L dim 𝔤`, for almost all weights at which the selections cover the experts with and without skips, and are connected without skips | `ae_funDimOn_moe_gain` | `SkiplessNet.lean` |
+| for `k ≥ 2` and at least `d` hidden units in every expert, there is a nonempty open set of weights at which the selections link all experts in all layers, with and without skips; for almost all of them the three formulas hold | `exists_open_full`, `exists_open_gain` | `Full.lean` |
 | a shift of the logits, scalings of the hidden units and a change of basis keep the function of a layer at every input without ties | `topkMoE_maps` | `TopKMaps.lean` |
 
 On sequences of words without ties, the functional dimension is at most these values
-(`ae_funDimOn_words_moe_le`, `ae_funDimOn_words_moe_skipless_le`, `TopKWords.lean`). That it attains them is
-not proved for top-`k` routing. In `checks/ranks_one_hot.py` it does in all 32 top-`k` networks that are
-computed.
+(`ae_funDimOn_words_moe_le`, `ae_funDimOn_words_moe_skipless_le`, `TopKWords.lean`). For top-`k` routing no
+lower bound is proved on words, and no bound with a softmax at the end. In all 32 top-`k` networks of
+`checks/ranks_one_hot.py` the rank is the value of the table above for networks in which every token uses all
+experts. Without skips under pre-RMSNorm this value is smaller than the bound proved here, by `d (d + 1)/2`.
 
 ## Definitions
 
