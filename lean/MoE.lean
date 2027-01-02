@@ -27,3 +27,7 @@ import MoE.Words
 import MoE.Reads
 import MoE.WordsDense
 import MoE.TopKWords
+import MoE.SmallInputs
+import MoE.Inference
+import MoE.Training
+import MoE.Unused

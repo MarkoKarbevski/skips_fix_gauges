@@ -55,6 +55,13 @@ in its scope, MLP layers and, with skips, latent attention.
 | with skips, for almost all weights `θ`, the functional dimension is `Params - dim 𝔤 - ∑_ℓ sym_ℓ(θ)`, where `sym_ℓ(θ)` is `d · dim(still) + #(used units) + 3 d · #(unused units)` for a mixture of experts, with the selections that occur at `θ` | `ae_funDimOn_moe`, `MoEKind.symOf`, `moeSym` | `Residual.lean`, `Pattern.lean` |
 | `dim(still)`: softmax over the selected experts, the number of classes of experts that are linked by common selections; softmax over all experts, `1`; normalized sigmoids, `0` if every expert is selected and `k ≥ 2` | `finrank_still_softmaxSelected`, `finrank_still_softmaxAll`, `finrank_still_sigmoidSelected` | `Rules.lean` |
 | it is at most `Params - dim 𝔤 - layer symmetries` with all experts in use, and equal to it if the selections cover the experts | `ae_funDimOn_moe_le`, `ae_funDimOn_moe_of_covers` | `Residual.lean` |
+| **at inference:** with skips and at most `d + 1` experts per layer, for almost all weights every set of `k` experts is selected at some input | `ae_allSelected` | `Inference.lean` |
+| so the functional dimension is `Params - dim 𝔤 - layer symmetries` with all experts in use, for almost all weights; for a softmax over the selected experts with `k ≥ 2` or one expert | `ae_funDimOn_moe_eq` | `Inference.lean` |
+| it does not depend on the number `k` of experts that a token uses | `exists_ae_funDimOn_moe` | `Inference.lean` |
+| **at training:** with the selections held fixed, as in backpropagation, the network has the outputs and the Jacobian of the network at inference, at every input without ties | `frozenFam_self`, `hasFDerivAt_frozen` | `Training.lean` |
+| so training and inference have the same functional dimension, at every `θ`, over any set of inputs without ties, with and without skips | `funDimOn_frozen`, `funDimOn_frozen_moe` | `Training.lean` |
+| with more than `k (d + 1)` experts in a layer, there is a nonempty open set of weights at which one of them is never selected | `exists_open_unused` | `Unused.lean` |
+| for almost all weights of this set, the functional dimension is smaller than `Params - dim 𝔤 - layer symmetries`, by at least `3 d - 1` | `exists_open_funDimOn_lt` | `Unused.lean` |
 | without skips, for almost all weights with connected selections, it is `Params - (L + 1) dim 𝔤 - ∑_ℓ sym_ℓ(θ)` | `ae_funDimOn_moe_skipless`, `ae_funDimOn_moe_skipless_of_covers` | `SkiplessNet.lean` |
 | the selections are connected if every expert has at least `d` hidden units and they link all experts, or if `d ≤ (2 k - E) m` for experts with `m` hidden units | `connected_of_wide`, `connected_of_large` | `SkiplessNet.lean` |
 | skips raise it by exactly `L dim 𝔤` | `ae_funDimOn_moe_gain` | `SkiplessNet.lean` |
@@ -76,6 +83,8 @@ computed.
 | the networks | `netFam`, `routedFam`; with fixed selections they are the networks of the other libraries `netFam_true`, `netFam_false` | `Routed.lean` |
 | inputs without ties, the selections that occur | `Admissible`, `seen` | `Routed.lean` |
 | the functional dimension over a set of inputs | `funDimOn` | `FunDimOn.lean` |
+| the network whose selections are held fixed at those of `θ₀` | `frozenFam` | `Training.lean` |
+| at most `d + 1` experts; more than `k (d + 1)`; an expert that no token selects | `MoEKind.FewExperts`, `MoEKind.ManyExperts`, `MoEKind.Unused` | `Inference.lean`, `Unused.lean` |
 | the functional dimension on one-hot inputs | `LinearHybrid.funDimWords` | `LinearHybrid/Words/Defs.lean` |
 | layers with one read matrix, the first layer | `ReadForm`, `MixLayer.Reads`, `AttentionFirst` | `ReadForm.lean`, `Reads.lean`, `Words.lean` |
 | the scope of the layers | `MixLayer.InScope`, `MixLayer.Wide`; `MoEKind.Scope`, `MoEKind.SkiplessScope` | `Dense.lean`; `Residual.lean`, `SkiplessNet.lean` |

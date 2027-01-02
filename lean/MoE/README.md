@@ -21,8 +21,8 @@ The gates `p_S` are a softmax over the selected experts (as in Mixtral), a softm
 Switch Transformers), or normalized sigmoids over the selected experts (as in DeepSeek-V3). The selection
 is either all experts or the `k` largest logits.
 
-Not covered: experts that are not SwiGLU, shared experts beside the routed ones, and noise or
-load-balancing terms in the router.
+Not covered: experts that are not SwiGLU, shared experts beside the routed ones, noise or load-balancing terms
+in the router, dropout, and limits on the number of tokens per expert.
 
 ## Files
 
@@ -32,6 +32,11 @@ load-balancing terms in the router.
   one-hot inputs, with and without skips.
 - `Residual.lean`: **top-`k` routing with skips.**
 - `SkiplessNet.lean`: **top-`k` routing without skips**, and the gain of the skips.
+- `SmallInputs.lean`, `Inference.lean`: **top-`k` routing at inference**: with skips and at most `d + 1` experts
+  per layer, every set of `k` experts is selected at some input, for almost all weights.
+- `Training.lean`: **training has the functional dimension of inference**, since the selections are constant
+  near an input without ties.
+- `Unused.lean`: with more than `k (d + 1)` experts, one of them can stay unused on an open set of weights.
 - `Full.lean`: there is a nonempty open set of weights at which these theorems apply.
 - `Reductions.lean`: exact reductions, that no reduction goes further, and local identifiability.
 - `Maps.lean`, `TopKMaps.lean`: the maps of one layer that keep its function, and its reduction.
