@@ -262,7 +262,7 @@ h_L \;=\; h_0 + \tau\sum_{\ell=1}^{L} \mathcal L_\ell(h_0) + O(\tau^2) , \qquad 
 \]
 To first order all layers read $h_0$, like one wide layer, and there we compute the rank (\cref{app:prf-res}).
 
-The attention may have no mask, a causal one or any other under which some token attends to itself and to another token, and a fixed bias on its scores \citep{press2022alibi}. With rotary position embeddings some token has to attend to itself and the two tokens before it \citep[see \cref{app:attention}]{su2021roformer}. \Cref{app:lm} treats language models, with one-hot inputs and a softmax at the end.
+The attention may have no mask, a causal one or any other under which some token attends to itself and to another token, and a fixed bias on its scores \citep{press2022alibi}. With rotary position embeddings some token has to attend to itself and the two tokens before it \citep[see \cref{app:attention}]{su2021roformer}. \Cref{app:lm} treats language models, and \cref{app:moe} mixtures of experts.
 
 The functional dimension has been of interest to the community, for MLPs \citep{grigsby2022functional,grigsby2023hidden,grigsby2024persistent,bonapellissier2022local,bonapellissier2024geometry,grillo2026most,gegenfurtner2026symmetries,kileel2019expressive,finkel2025activation,shahverdi2026razor,marchetti2025invitation} and for attention (in particular multi-head attention) \citep{henry2025lightning,henry2026generic,konda2026identifiability,amarel2026identifiability,dasilva2025hide}. \Cref{thm:resdepth} closes the question for residual networks with both kinds of layers, at any depth and with activations of contemporary deployed models.
 
@@ -638,7 +638,7 @@ The datasets have at least four classes. Two are generated with scikit-learn (hy
 
 \Cref{app:reductions} gives the whole reduction, with the steps inside the layers, and shows that it leaves no redundant parameter. \Cref{app:limits} asks when a symmetry gives a reduction at all, and how far a reduction can go. The next sections treat RMSNorm with $\varepsilon = 0$ (\cref{app:zero}), learned skips and local identifiability at any depth (\cref{app:localid}), attention (\cref{app:attention}) and other networks (\cref{app:othernets}). \Cref{app:earlier} compares our results with earlier work.
 
-\Cref{tab:results} lists the counts of the paper, each with the statement that proves it. The changes of basis at one hidden state have dimension $\dm^2$ without normalization and $\dm(\dm-1)/2$ under pre-RMSNorm. They count $L+1$ times without skips and once with identity skips, and the symmetries inside the layers are the same in both cases. So the skips add at least $(L+1)\,\dm^2 - \dm^2 = L\,\dm^2$ without normalization, and at least $L\,\dm(\dm-1)/2$ under pre-RMSNorm. The counts for language models are in \cref{app:lm}. Unless we say otherwise, the scope is that of \cref{app:networks}.
+\Cref{tab:results} lists the counts of the paper, each with the statement that proves it. The changes of basis at one hidden state have dimension $\dm^2$ without normalization and $\dm(\dm-1)/2$ under pre-RMSNorm. They count $L+1$ times without skips and once with identity skips, and the symmetries inside the layers are the same in both cases. So the skips add at least $(L+1)\,\dm^2 - \dm^2 = L\,\dm^2$ without normalization, and at least $L\,\dm(\dm-1)/2$ under pre-RMSNorm. The counts for language models are in \cref{app:lm}, and those for mixtures of experts in \cref{app:moe}. Unless we say otherwise, the scope is that of \cref{app:networks}.
 
 \begin{table}[!tp]
 \centering\footnotesize
@@ -1524,7 +1524,7 @@ Let $\mathcal X$ be a bounded set of inputs. The maps $\mathcal L_\ell$ are Lips
 
 \section{Formalization in Lean}\label{app:lean}
 
-Every result that this paper states as a theorem, proposition, lemma or corollary is proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. The proofs use only the three axioms of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and take no result of the literature as a hypothesis. What is left to check is that the Lean statements say what the paper says, and for this the end of each proof in \cref{app:proofs,app:lm} names the files. In the library, a layer is called a block.\iflink\ The code is at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}\ifanon; this link will be anonymized before submission\fi.\fi
+Every result that this paper states as a theorem, proposition, lemma or corollary is proved in Lean~4 \citep{moura2021lean4} with Mathlib \citep{mathlib2020}. The proofs use only the three axioms of Lean's standard library (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and take no result of the literature as a hypothesis. What is left to check is that the Lean statements say what the paper says, and for this the end of each proof in \cref{app:proofs,app:lm,app:moe} names the files. Those of \cref{app:moe} are in the folder \lf{MoE} beside \lf{SkipsLean}. In the library, a layer is called a block.\iflink\ The code is at \url{https://github.com/MarkoKarbevski/skips_fix_gauges/tree/main/lean}\ifanon; this link will be anonymized before submission\fi.\fi
 
 {\raggedright\para{A second proof for $\tanh$ layers.} \Cref{app:localid} deduces the global form for $\tanh$ layers from a theorem of \citet{vlacic2020affine}. The formal proof is for almost all weights and does without this theorem. When the input goes to infinity along a ray, every hidden unit that reads it saturates at a rate of its own, and these rates determine the weights with which the hidden units read the input. The files are \lf{Residual/GlobalTanh.lean} and \lf{Residual/GlobalTanhSkipless.lean}.
 
@@ -1668,5 +1668,92 @@ The difference of the two sides is a polynomial of degree two in $h$ that vanish
 \emph{Part (iii).} Taking norms in $hG/\norm{hG} = hM/\norm{h}$ gives $\norm{hM} = \norm{h}$ at all rows, so $MM^\top = I$. Then $hGM^\top$ is a positive multiple of $h$ at all rows, and as in part (ii) $GM^\top = cI$ with $c > 0$.
 \leanfiles{in the folder \lf{OneHot}: \lf{LaterStates.lean} for the proposition, \lf{OffQuadrics.lean} for the matrices and for the choice of weights near equal word vectors, \lf{Quadrics.lean} and \lf{QuadricsGeneric.lean} for $\varepsilon = 0$, there with $n_{\mathrm{vocab}} \ge \dm$; with exactly $\dm$ words, \lf{SmallVocabulary.lean} for part (i) and \lf{Remarks.lean} for the example in which part (ii) fails.}
 \end{proof}
+
+\section{Mixture-of-experts layers}\label{app:moe}
+
+In many language models some or all MLP layers are \emph{mixtures of experts}: several MLPs stand side by side, and every token uses only a few of them \citep{fedus2022switch,jiang2024mixtral,deepseek2024v3}. In residual networks the functional dimension still counts all of them, at inference and at training, and the skips add at least as much as before (\cref{thm:moe}).
+
+\para{The layer.} We divide the $\dhid$ hidden units of a SwiGLU layer (\cref{app:networks}) among $n_{\mathrm{experts}}$ \emph{experts}, and add one matrix, the \emph{router} $W_{\mathrm{Router}} \in \R^{\dm\times n_{\mathrm{experts}}}$. At a token with the row $n$, the router gives every expert $r$ a number $\zeta_r$, its \emph{logit}. The token uses the set $\mathcal S$ of the $k$ experts with the largest logits, and the layer returns
+\[
+\mathcal L(n) \;=\; \sum_{r \in \mathcal S} p_r(\zeta) \sum_{j \text{ in expert } r} \mathrm{SiLU}(nc_j)\,(ne_j)\,a_j , \qquad \zeta = nW_{\mathrm{Router}} ,
+\]
+where hidden unit $j$ has the gate column $c_j$, the value column $e_j$ and the write row $a_j$ (\cref{tab:layersym}). We treat three choices of the factors $p_r$:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Factor of a selected expert} $r$ & \textbf{Normalized over} & \textbf{For example in} \\
+\midrule
+$e^{\zeta_r}/\sum_{q \in \mathcal S}e^{\zeta_q}$ & the selected experts & Mixtral \citep{jiang2024mixtral} \\[1pt]
+$e^{\zeta_r}/\sum_{q}e^{\zeta_q}$ & all experts & Switch Transformers \citep{fedus2022switch} \\[1pt]
+$\sigma(\zeta_r)/\sum_{q \in \mathcal S}\sigma(\zeta_q)$, $\sigma$ the sigmoid & the selected experts & DeepSeek-V3 \citep{deepseek2024v3} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The read is $\Wread = [\,W_{\mathrm{Router}} \mid W_g \mid W_v\,]$, so the changes of basis act as on every other layer. Where two logits tie, the output can jump. We therefore take the functional dimension over the inputs \emph{without ties}, at which every selected logit is larger than every logit that is not selected, as we left out the kinks of ReLU in \cref{app:fd-relu}. Where there is no such input, it is $0$.
+
+\para{Symmetries inside the layer.} For $\lambda \neq 0$ and, with a softmax, for every column $u \in \R^{\dm}$, the function stays the same under
+\[
+(e_j, a_j) \mapsto (e_j/\lambda,\ \lambda a_j), \qquad W_{\mathrm{Router}} \mapsto W_{\mathrm{Router}} + u\,\mathbf 1^\top .
+\]
+The second map adds the number $nu$ to all logits of a token, which changes neither the selection nor the softmax. \citet{tran2025moe} describe it, and \citet{tang2026moe} list both maps for Mixtral. So to the \Lsym{} a mixture of experts adds
+\[
+\dhid + \dm \ \text{ with a softmax}, \qquad \dhid \ \text{ with normalized sigmoids} .
+\]
+For almost all weights we can fix as many entries: $\lambda$ turns the first entry of $e_j$ into $1$, and $u$ turns the first column of $W_{\mathrm{Router}}$ into zeros.
+
+\begin{theorem}[Mixtures of experts]\label{thm:moe}
+Let the layers be attention layers, SwiGLU layers and mixtures of SwiGLU experts, in any number and any order, within the scope of \cref{app:setup}. In every attention layer, let one and the same token attend to itself and to another token, or with rotary embeddings to the two tokens before it. Let every mixture have at least $\dm$ hidden units, at least one in each expert, and let $1 \le k \le n_{\mathrm{experts}}$, and $k \ge 2$ if its factors are normalized over the selected experts.\\
+\textup{\textbf{(i)}} If every mixture has at most $\dm + 1$ experts, then for almost all weights the functional dimension of the residual network is the value of \cref{thm:resdepth}, with the \Lsym{} above.\\
+\textup{\textbf{(ii)}} If also every token attends to itself, then for almost all weights the skips raise the functional dimension by at least $L\,\dm^2$ without normalization, and by at least $L\,\dm(\dm-1)/2$ under pre-RMSNorm.\\
+\textup{\textbf{(iii)}} At all weights, with or without skips and for any number of experts, the functional dimension over the inputs without ties stays the same if the selections are held fixed, as in backpropagation.\\
+\textup{\textbf{(iv)}} If some mixture has more than $k\,(\dm+1)$ experts, there is a nonempty open set of weights at which one of them is selected at no input without ties. At almost all of these weights, the functional dimension of the residual network is smaller than the value in \textup{(i)}, by at least $3\,\dm - 1$. \prf{prf:moe}{app:moe}
+\end{theorem}
+
+The value in (i) does not depend on $k$: it is the same whether a token uses two experts or all. The bound on the number of experts is mild: Mixtral has $8$ experts and $\dm = 4096$. \Citet{tang2026moe} do not prove that there are no further symmetries. By (i) there are no further continuous ones at generic weights, for heads that share no keys or values.
+
+\begin{proof}\prfanchor{prf:moe}
+A \emph{pattern} $\varsigma$ says which experts every token uses in every mixture. There are finitely many. If we hold the selections fixed at $\varsigma$, we get a model $F^\varsigma$ that is analytic in the weights and the input. Near weights $\theta$ and an input $x$ without ties the selections do not change, so there $F = F^\varsigma$ for the pattern $\varsigma$ at $(\theta, x)$.
+
+\emph{Part (iii).} So on a batch without ties, the two networks have the same Jacobian.
+
+\emph{Flat directions.} A pattern $\varsigma$ that occurs at $\theta$ and an input without ties also occurs at all inputs nearby. If $\eta$ is a flat direction at $\theta$, then $\Der_\theta F^\varsigma(\theta, x)\,\eta = 0$ for these $x$, and by analyticity for all $x$. So the flat directions at $\theta$ are those that are flat for $F^\varsigma$ for every pattern $\varsigma$ that occurs at $\theta$. As in \cref{lem:fd-relu}, $\operatorname{fd}(\theta)$ is $\Par$ minus the dimension of their space, if there is an input without ties.
+
+\emph{Almost all weights have inputs without ties.} A tie at $(\theta, x)$ is a tie in $F^\varsigma$ for the pattern $\varsigma$ that the network chooses there. In $F^\varsigma$ the difference of two logits is analytic in $\theta$ and $x$, so we need weights at which it does not vanish. In a residual network let no row of $x$ be zero. When the writes vanish, all layers read $\chi(xE)$, which has no zero row for a suitable $E$, and then there are routers for which the two logits differ. So for each of these $x$, almost all weights have no tie at $x$, and by Fubini's theorem, for almost all weights almost every input has no ties. Without skips, if every token attends to itself, let all rows of $x$ be equal and not zero. Then the rows of every hidden state are equal, and all tokens select the same experts. For such a pattern, every layer maps a nonzero row to a nonzero row at some weights, so we can choose the layers one after the other such that the two logits differ. Hence almost all weights have no tie at $x$.
+
+\emph{Upper bounds.} The symmetries preserve every $F^\varsigma$. For almost all weights they act locally freely, by the proof of \cref{lem:free}, in which $W_{\mathrm{Router}} + u\,\mathbf 1^\top = W_{\mathrm{Router}}$ also gives $u = 0$. So the upper bounds of \cref{thm:resdepth,thm:skipless} hold, and part (ii) follows from part (i).
+
+\emph{Every set of $k$ experts is selected.} Take a residual network, a mixture with at most $\dm + 1$ experts in layer $\ell$, and a set $\mathcal S$ of $k$ of them. We show that for almost all weights there is an input without ties at which all tokens use $\mathcal S$ in layer $\ell$. For this we look at small inputs. Every layer maps $0$ to $0$. Let $J_i$ be the derivative of layer $i$ there. For SwiGLU layers and for mixtures it is zero. Indeed, $\mathrm{SiLU}(nc_j)$ and $ne_j$ both vanish at $n = 0$ and the factors $p_r$ lie between $0$ and $1$, so the output is $O(\norm{n}^2)$, whatever the tokens select. Let $\kappa = 1$ without normalization and $\kappa = 1/\sqrt\varepsilon$ under pre-RMSNorm. Then layer $\ell$ reads
+\[
+\Lambda(x) + o(x) \quad\text{as } x \to 0 , \qquad \Lambda(x) \;=\; \kappa\,(I + \kappa J_{\ell-1})\cdots(I + \kappa J_1)[xE] .
+\]
+For an attention layer, $J_i$ is linear in the write. So $\det(I + \kappa J_i)$ is a polynomial in the write with the value $1$ at zero. As $E$ has rank $\dm$ for almost all weights, $\Lambda$ is then onto $\R^{T\times\dm}$. For almost all routers the $n_{\mathrm{experts}} - 1 \le \dm$ differences between the first column and the others are independent, so for some row $v$ the logits are equal on $\mathcal S$ and smaller by $1$ on all other experts. The matrices $n$ at which all tokens select $\mathcal S$ without a tie therefore form a nonempty open cone. Choose $x_1$ with $\Lambda(x_1)$ in this cone. If $s > 0$ is small, all tokens use $\mathcal S$ at every input near $s\,x_1$, and for almost all weights one of these inputs has no ties in any layer.
+
+\emph{Part (i).} Let $\Gamma$ be a set of patterns such that for every mixture and every set $\mathcal S$ of $k$ of its experts, all tokens use $\mathcal S$ in some $\varsigma \in \Gamma$. For almost all weights the patterns that occur form such a set, and there are finitely many. So it is enough to show for each $\Gamma$ that, for almost all weights, the directions that are flat for all $F^\varsigma$ with $\varsigma \in \Gamma$ form a space of dimension at most $\dim\mathfrak g + \Lsym$. This dimension is smallest at almost all weights, so we need only one choice of weights, and the patterns in $\Gamma$ need not occur there.
+
+Steps 1 and 2 in the proof of \cref{thm:resdepth} apply to all these $F^\varsigma$ together. There $\eta_E = EZ$ and $\eta_D = -YD$ determine $Z$ and $Y$, which therefore do not depend on $\varsigma$. So with one matrix $X$, which is $Y - Z$ without normalization and zero under pre-RMSNorm,
+\[
+\dot{\mathcal L}^{\varsigma}_\Sigma(n) \;=\; nX \qquad\text{for all } n \in \R^{T\times\dm} \text{ and all } \varsigma \in \Gamma .
+\]
+Here $\mathcal L^\varsigma_\Sigma$ is the sum of all layers, with the selections of $\varsigma$. Let all rows of $n$ be equal to $v$. As in Step 3 there, every head returns $vC_i$, and we apply part (ii) of the lemma of \cref{app:free}, for $\chi(h) = h$, to these identities for all $\varsigma \in \Gamma$ together: we can choose reads for which it is enough to solve them with free variables in place of the numbers $y_j = 1/(1 + e^{-vc_j})$. The factors $p_r$ are analytic in $v$ and belong to the coefficients. Let hidden unit $j$ belong to an expert $r$ of the set $\mathcal S$ that the token uses. The coefficient of $y_j^2$ is $-p_r\,(vc_j)(ve_j)\,(v\dot c_j)\,a_j$, so $\dot c_j = 0$. The coefficient of $y_j$ then gives
+\[
+p_r\,\big((v\dot e_j)\,a_j + (ve_j)\,\dot a_j\big) + \dot p_r\,(ve_j)\,a_j \;=\; 0 ,
+\]
+at first for $v$ in an open set, and by analyticity for all $v$. So $\dot a_j = -\vartheta_j\,a_j$ with a number $\vartheta_j$, and $v\dot e_j - \vartheta_j\,ve_j + (\dot p_r/p_r)\,ve_j = 0$. Put $sv$ in place of $v$, divide by $s$ and let $s \to 0$. Then $\dot\zeta = sv\,\dot W_{\mathrm{Router}} \to 0$, hence $\dot p_r/p_r \to 0$, and $\dot e_j = \vartheta_j\,e_j$. This is the direction of the rescaling of the hidden unit, and what is left is $\dot p_r = 0$ for all $v$. In a SwiGLU layer the same argument applies with $p_r = 1$.
+
+\emph{The router.} Let $r$ and $q$ be two experts of $\mathcal S$. If the softmax runs over $\mathcal S$, then $p_r/p_q = e^{\zeta_r - \zeta_q}$ gives $\dot\zeta_r = \dot\zeta_q$, and as $k \ge 2$, any two experts are in such a set. If it runs over all experts, then $\dot p_r = 0$ says that $\dot\zeta_r$ is the average of all $\dot\zeta_q$ with the weights $e^{\zeta_q}/\sum_{q'}e^{\zeta_{q'}}$, and every expert $r$ is in some $\mathcal S$. In both cases all columns of $\dot W_{\mathrm{Router}}$ are equal, $\dot W_{\mathrm{Router}} = u\,\mathbf 1^\top$. For normalized sigmoids, $\sigma' = \sigma\,(1 - \sigma)$ gives $(1 + e^{\zeta_q})\,\dot\zeta_r = (1 + e^{\zeta_r})\,\dot\zeta_q$. With $sv$ in place of $v$, the terms of first and of second order in $s$ are
+\[
+\dot\zeta_r = \dot\zeta_q , \qquad \zeta_q\,\dot\zeta_r = \zeta_r\,\dot\zeta_q ,
+\]
+and as $\zeta_r \neq \zeta_q$ for almost all $v$, $\dot\zeta_r = 0$ and $\dot W_{\mathrm{Router}} = 0$.
+
+So the hidden units and the routers move only along their symmetries, which add nothing to $\dot{\mathcal L}^\varsigma_\Sigma$ at any $n$. For the heads, Step 4 of the proof of \cref{thm:resdepth} applies as it stands, and the dimension is at most $\dim\mathfrak g + \Lsym$.
+
+\emph{Part (iv).} Let one column of $W_{\mathrm{Router}}$ be zero, and let $k\,(\dm+1)$ others form $k$ groups, each with the $\dm$ columns of the identity and the column $-\mathbf 1$. For every row $v \neq 0$, every group has a positive logit, because $v$ has a positive entry or $-v\mathbf 1 > 0$. So at least $k$ experts have a larger logit than the expert of the zero column, which is then not selected, and for $v = 0$ all logits tie. As the unit sphere is compact, this stays true for all routers nearby. All $3\,\dm$ directions that move only a hidden unit of this expert are then flat. Among them only the rescaling of this unit is a symmetry for almost all weights: a symmetry that moves nothing else has $EZ = 0$, so $Z = 0$, and the proof of \cref{lem:free} leaves no other one. So there are at least $3\,\dm - 1$ flat directions more than in (i).
+\leanfiles{in the folder \lf{MoE}: \lf{Inference.lean} for part (i), with the small inputs in \lf{SmallInputs.lean} and the flat directions for given selections in \lf{RoutedCount.lean} and \lf{Residual.lean}, \lf{Gain.lean} for part (ii), \lf{Training.lean} for part (iii), \lf{Unused.lean} for part (iv), \lf{TopK.lean} and \lf{SkiplessTies.lean} for the inputs without ties, \lf{TopKMaps.lean} for the symmetries.}
+\end{proof}
+
+\para{Numerical check.} We computed the Jacobian as in \cref{app:numerics} for $L = 4$ layers, attention with a causal mask and mixtures in turn, with $\dm = 4$ and four experts of four hidden units each, of which a token uses two. The $1000$ input sequences are chosen such that every expert is used in at least $125$ of them, because a batch that hardly uses an expert can give a lower rank. The network has $592$ parameters. Its rank is $440$ without skips and $504$ with them, and under pre-RMSNorm $490$ and $514$, in each of $20$ draws. These are the values of \cref{thm:skipless,thm:resdepth} with the \Lsym{} above.
+
+\para{All experts at once, and what we leave out.} If every token uses all experts and the attention is causal, the library also proves that the skips add exactly the numbers in (ii), that no lossless reduction goes further, and the counts of \cref{app:lm}. For $k < n_{\mathrm{experts}}$ we do not treat a softmax at the end, and for one-hot inputs we prove only that the functional dimension is at most the bound for real inputs. We also leave out experts with other activations, experts that every token uses in addition to the selected ones, noise in the router, and offsets that are added to the logits only for the selection, as in DeepSeek-V3.
 
 \end{document}
