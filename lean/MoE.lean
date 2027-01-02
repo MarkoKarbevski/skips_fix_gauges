@@ -20,3 +20,7 @@ import MoE.Dense
 import MoE.Maps
 import MoE.TopKMaps
 import MoE.Reductions
+import MoE.ReadForm
+import MoE.WordsBound
+import MoE.WordsTail
+import MoE.Words
