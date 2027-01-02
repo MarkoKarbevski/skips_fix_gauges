@@ -52,3 +52,8 @@ name = "GraphNets"
 # It imports `GraphNets`; nothing in `GraphNets` imports it. Build it with `lake build ForceFields`.
 [[lean_lib]]
 name = "ForceFields"
+
+# Networks with mixture-of-experts layers. It imports `SkipsLean`, `HyperLatent` and `LinearHybrid`;
+# none of them imports it. Build it with `lake build MoE`.
+[[lean_lib]]
+name = "MoE"

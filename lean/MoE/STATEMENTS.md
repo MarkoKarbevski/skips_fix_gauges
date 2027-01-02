@@ -1,0 +1,56 @@
+# Statements
+
+"Proved" means: `lake build MoE` passes with no `sorry`, and the check of the axioms
+(`checks/Axioms.lean`) shows only the three standard axioms of Lean. No reader besides the author of the
+Lean statements has compared them with the words below yet.
+
+`d` is the width of the hidden states, `L` the number of layers, and `dim 𝔤` is `d²` without normalization
+and `d (d - 1)/2` under pre-RMSNorm with `ε > 0` (`HiddenNorm.dim`). `Params` is the number of parameters,
+`J` the set of all hidden units of the experts of a layer, and `E` the number of its experts. "For almost
+all weights" is `∀ᵐ θ ∂μ`, for any additive Haar measure `μ` on the space of all weights. The functional
+dimension is the largest rank of the Jacobian of the outputs over all finite batches of inputs; for top-`k`
+routing the inputs are those without ties (`funDimOn`).
+
+## Every token uses all experts
+
+The other layers are those of `LinearHybrid.HybridLayer`: causal attention with or without rotary
+embeddings, attention with output gates, linear attention, state-space layers and MLP layers.
+
+| Statement | Lean | File |
+|---|---|---|
+| the symmetries of a mixture of experts: `d + |J|` for a softmax, `|J|` for normalized sigmoids | `MixLayer.sym`, `MixLayer.hasSymmetries`; there are no others `MixLayer.isolated` | `Dense.lean` |
+| with skips, the functional dimension is `Params - dim 𝔤 - layer symmetries` | `funDim_residual_moe_none`, `funDim_residual_moe_rms` | `Dense.lean` |
+| without skips, it is `Params - (L + 1) dim 𝔤 - layer symmetries` | `funDim_skipless_moe_none`, `funDim_skipless_moe_rms` | `Dense.lean` |
+| skips raise it by exactly `L dim 𝔤` | `funDim_residual_eq_skipless_moe_none`, `funDim_residual_eq_skipless_moe_rms` | `Dense.lean` |
+| exact reductions that fix this number of entries | `ae_exists_reduced_moe`, `ae_exists_reduced_moe_skipless`; the numbers `count_mixEntries`, `count_mixSkiplessEntries` | `Reductions.lean` |
+| no reduction fixes more entries | `no_further_reduction_moe`, `no_further_reduction_moe_skipless` | `Reductions.lean` |
+| local identifiability | `ae_identifiable_moe`, `ae_identifiable_moe_skipless` | `Reductions.lean` |
+
+## Top-`k` routing
+
+The other layers are those of `HyperLatent.LayerKind`: attention with any mask, position kernel and bias
+in its scope, MLP layers and, with skips, latent attention.
+
+| Statement | Lean | File |
+|---|---|---|
+| a given input with nonzero rows has no ties, for almost all weights (with skips) | `ae_admissible` | `TopK.lean` |
+| with skips, for almost all weights `θ`, the functional dimension is `Params - dim 𝔤 - ∑_ℓ sym_ℓ(θ)`, where `sym_ℓ(θ)` is `d · dim(still) + #(used units) + 3 d · #(unused units)` for a mixture of experts, with the selections that occur at `θ` | `ae_funDimOn_moe`, `MoEKind.symOf`, `moeSym` | `Residual.lean`, `Pattern.lean` |
+| `dim(still)`: softmax over the selected experts, the number of classes of experts that are linked by common selections; softmax over all experts, `1`; normalized sigmoids, `0` if every expert is selected and `k ≥ 2` | `finrank_still_softmaxSelected`, `finrank_still_softmaxAll`, `finrank_still_sigmoidSelected` | `Rules.lean` |
+| it is at most `Params - dim 𝔤 - layer symmetries` with all experts in use, and equal to it if the selections cover the experts | `ae_funDimOn_moe_le`, `ae_funDimOn_moe_of_covers` | `Residual.lean` |
+| without skips, for almost all weights with connected selections, it is `Params - (L + 1) dim 𝔤 - ∑_ℓ sym_ℓ(θ)` | `ae_funDimOn_moe_skipless`, `ae_funDimOn_moe_skipless_of_covers` | `SkiplessNet.lean` |
+| the selections are connected if every expert has at least `d` hidden units and they link all experts, or if `d ≤ (2 k - E) m` for experts with `m` hidden units | `connected_of_wide`, `connected_of_large` | `SkiplessNet.lean` |
+| skips raise it by exactly `L dim 𝔤` | `ae_funDimOn_moe_gain` | `SkiplessNet.lean` |
+| there is a nonempty open set of weights at which the selections link all experts in all layers, with and without skips; for almost all of them the three formulas hold | `exists_open_full`, `exists_open_gain` | `Full.lean` |
+| a shift of the logits, scalings of the hidden units and a change of basis keep the function of a layer at every input without ties | `topkMoE_maps` | `TopKMaps.lean` |
+
+## Definitions
+
+| Object | Lean | File |
+|---|---|---|
+| gating rules | `Gating`, `Rule`, `softmaxSelected`, `softmaxAll`, `sigmoidSelected` | `Gating.lean`, `Rules.lean`, `Residual.lean` |
+| the layer with a fixed selection | `mixture`, `gluMoE`; it is the sum of its experts `mixture_out` | `Layer.lean`, `Pattern.lean` |
+| top-`k` selection, ties | `TopK`, `TopK.NoTie` | `TopK.lean` |
+| the networks | `netFam`, `routedFam`; with fixed selections they are the networks of the other libraries `netFam_true`, `netFam_false` | `Routed.lean` |
+| inputs without ties, the selections that occur | `Admissible`, `seen` | `Routed.lean` |
+| the functional dimension over a set of inputs | `funDimOn` | `FunDimOn.lean` |
+| the scope of the layers | `MixLayer.InScope`, `MixLayer.Wide`; `MoEKind.Scope`, `MoEKind.SkiplessScope` | `Dense.lean`; `Residual.lean`, `SkiplessNet.lean` |
