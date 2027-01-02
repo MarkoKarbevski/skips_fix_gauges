@@ -24,3 +24,5 @@ import MoE.ReadForm
 import MoE.WordsBound
 import MoE.WordsTail
 import MoE.Words
+import MoE.Reads
+import MoE.WordsDense
