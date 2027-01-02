@@ -28,6 +28,8 @@ load-balancing terms in the router.
 
 - `Dense.lean`: **every token uses all experts.** The functional dimension with and without skips, and the
   gain of the skips, with all widths written out.
+- `WordsDense.lean`: **language models in which every token uses all experts:** a softmax at the end, and
+  one-hot inputs, with and without skips.
 - `Residual.lean`: **top-`k` routing with skips.**
 - `SkiplessNet.lean`: **top-`k` routing without skips**, and the gain of the skips.
 - `Full.lean`: there is a nonempty open set of weights at which these theorems apply.
@@ -43,4 +45,7 @@ load-balancing terms in the router.
 - `AttentionStep.lean`, `Ordinary.lean`: attention and MLP layers, on one input and on a batch.
 - `FunDimOn.lean`, `Routed.lean`, `RoutedCount.lean`, `TopK.lean`: the functional dimension over the inputs
   without ties, layers that choose a pattern, the count for networks of such layers, and top-`k` routing.
+- `Words.lean`, `WordsTail.lean`, `WordsBound.lean`, `ReadForm.lean`, `Reads.lean`: one-hot inputs for any
+  later layers; the passage to the theorem of `SkipsLean/OneHot` on a first layer of softmax attention.
+- `TopKWords.lean`: the upper bound on one-hot inputs for top-`k` routing.
 - `checks/Axioms.lean`: the axioms behind all declarations.

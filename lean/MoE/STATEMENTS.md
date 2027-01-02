@@ -26,6 +26,24 @@ embeddings, attention with output gates, linear attention, state-space layers an
 | no reduction fixes more entries | `no_further_reduction_moe`, `no_further_reduction_moe_skipless` | `Reductions.lean` |
 | local identifiability | `ae_identifiable_moe`, `ae_identifiable_moe_skipless` | `Reductions.lean` |
 
+## Language models in which every token uses all experts
+
+A language model ends with a softmax, and its inputs are sequences of words, so the rows of the input are
+one-hot. `funDimWords` is the rank of the Jacobian of the outputs on all sequences of `T` words. In the
+statements on words the first layer is causal softmax attention with `H d_h = d`, with or without rotary
+embeddings, and the later layers are softmax attention without an output gate, MLP layers and mixtures of
+experts, in any order. All hidden states have the same normalization. The vocabulary is large enough, with
+a bound that is the same for all numbers of outputs and with a softmax at the end.
+
+| Statement | Lean | File |
+|---|---|---|
+| with a softmax at the end and `d_out ≥ d + 1`, `d` more parameters are redundant, with and without skips, on real inputs | `funDim_residual_moe_softmax`, `funDim_skipless_moe_softmax` | `WordsDense.lean` |
+| one-hot inputs, with skips: `Params - dim 𝔤 - layer symmetries`, the value for real inputs; with a softmax, `d` less | `funDimWords_residual_moe` | `WordsDense.lean` |
+| one-hot inputs, without skips, `L` layers: `Params - d² - L dim 𝔤 - layer symmetries`; with a softmax, `d` less | `funDimWords_skipless_moe` | `WordsDense.lean` |
+| on one-hot inputs skips raise it by exactly `d² + (L - 1) dim 𝔤` | `funDimWords_moe_gain` | `WordsDense.lean` |
+| one-hot inputs, with skips, for a first layer of linear attention or of softmax attention with an output gate: the value for real inputs | `funDimWords_residual_moe_of_gated` | `WordsDense.lean` |
+| the same for any later layers with one read matrix that have the properties `Isolated` or `Chained` | `exists_ae_funDimWords_residual`, `exists_ae_funDimWords_skipless` | `Words.lean` |
+
 ## Top-`k` routing
 
 The other layers are those of `HyperLatent.LayerKind`: attention with any mask, position kernel and bias
@@ -43,6 +61,10 @@ in its scope, MLP layers and, with skips, latent attention.
 | there is a nonempty open set of weights at which the selections link all experts in all layers, with and without skips; for almost all of them the three formulas hold | `exists_open_full`, `exists_open_gain` | `Full.lean` |
 | a shift of the logits, scalings of the hidden units and a change of basis keep the function of a layer at every input without ties | `topkMoE_maps` | `TopKMaps.lean` |
 
+On sequences of words without ties, the functional dimension is at most these values
+(`ae_funDimOn_words_moe_le`, `ae_funDimOn_words_moe_skipless_le`, `TopKWords.lean`). That it attains them is
+not proved for top-`k` routing.
+
 ## Definitions
 
 | Object | Lean | File |
@@ -53,4 +75,6 @@ in its scope, MLP layers and, with skips, latent attention.
 | the networks | `netFam`, `routedFam`; with fixed selections they are the networks of the other libraries `netFam_true`, `netFam_false` | `Routed.lean` |
 | inputs without ties, the selections that occur | `Admissible`, `seen` | `Routed.lean` |
 | the functional dimension over a set of inputs | `funDimOn` | `FunDimOn.lean` |
+| the functional dimension on one-hot inputs | `LinearHybrid.funDimWords` | `LinearHybrid/Words/Defs.lean` |
+| layers with one read matrix, the first layer | `ReadForm`, `MixLayer.Reads`, `AttentionFirst` | `ReadForm.lean`, `Reads.lean`, `Words.lean` |
 | the scope of the layers | `MixLayer.InScope`, `MixLayer.Wide`; `MoEKind.Scope`, `MoEKind.SkiplessScope` | `Dense.lean`; `Residual.lean`, `SkiplessNet.lean` |

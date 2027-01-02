@@ -51,6 +51,18 @@ run_cmd do
 #print axioms MoE.exists_open_full
 #print axioms MoE.exists_open_gain
 #print axioms MoE.ae_admissible
+-- language models: a softmax at the end, and one-hot inputs
+#print axioms MoE.funDim_residual_moe_softmax
+#print axioms MoE.funDim_skipless_moe_softmax
+#print axioms MoE.exists_ae_funDimWords_residual
+#print axioms MoE.exists_ae_funDimWords_skipless
+#print axioms MoE.funDimWords_residual_moe
+#print axioms MoE.funDimWords_skipless_moe
+#print axioms MoE.funDimWords_moe_gain
+#print axioms MoE.funDimWords_residual_moe_of_gated
+#print axioms MoE.ae_funDimWords_skiplessFam_le
+#print axioms MoE.ae_funDimOn_words_moe_le
+#print axioms MoE.ae_funDimOn_words_moe_skipless_le
 -- the reductions
 #print axioms MoE.ae_exists_reduced_moe
 #print axioms MoE.ae_exists_reduced_moe_skipless
