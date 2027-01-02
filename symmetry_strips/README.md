@@ -26,12 +26,15 @@ parameters minus the dimension of the symmetries:
   place takes the whole height. The key gives each number with its formula,
   for example 24 = #Layers x d_model (d_model - 1)/2 under pre-RMSNorm. Here #Layers = 4 counts the two MLPs and the
   two attention layers, #Heads = 4 counts all attention heads, and d_head = 2 is the width of a head.
+- `draw_strips_paper.py` -> `strips_transformer.pdf`: the same figure at the width of the text, as in the extended
+  abstract (`paper docs/extended_abstract/figs/`).
 - `post_image.py` -> `strips_mlp_attention_learned_with_caption.png`: the figure with one line under it.
 
 ```
 python3 mixed_spectra.py mixed_spectra.npz
 python3 learned_mixed_spectra.py learned_mixed_spectra.npz
 python3 draw_strips.py mixed_spectra.npz learned_mixed_spectra.npz strips_mlp_attention_learned.pdf
+python3 draw_strips_paper.py mixed_spectra.npz learned_mixed_spectra.npz strips_transformer.pdf
 python3 post_image.py strips_mlp_attention_learned.png strips_mlp_attention_learned_with_caption.png \
   'Embedding $\rightarrow$ GELU MLP $\rightarrow$ attention $\rightarrow$ GELU MLP $\rightarrow$ attention $\rightarrow$ unembedding; $d_{\mathrm{model}} = 4$, 2 heads per attention, $d_{\mathrm{head}} = 2$. 432 parameters, 496 with learned skips.' 13.5
 ```
