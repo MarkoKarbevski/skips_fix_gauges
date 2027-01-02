@@ -76,6 +76,7 @@ run_cmd do
 #print axioms MoE.ae_funDimWords_skiplessFam_le
 #print axioms MoE.ae_funDimOn_words_moe_le
 #print axioms MoE.ae_funDimOn_words_moe_skipless_le
+#print axioms MoE.ae_funDimOn_words_moe_skipless_le_of_wide
 -- the reductions
 #print axioms MoE.ae_exists_reduced_moe
 #print axioms MoE.ae_exists_reduced_moe_skipless

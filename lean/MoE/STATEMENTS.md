@@ -2,8 +2,7 @@
 
 "Proved" means: `lake build MoE` passes with no `sorry`, and the check of the axioms
 (`checks/Axioms.lean`) shows only the three standard axioms of Lean. A second reader, who did not write
-the Lean statements, compared them with the words below on 2 January 2027, except the one of
-`SkiplessTies.lean`.
+the Lean statements, compared them with the words below on 2 January 2027.
 
 `d` is the width of the hidden states, `L` the number of layers, and `dim 𝔤` is `d²` without normalization
 and `d (d - 1)/2` under pre-RMSNorm with `ε > 0` (`HiddenNorm.dim`). `Params` is the number of parameters,
@@ -53,7 +52,7 @@ in its scope, MLP layers and, with skips, latent attention.
 | Statement | Lean | File |
 |---|---|---|
 | a given input with nonzero rows has no ties, for almost all weights (with skips) | `ae_admissible` | `TopK.lean` |
-| the same without skips: almost all weights have an input without ties, if every token attends to itself | `ae_exists_admissible_skipless` | `SkiplessTies.lean` |
+| without skips, almost all weights have an input without ties, if every token attends to itself | `ae_exists_admissible_skipless` | `SkiplessTies.lean` |
 | with skips, for almost all weights `θ`, the functional dimension is `Params - dim 𝔤 - ∑_ℓ sym_ℓ(θ)`, where `sym_ℓ(θ)` is `d · dim(still) + #(used units) + 3 d · #(unused units)` for a mixture of experts, with the selections that occur at `θ` | `ae_funDimOn_moe`, `MoEKind.symOf`, `moeSym` | `Residual.lean`, `Pattern.lean` |
 | `dim(still)`: softmax over the selected experts, the number of classes of experts that are linked by common selections; softmax over all experts, `1`; normalized sigmoids, `0` if every expert is selected and `k ≥ 2` | `finrank_still_softmaxSelected`, `finrank_still_softmaxAll`, `finrank_still_sigmoidSelected` | `Rules.lean` |
 | it is at most `Params - dim 𝔤 - layer symmetries` with all experts in use, and equal to it if the selections cover the experts | `ae_funDimOn_moe_le`, `ae_funDimOn_moe_of_covers` | `Residual.lean` |
@@ -72,11 +71,13 @@ in its scope, MLP layers and, with skips, latent attention.
 | for `k ≥ 2` and at least `d` hidden units in every expert, there is a nonempty open set of weights at which the selections link all experts in all layers, with and without skips; for almost all of them the three formulas hold | `exists_open_full`, `exists_open_gain` | `Full.lean` |
 | a shift of the logits, scalings of the hidden units and a change of basis keep the function of a layer at every input without ties | `topkMoE_maps` | `TopKMaps.lean` |
 
-On sequences of words without ties, the functional dimension is at most these values
-(`ae_funDimOn_words_moe_le`, `ae_funDimOn_words_moe_skipless_le`, `TopKWords.lean`). For top-`k` routing no
-lower bound is proved on words, and no bound with a softmax at the end. In all 32 top-`k` networks of
-`checks/ranks_one_hot.py` the rank is the value of the table above for networks in which every token uses all
-experts. Without skips under pre-RMSNorm this value is smaller than the bound proved here, by `d (d + 1)/2`.
+On sequences of words without ties, the functional dimension is at most these values: with skips
+`ae_funDimOn_words_moe_le`, and without skips `ae_funDimOn_words_moe_skipless_le_of_wide`, if every mixture
+has at least `d` hidden units, or `ae_funDimOn_words_moe_skipless_le`, for connected selections
+(`TopKWords.lean`). For top-`k` routing no lower bound is proved on words, and no bound with a softmax at the
+end. In all 32 top-`k` networks of `checks/ranks_one_hot.py` the rank is the value of the table above for
+networks in which every token uses all experts. Without skips under pre-RMSNorm this value is smaller than
+the bound proved here, by `d (d + 1)/2`.
 
 ## Definitions
 
