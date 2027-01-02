@@ -49,5 +49,5 @@ load-balancing terms in the router.
   later layers; the passage to the theorem of `SkipsLean/OneHot` on a first layer of softmax attention.
 - `TopKWords.lean`: the upper bound on one-hot inputs for top-`k` routing.
 - `checks/Axioms.lean`: the axioms behind all declarations.
-- `checks/ranks_one_hot.py`, `checks/ranks_one_hot.out`: the ranks of the Jacobians of small networks on
-  all sequences of words, against the formulas.
+- `checks/ranks_real_inputs.py`, `checks/ranks_one_hot.py`, each with its `.out` file: the ranks of the Jacobians
+  of small networks, on Gaussian inputs and on all sequences of words, against the formulas.
